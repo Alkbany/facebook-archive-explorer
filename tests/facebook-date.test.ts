@@ -15,6 +15,27 @@ describe('facebookDateToUtc', () => {
     expect(facebookDateToUtc('2020-01-02T03:04:05')).toBeNull();
   });
 
+  it('accepts real leap days and valid compact ISO offsets', () => {
+    expect(facebookDateToUtc('2020-02-29T23:59:59Z')).toBe('2020-02-29T23:59:59.000Z');
+    expect(facebookDateToUtc('2020-01-02T03:04+0230')).toBe('2020-01-02T00:34:00.000Z');
+  });
+
+  it('rejects ISO values that would otherwise roll into another calendar date', () => {
+    expect(facebookDateToUtc('2020-02-30T03:04:05Z')).toBeNull();
+    expect(facebookDateToUtc('2021-04-31T03:04:05+02:00')).toBeNull();
+    expect(facebookDateToUtc('2021-02-29T03:04:05Z')).toBeNull();
+    expect(facebookDateToUtc('2020-13-01T03:04:05Z')).toBeNull();
+  });
+
+  it('rejects invalid ISO clock times and timezone offsets', () => {
+    expect(facebookDateToUtc('2020-01-02T24:00:00Z')).toBeNull();
+    expect(facebookDateToUtc('2020-01-02T03:60:00Z')).toBeNull();
+    expect(facebookDateToUtc('2020-01-02T03:04:60Z')).toBeNull();
+    expect(facebookDateToUtc('2020-01-02T03:04:05+14:01')).toBeNull();
+    expect(facebookDateToUtc('2020-01-02T03:04:05+15:00')).toBeNull();
+    expect(facebookDateToUtc('2020-01-02T03:04:05+02:60')).toBeNull();
+  });
+
   it('does not guess the timezone of localized Facebook HTML dates', () => {
     expect(facebookDateToUtc('١٥/١٠/٢٠١٨ ٧:٣٦ ص')).toBeNull();
     expect(facebookDateToUtc('15/10/2018 7:36 AM')).toBeNull();

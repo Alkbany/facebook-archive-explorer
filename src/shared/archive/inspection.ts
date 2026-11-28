@@ -178,6 +178,9 @@ export interface PhotoAlbumDetailView {
   albumPath: string;
   detailFileStatus: string;
   photos: PhotoAlbumPhotoSummary[];
+  page: number;
+  pageSize: number;
+  total: number;
 }
 
 export const ACTIVITY_RECORD_PAGE_SIZE = 100;

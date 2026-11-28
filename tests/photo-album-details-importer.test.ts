@@ -102,10 +102,91 @@ describe('Photos & Videos album detail import', () => {
         ]
       }]
     });
-    expect(listPhotoAlbums(database, snapshotId)[0]).toMatchObject({
+    expect(listPhotoAlbums(database, snapshotId).items[0]).toMatchObject({
       detailStatus: 'completed',
       importedPhotoCount: 1
     });
+  });
+
+  it('paginates album directories and album photos beyond the previous fixed limits', () => {
+    const indexSource = database.prepare(
+      "SELECT id FROM source_files WHERE snapshot_id = ? AND relative_path = 'photos_and_videos/your_photos.html'"
+    ).get(snapshotId) as { id: number };
+    const detailSource = database.prepare(
+      "SELECT id FROM source_files WHERE snapshot_id = ? AND relative_path = 'photos_and_videos/album/0.html'"
+    ).get(snapshotId) as { id: number };
+    const now = new Date().toISOString();
+    const insertAlbum = database.prepare(`
+      INSERT INTO records (
+        snapshot_id, source_file_id, source_record_index, section_key, record_type,
+        title, body_text, normalized_text, sensitivity, search_enabled, payload_json, created_at
+      ) VALUES (?, ?, ?, 'photos_and_videos', 'photo_album', ?, ?, ?, 'personal', 1, ?, ?)
+    `);
+    const insertPhoto = database.prepare(`
+      INSERT INTO records (
+        snapshot_id, source_file_id, source_record_index, section_key, record_type,
+        title, body_text, normalized_text, sensitivity, search_enabled, payload_json, created_at
+      ) VALUES (?, ?, ?, 'photos_and_videos', 'photo', 'Instagram Photos', ?, ?, 'personal', 1, ?, ?)
+    `);
+
+    database.exec('BEGIN IMMEDIATE');
+    try {
+      for (let index = 1; index <= 1_005; index += 1) {
+        const title = 'Pagination album ' + index;
+        insertAlbum.run(
+          snapshotId, indexSource.id, index, title, 'Synthetic album ' + index,
+          title.toLocaleLowerCase(),
+          JSON.stringify({
+            album_path: 'photos_and_videos/album/missing-' + index + '.html',
+            photo_count: 0,
+            cover_path: null
+          }),
+          now
+        );
+      }
+      for (let index = 0; index < 2_105; index += 1) {
+        const caption = 'Synthetic album photo ' + index;
+        insertPhoto.run(
+          snapshotId, detailSource.id, index, caption, caption.toLocaleLowerCase(),
+          JSON.stringify({
+            image_path: 'photos_and_videos/InstagramPhotos_token/photo-' + index + '.jpg',
+            original_path: null,
+            comments_raw: []
+          }),
+          now
+        );
+      }
+      database.exec('COMMIT');
+    } catch (error) {
+      database.exec('ROLLBACK');
+      throw error;
+    }
+
+    const firstAlbums = listPhotoAlbums(database, snapshotId, 1, '');
+    const lastAlbums = listPhotoAlbums(database, snapshotId, 11, '');
+    expect(firstAlbums).toMatchObject({ page: 1, pageSize: 100, total: 1_006 });
+    expect(firstAlbums.items).toHaveLength(100);
+    expect(lastAlbums).toMatchObject({ page: 11, pageSize: 100, total: 1_006 });
+    expect(lastAlbums.items).toHaveLength(6);
+    expect(lastAlbums.items[0].sourceCardIndex).toBe(1_000);
+    expect(new Set([...firstAlbums.items, ...lastAlbums.items].map((album) => album.id)).size).toBe(106);
+    const matchingAlbum = listPhotoAlbums(database, snapshotId, 1, 'Pagination album 1004');
+    expect(matchingAlbum).toMatchObject({ total: 1 });
+    expect(matchingAlbum.items[0].albumTitle).toBe('Pagination album 1004');
+
+    const firstPhotos = getPhotoAlbumDetail(database, snapshotId, albumRecordId, 1);
+    const middlePhotos = getPhotoAlbumDetail(database, snapshotId, albumRecordId, 11);
+    const lastPhotos = getPhotoAlbumDetail(database, snapshotId, albumRecordId, 22);
+    expect(firstPhotos).toMatchObject({ page: 1, pageSize: 100, total: 2_105 });
+    expect(firstPhotos.photos).toHaveLength(100);
+    expect(middlePhotos.photos).toHaveLength(100);
+    expect(middlePhotos.photos[0].sourceCardIndex).toBe(1_000);
+    expect(lastPhotos).toMatchObject({ page: 22, total: 2_105 });
+    expect(lastPhotos.photos).toHaveLength(5);
+    expect(lastPhotos.photos[0].sourceCardIndex).toBe(2_100);
+    expect(lastPhotos.photos[4].sourceCardIndex).toBe(2_104);
+    expect(new Set([...firstPhotos.photos, ...lastPhotos.photos].map((photo) => photo.id)).size).toBe(105);
+    expect(getPhotoAlbumDetail(database, snapshotId, albumRecordId, 999).page).toBe(22);
   });
 
   it('keeps a photo record and reports a warning if its local image file is missing', async () => {

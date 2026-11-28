@@ -181,9 +181,26 @@ export function listCommentActivities(
 
 export function listPhotoAlbums(
   database: DatabaseSync,
-  snapshotId: string
-): import('../../shared/archive/inspection').PhotoAlbumRecordSummary[] {
-  return database.prepare(`
+  snapshotId: string,
+  page = 1,
+  query = ''
+): ActivityRecordsPage<import('../../shared/archive/inspection').PhotoAlbumRecordSummary> {
+  const arguments_ = validateActivityPageArguments(page, query, null, null);
+  const filterSql = `AND (
+    ? = '' OR
+    instr(COALESCE(records.normalized_text, ''), ?) > 0 OR
+    instr(lower(COALESCE(source.relative_path, '')), lower(?)) > 0
+  )`;
+  const totalRow = database.prepare(`
+    SELECT COUNT(*) AS total
+    FROM records
+    INNER JOIN source_files AS source ON source.id = records.source_file_id
+      AND source.snapshot_id = records.snapshot_id
+    WHERE records.snapshot_id = ? AND records.section_key = 'photos_and_videos'
+      AND records.record_type = 'photo_album'
+      ${filterSql}
+  `).get(snapshotId, arguments_.query, arguments_.query, arguments_.query) as { total: number };
+  const rows = database.prepare(`
     SELECT records.id AS id,
       source.relative_path AS sourcePath,
       records.source_record_index AS sourceCardIndex,
@@ -208,10 +225,15 @@ export function listPhotoAlbums(
       AND photo_records.record_type = 'photo'
     WHERE records.snapshot_id = ? AND records.section_key = 'photos_and_videos'
       AND records.record_type = 'photo_album'
+      ${filterSql}
     GROUP BY records.id, detail_source.status
     ORDER BY source.relative_path COLLATE NOCASE, records.source_record_index ASC
-    LIMIT 1000
-  `).all(snapshotId) as unknown as import('../../shared/archive/inspection').PhotoAlbumRecordSummary[];
+    LIMIT ? OFFSET ?
+  `).all(
+    snapshotId, arguments_.query, arguments_.query, arguments_.query,
+    ACTIVITY_RECORD_PAGE_SIZE, (arguments_.page - 1) * ACTIVITY_RECORD_PAGE_SIZE
+  ) as unknown as import('../../shared/archive/inspection').PhotoAlbumRecordSummary[];
+  return getActivityPageResult(rows, arguments_.page, totalRow.total);
 }
 
 interface PhotoAlbumRow {
@@ -255,10 +277,14 @@ function parsePhotoComments(value: string | null): import('../../shared/archive/
 export function getPhotoAlbumDetail(
   database: DatabaseSync,
   snapshotId: string,
-  albumRecordId: number
+  albumRecordId: number,
+  page = 1
 ): import('../../shared/archive/inspection').PhotoAlbumDetailView {
   if (!Number.isSafeInteger(albumRecordId) || albumRecordId < 1) {
     throw new Error('Invalid photo album selection.');
+  }
+  if (!Number.isSafeInteger(page) || page < 1 || page > 50_000) {
+    throw new Error('Photo album page must be between 1 and 50,000.');
   }
   const album = database.prepare(`
     SELECT id, title AS albumTitle,
@@ -280,10 +306,22 @@ export function getPhotoAlbumDetail(
       albumTitle: album.albumTitle,
       albumPath: album.albumPath,
       detailFileStatus: 'not_found',
-      photos: []
+      photos: [],
+      page: 1,
+      pageSize: ACTIVITY_RECORD_PAGE_SIZE,
+      total: 0
     };
   }
 
+  const totalRow = database.prepare(`
+    SELECT COUNT(*) AS total
+    FROM records
+    WHERE snapshot_id = ? AND source_file_id = ?
+      AND section_key = 'photos_and_videos' AND record_type = 'photo'
+  `).get(snapshotId, detailFile.id) as { total: number };
+  const total = totalRow.total;
+  const pageCount = Math.max(1, Math.ceil(total / ACTIVITY_RECORD_PAGE_SIZE));
+  const effectivePage = Math.min(page, pageCount);
   const rows = database.prepare(`
     SELECT photos.id AS id,
       source.relative_path AS sourcePath,
@@ -304,8 +342,11 @@ export function getPhotoAlbumDetail(
     WHERE photos.snapshot_id = ? AND photos.source_file_id = ?
       AND photos.section_key = 'photos_and_videos' AND photos.record_type = 'photo'
     ORDER BY photos.source_record_index ASC
-    LIMIT 2000
-  `).all(snapshotId, detailFile.id) as unknown as PhotoRow[];
+    LIMIT ? OFFSET ?
+  `).all(
+    snapshotId, detailFile.id, ACTIVITY_RECORD_PAGE_SIZE,
+    (effectivePage - 1) * ACTIVITY_RECORD_PAGE_SIZE
+  ) as unknown as PhotoRow[];
 
   return {
     albumRecordId: album.id,
@@ -323,7 +364,10 @@ export function getPhotoAlbumDetail(
       captionRaw: row.captionRaw,
       dateRaw: row.dateRaw,
       comments: parsePhotoComments(row.commentsJson)
-    }))
+    })),
+    page: effectivePage,
+    pageSize: ACTIVITY_RECORD_PAGE_SIZE,
+    total
   };
 }
 

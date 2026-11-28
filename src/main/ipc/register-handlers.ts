@@ -753,17 +753,24 @@ export function registerIpcHandlers(
     return getMessageMediaPreview(database, selectedSnapshotId, mediaAssetId as number);
   });
 
-  ipcMain.handle(IPC_CHANNELS.listPhotoAlbumsForSelectedBackup, () => {
+  ipcMain.handle(IPC_CHANNELS.listPhotoAlbumsForSelectedBackup, (_event, requestedPage: unknown = 1, query: unknown = '') => {
     if (!selectedSnapshotId) throw new Error('Inspect a backup before viewing photo albums.');
-    return listPhotoAlbums(database, selectedSnapshotId);
+    if (!Number.isSafeInteger(requestedPage) || (requestedPage as number) < 1 || (requestedPage as number) > 50_000) {
+      throw new Error('Invalid photo albums page.');
+    }
+    if (typeof query !== 'string' || query.length > 180) throw new Error('Invalid photo albums filter.');
+    return listPhotoAlbums(database, selectedSnapshotId, requestedPage as number, query);
   });
 
-  ipcMain.handle(IPC_CHANNELS.getPhotoAlbumDetailForSelectedBackup, (_event, requestedAlbumRecordId: unknown) => {
+  ipcMain.handle(IPC_CHANNELS.getPhotoAlbumDetailForSelectedBackup, (_event, requestedAlbumRecordId: unknown, requestedPage: unknown = 1) => {
     if (!selectedSnapshotId) throw new Error('Inspect a backup before viewing photo album details.');
     if (!Number.isSafeInteger(requestedAlbumRecordId) || (requestedAlbumRecordId as number) < 1) {
       throw new Error('Invalid photo album selection.');
     }
-    return getPhotoAlbumDetail(database, selectedSnapshotId, requestedAlbumRecordId as number);
+    if (!Number.isSafeInteger(requestedPage) || (requestedPage as number) < 1 || (requestedPage as number) > 50_000) {
+      throw new Error('Invalid photo album page.');
+    }
+    return getPhotoAlbumDetail(database, selectedSnapshotId, requestedAlbumRecordId as number, requestedPage as number);
   });
 
   ipcMain.handle(IPC_CHANNELS.listEventsForSelectedBackup, () => {

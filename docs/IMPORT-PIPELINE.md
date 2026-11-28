@@ -94,6 +94,10 @@ FTS5 searches only records whose `search_enabled` flag is set. Message records r
 
 Posts, Comments, and Likes & Reactions are read from SQLite in bounded pages of 100 records. The page response includes the filtered total, so the UI can navigate beyond the previous fixed limits. Text filtering uses stored normalized text and source paths; date filters use the same half-open UTC range as global search and exclude records without a verified UTC value whenever a date bound is active. Filtering and counting occur in SQLite rather than only against the currently displayed page.
 
+## Photo album browsing
+
+Photo album indexes and each album's imported photo cards are served from SQLite in pages of 100. Album title/text and archive-path filtering is applied in SQLite with a matching total count; album detail paging also counts the complete imported photo set and clamps requests to the final page. The renderer only holds the current page, while each card retains its original source path, caption, date, local media link, and exported comments.
+
 ## Opening external references
 
 Saved-item source links and event links are normalized through the shared external-URL validator during import and again when records are read, so legacy database entries receive the same protection. Only well-formed HTTP/HTTPS URLs up to 4,096 characters without embedded credentials are retained as links. Opening still requires an explicit user click and passes through the main-process validator before the operating system's default browser is called. Arbitrary renderer navigation and new windows remain denied. Import never fetches external links automatically.

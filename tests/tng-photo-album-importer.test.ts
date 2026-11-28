@@ -98,7 +98,7 @@ describe('TNG photo album JSON importer', () => {
       failedFiles: 0
     });
 
-    const albums = listPhotoAlbums(database, snapshotId);
+    const albums = listPhotoAlbums(database, snapshotId).items;
     expect(albums).toHaveLength(1);
     expect(albums[0]).toMatchObject({
       albumTitle: 'Ten Forward Nights',

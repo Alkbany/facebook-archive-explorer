@@ -147,8 +147,8 @@ export interface DesktopApi {
   importMessagesForSelectedBackup(): Promise<MessagesImportSectionResult>;
   importReactionsForSelectedBackup(): Promise<ReactionsImportSectionResult>;
   listReactionsForSelectedBackup(page?: number, query?: string, dateFrom?: string | null, dateTo?: string | null): Promise<ActivityRecordsPage<ReactionRecordSummary>>;
-  listPhotoAlbumsForSelectedBackup(): Promise<PhotoAlbumRecordSummary[]>;
-  getPhotoAlbumDetailForSelectedBackup(albumRecordId: number): Promise<PhotoAlbumDetailView>;
+  listPhotoAlbumsForSelectedBackup(page?: number, query?: string): Promise<ActivityRecordsPage<PhotoAlbumRecordSummary>>;
+  getPhotoAlbumDetailForSelectedBackup(albumRecordId: number, page?: number): Promise<PhotoAlbumDetailView>;
   listMessagesForSelectedBackup(page?: number, searchQuery?: string): Promise<MessageConversationListPage>;
   listMessageMediaForSelectedBackup(): Promise<MessageMediaGalleryItem[]>;
   getMessagesForSelectedConversation(sourceFileId: number, page?: number, searchQuery?: string): Promise<MessageConversationPage>;

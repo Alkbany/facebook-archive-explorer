@@ -78,7 +78,7 @@ describe('Photos & Videos album index import', () => {
       filesAttempted: 1, recordsImported: 2, mediaReferences: 2,
       unsupportedFiles: 0, failedFiles: 0
     });
-    expect(listPhotoAlbums(database, snapshotId)).toMatchObject([
+    expect(listPhotoAlbums(database, snapshotId).items).toMatchObject([
       { albumTitle: 'Instagram Photos', photoCount: 3, albumPath: 'photos_and_videos/album/0.html', coverPath: 'photos_and_videos/sample_album/cover.jpg', coverAssetId: expect.any(Number) },
       { albumTitle: 'صور الغلاف', photoCount: 13, albumPath: 'photos_and_videos/album/1.html', coverPath: 'photos_and_videos/sample_album/cover-2.jpg', coverAssetId: expect.any(Number) }
     ]);

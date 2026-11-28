@@ -169,6 +169,8 @@ A feature is complete only when its implementation, tests, user-facing behavior,
 
 This section is deliberately a status snapshot, not a promise that every feature has passed real-archive validation.
 
+**Latest automated verification (2026-11-28):** main commit `944e7e19003be272406048b0f0b1fa4c440ae113` passed Windows CI and the Windows installer workflow, including hosted install/launch/uninstall smoke tests. This does not satisfy the separate real Facebook export, large-archive, semantic/LLM quality, or clean-device acceptance requirements for 1.0.0. The current package version is `0.2.0`; the latest published tag remains `v0.1.0-beta.2`.
+
 - Implemented Exact Search: local SQLite FTS5, quoted phrase matching, Arabic normalization, section filters, metadata lookup for file paths/file names/source dates, and inclusive UTC date-range filters.
 - Implemented Fuzzy Search: typo-tolerant token expansion and edit-distance scoring for insertion, deletion, substitution, and adjacent transposition, with a configurable threshold and the same reliable UTC date-range filter.
 - Implemented message privacy control: message content is excluded from global search by default, stored in a separate index only after explicit opt-in, and removed from that index when disabled. Direct Messages-section exact scan remains available without persistent indexing.

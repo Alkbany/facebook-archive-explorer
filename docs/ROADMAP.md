@@ -57,6 +57,7 @@
 - [x] Parse the observed TNG `your_posts__check_ins__photos_and_videos` timeline JSON chunks into the Posts workspace and link only discovered local post media.
 - [x] Implement the sampled Comments activity-card parser/importer with separate activity, group, body, and raw-date fields.
 - [ ] Implement additional activity-card sections beyond the reviewed Posts, Comments, and Likes & Reactions structures.
+- [x] Add a bounded local-only anonymized HTML/JSON structure-sample exporter so real archive layouts can be reviewed without uploading the full backup; review remains required before sharing.
 - [x] Implement the observed Likes & Reactions card parser and snapshot-scoped importer.
 - [x] Add a schema-agnostic JSON fallback importer that preserves source values, safely extracts text, and keeps unreviewed sections out of full-text search.
 - [x] Report accurate JSON fallback truncation diagnostics, including exact skipped-entry counts, without flagging files that contain exactly the configured limit.
@@ -67,7 +68,7 @@
 - [x] Add a dedicated Groups workspace for the three reviewed TNG activity collections, with group/author fields shown only where present in the observed source objects. Keep it isolated from the generic Other Data section selector.
 - [x] Add a paginated Other Data workspace for browsing preserved HTML/JSON/text records by section, with source provenance and sensitivity labels.
 - [x] Add a bounded plain-text fallback for discovered `.txt` files, preserving original text while limiting full-text indexing and respecting section sensitivity.
-- [ ] Add schema-specific JSON importers and parser fixtures for additional Marketplace listing formats, collections beyond saves_v2, additional Groups/Pages formats, and remaining sections.
+- [ ] Add schema-specific JSON importers and parser fixtures for additional Marketplace listing formats, collections beyond saves_v2, additional Groups/Pages formats, and remaining sections. Use the local anonymized structure-sample exporter to collect representative shapes without sharing original content.
 
 ## Milestone 3 — Media and remaining activity
 

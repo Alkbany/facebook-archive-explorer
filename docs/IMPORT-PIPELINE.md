@@ -203,3 +203,10 @@ The Photos & Videos importer also recognizes self-contained Accounts Center albu
 - While the global Messages setting is off, the Messages workspace can still perform an exact, on-demand scoped text search without retaining a persistent message-content index. Fuzzy matching in Messages requires the explicit indexing opt-in.
 - If Semantic Search is enabled, embeddings are generated incrementally during import. Existing imported records must be backfilled when a user enables the feature later. Embedding jobs are bounded, resumable, versioned, and isolated from archive import success.
 - The AI Assistant is a separate optional LLM layer that retrieves local records and must provide navigable source references. It must not invent information or transmit archive content to an external provider.
+
+
+## Anonymized diagnostic structure samples
+
+The Overview workspace can create a small JSON diagnostic sample from an inspected backup. It considers at most 5,000 indexed content files, selects up to three HTML/JSON files per section (60 files total), and reads no more than 256 KiB from any selected file. The output contains section names, file format/size metadata, JSON key/type structure with string values replaced by synthetic placeholders, and HTML tag/class summaries. It never includes original archive paths, HTML text, JSON string values, messages, or media bytes. It writes only to a user-selected local path and performs no upload.
+
+This is a structural aid, not a faithful copy of the original export. It cannot guarantee that all structural labels are non-identifying: review the generated JSON before sharing, especially field names and CSS class tokens. Unsupported file formats and media are not sampled.

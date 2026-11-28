@@ -8,6 +8,8 @@
 
 ### Added
 
+- Add a local-only anonymized diagnostic sample exporter for HTML/JSON archive structure; text values and original paths are excluded, and no data is uploaded.
+
 - Serve Messenger MP4 voice clips as `audio/mp4` through the local media protocol while preserving `video/mp4` for ordinary videos; add MIME-selection regression tests.
 
 - Classify MP4 files under Messenger `audio` folders as audio in both extracted-directory and ZIP inventories; preserve normal video classification for MP4 files elsewhere.

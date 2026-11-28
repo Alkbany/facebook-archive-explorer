@@ -160,6 +160,8 @@ function App() {
   const [isRefreshingImportIssues, setIsRefreshingImportIssues] = useState(false);
   const [importCoverage, setImportCoverage] = useState<ImportCoverageReport | null>(null);
   const [isRefreshingImportCoverage, setIsRefreshingImportCoverage] = useState(false);
+  const [isCreatingDiagnosticSample, setIsCreatingDiagnosticSample] = useState(false);
+  const [diagnosticSampleStatus, setDiagnosticSampleStatus] = useState('');
   const [archiveFileDirectory, setArchiveFileDirectory] = useState<ArchiveFileDirectoryView | null>(null);
   const [archiveFileStatus, setArchiveFileStatus] = useState<ArchiveFileStatus>('all');
   const [archiveFileSection, setArchiveFileSection] = useState('all');
@@ -1234,6 +1236,22 @@ function App() {
     }
   }
 
+  async function exportDiagnosticSample() {
+    setIsCreatingDiagnosticSample(true);
+    setDiagnosticSampleStatus('');
+    setError(null);
+    try {
+      const result = await window.desktopApi.exportDiagnosticSample();
+      if (result.status === 'saved') {
+        setDiagnosticSampleStatus(`Saved ${result.fileName}: ${result.filesAnalyzed.toLocaleString()} anonymized structure samples across ${result.sections.toLocaleString()} sections.`);
+      }
+    } catch {
+      setError('The anonymized diagnostic sample could not be created. Check that the selected backup is still available.');
+    } finally {
+      setIsCreatingDiagnosticSample(false);
+    }
+  }
+
   function navigateToSection(section: string, targetId: string) {
     setActiveNavigation(section);
     const fallbackTargets: Record<string, string> = {
@@ -1848,6 +1866,24 @@ function App() {
                 )}
               </section>
             )}
+            <section className="import-coverage-panel diagnostic-sample-panel">
+              <div className="import-coverage-heading">
+                <div>
+                  <p className="eyebrow">OPTIONAL · LOCAL ONLY</p>
+                  <h3>Create an anonymized structure sample</h3>
+                  <p>Creates a small JSON report from up to three HTML/JSON files per section. It keeps field names and document structure, replaces text values with synthetic placeholders, and never includes photos, videos, audio, original file paths, or raw message text.</p>
+                </div>
+                <button
+                  className="secondary-button"
+                  onClick={() => void exportDiagnosticSample()}
+                  disabled={!inspection || isCreatingDiagnosticSample || isChoosingFolder || isAnyImporting}
+                >
+                  {isCreatingDiagnosticSample ? 'Creating sample…' : 'Create safe sample'}
+                </button>
+              </div>
+              {diagnosticSampleStatus && <p className="import-coverage-note">{diagnosticSampleStatus} Review the file before sharing; unusual field names or CSS classes may still reveal information.</p>}
+              <p className="import-coverage-note">The sample is saved only where you choose. Nothing is uploaded or sent automatically.</p>
+            </section>
             <section className="import-coverage-panel">
               <div className="import-coverage-heading">
                 <div>

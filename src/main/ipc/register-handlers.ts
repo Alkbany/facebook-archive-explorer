@@ -184,14 +184,45 @@ export function registerIpcHandlers(
       WHERE snapshot_id = ? AND detected_format IN ('html', 'json')
     `).get(snapshotId) as { total: number }).total;
     const rows = database.prepare(`
-      SELECT
-        relative_path AS relativePath,
-        section_key AS sectionKey,
-        detected_format AS detectedFormat,
-        file_size_bytes AS fileSizeBytes
-      FROM source_files
-      WHERE snapshot_id = ? AND detected_format IN ('html', 'json')
-      ORDER BY section_key COLLATE NOCASE, relative_path COLLATE NOCASE
+      WITH ranked_files AS (
+        SELECT
+          relative_path AS relativePath,
+          section_key AS sectionKey,
+          detected_format AS detectedFormat,
+          file_size_bytes AS fileSizeBytes,
+          ROW_NUMBER() OVER (
+            PARTITION BY CASE
+              WHEN section_key IN (
+                'about_you', 'ads', 'apps_and_websites', 'calls_and_messages',
+                'comments', 'events', 'following_and_followers', 'friends',
+                'groups', 'likes_and_reactions', 'location', 'marketplace',
+                'messages', 'other_activity', 'pages', 'payment_history',
+                'photos_and_videos', 'posts', 'profile_information',
+                'saved_items_and_collections', 'search_history',
+                'security_and_login_information', 'your_places'
+              ) THEN section_key
+              ELSE 'unknown_section'
+            END
+            ORDER BY relative_path COLLATE NOCASE
+          ) AS sectionRank,
+          CASE
+            WHEN section_key IN (
+              'about_you', 'ads', 'apps_and_websites', 'calls_and_messages',
+              'comments', 'events', 'following_and_followers', 'friends',
+              'groups', 'likes_and_reactions', 'location', 'marketplace',
+              'messages', 'other_activity', 'pages', 'payment_history',
+              'photos_and_videos', 'posts', 'profile_information',
+              'saved_items_and_collections', 'search_history',
+              'security_and_login_information', 'your_places'
+            ) THEN section_key
+            ELSE 'unknown_section'
+          END AS sectionBucket
+        FROM source_files
+        WHERE snapshot_id = ? AND detected_format IN ('html', 'json')
+      )
+      SELECT relativePath, sectionKey, detectedFormat, fileSizeBytes
+      FROM ranked_files
+      ORDER BY sectionRank, sectionBucket COLLATE NOCASE, relativePath COLLATE NOCASE
       LIMIT 5000
     `).all(snapshotId) as Array<{
       relativePath: string;

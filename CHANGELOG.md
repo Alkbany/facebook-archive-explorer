@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- Fix the packaged Windows blank-window failure caused by resolving a `.js` preload filename when the ESM package build emits a different preload module format. Build the preload explicitly as CommonJS `out/preload/index.cjs` and load that exact file while keeping Electron sandboxing enabled.
+- Strengthen the Windows installer smoke test to verify the exposed `desktopApi.onImportProgress` bridge and mounted React root, rather than only checking that the Electron process remains alive.
+
 ### Build verification — 2026-11-28
 
 - Main commit `944e7e19003be272406048b0f0b1fa4c440ae113` passed Windows CI (type-check, unit tests, Electron build) and Windows installer validation (NSIS packaging, packaged-output verification, hosted install/launch/uninstall smoke test). The fresh installer is available as the temporary `facebook-archive-explorer-windows-test` artifact in [workflow run #46180382074](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382074), expiring 2026-12-12. This is package version `0.2.0` on `main`, not a published versioned Release; `v0.1.0-beta.2` remains the latest published tag.

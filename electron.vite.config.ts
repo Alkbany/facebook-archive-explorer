@@ -4,7 +4,15 @@ import { defineConfig, externalizeDepsPlugin } from 'electron-vite';
 
 export default defineConfig({
   main: { plugins: [externalizeDepsPlugin()] },
-  preload: { plugins: [externalizeDepsPlugin()] },
+  preload: {
+    plugins: [externalizeDepsPlugin()],
+    build: {
+      lib: { entry: resolve('src/preload/index.ts'), formats: ['cjs'], fileName: () => 'index.cjs' },
+      rollupOptions: {
+        output: { format: 'cjs', entryFileNames: 'index.cjs' }
+      }
+    }
+  },
   renderer: {
     root: resolve('src/renderer'),
     plugins: [react()],

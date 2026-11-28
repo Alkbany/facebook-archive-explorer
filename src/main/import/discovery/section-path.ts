@@ -70,6 +70,8 @@ export function getSectionKeyForArchivePath(relativePath: string): string {
 
   if (root === 'ads_information') return 'ads';
   if (root === 'apps_and_websites_off_of_facebook') return 'apps_and_websites';
+  // Older exports use a shorter folder name than the current section catalogue.
+  if (root === 'security_and_login') return 'security_and_login_information';
 
   return getArchiveSection(root)?.key ?? root;
 }

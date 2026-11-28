@@ -12,6 +12,10 @@
 8. **Indexing** — add eligible text to the exact FTS5 index according to sensitivity policy; build typo-tolerant token lookup from that local index; if Semantic Search is explicitly enabled, generate and persist embeddings in bounded batches while importing eligible records. Embedding failures are tracked separately and must never roll back imported archive records.
 9. **Reporting** — summarize processed, unsupported, empty, skipped, and failed files. A snapshot-scoped Import Diagnostics view lists safe issue messages by severity, source file, and card index (latest 250 shown; counts cover the full report).
 
+## Legacy root-section compatibility
+
+Directory and ZIP discovery use the same path classifier. In addition to the current nested Accounts Center layout, root-level export folders are classified by their known section keys (including `about_you`, `ads`, `apps_and_websites`, `calls_and_messages`, `events`, `groups`, `marketplace`, `search_history`, and `your_places`). The older `security_and_login` folder name is normalized to the canonical `security_and_login_information` key. Unknown folder names are retained as their own section keys; classification does not imply that a semantic parser exists.
+
 ## ZIP discovery and reads
 
 - ZIP files are selected as archives without extracting or rewriting the original file.

@@ -38,6 +38,7 @@
 - [x] Read HTML/JSON-sized entries from ZIP archives on demand without extraction.
 - [x] Stream ZIP media from the original archive with byte-range support, including deflated entries.
 - [x] Share the same nested Facebook export section-path classifier between directory and ZIP discovery.
+- [x] Classify the previously listed legacy root-level Facebook sections consistently, including the `security_and_login` alias, with regression coverage for unknown sections.
 
 ## Milestone 2 — First reliable parsers
 

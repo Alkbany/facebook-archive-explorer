@@ -53,8 +53,8 @@ function syntheticString(key: string, value: string): string {
   const normalizedKey = key.toLocaleLowerCase();
   if (/(^|_)(url|uri|link)(_|$)/u.test(normalizedKey)) return 'https://example.invalid/sample';
   if (/(date|time|timestamp)/u.test(normalizedKey)) {
-    if (/^\\d{10,13}$/u.test(value)) return '1600000000';
-    if (/^\\d{4}-\\d{2}-\\d{2}/u.test(value)) return '2020-01-02T03:04:05.000Z';
+    if (/^\d{10,13}$/u.test(value)) return '1600000000';
+    if (/^\d{4}-\d{2}-\d{2}/u.test(value)) return '2020-01-02T03:04:05.000Z';
     return '2020-01-02';
   }
   if (/(^|_)(id|identifier|uid)(_|$)/u.test(normalizedKey)) return 'SAMPLE_ID';
@@ -62,8 +62,8 @@ function syntheticString(key: string, value: string): string {
 }
 
 function safeObjectKey(key: string): string {
-  if (key.length > 64 || key.includes('@') || /\\d{5,}/u.test(key)) return '[dynamic-key]';
-  if (!/^[A-Za-z_][A-Za-z0-9_ -]{0,63}$/u.test(key)) return '[redacted-key]';
+  if (key.length > 64 || key.includes('@') || /\d{5,}/u.test(key)) return '[dynamic-key]';
+  if (!/^[A-Za-z_][A-Za-z0-9_-]{0,63}$/u.test(key)) return '[redacted-key]';
   return key;
 }
 
@@ -102,12 +102,12 @@ function summarizeHtml(source: string): { tagCounts: Record<string, number>; cla
     const tag = element.tagName.toLocaleLowerCase();
     tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
     const classValue = $(element).attr('class') ?? '';
-    for (const token of classValue.split(/\\s+/u)) {
+    for (const token of classValue.split(/\s+/u)) {
       if (
         token.length > 0 &&
         token.length <= 40 &&
         /^[A-Za-z_-][A-Za-z0-9_-]*$/u.test(token) &&
-        !/\\d{5,}/u.test(token)
+        !/\d{5,}/u.test(token)
       ) classes.add(token);
     }
   });

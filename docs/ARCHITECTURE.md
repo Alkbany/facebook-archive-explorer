@@ -52,3 +52,8 @@ HTML must be parsed with a DOM parser. External URLs found in exports are data o
 - Neither model processes archive content through a cloud inference endpoint. Model assets are downloaded only after the corresponding user setting is enabled.
 - See [Local AI Features](LOCAL-AI.md) for model details, message privacy, and beta limitations.
 
+
+
+## Packaged preload
+
+The preload is intentionally emitted as a single CommonJS file at `out/preload/index.cjs`. The main process resolves that exact path relative to its bundled directory. Keep `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true`; do not switch to an unsandboxed ESM preload merely to work around a filename mismatch. The Windows installer smoke test checks that `window.desktopApi.onImportProgress` is available and that the React root has mounted.

@@ -29,7 +29,7 @@ import type {
 } from '../../shared/archive/inspection';
 import { ARCHIVE_SECTIONS, getArchiveImportCapability } from '../../shared/archive/section-registry';
 import { getGroupActivityMetadata } from '../../shared/archive/groups';
-import { MESSAGE_CONVERSATION_LIST_PAGE_SIZE, MESSAGE_CONVERSATION_PAGE_SIZE, type MessageConversationSummary, type MessageRecordSummary } from '../../shared/archive/messages';
+import { MESSAGE_CONVERSATION_LIST_PAGE_SIZE, MESSAGE_CONVERSATION_PAGE_SIZE, type MessageConversationSummary, type MessageRecordSummary, type MessageMediaGalleryFilter, type MessageMediaGalleryItem } from '../../shared/archive/messages';
 import { createRequestGate } from '../../shared/request-gate';
 import type { ArchiveMediaGalleryFilter, ArchiveMediaGalleryItem } from '../../shared/archive/media';
 import { ARCHIVE_SEARCH_PAGE_SIZE, MAX_ARCHIVE_SEARCH_OFFSET, type ArchiveSearchMode, type ArchiveSearchResult, type SemanticSearchStatus } from '../../shared/archive/search';
@@ -273,6 +273,14 @@ function App() {
   const [conversationPage, setConversationPage] = useState(1);
   const [conversationPageSize, setConversationPageSize] = useState(MESSAGE_CONVERSATION_PAGE_SIZE);
   const [conversationTotal, setConversationTotal] = useState(0);
+  const [messageAttachments, setMessageAttachments] = useState<MessageMediaGalleryItem[]>([]);
+  const [messageAttachmentPage, setMessageAttachmentPage] = useState(1);
+  const [messageAttachmentTotal, setMessageAttachmentTotal] = useState(0);
+  const [messageAttachmentFilter, setMessageAttachmentFilter] = useState<MessageMediaGalleryFilter>('all');
+  const [messageAttachmentQueryInput, setMessageAttachmentQueryInput] = useState('');
+  const [messageAttachmentQuery, setMessageAttachmentQuery] = useState('');
+  const [isLoadingMessageAttachments, setIsLoadingMessageAttachments] = useState(false);
+  const messageAttachmentRequestGate = useRef(createRequestGate());
   const [mediaGallery, setMediaGallery] = useState<ArchiveMediaGalleryItem[]>([]);
   const [mediaTotal, setMediaTotal] = useState(0);
   const [mediaPage, setMediaPage] = useState(1);
@@ -470,10 +478,18 @@ function App() {
     setReactionRecords([]);
     setReactionFilter('');
     conversationListRequestGate.current.invalidate();
+    messageAttachmentRequestGate.current.invalidate();
     setIsLoadingConversations(false);
     setConversations([]);
     setConversationsPage(1);
     setConversationsTotal(0);
+    setMessageAttachments([]);
+    setMessageAttachmentPage(1);
+    setMessageAttachmentTotal(0);
+    setMessageAttachmentFilter('all');
+    setMessageAttachmentQueryInput('');
+    setMessageAttachmentQuery('');
+    setIsLoadingMessageAttachments(false);
     setConversationFilter('');
     setConversationAppliedFilter('');
     setSelectedConversationSummary(null);
@@ -485,11 +501,19 @@ function App() {
     setMediaQueryInput('');
     setMediaPage(1);
     conversationListRequestGate.current.invalidate();
+    messageAttachmentRequestGate.current.invalidate();
     setIsLoadingConversations(false);
     setSelectedConversationId(null);
     setSelectedConversationSummary(null);
     setConversationsPage(1);
     setConversationsTotal(0);
+    setMessageAttachments([]);
+    setMessageAttachmentPage(1);
+    setMessageAttachmentTotal(0);
+    setMessageAttachmentFilter('all');
+    setMessageAttachmentQueryInput('');
+    setMessageAttachmentQuery('');
+    setIsLoadingMessageAttachments(false);
     setConversationFilter('');
     setConversationAppliedFilter('');
     setConversationSearchInput('');
@@ -1397,6 +1421,34 @@ function App() {
 
   function applyReactionFilter() { void loadReactionActivity(1, reactionFilter.trim()); }
 
+  async function loadMessageAttachments(
+    page = 1,
+    filter: MessageMediaGalleryFilter = messageAttachmentFilter,
+    query = messageAttachmentQuery
+  ) {
+    const requestId = messageAttachmentRequestGate.current.begin();
+    setIsLoadingMessageAttachments(true);
+    try {
+      const boundedQuery = query.trim().slice(0, 180);
+      const result = await window.desktopApi.listMessageMediaForSelectedBackup(page, filter, boundedQuery);
+      if (!messageAttachmentRequestGate.current.isCurrent(requestId)) return;
+      setMessageAttachments(result.items);
+      setMessageAttachmentPage(result.page);
+      setMessageAttachmentTotal(result.total);
+      setMessageAttachmentFilter(filter);
+      setMessageAttachmentQuery(boundedQuery);
+      setMessageAttachmentQueryInput(boundedQuery);
+    } catch {
+      if (messageAttachmentRequestGate.current.isCurrent(requestId)) {
+        setError('Message attachments could not be loaded from the selected backup.');
+      }
+    } finally {
+      if (messageAttachmentRequestGate.current.isCurrent(requestId)) {
+        setIsLoadingMessageAttachments(false);
+      }
+    }
+  }
+
   async function loadConversationDirectory(page = 1, query = conversationAppliedFilter) {
     const requestId = conversationListRequestGate.current.begin();
     setIsLoadingConversations(true);
@@ -1574,6 +1626,12 @@ function App() {
         <button type="button" className={activeNavigation === 'friends' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('friends', 'friends-directory')}><span>♙</span> Friends</button>
         <button type="button" className={activeNavigation === 'files' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('files', 'archive-files-workspace')}><span>▦</span> Files</button>
         <button type="button" className={activeNavigation === 'conversations' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('conversations', 'conversation-explorer')}><span>▤</span> Conversations</button>
+        {(conversationsTotal > 0 || messagesImport) && (
+          <button type="button" className={activeNavigation === 'attachments' ? 'nav-item nav-item-active' : 'nav-item'}
+            onClick={() => { void loadMessageAttachments(1); navigateToSection('attachments', 'message-attachments-workspace'); }}>
+            <span>▧</span> Message attachments
+          </button>
+        )}
         <button type="button" className={activeNavigation === 'photos' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('photos', 'photo-albums-workspace')}><span>▧</span> Photos &amp; videos</button>
         <button type="button" className={activeNavigation === 'activity' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('activity', 'activity-tools')}><span>◷</span> Activity</button>
         {((inspection?.sectionFileCounts.events ?? 0) > 0 || eventRecords.length > 0) && (
@@ -2918,6 +2976,87 @@ function App() {
                       )}
                     </div>
                   </div>
+              </section>
+            )}
+            {(conversationsTotal > 0 || messagesImport) && (
+              <section className="conversation-workspace" id="message-attachments-workspace">
+                <div className="conversation-workspace-heading">
+                  <div>
+                    <p className="eyebrow">FROM YOUR MESSAGES</p>
+                    <h3>Message attachments</h3>
+                    <p>Browse every imported image, sticker, video, and audio reference with its conversation and sender context. Message text remains excluded from global search.</p>
+                  </div>
+                  <span>{messageAttachmentTotal.toLocaleString()} references</span>
+                </div>
+                <form
+                  className="conversation-message-search-controls"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void loadMessageAttachments(1, messageAttachmentFilter, messageAttachmentQueryInput);
+                  }}
+                >
+                  <select
+                    className="conversation-filter"
+                    value={messageAttachmentFilter}
+                    onChange={(event) => void loadMessageAttachments(1, event.target.value as MessageMediaGalleryFilter, messageAttachmentQuery)}
+                    aria-label="Filter message attachment type"
+                  >
+                    <option value="all">All media types</option>
+                    <option value="image">Images</option>
+                    <option value="sticker">Stickers</option>
+                    <option value="video">Videos</option>
+                    <option value="audio">Audio</option>
+                  </select>
+                  <input
+                    className="conversation-filter"
+                    value={messageAttachmentQueryInput}
+                    maxLength={180}
+                    onChange={(event) => setMessageAttachmentQueryInput(event.target.value)}
+                    placeholder="Search file, sender, conversation, or message…"
+                  />
+                  <button className="secondary-button" type="submit" disabled={isLoadingMessageAttachments}>Find</button>
+                  {messageAttachmentQuery && (
+                    <button className="text-button" type="button"
+                      onClick={() => { setMessageAttachmentQueryInput(''); void loadMessageAttachments(1, messageAttachmentFilter, ''); }}
+                      disabled={isLoadingMessageAttachments}>Clear</button>
+                  )}
+                </form>
+                {isLoadingMessageAttachments ? (
+                  <div className="conversation-empty">Loading message attachments…</div>
+                ) : messageAttachments.length === 0 ? (
+                  <div className="conversation-empty">
+                    {messageAttachmentQuery || messageAttachmentFilter !== 'all'
+                      ? 'No message attachments match these filters.'
+                      : 'No imported message attachments were found in this backup.'}
+                  </div>
+                ) : (
+                  <div className="media-gallery-list">
+                    {messageAttachments.map((attachment, index) => (
+                      <article className="media-gallery-item" key={attachment.id + ':' + attachment.sourceFileId + ':' + index}>
+                        <div className="media-gallery-icon">
+                          {attachment.mediaKind === 'video' ? '▶' : attachment.mediaKind === 'audio' ? '♫' : '▧'}
+                        </div>
+                        <div className="media-gallery-copy">
+                          <strong>{attachment.relativePath.split('/').pop()}</strong>
+                          <span>{attachment.mediaKind}{attachment.role ? ' · ' + attachment.role.replaceAll('_', ' ') : ''}</span>
+                          <small>{attachment.sender ?? 'Unknown sender'} · {attachment.timestampRaw ?? 'Date not provided'}</small>
+                          <small>{attachment.conversationPath}</small>
+                          {attachment.body && <small className="media-gallery-caption">{attachment.body}</small>}
+                        </div>
+                        <button className="media-gallery-open"
+                          onClick={() => void openMedia({ id: attachment.id, mediaKind: attachment.mediaKind, relativePath: attachment.relativePath })}>
+                          Open
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                )}
+                <ActivityFeedPagination
+                  page={messageAttachmentPage}
+                  total={messageAttachmentTotal}
+                  isLoading={isLoadingMessageAttachments}
+                  onPageChange={(page) => void loadMessageAttachments(page)}
+                />
               </section>
             )}
             <section className="media-gallery-panel">

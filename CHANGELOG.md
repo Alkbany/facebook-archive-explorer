@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Render Messenger sender names and message bodies with automatic bidirectional text direction, preserving multiline text and aligning Arabic/English content to its writing direction.
+
 - Run the main type-check, unit-test, and Electron build workflow on Windows instead of Ubuntu to match the Windows-only desktop product target.
 
 ### Added

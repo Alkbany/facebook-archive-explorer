@@ -2966,10 +2966,10 @@ function App() {
                               {conversationMessages.map((message) => (
                                 <article className={message.recordType === 'call_event' ? 'message-card call-event' : 'message-card'} key={message.id}>
                                   <div className="message-card-meta">
-                                    <strong>{message.sender || 'Unknown sender'}</strong>
+                                    <strong dir="auto">{message.sender || 'Unknown sender'}</strong>
                                     <span>{message.timestampRaw || 'Date not provided'}</span>
                                   </div>
-                                  {message.body && <p>{message.body}</p>}
+                                  {message.body && <p className="message-body" dir="auto">{message.body}</p>}
                                   {message.media.length > 0 && (
                                     <div className="message-attachments">
                                       {message.media.map((media) => (

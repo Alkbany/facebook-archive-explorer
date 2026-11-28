@@ -21,6 +21,8 @@ import {
 } from '../database/archive-repository';
 import { inspectArchiveDirectory } from '../import/discovery/inventory';
 import { inspectArchiveZip } from '../import/discovery/zip-inventory';
+import { readArchiveUtf8File } from '../import/discovery/read-archive-file';
+import { createDiagnosticSample } from '../import/diagnostic-sample';
 import { importFriendsSection } from '../import/pipeline/friends-importer';
 import { importAllSupportedData, importPhotosAndVideosSection } from '../import/pipeline/import-all';
 import { importEventsJsonSection } from '../import/pipeline/events-json-importer';
@@ -159,6 +161,55 @@ export function registerIpcHandlers(
     app.relaunch();
     app.exit(0);
     return { status: 'restarting' as const };
+  });
+
+  ipcMain.handle(IPC_CHANNELS.exportDiagnosticSample, async () => {
+    assertNoImportInProgress('create a diagnostic sample');
+    const snapshotId = selectedSnapshotId;
+    const archiveRoot = selectedBackupDirectory;
+    if (!snapshotId || !archiveRoot) {
+      throw new Error('Inspect a backup before creating a diagnostic sample.');
+    }
+    const selection = await dialog.showSaveDialog({
+      title: 'Save anonymized archive structure sample',
+      defaultPath: 'facebook-archive-structure-sample.json',
+      buttonLabel: 'Save sample',
+      filters: [{ name: 'JSON diagnostic sample', extensions: ['json'] }]
+    });
+    if (selection.canceled || !selection.filePath) return { status: 'cancelled' as const };
+
+    const candidateCount = (database.prepare(`
+      SELECT COUNT(*) AS total
+      FROM source_files
+      WHERE snapshot_id = ? AND detected_format IN ('html', 'json')
+    `).get(snapshotId) as { total: number }).total;
+    const rows = database.prepare(`
+      SELECT
+        relative_path AS relativePath,
+        section_key AS sectionKey,
+        detected_format AS detectedFormat,
+        file_size_bytes AS fileSizeBytes
+      FROM source_files
+      WHERE snapshot_id = ? AND detected_format IN ('html', 'json')
+      ORDER BY section_key COLLATE NOCASE, relative_path COLLATE NOCASE
+      LIMIT 5000
+    `).all(snapshotId) as Array<{
+      relativePath: string;
+      sectionKey: string;
+      detectedFormat: 'html' | 'json';
+      fileSizeBytes: number | null;
+    }>;
+    const sample = await createDiagnosticSample(rows, (relativePath, maxBytes) =>
+      readArchiveUtf8File(archiveRoot, relativePath, maxBytes),
+      candidateCount
+    );
+    await writeFile(selection.filePath, JSON.stringify(sample, null, 2), 'utf8');
+    return {
+      status: 'saved' as const,
+      fileName: basename(selection.filePath),
+      filesAnalyzed: sample.files.length,
+      sections: sample.sections.length
+    };
   });
 
   ipcMain.handle(IPC_CHANNELS.pauseImport, () => pauseActiveImport());

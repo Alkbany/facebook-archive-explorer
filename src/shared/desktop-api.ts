@@ -57,11 +57,16 @@ export type DatabaseBackupExportResult =
 
 export type DatabaseBackupRestoreResult = { status: 'cancelled' | 'restarting' };
 
+export type DiagnosticSampleExportResult =
+  | { status: 'cancelled' }
+  | { status: 'saved'; fileName: string; filesAnalyzed: number; sections: number };
+
 export const IPC_CHANNELS = {
   getAppInfo: 'app:get-info',
   openExternalUrl: 'app:open-external-url',
   exportLocalDatabaseBackup: 'database:export-backup',
   restoreLocalDatabaseBackup: 'database:restore-backup',
+  exportDiagnosticSample: 'archive:export-diagnostic-sample',
   selectBackupDirectory: 'archive:select-directory',
   inspectSelectedBackup: 'archive:inspect-selected',
   listArchiveSnapshots: 'archive:list-snapshots',
@@ -118,6 +123,7 @@ export interface DesktopApi {
   openExternalUrl(url: string): Promise<void>;
   exportLocalDatabaseBackup(): Promise<DatabaseBackupExportResult>;
   restoreLocalDatabaseBackup(): Promise<DatabaseBackupRestoreResult>;
+  exportDiagnosticSample(): Promise<DiagnosticSampleExportResult>;
   selectBackupDirectory(accountName: string): Promise<DirectorySelectionResult>;
   inspectSelectedBackup(): Promise<ArchiveInspectionReport>;
   listArchiveSnapshots(): Promise<ArchiveSnapshotSummary[]>;

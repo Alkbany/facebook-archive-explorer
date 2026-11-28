@@ -7,6 +7,7 @@ const desktopApi: DesktopApi = {
   openExternalUrl: (url) => ipcRenderer.invoke(IPC_CHANNELS.openExternalUrl, url),
   exportLocalDatabaseBackup: () => ipcRenderer.invoke(IPC_CHANNELS.exportLocalDatabaseBackup),
   restoreLocalDatabaseBackup: () => ipcRenderer.invoke(IPC_CHANNELS.restoreLocalDatabaseBackup),
+  exportDiagnosticSample: () => ipcRenderer.invoke(IPC_CHANNELS.exportDiagnosticSample),
   selectBackupDirectory: (accountName) =>
     ipcRenderer.invoke(IPC_CHANNELS.selectBackupDirectory, accountName),
   inspectSelectedBackup: () => ipcRenderer.invoke(IPC_CHANNELS.inspectSelectedBackup),

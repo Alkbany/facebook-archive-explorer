@@ -288,13 +288,45 @@ export function getMessageConversation(
 
 export function listMessageMediaGallery(
   database: DatabaseSync,
-  snapshotId: string
-): Array<{
-  id: number; relativePath: string; mediaKind: string; role: string | null;
-  sourceFileId: number; conversationPath: string; sender: string | null;
-  timestampRaw: string | null; body: string | null;
-}> {
-  return database.prepare(`
+  snapshotId: string,
+  filter: import('../../shared/archive/messages').MessageMediaGalleryFilter = 'all',
+  requestedPage = 1,
+  searchQuery = ''
+): import('../../shared/archive/messages').MessageMediaGalleryPage {
+  const allowedFilters = ['all', 'image', 'sticker', 'video', 'audio'];
+  if (!allowedFilters.includes(filter)) throw new Error('Invalid message attachment media filter.');
+  if (!Number.isSafeInteger(requestedPage) || requestedPage < 1 || requestedPage > 50_000) {
+    throw new Error('Message attachment page must be between 1 and 50,000.');
+  }
+  if (typeof searchQuery !== 'string' || searchQuery.length > 180) {
+    throw new Error('Message attachment search must be 180 characters or fewer.');
+  }
+  const query = normalizeSearchText(searchQuery.trim());
+  const pageSize = 100;
+  const filterSql = `
+    AND (? = 'all' OR assets.media_kind = ?)
+    AND (? = '' OR
+      instr(lower(assets.relative_path), lower(?)) > 0 OR
+      instr(COALESCE(records.normalized_text, ''), ?) > 0 OR
+      instr(lower(COALESCE(records.title, '')), lower(?)) > 0 OR
+      instr(lower(COALESCE(records.body_text, '')), lower(?)) > 0)
+  `;
+  const values = [filter, filter, query, query, query, query, query];
+  const totalRow = database.prepare(`
+    SELECT COUNT(*) AS total
+    FROM media_assets AS assets
+    INNER JOIN record_media AS links ON links.media_asset_id = assets.id
+    INNER JOIN records ON records.id = links.record_id
+      AND records.snapshot_id = assets.snapshot_id
+    INNER JOIN source_files AS source ON source.id = records.source_file_id
+      AND source.snapshot_id = records.snapshot_id
+    WHERE assets.snapshot_id = ? AND records.section_key = 'messages'
+    ${filterSql}
+  `).get(snapshotId, ...values) as { total: number };
+  const total = Number(totalRow.total);
+  const maxPage = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(requestedPage, maxPage);
+  const items = database.prepare(`
     SELECT assets.id AS id, assets.relative_path AS relativePath,
       assets.media_kind AS mediaKind, links.role AS role,
       source.id AS sourceFileId, source.relative_path AS conversationPath,
@@ -303,19 +335,18 @@ export function listMessageMediaGallery(
     FROM media_assets AS assets
     INNER JOIN record_media AS links ON links.media_asset_id = assets.id
     INNER JOIN records ON records.id = links.record_id
+      AND records.snapshot_id = assets.snapshot_id
     INNER JOIN source_files AS source ON source.id = records.source_file_id
-    WHERE assets.snapshot_id = ? AND records.snapshot_id = ?
-      AND records.section_key = 'messages'
+      AND source.snapshot_id = records.snapshot_id
+    WHERE assets.snapshot_id = ? AND records.section_key = 'messages'
+    ${filterSql}
     ORDER BY source.relative_path COLLATE NOCASE,
-      records.source_record_index ASC, links.display_order ASC
-    LIMIT 300
-  `).all(snapshotId, snapshotId) as Array<{
-    id: number; relativePath: string; mediaKind: string; role: string | null;
-    sourceFileId: number; conversationPath: string; sender: string | null;
-    timestampRaw: string | null; body: string | null;
-  }>;
+      records.source_record_index ASC, links.display_order ASC, records.id ASC
+    LIMIT ? OFFSET ?
+  `).all(snapshotId, ...values, pageSize, (page - 1) * pageSize) as
+    import('../../shared/archive/messages').MessageMediaGalleryPage['items'];
+  return { items, page, pageSize, total };
 }
-
  
 /**
  * Lists one page of distinct discovered media files. Multiple records may

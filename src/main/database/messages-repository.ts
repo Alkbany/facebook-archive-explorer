@@ -343,7 +343,7 @@ export function listMessageMediaGallery(
     ORDER BY source.relative_path COLLATE NOCASE,
       records.source_record_index ASC, links.display_order ASC, records.id ASC
     LIMIT ? OFFSET ?
-  `).all(snapshotId, ...values, pageSize, (page - 1) * pageSize) as
+  `).all(snapshotId, ...values, pageSize, (page - 1) * pageSize) as unknown as
     import('../../shared/archive/messages').MessageMediaGalleryPage['items'];
   return { items, page, pageSize, total };
 }

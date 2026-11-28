@@ -158,4 +158,27 @@ describe('inspectArchiveDirectory', () => {
     expect(report.filesByFormat.other).toBe(2);
     expect(discoveredFormats).toEqual(['text', 'text']);
   });
+  it('classifies MP4 files in audio folders as audio without changing video folders', async () => {
+    const entries = [
+      ['messages/inbox/conversation/audio/voice.mp4', 'audio'],
+      ['messages/inbox/conversation/videos/clip.mp4', 'video'],
+      ['messages/inbox/conversation/audio/nested/voice-2.MP4', 'audio'],
+      ['photos/photo.jpg', 'image']
+    ] as const;
+    for (const [relativePath] of entries) {
+      const filePath = join(root, ...relativePath.split('/'));
+      await mkdir(join(filePath, '..'), { recursive: true });
+      await writeFile(filePath, 'synthetic-media');
+    }
+    const formats = new Map<string, string>();
+    const report = await inspectArchiveDirectory(root, {
+      snapshotId: 'snapshot-audio-mp4',
+      accountId: 'account-audio-mp4',
+      onFilesFound: (files) => {
+        for (const file of files) formats.set(file.relativePath, file.detectedFormat);
+      }
+    });
+    expect(report.filesByFormat.media).toBe(4);
+    for (const [path, format] of entries) expect(formats.get(path)).toBe(format);
+  });
 });

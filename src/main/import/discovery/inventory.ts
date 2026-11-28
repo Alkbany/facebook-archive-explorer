@@ -7,19 +7,10 @@ import type {
   DiscoveredArchiveFile
 } from '../../../shared/archive/inspection';
 import { getSectionKeyForArchivePath } from './section-path';
+import { detectArchiveFileFormat } from './media-format';
 
 const MAX_ENTRIES = 100_000;
 const BATCH_SIZE = 500;
-const IMAGE_EXTENSIONS = new Set([
-  '.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.heic', '.tif', '.tiff', '.jfif'
-]);
-const VIDEO_EXTENSIONS = new Set([
-  '.mp4', '.mov', '.m4v', '.webm', '.avi', '.mkv', '.3gp', '.3gpp'
-]);
-const AUDIO_EXTENSIONS = new Set([
-  '.mp3', '.m4a', '.aac', '.wav', '.ogg', '.opus', '.flac'
-]);
-
 export interface ArchiveInventoryOptions {
   snapshotId: string;
   accountId: string;
@@ -32,17 +23,6 @@ export interface ArchiveInventoryOptions {
 
 function boundedOption(value: number | undefined, fallback: number, maximum: number): number {
   return Number.isSafeInteger(value) ? Math.max(1, Math.min(maximum, value as number)) : fallback;
-}
-
-function detectFormat(fileName: string): DetectedArchiveFormat {
-  const extension = extname(fileName).toLocaleLowerCase();
-  if (extension === '.html' || extension === '.htm') return 'html';
-  if (extension === '.json') return 'json';
-  if (extension === '.txt') return 'text';
-  if (IMAGE_EXTENSIONS.has(extension)) return 'image';
-  if (VIDEO_EXTENSIONS.has(extension)) return 'video';
-  if (AUDIO_EXTENSIONS.has(extension)) return 'audio';
-  return 'other';
 }
 
 /**
@@ -127,7 +107,7 @@ export async function inspectArchiveDirectory(
         if (!entry.isFile()) continue;
 
         const sectionKey = getSectionKeyForArchivePath(relativePath);
-        const detectedFormat = detectFormat(entry.name);
+        const detectedFormat = detectArchiveFileFormat(entry.name, relativePath);
         report.totalFiles += 1;
         report.sectionFileCounts[sectionKey] = (report.sectionFileCounts[sectionKey] ?? 0) + 1;
 

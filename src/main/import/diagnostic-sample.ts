@@ -98,6 +98,7 @@ function summarizeHtml(source: string): { tagCounts: Record<string, number>; cla
   const classes = new Set<string>();
   let elementCount = 0;
   $('*').each((_index, element) => {
+    if (!('tagName' in element)) return;
     elementCount += 1;
     const tag = element.tagName.toLocaleLowerCase();
     tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;

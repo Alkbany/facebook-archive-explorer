@@ -72,6 +72,7 @@
 - [x] Persist image/video metadata scan attempts in SQLite so invalid or unsupported files do not block later batches across application restarts.
 - [x] Read MP4/MOV/M4V duration from bounded 2 MiB prefixes and suffixes (up to 10 unscanned videos per gallery opening); this handles fast-start and common end-positioned `moov` metadata without loading whole videos.
 - [x] Paginate the unified media gallery in SQLite (target: 100 distinct files by default, with selectable 50/100/250 page sizes and Grid/List views), with media-kind filtering and literal file-name/archive-path search performed in the database rather than loading a fixed first 1,000 results into React.
+- [x] Paginate photo album indexes and each album's imported photo cards in SQLite (100 per page), with database-side album text/path filtering and total counts instead of fixed 1,000-album / 2,000-photo result caps.
 - [x] Link photos parsed from supported album-detail pages to local media assets; unsupported album layouts remain unlinked.
 - [x] Import TNG `posts/album/{id}.json` files into the existing album browser with local cover/photo links and preserved raw metadata.
 - [x] Events: reviewed TNG JSON variants for responses (`event_responses_v2`), invitations (`events_invited_v2`), and hosted event lists (`your_events_v2` / label-value event blocks), with RSVP preservation, duplicate merging, source provenance, and fallback for unknown shapes.

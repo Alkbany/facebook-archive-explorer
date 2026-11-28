@@ -65,14 +65,15 @@ try {
     throw "Installed application executable is missing: $appExecutable"
   }
 
-  # Verify the main process remains alive through startup. This does not replace
-  # the manual clean-device UI smoke test.
-  $appProcess = Start-Process -FilePath $appExecutable -WorkingDirectory $installDirectory -PassThru
-  if ($appProcess.WaitForExit(15000)) {
-    throw "The installed application exited during startup with code $($appProcess.ExitCode)."
+  # Ask the installed application to verify that the packaged preload bridge
+  # and React renderer actually loaded. A surviving Electron process alone can
+  # hide a white-screen failure.
+  $appProcess = Start-Process -FilePath $appExecutable -ArgumentList @('--smoke-test') -WorkingDirectory $installDirectory -PassThru
+  Wait-ForProcess $appProcess 30000 'Renderer and preload bridge smoke test'
+  if ($appProcess.ExitCode -ne 0) {
+    throw "Renderer/preload smoke test failed with exit code $($appProcess.ExitCode)."
   }
 
-  Stop-InstalledAppProcesses
   Wait-ForInstalledAppExit 30
 
   $uninstallers = @(Get-ChildItem -LiteralPath $installDirectory -File -Filter 'Uninstall*.exe')

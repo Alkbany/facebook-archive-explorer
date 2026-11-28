@@ -15,6 +15,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'archive-media', privileges: { s
 
 let mainWindow: BrowserWindow | null = null;
 let database: DatabaseSync | null = null;
+const smokeTestMode = process.argv.includes('--smoke-test');
 
 function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
@@ -26,14 +27,36 @@ function createMainWindow(): BrowserWindow {
     backgroundColor: '#f4f6fa',
     title: 'Facebook Archive Explorer',
     webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
+      preload: join(__dirname, '../preload/index.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true
     }
   });
 
-  window.once('ready-to-show', () => window.show());
+  window.once('ready-to-show', () => {
+    if (!smokeTestMode) window.show();
+  });
+
+  // CI must verify the actual contextBridge API, not merely that the Electron
+  // process survives startup. The smoke-test flag is used only by the hosted
+  // installer test and never changes normal application behavior.
+  window.webContents.once('did-finish-load', () => {
+    if (!smokeTestMode) return;
+    void window.webContents.executeJavaScript(
+      "Boolean(window.desktopApi && typeof window.desktopApi.onImportProgress === 'function' && document.querySelector('#root')?.childElementCount > 0)"
+    ).then((ready) => {
+      if (!ready) {
+        console.error('Renderer/preload smoke test failed: desktopApi bridge or React root is unavailable.');
+        app.exit(1);
+        return;
+      }
+      app.exit(0);
+    }).catch((error: unknown) => {
+      console.error('Renderer/preload smoke test failed.', error);
+      app.exit(1);
+    });
+  });
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
   const rendererEntry = resolveRendererEntry(app.isPackaged, process.env.ELECTRON_RENDERER_URL);

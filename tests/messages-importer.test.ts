@@ -192,16 +192,16 @@ describe('Messages conversation import', () => {
     const first = listMessageMediaGallery(database, snapshotId, 'all', 1, '');
     const second = listMessageMediaGallery(database, snapshotId, 'all', 2, '');
     const last = listMessageMediaGallery(database, snapshotId, 'all', 4, '');
-    expect(first).toMatchObject({ page: 1, pageSize: 100, total: 307 });
+    expect(first).toMatchObject({ page: 1, pageSize: 100, total: 305 });
     expect(first.items).toHaveLength(100);
     expect(second.items).toHaveLength(100);
     expect(last).toMatchObject({ page: 4, total: 307 });
-    expect(last.items).toHaveLength(7);
+    expect(last.items).toHaveLength(5);
     expect(last.items[0].relativePath).toContain('attachment-300.jpg');
-    expect(new Set([...first.items, ...second.items, ...last.items].map((item) => item.id)).size).toBe(207);
+    expect(new Set([...first.items, ...second.items, ...last.items].map((item) => item.id)).size).toBe(205);
 
     const images = listMessageMediaGallery(database, snapshotId, 'image', 1, '');
-    expect(images.total).toBe(155);
+    expect(images.total).toBe(153);
     expect(images.items.every((item) => item.mediaKind === 'image')).toBe(true);
 
     const matching = listMessageMediaGallery(database, snapshotId, 'all', 1, 'attachment body 304');

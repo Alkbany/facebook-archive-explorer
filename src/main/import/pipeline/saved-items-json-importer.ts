@@ -70,12 +70,12 @@ function extractContexts(value: unknown): SavedContext[] {
   return contexts;
 }
 
-function parseSavedItems(jsonText: string): { recognized: boolean; items: SavedItem[]; invalid: number } {
+function parseSavedItems(jsonText: string): { recognized: boolean; items: SavedItem[]; invalid: number; availableItems: number; truncatedItems: number } {
   const parsed: unknown = JSON.parse(jsonText);
   const saves = typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
     ? (parsed as Record<string, unknown>).saves_v2
     : null;
-  if (!Array.isArray(saves)) return { recognized: false, items: [], invalid: 0 };
+  if (!Array.isArray(saves)) return { recognized: false, items: [], invalid: 0, availableItems: 0, truncatedItems: 0 };
 
   const items: SavedItem[] = [];
   let invalid = 0;
@@ -106,7 +106,7 @@ function parseSavedItems(jsonText: string): { recognized: boolean; items: SavedI
       })
     });
   });
-  return { recognized: true, items, invalid };
+  return { recognized: true, items, invalid, availableItems: saves.length, truncatedItems: Math.max(0, saves.length - MAX_ITEMS) };
 }
 
 function insertIssue(
@@ -204,6 +204,11 @@ export async function importSavedItemsJsonSection(
         insert.run(snapshotId, file.id, item.sourceIndex, item.title, body, normalized,
           item.timestampRaw, item.timestampUtc, item.payload, now);
         imported += 1;
+      }
+      if (parsed.truncatedItems > 0) {
+        insertIssue(database, runId, file.id, 'SAVED_ITEMS_RECORD_LIMIT_REACHED',
+          'The Saved Items file exceeded the maximum number of entries imported from one file.',
+          'warning', { maximumRecords: MAX_ITEMS, availableRecords: parsed.availableItems, skippedRecords: parsed.truncatedItems });
       }
       if (parsed.invalid > 0) {
         insertIssue(database, runId, file.id, 'SAVED_ITEMS_WITHOUT_TITLE',

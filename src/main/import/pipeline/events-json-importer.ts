@@ -42,6 +42,8 @@ interface ParsedEventFile {
   recognized: boolean;
   records: ParsedEventRecord[];
   invalidItems: number;
+  availableItems: number;
+  truncatedItems: number;
 }
 
 const MAX_EVENT_FILE_BYTES = 50 * 1024 * 1024;
@@ -176,11 +178,12 @@ function eventCandidate(
 
 function parseEventFile(jsonText: string, fileName: string, relativePath: string): ParsedEventFile {
   const role = EVENT_FILE_ROLES[fileName.toLocaleLowerCase()];
-  if (!role) return { recognized: false, records: [], invalidItems: 0 };
+  if (!role) return { recognized: false, records: [], invalidItems: 0, availableItems: 0, truncatedItems: 0 };
 
   const parsed: unknown = JSON.parse(jsonText);
   const candidates: Array<{ value: unknown; rsvp: ParsedEventRecord['rsvp'] }> = [];
   let recognized = false;
+  let availableItems = 0;
 
   if (role === 'responses') {
     const rows = typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
@@ -193,7 +196,9 @@ function parseEventFile(jsonText: string, fileName: string, relativePath: string
         const rsvp = bucket === 'events_joined' ? 'joined'
           : bucket === 'events_interested' ? 'interested'
           : bucket === 'events_declined' ? 'declined' : 'unknown';
-        values.slice(0, MAX_EVENT_RECORDS).forEach((value) => candidates.push({ value, rsvp }));
+        availableItems += values.length;
+        const remaining = Math.max(0, MAX_EVENT_RECORDS - candidates.length);
+        values.slice(0, remaining).forEach((value) => candidates.push({ value, rsvp }));
       }
     }
   } else if (role === 'invitations') {
@@ -202,6 +207,7 @@ function parseEventFile(jsonText: string, fileName: string, relativePath: string
       : null;
     if (Array.isArray(rows)) {
       recognized = true;
+      availableItems = rows.length;
       rows.slice(0, MAX_EVENT_RECORDS).forEach((value) => candidates.push({ value, rsvp: 'invited' }));
     }
   } else {
@@ -211,14 +217,16 @@ function parseEventFile(jsonText: string, fileName: string, relativePath: string
     ) : parsed;
     if (Array.isArray(rows)) {
       recognized = true;
+      availableItems = rows.length;
       rows.slice(0, MAX_EVENT_RECORDS).forEach((value) => candidates.push({ value, rsvp: 'hosted' }));
     } else if (!Array.isArray(parsed) && eventFromLabelValues(row)) {
       recognized = true;
+      availableItems = 1;
       candidates.push({ value: parsed, rsvp: 'hosted' });
     }
   }
 
-  if (!recognized) return { recognized: false, records: [], invalidItems: 0 };
+  if (!recognized) return { recognized: false, records: [], invalidItems: 0, availableItems: 0, truncatedItems: 0 };
   const records: ParsedEventRecord[] = [];
   let invalidItems = 0;
   candidates.forEach((candidate, index) => {
@@ -226,7 +234,7 @@ function parseEventFile(jsonText: string, fileName: string, relativePath: string
     if (record) records.push(record);
     else invalidItems += 1;
   });
-  return { recognized: true, records, invalidItems };
+  return { recognized: true, records, invalidItems, availableItems, truncatedItems: Math.max(0, availableItems - candidates.length) };
 }
 
 function safeFailure(error: unknown): { code: string; message: string } {
@@ -350,6 +358,11 @@ export async function importEventsJsonSection(
         imported += 1;
       }
 
+      if (parsed.truncatedItems > 0) {
+        insertIssue(database, runId, file.id, 'EVENT_RECORD_LIMIT_REACHED',
+          'The Events file exceeded the maximum number of entries imported from one file.',
+          'warning', { maximumRecords: MAX_EVENT_RECORDS, availableRecords: parsed.availableItems, skippedRecords: parsed.truncatedItems });
+      }
       if (parsed.invalidItems > 0) {
         insertIssue(database, runId, file.id, 'EVENT_ITEMS_WITHOUT_NAME',
           'Some event items did not contain a supported event name.',

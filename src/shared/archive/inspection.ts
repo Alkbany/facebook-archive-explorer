@@ -256,6 +256,7 @@ export interface ImportIssueSummary {
   sourceFileName: string | null;
   sourcePath: string | null;
   sourceCardIndex: number | null;
+  contextDetails: Array<{ label: string; value: number }>;
   createdAt: string;
 }
 

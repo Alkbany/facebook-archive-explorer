@@ -3332,6 +3332,13 @@ function App() {
                           <time>{new Date(issue.createdAt).toLocaleString()}</time>
                         </div>
                         <p>{issue.safeMessage}</p>
+                        {issue.contextDetails.length > 0 && (
+                          <div className="import-issue-details">
+                            {issue.contextDetails.map((detail) => (
+                              <span key={detail.label}>{detail.label}: {detail.value.toLocaleString()}</span>
+                            ))}
+                          </div>
+                        )}
                         <div className="import-issue-source">
                           <span>{issue.sourcePath ?? issue.sourceFileName ?? 'Archive-level issue'}</span>
                           {issue.sourceCardIndex !== null && <small>Item index {issue.sourceCardIndex}</small>}

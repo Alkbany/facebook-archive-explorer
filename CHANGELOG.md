@@ -9,6 +9,8 @@
 ### Added
 
 - Report exact available and skipped record counts when reviewed Events, Marketplace, Saved Items, or Groups JSON files exceed their per-file import limits; Events now applies its cap across all RSVP buckets combined.
+- Report exact nested external-context omissions when a Saved Item exceeds its 100-reference limit, instead of silently dropping extra attachment references.
+- Show allowlisted numeric truncation counts in Import Diagnostics without exposing arbitrary issue-context JSON.
 - Extend shared directory/ZIP path classification to the documented legacy root-level Facebook sections; normalize `security_and_login` to the canonical security section and retain unknown section names without guessing parser support.
 - Reject malformed timezone-qualified ISO timestamps before UTC normalization, including impossible calendar dates, invalid clock fields, and offsets beyond UTC±14:00; preserve the raw source value.
 

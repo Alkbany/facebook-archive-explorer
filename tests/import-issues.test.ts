@@ -56,7 +56,7 @@ describe('snapshot import diagnostics', () => {
       INSERT INTO import_issues (
         import_run_id, source_file_id, severity, issue_code, safe_message, context_json, created_at
       ) VALUES
-        ('diagnostic-run-1', ?, 'warning', 'POST_CARD_PARTIAL', 'A post card was missing optional metadata.', '{"sourceCardIndex":4}', '2026-11-23T12:00:10.000Z'),
+        ('diagnostic-run-1', ?, 'warning', 'POST_CARD_PARTIAL', 'A post card was missing optional metadata.', '{"sourceCardIndex":4,"maximumRecords":5000,"availableRecords":5007,"skippedRecords":7}', '2026-11-23T12:00:10.000Z'),
         ('diagnostic-run-1', ?, 'error', 'POST_FILE_UNREADABLE', 'The source file could not be safely read.', '{}', '2026-11-23T12:00:20.000Z'),
         ('diagnostic-run-2', ?, 'info', 'IMPORT_RETRIED', 'A previously failed file was retried.', '{"sourceCardIndex":9}', '2026-11-23T12:01:10.000Z')
     `).run(fileId, fileId, fileId);
@@ -80,8 +80,14 @@ describe('snapshot import diagnostics', () => {
       severity: 'info',
       sourceFileName: 'your_posts.html',
       sourcePath: 'posts/your_posts.html',
-      sourceCardIndex: 9
+      sourceCardIndex: 9,
+      contextDetails: []
     });
+    expect(report.items[2].contextDetails).toEqual([
+      { label: 'Maximum records', value: 5000 },
+      { label: 'Available records', value: 5007 },
+      { label: 'Skipped records', value: 7 }
+    ]);
   });
 
   it('limits the returned diagnostics while retaining the total count', () => {

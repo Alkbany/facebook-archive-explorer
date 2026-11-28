@@ -639,6 +639,8 @@ h1 { margin: 0 0 7px; color: var(--ink); font-size: 28px; font-weight: 750; lett
 .import-issue-severity-warning { color: #9d7434; background: #fff6e6; }
 .import-issue-severity-info { color: #4c789d; background: #eef7ff; }
 .import-issue-item > p { margin: 7px 0; color: #575d70; font-size: 10px; line-height: 1.5; }
+ .import-issue-details { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 7px 0; color: #737b8d; font-size: 9px; }
+.import-issue-details span { font-variant-numeric: tabular-nums; }
 .import-issue-source { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; color: #8c92a3; font-size: 8px; }
 .import-issue-source span { min-width: 0; overflow-wrap: anywhere; }
 .import-issue-source small { color: #a2a6b3; }

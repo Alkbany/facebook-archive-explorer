@@ -196,7 +196,7 @@ describe('Messages conversation import', () => {
     expect(first).toMatchObject({ page: 1, pageSize: 100, total: 305 });
     expect(first.items).toHaveLength(100);
     expect(second.items).toHaveLength(100);
-    expect(last).toMatchObject({ page: 4, total: 307 });
+    expect(last).toMatchObject({ page: 4, total: 305 });
     expect(last.items).toHaveLength(5);
     expect(last.items[0].relativePath).toContain('attachment-300.jpg');
     expect(new Set([...first.items, ...second.items, ...last.items].map((item) => item.id)).size).toBe(205);

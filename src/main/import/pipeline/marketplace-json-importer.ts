@@ -42,6 +42,8 @@ interface ParsedMarketplaceFile {
   recognized: boolean;
   listings: ParsedMarketplaceListing[];
   invalidItems: number;
+  availableItems: number;
+  truncatedItems: number;
 }
 
 const MAX_MARKETPLACE_FILE_BYTES = 50 * 1024 * 1024;
@@ -184,20 +186,29 @@ function parseMarketplaceFile(
 ): ParsedMarketplaceFile {
   const parsed: unknown = JSON.parse(jsonText);
   let candidates: unknown[] | null = null;
+  let availableItems = 0;
   let kind: 'items_selling_v2' | 'label_values' = 'items_selling_v2';
 
   if (fileName.toLocaleLowerCase() === 'items_sold.json') {
     if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
       const collection = (parsed as Record<string, unknown>).items_selling_v2;
-      if (Array.isArray(collection)) candidates = collection.slice(0, MAX_MARKETPLACE_RECORDS);
+      if (Array.isArray(collection)) {
+        availableItems = collection.length;
+        candidates = collection.slice(0, MAX_MARKETPLACE_RECORDS);
+      }
     }
   } else if (fileName.toLocaleLowerCase() === 'your_marketplace_items.json') {
     kind = 'label_values';
-    if (Array.isArray(parsed)) candidates = parsed.slice(0, MAX_MARKETPLACE_RECORDS);
-    else if (typeof parsed === 'object' && parsed !== null) candidates = [parsed];
+    if (Array.isArray(parsed)) {
+      availableItems = parsed.length;
+      candidates = parsed.slice(0, MAX_MARKETPLACE_RECORDS);
+    } else if (typeof parsed === 'object' && parsed !== null) {
+      availableItems = 1;
+      candidates = [parsed];
+    }
   }
 
-  if (!candidates) return { recognized: false, listings: [], invalidItems: 0 };
+  if (!candidates) return { recognized: false, listings: [], invalidItems: 0, availableItems: 0, truncatedItems: 0 };
   const listings: ParsedMarketplaceListing[] = [];
   let invalidItems = 0;
   candidates.forEach((candidate, index) => {
@@ -213,7 +224,9 @@ function parseMarketplaceFile(
   return {
     recognized: true,
     listings,
-    invalidItems
+    invalidItems,
+    availableItems,
+    truncatedItems: Math.max(0, availableItems - candidates.length)
   };
 }
 
@@ -335,6 +348,11 @@ export async function importMarketplaceJsonSection(
         imported += 1;
       }
 
+      if (parsed.truncatedItems > 0) {
+        insertIssue(database, runId, file.id, 'MARKETPLACE_RECORD_LIMIT_REACHED',
+          'The Marketplace file exceeded the maximum number of entries imported from one file.',
+          'warning', { maximumRecords: MAX_MARKETPLACE_RECORDS, availableRecords: parsed.availableItems, skippedRecords: parsed.truncatedItems });
+      }
       if (parsed.invalidItems > 0) {
         insertIssue(database, runId, file.id, 'MARKETPLACE_ITEMS_WITHOUT_TITLE_OR_DATE',
           'Some Marketplace entries lacked a supported title or creation time.',

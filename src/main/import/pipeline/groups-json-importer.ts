@@ -42,7 +42,7 @@ function collectionFor(value: unknown, key: string): unknown[] {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return [];
   const found = Object.entries(value as Record<string, unknown>)
     .find(([name]) => name.toLocaleLowerCase() === key)?.[1];
-  return Array.isArray(found) ? found.slice(0, MAX_GROUPS_RECORDS) : [];
+  return Array.isArray(found) ? found : [];
 }
 
 function parseGroupItem(value: unknown, schema: string, sourceIndex: number): GroupRecord | null {
@@ -94,11 +94,12 @@ function parseGroupItem(value: unknown, schema: string, sourceIndex: number): Gr
   };
 }
 
-function parseGroupsFile(jsonText: string, fileName: string): { records: GroupRecord[]; invalidItems: number } {
+function parseGroupsFile(jsonText: string, fileName: string): { records: GroupRecord[]; invalidItems: number; availableItems: number; truncatedItems: number } {
   const schema = GROUP_FILE_SCHEMAS[fileName.toLocaleLowerCase()];
-  if (!schema) return { records: [], invalidItems: 0 };
+  if (!schema) return { records: [], invalidItems: 0, availableItems: 0, truncatedItems: 0 };
   const parsed: unknown = JSON.parse(jsonText);
-  const items = collectionFor(parsed, schema);
+  const allItems = collectionFor(parsed, schema);
+  const items = allItems.slice(0, MAX_GROUPS_RECORDS);
   const records: GroupRecord[] = [];
   let invalidItems = 0;
   items.forEach((item, index) => {
@@ -106,7 +107,7 @@ function parseGroupsFile(jsonText: string, fileName: string): { records: GroupRe
     if (record) records.push(record);
     else invalidItems += 1;
   });
-  return { records, invalidItems };
+  return { records, invalidItems, availableItems: allItems.length, truncatedItems: Math.max(0, allItems.length - items.length) };
 }
 
 function safeFailure(error: unknown): { code: string; message: string } {
@@ -222,6 +223,11 @@ export async function importGroupsJsonSection(
         imported += 1;
       }
 
+      if (parsed.truncatedItems > 0) {
+        insertIssue(database, runId, file.id, 'GROUP_RECORD_LIMIT_REACHED',
+          'The Groups file exceeded the maximum number of entries imported from one file.',
+          'warning', { maximumRecords: MAX_GROUPS_RECORDS, availableRecords: parsed.availableItems, skippedRecords: parsed.truncatedItems });
+      }
       if (parsed.invalidItems > 0) {
         insertIssue(database, runId, file.id, 'GROUP_ITEMS_WITHOUT_TEXT',
           'Some group activity items did not contain supported text fields.',

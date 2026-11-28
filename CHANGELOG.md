@@ -8,6 +8,7 @@
 
 ### Added
 
+- Report exact available and skipped record counts when reviewed Events, Marketplace, Saved Items, or Groups JSON files exceed their per-file import limits; Events now applies its cap across all RSVP buckets combined.
 - Extend shared directory/ZIP path classification to the documented legacy root-level Facebook sections; normalize `security_and_login` to the canonical security section and retain unknown section names without guessing parser support.
 - Reject malformed timezone-qualified ISO timestamps before UTC normalization, including impossible calendar dates, invalid clock fields, and offsets beyond UTC±14:00; preserve the raw source value.
 

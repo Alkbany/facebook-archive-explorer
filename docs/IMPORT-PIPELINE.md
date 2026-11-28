@@ -157,6 +157,8 @@ After reviewed section-specific HTML importers run, Import All checks remaining 
 
 The JSON fallback separately reads JSON files with bounded file/record/count limits and preserves parsed values in a local payload. When the 5,000-root-entry limit is exceeded, diagnostics report the available and skipped entry counts; a file containing exactly 5,000 entries is not incorrectly reported as truncated. Neither fallback claims to understand an unreviewed Facebook schema. A reviewed section parser remains necessary for reliable field mapping, media relationships, and semantic date handling.
 
+The reviewed Events, Marketplace, Saved Items, and Groups JSON importers also enforce per-file record limits (10,000 Events, 10,000 Marketplace listings, 20,000 Saved Items, and 5,000 Groups activity records). They now report a dedicated warning when a source collection exceeds its limit, including the configured maximum, total available entries, and exact number skipped. Events apply the 10,000-entry cap across all RSVP buckets combined, rather than allowing each bucket to consume a separate limit. A file at or below its configured limit does not receive a truncation warning. These diagnostics do not imply support for any additional schema variants.
+
 
 The plain-text fallback separately processes discovered `.txt` files (including section-level `no-data.txt` notices) up to 5 MiB each. It removes a UTF-8 BOM for display, preserves the remaining source text in the local record payload, indexes at most 20,000 characters for eligible non-sensitive sections, and keeps unknown or sensitive sections out of global search. Empty files are marked empty rather than indexed. This preserves content but does not infer the semantic meaning of a text file.
 

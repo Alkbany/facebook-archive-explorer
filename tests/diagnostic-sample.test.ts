@@ -24,6 +24,16 @@ describe('anonymized diagnostic sample', () => {
     expect(report.privacy.rawTextIncluded).toBe(false);
   });
 
+  it('does not export arbitrary folder-derived section names', async () => {
+    const report = await createDiagnosticSample([
+      { relativePath: 'private-personal-folder/data.json', sectionKey: 'private-personal-folder', detectedFormat: 'json', fileSizeBytes: 2 }
+    ], async () => '{}');
+
+    const serialized = JSON.stringify(report);
+    expect(serialized).toContain('unknown_section');
+    expect(serialized).not.toContain('private-personal-folder');
+  });
+
   it('summarizes HTML tags and safe class tokens without exporting text or attributes', async () => {
     const report = await createDiagnosticSample([
       { relativePath: 'friends/index.html', sectionKey: 'friends', detectedFormat: 'html', fileSizeBytes: 50 }

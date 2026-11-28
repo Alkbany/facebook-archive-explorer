@@ -164,7 +164,10 @@ export function registerIpcHandlers(
   });
 
   ipcMain.handle(IPC_CHANNELS.exportDiagnosticSample, async () => {
-    if (!selectedSnapshotId || !selectedBackupDirectory) {
+    assertNoImportInProgress('create a diagnostic sample');
+    const snapshotId = selectedSnapshotId;
+    const archiveRoot = selectedBackupDirectory;
+    if (!snapshotId || !archiveRoot) {
       throw new Error('Inspect a backup before creating a diagnostic sample.');
     }
     const selection = await dialog.showSaveDialog({
@@ -179,7 +182,7 @@ export function registerIpcHandlers(
       SELECT COUNT(*) AS total
       FROM source_files
       WHERE snapshot_id = ? AND detected_format IN ('html', 'json')
-    `).get(selectedSnapshotId) as { total: number }).total;
+    `).get(snapshotId) as { total: number }).total;
     const rows = database.prepare(`
       SELECT
         relative_path AS relativePath,
@@ -190,14 +193,14 @@ export function registerIpcHandlers(
       WHERE snapshot_id = ? AND detected_format IN ('html', 'json')
       ORDER BY section_key COLLATE NOCASE, relative_path COLLATE NOCASE
       LIMIT 5000
-    `).all(selectedSnapshotId) as Array<{
+    `).all(snapshotId) as Array<{
       relativePath: string;
       sectionKey: string;
       detectedFormat: 'html' | 'json';
       fileSizeBytes: number | null;
     }>;
     const sample = await createDiagnosticSample(rows, (relativePath, maxBytes) =>
-      readArchiveUtf8File(selectedBackupDirectory as string, relativePath, maxBytes),
+      readArchiveUtf8File(archiveRoot, relativePath, maxBytes),
       candidateCount
     );
     await writeFile(selection.filePath, JSON.stringify(sample, null, 2), 'utf8');

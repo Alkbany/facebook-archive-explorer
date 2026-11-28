@@ -122,6 +122,39 @@ describe('specialized JSON importer record-limit diagnostics', () => {
     expectLimitIssue('SAVED_ITEMS_RECORD_LIMIT_REACHED', 20_000, 20_001, 1);
   });
 
+  it('reports omitted external contexts when one Saved Item exceeds its nested context limit', async () => {
+    const contexts = Array.from({ length: 103 }, (_, index) => ({
+      external_context: {
+        name: `Synthetic external context ${index}`,
+        url: `https://example.com/context/${index}`,
+        source: 'example.com'
+      }
+    }));
+    await addJsonFile('saved_items_and_collections',
+      'your_facebook_activity/saved_items_and_collections/your_saved_items.json',
+      'your_saved_items.json', {
+        saves_v2: [{
+          title: 'Synthetic saved item with many references',
+          attachments: [{ data: contexts }]
+        }]
+      });
+
+    await importSavedItemsJsonSection(database, snapshotId, root);
+    const issue = database.prepare(
+      "SELECT context_json FROM import_issues WHERE issue_code = 'SAVED_ITEM_CONTEXT_LIMIT_REACHED'"
+    ).get() as { context_json: string } | undefined;
+    expect(issue).toBeDefined();
+    expect(JSON.parse(issue!.context_json)).toEqual({
+      maximumContextsPerItem: 100,
+      affectedItems: 1,
+      skippedContexts: 3
+    });
+    const stored = database.prepare(
+      "SELECT payload_json FROM records WHERE snapshot_id = ? AND section_key = 'saved_items_and_collections'"
+    ).get(snapshotId) as { payload_json: string };
+    expect((JSON.parse(stored.payload_json) as { contexts: unknown[] }).contexts).toHaveLength(100);
+  });
+
   it('reports Groups activity truncation with exact available and skipped counts', async () => {
     const posts = Array.from({ length: 5_002 }, (_, index) => ({
       title: `Synthetic group post ${index}`,

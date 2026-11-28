@@ -291,4 +291,31 @@ describe('ZIP archive reader and inventory', () => {
     }
   });
 
+  it('classifies MP4 files in audio folders as audio while retaining video-folder MP4 files as video', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'archive-zip-audio-mp4-'));
+    try {
+      const zipPath = join(root, 'audio-mp4.zip');
+      await writeFile(zipPath, makeDeflatedZip([
+        { name: 'messages/inbox/conversation/audio/voice.mp4', content: Buffer.from('voice') },
+        { name: 'messages/inbox/conversation/videos/clip.mp4', content: Buffer.from('video') },
+        { name: 'messages/inbox/conversation/audio/nested/voice-2.MP4', content: Buffer.from('voice-2') },
+        { name: 'photos/photo.jpg', content: Buffer.from('photo') }
+      ]));
+      const formats = new Map<string, string>();
+      const report = await inspectArchiveZip(zipPath, {
+        snapshotId: 'snapshot-zip-audio-mp4',
+        accountId: 'account-zip-audio-mp4',
+        onFilesFound: (files) => {
+          for (const file of files) formats.set(file.relativePath, file.detectedFormat);
+        }
+      });
+      expect(report.filesByFormat.media).toBe(4);
+      expect(formats.get('messages/inbox/conversation/audio/voice.mp4')).toBe('audio');
+      expect(formats.get('messages/inbox/conversation/videos/clip.mp4')).toBe('video');
+      expect(formats.get('messages/inbox/conversation/audio/nested/voice-2.MP4')).toBe('audio');
+      expect(formats.get('photos/photo.jpg')).toBe('image');
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
 });

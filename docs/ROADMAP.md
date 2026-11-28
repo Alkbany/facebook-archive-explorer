@@ -72,6 +72,7 @@
 ## Milestone 3 — Media and remaining activity
 
 - [x] Index all discovered image, video, and audio files in one browsable media library, including unlinked media.
+- [x] Classify `.mp4` files under Messenger `audio` path segments as audio for both directory and ZIP inventories, while keeping MP4 files in other folders classified as video.
 - [x] Parse sampled album captions, photo dates, and comment authors/text/dates.
 - [x] Read image dimensions from PNG, JPEG, GIF, and WebP headers using bounded 256 KiB prefix reads in batches of 50 when the media gallery opens; large image files are not loaded in full.
 - [x] Persist image/video metadata scan attempts in SQLite so invalid or unsupported files do not block later batches across application restarts.

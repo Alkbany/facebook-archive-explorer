@@ -1,5 +1,15 @@
 export const MESSAGE_CONVERSATION_PAGE_SIZE = 50;
 export const MESSAGE_CONVERSATION_LIST_PAGE_SIZE = 50;
+export const MESSAGE_MEDIA_GALLERY_PAGE_SIZE = 100;
+
+export type MessageMediaGalleryFilter = 'all' | 'image' | 'sticker' | 'video' | 'audio';
+
+export interface MessageMediaGalleryPage {
+  items: MessageMediaGalleryItem[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
 
 export interface MessageConversationListPage {
   items: MessageConversationSummary[];

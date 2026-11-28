@@ -121,8 +121,9 @@ describe('Messages conversation import', () => {
       participants: ['Synthetic Sender']
     });
     const gallery = listMessageMediaGallery(database, snapshotId);
-    expect(gallery).toHaveLength(2);
-    expect(gallery).toEqual(expect.arrayContaining([
+    expect(gallery).toMatchObject({ page: 1, pageSize: 100, total: 2 });
+    expect(gallery.items).toHaveLength(2);
+    expect(gallery.items).toEqual(expect.arrayContaining([
       expect.objectContaining({ mediaKind: 'image', sender: 'Synthetic Sender', sourceFileId: conversations.items[0].sourceFileId }),
       expect.objectContaining({ mediaKind: 'audio', sender: 'Synthetic Sender', sourceFileId: conversations.items[0].sourceFileId })
     ]));
@@ -144,6 +145,76 @@ describe('Messages conversation import', () => {
     ).all();
     expect(indexed).toHaveLength(0);
     await expect(readFile(htmlPath, 'utf8')).resolves.toBe(html);
+  });
+
+  it('paginates and filters the complete message attachment library beyond 300 references', () => {
+    const timestamp = new Date().toISOString();
+    const source = database.prepare(
+      "SELECT id FROM source_files WHERE snapshot_id = ? AND relative_path = 'messages/inbox/thread-1/thread.html'"
+    ).get(snapshotId) as { id: number };
+    const insertRecord = database.prepare(`
+      INSERT INTO records (
+        snapshot_id, source_file_id, source_record_index, section_key, record_type,
+        title, body_text, normalized_text, sensitivity, search_enabled, payload_json, created_at
+      ) VALUES (?, ?, ?, 'messages', 'message', ?, ?, ?, 'sensitive', 0, '{}', ?)
+    `);
+    const insertAsset = database.prepare(`
+      INSERT INTO media_assets (
+        snapshot_id, source_file_id, relative_path, media_kind, created_at
+      ) VALUES (?, ?, ?, ?, ?)
+    `);
+    const insertLink = database.prepare(
+      "INSERT INTO record_media (record_id, media_asset_id, display_order, role) VALUES (?, ?, 0, 'attachment')"
+    );
+
+    database.exec('BEGIN IMMEDIATE');
+    try {
+      for (let index = 0; index < 305; index += 1) {
+        const recordId = Number(insertRecord.run(
+          snapshotId, source.id, 100 + index, 'Sender ' + index,
+          'Attachment body ' + index,
+          'sender ' + index + ' attachment body ' + index,
+          timestamp
+        ).lastInsertRowid);
+        const mediaId = Number(insertAsset.run(
+          snapshotId, null,
+          'messages/inbox/thread-1/photos/attachment-' + String(index).padStart(3, '0') + '.jpg',
+          index % 2 === 0 ? 'image' : 'video',
+          timestamp
+        ).lastInsertRowid);
+        insertLink.run(recordId, mediaId);
+      }
+      database.exec('COMMIT');
+    } catch (error) {
+      database.exec('ROLLBACK');
+      throw error;
+    }
+
+    const first = listMessageMediaGallery(database, snapshotId, 'all', 1, '');
+    const second = listMessageMediaGallery(database, snapshotId, 'all', 2, '');
+    const last = listMessageMediaGallery(database, snapshotId, 'all', 4, '');
+    expect(first).toMatchObject({ page: 1, pageSize: 100, total: 305 });
+    expect(first.items).toHaveLength(100);
+    expect(second.items).toHaveLength(100);
+    expect(last).toMatchObject({ page: 4, total: 305 });
+    expect(last.items).toHaveLength(5);
+    expect(last.items[0].relativePath).toContain('attachment-300.jpg');
+    expect(new Set([...first.items, ...second.items, ...last.items].map((item) => item.id)).size).toBe(205);
+
+    const images = listMessageMediaGallery(database, snapshotId, 'image', 1, '');
+    expect(images.total).toBe(153);
+    expect(images.items.every((item) => item.mediaKind === 'image')).toBe(true);
+
+    const matching = listMessageMediaGallery(database, snapshotId, 'all', 1, 'attachment body 304');
+    expect(matching.total).toBe(1);
+    expect(matching.items[0]).toMatchObject({
+      sender: 'Sender 304',
+      body: 'Attachment body 304',
+      relativePath: expect.stringContaining('attachment-304.jpg')
+    });
+    expect(listMessageMediaGallery(database, snapshotId, 'all', 999, '').page).toBe(4);
+    expect(() => listMessageMediaGallery(database, snapshotId, 'document' as never, 1, '')).toThrow(/filter/i);
+    expect(() => listMessageMediaGallery(database, snapshotId, 'all', 0, '')).toThrow(/page/i);
   });
 
   it('paginates and searches the conversation directory in SQLite', () => {

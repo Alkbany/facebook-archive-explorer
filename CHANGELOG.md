@@ -8,6 +8,9 @@
 
 ### Added
 
+- Replace the first-300-message-attachment cap with a SQLite-backed attachment library using 100-reference pages, media-kind filters, full-library search, sender/conversation context, and Previous/Next controls.
+
+
 - Paginate photo albums and imported album photos in SQLite-backed pages of 100, with database-side album filtering, total counts, and Previous/Next controls instead of fixed 1,000/2,000-record limits.
 
 - Add a Windows CI lifecycle smoke test that silently installs the generated NSIS package, starts the installed application, and silently uninstalls it.

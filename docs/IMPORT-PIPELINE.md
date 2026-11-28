@@ -94,6 +94,10 @@ FTS5 searches only records whose `search_enabled` flag is set. Message records r
 
 Posts, Comments, and Likes & Reactions are read from SQLite in bounded pages of 100 records. The page response includes the filtered total, so the UI can navigate beyond the previous fixed limits. Text filtering uses stored normalized text and source paths; date filters use the same half-open UTC range as global search and exclude records without a verified UTC value whenever a date bound is active. Filtering and counting occur in SQLite rather than only against the currently displayed page.
 
+## Message attachment browsing
+
+The message attachment library reads linked media references from SQLite in pages of 100. Media-kind filtering and text filtering across file path, sender, and message context are applied in the database with a matching total count. Each result keeps its conversation path, sender, raw timestamp, message context, media role, and snapshot-scoped local preview/stream identifier. Message content remains excluded from global search unless the user separately enables that setting.
+
 ## Photo album browsing
 
 Photo album indexes and each album's imported photo cards are served from SQLite in pages of 100. Album title/text and archive-path filtering is applied in SQLite with a matching total count; album detail paging also counts the complete imported photo set and clamps requests to the final page. The renderer only holds the current page, while each card retains its original source path, caption, date, local media link, and exported comments.

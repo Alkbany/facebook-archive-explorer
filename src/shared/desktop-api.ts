@@ -1,4 +1,4 @@
-import type { MessageConversationListPage, MessageConversationPage, MessageMediaGalleryItem } from './archive/messages';
+import type { MessageConversationListPage, MessageConversationPage, MessageMediaGalleryPage, MessageMediaGalleryFilter } from './archive/messages';
 import type { ArchiveMediaGalleryFilter, ArchiveMediaGalleryPage } from './archive/media';
 import type { ArchiveSearchMode, ArchiveSearchResult, ArchiveSearchSettings, SearchExportResult, SemanticSearchStatus } from './archive/search';
 import type { AiAssistantStatus, ArchiveAssistantAnswer, AiAssistantHistoryMessage, ArchiveAssistantComparisonSelection } from './archive/assistant';
@@ -150,7 +150,7 @@ export interface DesktopApi {
   listPhotoAlbumsForSelectedBackup(page?: number, query?: string): Promise<ActivityRecordsPage<PhotoAlbumRecordSummary>>;
   getPhotoAlbumDetailForSelectedBackup(albumRecordId: number, page?: number): Promise<PhotoAlbumDetailView>;
   listMessagesForSelectedBackup(page?: number, searchQuery?: string): Promise<MessageConversationListPage>;
-  listMessageMediaForSelectedBackup(): Promise<MessageMediaGalleryItem[]>;
+  listMessageMediaForSelectedBackup(page?: number, filter?: MessageMediaGalleryFilter, query?: string): Promise<MessageMediaGalleryPage>;
   getMessagesForSelectedConversation(sourceFileId: number, page?: number, searchQuery?: string): Promise<MessageConversationPage>;
   getMessageMediaPreview(mediaAssetId: number): Promise<string>;
   listMediaForSelectedBackup(filter: ArchiveMediaGalleryFilter, page: number, query: string, pageSize?: number): Promise<ArchiveMediaGalleryPage>;

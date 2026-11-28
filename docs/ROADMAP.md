@@ -90,7 +90,7 @@
 - [x] Standalone Photos & Videos import action reusing the album-index and referenced album-detail import pipeline.
 - [x] In-app preview for supported image and sticker attachments (4 MB per-image limit and eight automatic previews per conversation).
 - [x] On-demand in-app image/audio/video viewer with native playback controls (24 MB audio/video preview limit).
-- [x] Message attachment library with media-kind filters and conversation/sender context (first 300 references).
+- [x] Message attachment library with SQLite-backed pages of 100, media-kind filtering, full-library text filtering, and conversation/sender context (no fixed 300-reference cap).
 - [x] Stream audio/video directly from original files with byte-range seeking and snapshot-scoped IDs.
 - [x] Exact Search: FTS5 literal-term and quoted-phrase search, Arabic-aware normalization, section filters, exact metadata/path search, and JSON export.
 - [x] Exact metadata search for archive paths, file names, and raw/normalized dates where the source date is reliable.

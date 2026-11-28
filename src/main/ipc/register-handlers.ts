@@ -375,9 +375,22 @@ export function registerIpcHandlers(
     return listMessageConversations(database, selectedSnapshotId, requestedPage as number, searchQuery);
   });
 
-  ipcMain.handle(IPC_CHANNELS.listMessageMediaForSelectedBackup, () => {
+  ipcMain.handle(IPC_CHANNELS.listMessageMediaForSelectedBackup, (_event, requestedPage: unknown = 1, filter: unknown = 'all', query: unknown = '') => {
     if (!selectedSnapshotId) throw new Error('Inspect a backup before browsing message attachments.');
-    return listMessageMediaGallery(database, selectedSnapshotId);
+    const allowedFilters = ['all', 'image', 'sticker', 'video', 'audio'];
+    if (!Number.isSafeInteger(requestedPage) || (requestedPage as number) < 1 || (requestedPage as number) > 50_000) {
+      throw new Error('Invalid message attachment page.');
+    }
+    if (typeof filter !== 'string' || !allowedFilters.includes(filter)) {
+      throw new Error('Invalid message attachment media filter.');
+    }
+    if (typeof query !== 'string' || query.length > 180) {
+      throw new Error('Invalid message attachment search.');
+    }
+    return listMessageMediaGallery(
+      database, selectedSnapshotId, filter as import('../../shared/archive/messages').MessageMediaGalleryFilter,
+      requestedPage as number, query
+    );
   });
 
   ipcMain.handle(IPC_CHANNELS.listMediaForSelectedBackup, async (_event, filter: unknown, page: unknown, query: unknown, pageSize: unknown) => {

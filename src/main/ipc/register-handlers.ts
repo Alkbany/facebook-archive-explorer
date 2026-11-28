@@ -184,14 +184,22 @@ export function registerIpcHandlers(
       WHERE snapshot_id = ? AND detected_format IN ('html', 'json')
     `).get(snapshotId) as { total: number }).total;
     const rows = database.prepare(`
-      SELECT
-        relative_path AS relativePath,
-        section_key AS sectionKey,
-        detected_format AS detectedFormat,
-        file_size_bytes AS fileSizeBytes
-      FROM source_files
-      WHERE snapshot_id = ? AND detected_format IN ('html', 'json')
-      ORDER BY section_key COLLATE NOCASE, relative_path COLLATE NOCASE
+      WITH ranked_files AS (
+        SELECT
+          relative_path AS relativePath,
+          section_key AS sectionKey,
+          detected_format AS detectedFormat,
+          file_size_bytes AS fileSizeBytes,
+          ROW_NUMBER() OVER (
+            PARTITION BY section_key
+            ORDER BY relative_path COLLATE NOCASE
+          ) AS sectionRank
+        FROM source_files
+        WHERE snapshot_id = ? AND detected_format IN ('html', 'json')
+      )
+      SELECT relativePath, sectionKey, detectedFormat, fileSizeBytes
+      FROM ranked_files
+      ORDER BY sectionRank, sectionKey COLLATE NOCASE, relativePath COLLATE NOCASE
       LIMIT 5000
     `).all(snapshotId) as Array<{
       relativePath: string;

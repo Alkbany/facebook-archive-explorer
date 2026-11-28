@@ -70,6 +70,44 @@ describe('anonymized diagnostic sample', () => {
     expect(report.omitted.candidatesBeyondIndexLimit).toBe(500);
   });
 
+  it('samples every known section fairly instead of letting a large section starve the rest', async () => {
+    const sections = [
+      'about_you', 'ads', 'apps_and_websites', 'calls_and_messages', 'comments',
+      'events', 'following_and_followers', 'friends', 'groups', 'likes_and_reactions',
+      'location', 'marketplace', 'messages', 'other_activity', 'pages',
+      'payment_history', 'photos_and_videos', 'posts', 'profile_information',
+      'saved_items_and_collections', 'search_history', 'security_and_login_information',
+      'your_places'
+    ];
+    const sources = Array.from({ length: 3 }, (_, rank) =>
+      sections.map((section) => ({
+        relativePath: `${section}/${rank}.json`,
+        sectionKey: section,
+        detectedFormat: 'json' as const,
+        fileSizeBytes: 20
+      }))
+    ).flat();
+
+    const report = await createDiagnosticSample(sources, async () => '{}');
+    expect(report.files).toHaveLength(sections.length * 3);
+    expect(report.sections).toEqual([...sections].sort());
+    expect(report.omitted.filesBeyondSampleLimit).toBe(0);
+  });
+
+  it('groups unknown section names into one bounded sampling bucket', async () => {
+    const sources = Array.from({ length: 8 }, (_, index) => ({
+      relativePath: `private-folder-${index}/data.json`,
+      sectionKey: `private-folder-${index}`,
+      detectedFormat: 'json' as const,
+      fileSizeBytes: 20
+    }));
+    const report = await createDiagnosticSample(sources, async () => '{}');
+    expect(report.files).toHaveLength(3);
+    expect(report.sections).toEqual(['unknown_section']);
+    expect(JSON.stringify(report)).not.toContain('private-folder-');
+    expect(report.omitted.filesBeyondSampleLimit).toBe(5);
+  });
+
   it('does not read files above the per-file limit', async () => {
     let called = false;
     const report = await createDiagnosticSample([

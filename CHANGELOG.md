@@ -10,6 +10,8 @@
 
 ### Added
 
+- Balance diagnostic structure sampling across sections with a round-robin SQL candidate query; cap unknown folder labels in one shared bucket so a large section cannot starve other sections or expose custom folder names.
+
 - Add a local-only anonymized diagnostic sample exporter for HTML/JSON archive structure; text values and original paths are excluded, and no data is uploaded.
 
 - Serve Messenger MP4 voice clips as `audio/mp4` through the local media protocol while preserving `video/mp4` for ordinary videos; add MIME-selection regression tests.

@@ -44,7 +44,7 @@ export interface DiagnosticSampleReport {
 
 const MAX_CANDIDATES = 5_000;
 const MAX_FILES_PER_SECTION = 3;
-const MAX_FILES_TOTAL = 60;
+const MAX_FILES_TOTAL = 90;
 const MAX_BYTES_PER_FILE = 256 * 1024;
 const MAX_JSON_DEPTH = 8;
 const MAX_ARRAY_ITEMS = 2;
@@ -131,12 +131,15 @@ export async function createDiagnosticSample(
   const selected: DiagnosticSampleSourceFile[] = [];
   let filesBeyondSampleLimit = 0;
   for (const file of candidates) {
-    const count = counts.get(file.sectionKey) ?? 0;
+    // Unknown/custom folder names share one bucket so they cannot consume
+    // the sample budget or reveal arbitrary section labels.
+    const bucket = getArchiveSection(file.sectionKey) ? file.sectionKey : 'unknown_section';
+    const count = counts.get(bucket) ?? 0;
     if (count >= MAX_FILES_PER_SECTION || selected.length >= MAX_FILES_TOTAL) {
       filesBeyondSampleLimit += 1;
       continue;
     }
-    counts.set(file.sectionKey, count + 1);
+    counts.set(bucket, count + 1);
     selected.push(file);
   }
 

@@ -281,6 +281,9 @@ function App() {
   const [mediaQueryInput, setMediaQueryInput] = useState('');
   const [isLoadingMedia, setIsLoadingMedia] = useState(false);
   const [photoAlbums, setPhotoAlbums] = useState<PhotoAlbumRecordSummary[]>([]);
+  const [photoAlbumPage, setPhotoAlbumPage] = useState(1);
+  const [photoAlbumTotal, setPhotoAlbumTotal] = useState(0);
+  const [isLoadingPhotoAlbums, setIsLoadingPhotoAlbums] = useState(false);
   const [albumFilter, setAlbumFilter] = useState('');
   const [photoAlbumCovers, setPhotoAlbumCovers] = useState<Record<number, string>>({});
   const [photoAlbumCoverFailures, setPhotoAlbumCoverFailures] = useState<Record<number, boolean>>({});
@@ -322,12 +325,7 @@ function App() {
 
   useEffect(() => {
     let cancelled = false;
-    const visibleAlbums = photoAlbums.filter((album) =>
-      [album.albumTitle, album.dateRaw, album.albumPath, album.sourcePath]
-        .join(' ')
-        .toLocaleLowerCase()
-        .includes(albumFilter.trim().toLocaleLowerCase())
-    ).slice(0, 8);
+    const visibleAlbums = photoAlbums.slice(0, 8);
     const pendingAlbums = visibleAlbums.filter((album) =>
       album.coverAssetId !== null &&
       !photoAlbumCovers[album.id] &&
@@ -364,7 +362,7 @@ function App() {
     }
 
     return () => { cancelled = true; };
-  }, [photoAlbums, albumFilter, photoAlbumCovers, photoAlbumCoverFailures]);
+  }, [photoAlbums, photoAlbumCovers, photoAlbumCoverFailures]);
 
   useEffect(() => window.desktopApi.onImportProgress(setImportProgress), []);
 
@@ -624,7 +622,7 @@ function App() {
         window.desktopApi.listMediaForSelectedBackup('all', 1, ''),
         window.desktopApi.listImportIssuesForSelectedBackup(),
         window.desktopApi.getImportCoverageForSelectedBackup(),
-        window.desktopApi.listPhotoAlbumsForSelectedBackup(),
+        window.desktopApi.listPhotoAlbumsForSelectedBackup(1, ''),
         window.desktopApi.listFriendsDirectoryForSelectedBackup('all', '', 1),
         window.desktopApi.listArchiveFilesForSelectedBackup('all', 'all', '', 1),
         window.desktopApi.listFallbackRecordSectionsForSelectedBackup(),
@@ -651,7 +649,10 @@ function App() {
       setMediaGallery(media.items);
       setMediaTotal(media.total);
       setMediaPage(media.page);
-      setPhotoAlbums(albums);
+      setPhotoAlbums(albums.items);
+      setPhotoAlbumPage(albums.page);
+      setPhotoAlbumTotal(albums.total);
+      setAlbumFilter('');
       setFriendDirectory(friends);
       setFriendPage(friends.page);
       setImportIssueReport(issues);
@@ -672,18 +673,38 @@ function App() {
     }
   }
 
-  async function openPhotoAlbum(album: PhotoAlbumRecordSummary) {
-    setSelectedPhotoAlbum(album);
-    setPhotoAlbumDetail(null);
+  async function loadPhotoAlbums(page: number, query = albumFilter) {
+    setIsLoadingPhotoAlbums(true);
+    try {
+      const result = await window.desktopApi.listPhotoAlbumsForSelectedBackup(page, query.trim().slice(0, 180));
+      setPhotoAlbums(result.items);
+      setPhotoAlbumPage(result.page);
+      setPhotoAlbumTotal(result.total);
+      setPhotoAlbumCovers({});
+      setPhotoAlbumCoverFailures({});
+    } catch {
+      setError('The local photo album index could not be loaded.');
+    } finally {
+      setIsLoadingPhotoAlbums(false);
+    }
+  }
+
+  async function loadPhotoAlbumDetail(album: PhotoAlbumRecordSummary, page: number) {
     setIsLoadingPhotoAlbum(true);
     try {
-      const detail = await window.desktopApi.getPhotoAlbumDetailForSelectedBackup(album.id);
+      const detail = await window.desktopApi.getPhotoAlbumDetailForSelectedBackup(album.id, page);
       setPhotoAlbumDetail(detail);
     } catch {
       setError('This photo album could not be opened from the selected backup.');
     } finally {
       setIsLoadingPhotoAlbum(false);
     }
+  }
+
+  function openPhotoAlbum(album: PhotoAlbumRecordSummary) {
+    setSelectedPhotoAlbum(album);
+    setPhotoAlbumDetail(null);
+    void loadPhotoAlbumDetail(album, 1);
   }
 
   function closePhotoAlbum() {
@@ -1259,7 +1280,7 @@ function App() {
         window.desktopApi.listCommentsForSelectedBackup(1, '', null, null),
         window.desktopApi.listReactionsForSelectedBackup(1, '', null, null),
         window.desktopApi.listMessagesForSelectedBackup(1, ''),
-        window.desktopApi.listPhotoAlbumsForSelectedBackup(),
+        window.desktopApi.listPhotoAlbumsForSelectedBackup(1, ''),
         window.desktopApi.listFriendsDirectoryForSelectedBackup('all', '', 1),
         window.desktopApi.listFallbackRecordSectionsForSelectedBackup(),
         window.desktopApi.listEventsForSelectedBackup(),
@@ -1281,7 +1302,10 @@ function App() {
       setConversationFilter('');
       setConversationAppliedFilter('');
       setSelectedConversationSummary(foundConversations.items[0] ?? null);
-      setPhotoAlbums(albums);
+      setPhotoAlbums(albums.items);
+      setPhotoAlbumPage(albums.page);
+      setPhotoAlbumTotal(albums.total);
+      setAlbumFilter('');
       setFriendDirectory(friends);
       setFriendTypeFilter('all');
       setFriendQuery('');
@@ -1482,7 +1506,7 @@ function App() {
     try {
       const result = await window.desktopApi.importPhotosAndVideosForSelectedBackup();
       setPhotosImport(result);
-      setPhotoAlbums(await window.desktopApi.listPhotoAlbumsForSelectedBackup());
+      await loadPhotoAlbums(1, albumFilter);
       await refreshMediaGallery();
       await refreshImportIssues();
       await refreshImportCoverage();
@@ -2504,7 +2528,7 @@ function App() {
                         {isImportingPhotos ? 'Importing photos…' : 'Import Photos &amp; Videos'}
                       </button>
                     </div>
-            {(photoAlbums.length > 0 || isImportingAll || isImportingPhotos || photosImport) && (
+            {(photoAlbumTotal > 0 || isLoadingPhotoAlbums || isImportingAll || isImportingPhotos || photosImport) && (
               <section className="conversation-workspace photo-albums-workspace" id="photo-albums-workspace">
                 {selectedPhotoAlbum ? (
                   <>
@@ -2513,7 +2537,7 @@ function App() {
                         <p className="eyebrow">PHOTO ALBUM</p>
                         <h3>{selectedPhotoAlbum.albumTitle}</h3>
                         <p>
-                          {photoAlbumDetail?.photos.length.toLocaleString() ?? 0} photos loaded ·
+                          {photoAlbumDetail?.total.toLocaleString() ?? 0} photos in this album ·
                           {selectedPhotoAlbum.photoCount === null
                             ? ' exported count unavailable'
                             : ' ' + selectedPhotoAlbum.photoCount.toLocaleString() + ' photos in export'}
@@ -2524,6 +2548,7 @@ function App() {
                     {isLoadingPhotoAlbum ? (
                       <p className="photo-album-empty">Loading photos and comments…</p>
                     ) : photoAlbumDetail && photoAlbumDetail.photos.length > 0 ? (
+                      <>
                       <div className="photo-album-photos">
                         {photoAlbumDetail.photos.map((photo) => (
                           <article className="photo-album-photo" key={photo.id}>
@@ -2568,6 +2593,15 @@ function App() {
                           </article>
                         ))}
                       </div>
+                      <ActivityFeedPagination
+                        page={photoAlbumDetail.page}
+                        total={photoAlbumDetail.total}
+                        isLoading={isLoadingPhotoAlbum}
+                        onPageChange={(page) => {
+                          if (selectedPhotoAlbum) void loadPhotoAlbumDetail(selectedPhotoAlbum, page);
+                        }}
+                      />
+                      </>
                     ) : (
                       <p className="photo-album-empty">
                         {photoAlbumDetail?.detailFileStatus === 'discovered'
@@ -2590,25 +2624,27 @@ function App() {
                         <h3>Photo albums</h3>
                         <p>Open an album to browse its photos, captions, original dates, and exported comments.</p>
                       </div>
-                      <span>{photoAlbums.length.toLocaleString()} albums</span>
+                      <span>{photoAlbumTotal.toLocaleString()} albums</span>
                     </div>
-                    <input
-                      className="conversation-filter"
-                      value={albumFilter}
-                      onChange={(event) => {
-                        setAlbumFilter(event.target.value);
-                        setPhotoAlbumCovers({});
-                        setPhotoAlbumCoverFailures({});
-                      }}
-                      placeholder="Filter photo albums…"
-                    />
-                    {photoAlbums.length === 0 ? (
-                      <p className="photo-album-empty">No recognized photo albums were imported from this backup.</p>
+                    <div className="conversation-message-search-controls">
+                      <input
+                        className="conversation-filter"
+                        value={albumFilter}
+                        maxLength={180}
+                        onChange={(event) => setAlbumFilter(event.target.value)}
+                        onKeyDown={(event) => { if (event.key === 'Enter') void loadPhotoAlbums(1, albumFilter); }}
+                        placeholder="Filter photo albums…"
+                      />
+                      <button className="secondary-button" onClick={() => void loadPhotoAlbums(1, albumFilter)} disabled={isLoadingPhotoAlbums}>Find</button>
+                      {albumFilter.trim() && (
+                        <button className="text-button" onClick={() => { setAlbumFilter(''); void loadPhotoAlbums(1, ''); }} disabled={isLoadingPhotoAlbums}>Clear</button>
+                      )}
+                    </div>
+                    {photoAlbums.length === 0 && !isLoadingPhotoAlbums ? (
+                      <p className="photo-album-empty">{albumFilter.trim() ? 'No albums match this filter.' : 'No recognized photo albums were imported from this backup.'}</p>
                     ) : null}
                     <div className="media-gallery-list">
-                      {photoAlbums.filter((album) => [
-                        album.albumTitle, album.dateRaw, album.albumPath, album.sourcePath
-                      ].join(' ').toLocaleLowerCase().includes(albumFilter.trim().toLocaleLowerCase())).map((album) => (
+                      {photoAlbums.map((album) => (
                         <article className="media-gallery-item" key={album.id}>
                           {album.coverAssetId !== null && photoAlbumCovers[album.id] ? (
                             <img className="photo-album-cover" src={photoAlbumCovers[album.id]} alt={album.albumTitle + ' album cover'} />
@@ -2631,6 +2667,12 @@ function App() {
                         </article>
                       ))}
                     </div>
+                    <ActivityFeedPagination
+                      page={photoAlbumPage}
+                      total={photoAlbumTotal}
+                      isLoading={isLoadingPhotoAlbums}
+                      onPageChange={(page) => void loadPhotoAlbums(page)}
+                    />
                   </>
                 )}
               </section>

@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { normalizeSearchText } from '../../shared/text/normalize';
 import type { ArchiveMediaGalleryFilter, ArchiveMediaGalleryPage } from '../../shared/archive/media';
-import { MESSAGE_CONVERSATION_LIST_PAGE_SIZE, MESSAGE_CONVERSATION_PAGE_SIZE, type MessageConversationListPage, type MessageConversationPage } from '../../shared/archive/messages';
+import { MESSAGE_CONVERSATION_LIST_PAGE_SIZE, MESSAGE_CONVERSATION_PAGE_SIZE, MESSAGE_MEDIA_GALLERY_PAGE_SIZE, type MessageConversationListPage, type MessageConversationPage } from '../../shared/archive/messages';
 
 export interface MessageConversationSummary {
   sourceFileId: number;
@@ -302,7 +302,7 @@ export function listMessageMediaGallery(
     throw new Error('Message attachment search must be 180 characters or fewer.');
   }
   const query = normalizeSearchText(searchQuery.trim());
-  const pageSize = 100;
+  const pageSize = MESSAGE_MEDIA_GALLERY_PAGE_SIZE;
   const filterSql = `
     AND (? = 'all' OR assets.media_kind = ?)
     AND (? = '' OR

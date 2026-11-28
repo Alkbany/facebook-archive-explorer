@@ -44,7 +44,7 @@ function createMainWindow(): BrowserWindow {
   window.webContents.once('did-finish-load', () => {
     if (!smokeTestMode) return;
     void window.webContents.executeJavaScript(
-      "Boolean(window.desktopApi && typeof window.desktopApi.onImportProgress === 'function' && document.querySelector('#root')?.childElementCount > 0)"
+      "(async () => { const deadline = Date.now() + 10000; while (Date.now() < deadline) { const bridgeReady = Boolean(window.desktopApi && typeof window.desktopApi.onImportProgress === 'function'); const rendererReady = Boolean(document.querySelector('#root')?.childElementCount > 0); if (bridgeReady && rendererReady) return true; await new Promise(resolve => setTimeout(resolve, 100)); } return false; })()"
     ).then((ready) => {
       if (!ready) {
         console.error('Renderer/preload smoke test failed: desktopApi bridge or React root is unavailable.');

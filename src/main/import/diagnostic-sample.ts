@@ -121,7 +121,8 @@ function summarizeHtml(source: string): { tagCounts: Record<string, number>; cla
 /** Builds a bounded structural report without copying original text or media content. */
 export async function createDiagnosticSample(
   sourceFiles: readonly DiagnosticSampleSourceFile[],
-  readText: (relativePath: string, maxBytes: number) => Promise<string>
+  readText: (relativePath: string, maxBytes: number) => Promise<string>,
+  totalCandidateCount = sourceFiles.length
 ): Promise<DiagnosticSampleReport> {
   const candidates = sourceFiles.slice(0, MAX_CANDIDATES);
   const counts = new Map<string, number>();
@@ -189,7 +190,7 @@ export async function createDiagnosticSample(
     sections: [...new Set(files.map((file) => file.section))].sort(),
     files,
     omitted: {
-      candidatesBeyondIndexLimit: Math.max(0, sourceFiles.length - MAX_CANDIDATES),
+      candidatesBeyondIndexLimit: Math.max(0, totalCandidateCount - MAX_CANDIDATES),
       filesBeyondSampleLimit,
       oversizedFiles,
       unreadableFiles

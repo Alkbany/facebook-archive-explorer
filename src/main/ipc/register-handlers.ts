@@ -175,6 +175,11 @@ export function registerIpcHandlers(
     });
     if (selection.canceled || !selection.filePath) return { status: 'cancelled' as const };
 
+    const candidateCount = (database.prepare(`
+      SELECT COUNT(*) AS total
+      FROM source_files
+      WHERE snapshot_id = ? AND detected_format IN ('html', 'json')
+    `).get(selectedSnapshotId) as { total: number }).total;
     const rows = database.prepare(`
       SELECT
         relative_path AS relativePath,
@@ -192,7 +197,8 @@ export function registerIpcHandlers(
       fileSizeBytes: number | null;
     }>;
     const sample = await createDiagnosticSample(rows, (relativePath, maxBytes) =>
-      readArchiveUtf8File(selectedBackupDirectory as string, relativePath, maxBytes)
+      readArchiveUtf8File(selectedBackupDirectory as string, relativePath, maxBytes),
+      candidateCount
     );
     await writeFile(selection.filePath, JSON.stringify(sample, null, 2), 'utf8');
     return {

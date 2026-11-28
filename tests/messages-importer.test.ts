@@ -121,8 +121,9 @@ describe('Messages conversation import', () => {
       participants: ['Synthetic Sender']
     });
     const gallery = listMessageMediaGallery(database, snapshotId);
-    expect(gallery).toHaveLength(2);
-    expect(gallery).toEqual(expect.arrayContaining([
+    expect(gallery).toMatchObject({ page: 1, pageSize: 100, total: 2 });
+    expect(gallery.items).toHaveLength(2);
+    expect(gallery.items).toEqual(expect.arrayContaining([
       expect.objectContaining({ mediaKind: 'image', sender: 'Synthetic Sender', sourceFileId: conversations.items[0].sourceFileId }),
       expect.objectContaining({ mediaKind: 'audio', sender: 'Synthetic Sender', sourceFileId: conversations.items[0].sourceFileId })
     ]));

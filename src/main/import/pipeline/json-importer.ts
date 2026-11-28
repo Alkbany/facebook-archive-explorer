@@ -224,7 +224,8 @@ async function importJsonFile(
     }
     const jsonText = (await readArchiveUtf8File(archiveRoot, file.relative_path, MAX_JSON_FILE_BYTES)).replace(/^\uFEFF/u, '');
     const parsed: unknown = JSON.parse(jsonText);
-    const totalItems = countJsonItems(parsed);\n    const items = toJsonItems(parsed);
+    const totalItems = countJsonItems(parsed);
+    const items = toJsonItems(parsed);
     clearSourceFileRecords(database, file.id);
     const section = getArchiveSection(file.section_key);
     // Unknown sections fail closed: they remain out of full-text search until reviewed.

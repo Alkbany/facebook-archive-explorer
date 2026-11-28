@@ -1,9 +1,8 @@
 import { lstat, opendir, realpath } from 'node:fs/promises';
 import type { Dir } from 'node:fs';
-import { basename, extname, join, relative, sep } from 'node:path';
+import { basename, join, relative, sep } from 'node:path';
 import type {
   ArchiveInspectionReport,
-  DetectedArchiveFormat,
   DiscoveredArchiveFile
 } from '../../../shared/archive/inspection';
 import { getSectionKeyForArchivePath } from './section-path';

@@ -4,13 +4,13 @@
 
 The application is built with Electron and packaged by electron-builder as a per-user NSIS installer. The Windows build includes the main application executable, Electron runtime DLLs, helper binaries, an installer, and an uninstaller.
 
-The repository does not currently have a trusted Windows signing certificate configured. The latest successful Windows build log explicitly reported that signing was skipped for the main application executable, bundled DLLs, NSIS installer, and uninstaller. That is why the build can pass CI and still be blocked by Smart App Control.
+The repository does not currently have a trusted Windows signing certificate configured. The latest successful Windows build (main commit `944e7e1`, 2026-11-28) completed packaging and smoke tests with signing skipped for the main application executable, bundled DLLs, NSIS installer, and uninstaller. That is why the build can pass CI and still be blocked by Smart App Control.
 
 This is not an Electron runtime or TypeScript compilation error. Electron apps are not automatically trusted because they use Electron. Another Electron application may run because Microsoft already recognizes its files, because its publisher signed all relevant binaries with a trusted certificate, or because Smart App Control is not enforcing on that device. We cannot identify which explanation applies to a different application without inspecting its actual file signatures and Windows security state.
 
 ## Personal-use builds
 
-A paid certificate is not required to build this application or test it on a device where Smart App Control is not enforcing. Main-branch CI uploads an unsigned Windows test installer. The beta release pipeline also supports unsigned installers so early builds can be tested without purchasing a certificate.
+A paid certificate is not required to build this application or test it on a device where Smart App Control is not enforcing. Main-branch CI uploads an unsigned Windows test installer; the latest verified artifact is in [workflow run #46180382074](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382074) and expires 2026-12-12. The beta release pipeline also supports unsigned installers so early builds can be tested without purchasing a certificate.
 
 Smart App Control does not offer a per-application allow-list for an unknown unsigned program. For personal testing, the Windows-supported local option is to turn Smart App Control off in Windows Security while testing this application. Keep Microsoft Defender Antivirus enabled. Turning Smart App Control off is a local device choice, not a workaround to recommend to other users or a substitute for signing.
 

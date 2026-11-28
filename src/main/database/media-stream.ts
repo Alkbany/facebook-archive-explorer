@@ -1,18 +1,12 @@
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
-import { extname } from 'node:path';
 import { Readable } from 'node:stream';
 import type { DatabaseSync } from 'node:sqlite';
 import { protocol } from 'electron';
 import { resolveSafeArchiveFile } from '../import/discovery/read-archive-file';
 import { parseSingleByteRange } from './media-range';
+import { getArchiveMediaMimeType } from './media-mime';
 import { getZipEntrySize, openZipEntryReadStream } from '../import/discovery/zip-archive';
-
-const MIME_BY_EXTENSION: Record<string, string> = {
-  '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime',
-  '.webm': 'video/webm', '.avi': 'video/x-msvideo', '.mkv': 'video/x-matroska', '.3gp': 'video/3gpp', '.3gpp': 'video/3gpp', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4',
-  '.aac': 'audio/aac', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.flac': 'audio/flac'
-};
 
 export function registerArchiveMediaProtocol(
   database: DatabaseSync,
@@ -37,9 +31,8 @@ export function registerArchiveMediaProtocol(
       `).get(mediaAssetId, snapshotId) as { relativePath: string; mediaKind: string; sourcePath: string; sourceKind: 'directory' | 'zip' } | undefined;
       if (!row) return new Response('Not found', { status: 404 });
 
-      const mimeType = MIME_BY_EXTENSION[extname(row.relativePath).toLowerCase()];
-      const expectedKind = mimeType?.startsWith('video/') ? 'video' : mimeType?.startsWith('audio/') ? 'audio' : null;
-      if (!mimeType || !expectedKind || row.mediaKind !== expectedKind) return new Response('Unsupported media', { status: 415 });
+      const mimeType = getArchiveMediaMimeType(row.relativePath, row.mediaKind);
+      if (!mimeType) return new Response('Unsupported media', { status: 415 });
 
       let filePath: string | null = null;
       let fileSize: number;

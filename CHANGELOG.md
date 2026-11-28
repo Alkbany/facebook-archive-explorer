@@ -8,6 +8,8 @@
 
 ### Added
 
+- Serve Messenger MP4 voice clips as `audio/mp4` through the local media protocol while preserving `video/mp4` for ordinary videos; add MIME-selection regression tests.
+
 - Classify MP4 files under Messenger `audio` folders as audio in both extracted-directory and ZIP inventories; preserve normal video classification for MP4 files elsewhere.
 - Report exact available and skipped record counts when reviewed Events, Marketplace, Saved Items, or Groups JSON files exceed their per-file import limits; Events now applies its cap across all RSVP buckets combined.
 - Report exact nested external-context omissions when a Saved Item exceeds its 100-reference limit, instead of silently dropping extra attachment references.

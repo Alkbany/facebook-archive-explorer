@@ -38,6 +38,7 @@
 - [x] Read HTML/JSON-sized entries from ZIP archives on demand without extraction.
 - [x] Stream ZIP media from the original archive with byte-range support, including deflated entries.
 - [x] Share the same nested Facebook export section-path classifier between directory and ZIP discovery.
+- [x] Classify the previously listed legacy root-level Facebook sections consistently, including the `security_and_login` alias, with regression coverage for unknown sections.
 
 ## Milestone 2 — First reliable parsers
 
@@ -58,6 +59,7 @@
 - [ ] Implement additional activity-card sections beyond the reviewed Posts, Comments, and Likes & Reactions structures.
 - [x] Implement the observed Likes & Reactions card parser and snapshot-scoped importer.
 - [x] Add a schema-agnostic JSON fallback importer that preserves source values, safely extracts text, and keeps unreviewed sections out of full-text search.
+- [x] Report accurate JSON fallback truncation diagnostics, including exact skipped-entry counts, without flagging files that contain exactly the configured limit.
 - [x] Add a bounded generic HTML fallback for unreviewed sections, preserving visible text and source provenance while keeping sensitive sections out of full-text search.
 - [x] Add a dedicated Groups workspace for the three reviewed TNG activity collections, with group/author fields shown only where present in the observed source objects. Keep it isolated from the generic Other Data section selector.
 - [x] Add a paginated Other Data workspace for browsing preserved HTML/JSON/text records by section, with source provenance and sensitivity labels.

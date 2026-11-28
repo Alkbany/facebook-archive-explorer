@@ -17,7 +17,7 @@ interface JsonSourceFile {
   parser_key: string | null;
 }
 
-interface JsonItem {
+export interface JsonItem {
   key: string;
   value: unknown;
 }
@@ -52,8 +52,16 @@ function objectEntries(value: unknown): Array<[string, unknown]> | null {
   return Object.entries(value as Record<string, unknown>);
 }
 
+/** Counts root collection entries without flattening or copying nested payloads. */
+export function countJsonItems(value: unknown): number {
+  if (Array.isArray(value)) return value.length;
+  const entries = objectEntries(value);
+  if (!entries) return 1;
+  return entries.reduce((count, [, child]) => count + (Array.isArray(child) ? child.length : 1), 0);
+}
+
 /** Splits only the root collection; nested values are preserved untouched in each record payload. */
-function toJsonItems(value: unknown): JsonItem[] {
+export function toJsonItems(value: unknown): JsonItem[] {
   if (Array.isArray(value)) {
     return value.slice(0, MAX_JSON_RECORDS_PER_FILE)
       .map((item, index) => ({ key: '[' + index + ']', value: item }));
@@ -216,6 +224,7 @@ async function importJsonFile(
     }
     const jsonText = (await readArchiveUtf8File(archiveRoot, file.relative_path, MAX_JSON_FILE_BYTES)).replace(/^\uFEFF/u, '');
     const parsed: unknown = JSON.parse(jsonText);
+    const totalItems = countJsonItems(parsed);
     const items = toJsonItems(parsed);
     clearSourceFileRecords(database, file.id);
     const section = getArchiveSection(file.section_key);
@@ -269,10 +278,10 @@ async function importJsonFile(
         'Some JSON entries exceeded the per-record safety limit and were not indexed.',
         { skippedItems: oversizedItems });
     }
-    if (items.length >= MAX_JSON_RECORDS_PER_FILE) {
+    if (totalItems > MAX_JSON_RECORDS_PER_FILE) {
       insertIssue(database, runId, file.id, 'warning', 'JSON_RECORD_LIMIT_REACHED',
         'The JSON file exceeded the maximum number of entries indexed from one file.',
-        { maximumRecords: MAX_JSON_RECORDS_PER_FILE });
+        { maximumRecords: MAX_JSON_RECORDS_PER_FILE, availableRecords: totalItems, skippedRecords: totalItems - MAX_JSON_RECORDS_PER_FILE });
     }
     const fallbackParserKey = getFallbackParserKey(file.parser_key, 'json_fallback');
     if (items.length === 0) {

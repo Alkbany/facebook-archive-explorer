@@ -12,6 +12,10 @@
 8. **Indexing** — add eligible text to the exact FTS5 index according to sensitivity policy; build typo-tolerant token lookup from that local index; if Semantic Search is explicitly enabled, generate and persist embeddings in bounded batches while importing eligible records. Embedding failures are tracked separately and must never roll back imported archive records.
 9. **Reporting** — summarize processed, unsupported, empty, skipped, and failed files. A snapshot-scoped Import Diagnostics view lists safe issue messages by severity, source file, and card index (latest 250 shown; counts cover the full report).
 
+## Legacy root-section compatibility
+
+Directory and ZIP discovery use the same path classifier. In addition to the current nested Accounts Center layout, root-level export folders are classified by their known section keys (including `about_you`, `ads`, `apps_and_websites`, `calls_and_messages`, `events`, `groups`, `marketplace`, `search_history`, and `your_places`). The older `security_and_login` folder name is normalized to the canonical `security_and_login_information` key. Unknown folder names are retained as their own section keys; classification does not imply that a semantic parser exists.
+
 ## ZIP discovery and reads
 
 - ZIP files are selected as archives without extracting or rewriting the original file.
@@ -151,7 +155,7 @@ Runtime discovery remains authoritative.
 
 After reviewed section-specific HTML importers run, Import All checks remaining HTML files outside those reviewed sections, plus files that a reviewed importer explicitly marked unsupported. The generic HTML fallback reads at most 20 MiB per file, extracts visible text from semantic article/list/paragraph blocks, caps output at 5,000 records and 20,000 characters per record, and stores source path/card order. It does not execute scripts, fetch links, or modify source files. Sensitive and unknown sections are stored locally but excluded from full-text search. A parser-rejected file in a known section uses that section's sensitivity classification and is kept available in Other Data.
 
-The JSON fallback separately reads JSON files with bounded file/record/count limits and preserves parsed values in a local payload. Neither fallback claims to understand an unreviewed Facebook schema. A reviewed section parser remains necessary for reliable field mapping, media relationships, and semantic date handling.
+The JSON fallback separately reads JSON files with bounded file/record/count limits and preserves parsed values in a local payload. When the 5,000-root-entry limit is exceeded, diagnostics report the available and skipped entry counts; a file containing exactly 5,000 entries is not incorrectly reported as truncated. Neither fallback claims to understand an unreviewed Facebook schema. A reviewed section parser remains necessary for reliable field mapping, media relationships, and semantic date handling.
 
 
 The plain-text fallback separately processes discovered `.txt` files (including section-level `no-data.txt` notices) up to 5 MiB each. It removes a UTF-8 BOM for display, preserves the remaining source text in the local record payload, indexes at most 20,000 characters for eligible non-sensitive sections, and keeps unknown or sensitive sections out of global search. Empty files are marked empty rather than indexed. This preserves content but does not infer the semantic meaning of a text file.

@@ -12,13 +12,43 @@ export function facebookDateToUtc(value: string | null): string | null {
   if (!raw) return null;
 
   let milliseconds: number | null = null;
-  if (/^\d{10}$/u.test(raw)) {
+  if (/^\\d{10}$/u.test(raw)) {
     milliseconds = Number(raw) * 1000;
-  } else if (/^\d{13}$/u.test(raw)) {
+  } else if (/^\\d{13}$/u.test(raw)) {
     milliseconds = Number(raw);
-  } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:?\d{2})$/u.test(raw)) {
-    const parsed = Date.parse(raw);
-    if (Number.isFinite(parsed)) milliseconds = parsed;
+  } else {
+    const isoMatch = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.(\\d{1,3}))?)?(Z|([+-])(\\d{2}):?(\\d{2}))$/u.exec(raw);
+    if (isoMatch) {
+      const year = Number(isoMatch[1]);
+      const month = Number(isoMatch[2]);
+      const day = Number(isoMatch[3]);
+      const hour = Number(isoMatch[4]);
+      const minute = Number(isoMatch[5]);
+      const second = isoMatch[6] === undefined ? 0 : Number(isoMatch[6]);
+      const offsetHour = isoMatch[9] === undefined ? 0 : Number(isoMatch[10]);
+      const offsetMinute = isoMatch[9] === undefined ? 0 : Number(isoMatch[11]);
+      const localDate = new Date(Date.UTC(year, month - 1, day));
+
+      const validCalendarDate =
+        localDate.getUTCFullYear() === year &&
+        localDate.getUTCMonth() === month - 1 &&
+        localDate.getUTCDate() === day;
+      const validClockTime = hour <= 23 && minute <= 59 && second <= 59;
+      const validOffset =
+        offsetHour <= 14 &&
+        offsetMinute <= 59 &&
+        (offsetHour < 14 || offsetMinute === 0);
+
+      if (
+        year >= 2000 && year <= 2100 &&
+        month >= 1 && month <= 12 &&
+        day >= 1 && validCalendarDate &&
+        validClockTime && validOffset
+      ) {
+        const parsed = Date.parse(raw);
+        if (Number.isFinite(parsed)) milliseconds = parsed;
+      }
+    }
   }
 
   if (milliseconds === null || !Number.isFinite(milliseconds)) return null;

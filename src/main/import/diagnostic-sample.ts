@@ -1,4 +1,5 @@
 import { load } from 'cheerio';
+import { getArchiveSection } from '../../shared/archive/section-registry';
 
 export interface DiagnosticSampleSourceFile {
   relativePath: string;
@@ -144,7 +145,7 @@ export async function createDiagnosticSample(
   let unreadableFiles = 0;
   for (const file of selected) {
     const base = {
-      section: file.sectionKey,
+      section: getArchiveSection(file.sectionKey) ? file.sectionKey : 'unknown_section',
       format: file.detectedFormat,
       sizeBytes: file.fileSizeBytes
     } as const;

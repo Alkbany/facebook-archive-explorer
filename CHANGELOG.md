@@ -8,6 +8,8 @@
 
 ### Added
 
+- Paginate photo albums and imported album photos in SQLite-backed pages of 100, with database-side album filtering, total counts, and Previous/Next controls instead of fixed 1,000/2,000-record limits.
+
 - Add a Windows CI lifecycle smoke test that silently installs the generated NSIS package, starts the installed application, and silently uninstalls it.
 - Add a prompt/data-boundary regression test proving instruction-like Facebook archive text remains untrusted evidence in the local AI Assistant context.
 - Add AI Assistant comparison mode for two backups of the same account, with independent retrieval and source citations labelled by snapshot.

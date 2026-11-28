@@ -50,6 +50,7 @@
 - [x] Store Friends records with source-card provenance; keep optional contact details outside FTS5.
 - [x] Report missing-name cards and unrecognized Friends page structures.
 - [x] Implement and test the observed message HTML structure and local media references.
+- [x] Render Messenger sender names and message bodies with automatic bidirectional text direction and start-aligned multiline text for Arabic/English conversations.
 - [x] Parse the observed Accounts Center Messenger `message_*.json` chunks and link only local photo/sticker media without enabling global message search.
 - [x] Add synthetic fixtures for message cards, reactions, call-event text, and attachments.
 - [x] Deduplicate linked message attachments by archive-relative path and retain the media type from the actual image/audio/video element instead of the enclosing link.

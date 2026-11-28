@@ -178,6 +178,12 @@
 - [Windows installer run `46180382074`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382074): passed type-check, unit tests, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke test.
 - The resulting `facebook-archive-explorer-windows-test` Actions artifact is temporary (14-day retention; expires 2026-12-12). It is a fresh test build, not a stable 1.0 release and not a substitute for real-archive validation.
 
+## Windows renderer/preload packaging regression
+
+- Build the preload explicitly as a sandbox-compatible CommonJS `out/preload/index.cjs` bundle.
+- Resolve the packaged preload using that exact filename.
+- The Windows installer smoke test launches the installed app with `--smoke-test` and fails unless the preload bridge exposes `desktopApi.onImportProgress` and the React root mounts. A process-only startup check is insufficient because it can pass while the user sees a blank window.
+
 ## Stable 1.0.0 release gate
 
 The beta release is not the product's completion point. Do not tag v1.0.0 until the supported archive scope has passed the complete real-export end-to-end test, the large-archive and recovery checks, clean Windows install/upgrade/uninstall smoke tests, and the final privacy/security checklist. Features that have not been verified against an actual export structure must remain explicitly unsupported rather than being advertised as complete.

@@ -55,6 +55,11 @@ describe('anonymized diagnostic sample', () => {
     expect(report.omitted.filesBeyondSampleLimit).toBe(5);
   });
 
+  it('reports candidates omitted by the indexed-candidate cap', async () => {
+    const report = await createDiagnosticSample([], async () => '{}', 5_500);
+    expect(report.omitted.candidatesBeyondIndexLimit).toBe(500);
+  });
+
   it('does not read files above the per-file limit', async () => {
     let called = false;
     const report = await createDiagnosticSample([

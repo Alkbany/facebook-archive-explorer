@@ -8,6 +8,9 @@
 
 ### Added
 
+- Reject malformed timezone-qualified ISO timestamps before UTC normalization, including impossible calendar dates, invalid clock fields, and offsets beyond UTC±14:00; preserve the raw source value.
+
+
 - Replace the first-300-message-attachment cap with a SQLite-backed attachment library using 100-reference pages, media-kind filters, full-library search, sender/conversation context, and Previous/Next controls.
 
 

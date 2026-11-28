@@ -17,7 +17,7 @@ interface JsonSourceFile {
   parser_key: string | null;
 }
 
-interface JsonItem {
+export interface JsonItem {
   key: string;
   value: unknown;
 }
@@ -53,7 +53,7 @@ function objectEntries(value: unknown): Array<[string, unknown]> | null {
 }
 
 /** Counts root collection entries without flattening or copying nested payloads. */
-function countJsonItems(value: unknown): number {
+export function countJsonItems(value: unknown): number {
   if (Array.isArray(value)) return value.length;
   const entries = objectEntries(value);
   if (!entries) return 1;
@@ -61,7 +61,7 @@ function countJsonItems(value: unknown): number {
 }
 
 /** Splits only the root collection; nested values are preserved untouched in each record payload. */
-function toJsonItems(value: unknown): JsonItem[] {
+export function toJsonItems(value: unknown): JsonItem[] {
   if (Array.isArray(value)) {
     return value.slice(0, MAX_JSON_RECORDS_PER_FILE)
       .map((item, index) => ({ key: '[' + index + ']', value: item }));

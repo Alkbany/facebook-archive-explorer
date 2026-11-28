@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Current integration baseline:** the reviewed beta implementation has been merged into `main`. This checklist describes the code now present on `main`; completed parser items mean reviewed implementation plus automated fixtures, not validation against every real Facebook export variant.
+> **Current integration baseline (2026-11-28):** `main` is at [`944e7e1`](https://github.com/Alkbany/facebook-archive-explorer/commit/944e7e19003be272406048b0f0b1fa4c440ae113). The Windows CI and installer workflows passed for this exact commit; the installer run also completed packaged-output verification and hosted install/launch/uninstall smoke tests. The current package version is `0.2.0`; it is not yet a versioned GitHub Release. The latest published Release remains `v0.1.0-beta.2` (2026-11-24). Download the fresh main test artifact from [Actions run #46180382074](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382074); it expires 2026-12-12. Completed parser items mean reviewed implementation plus automated fixtures, not validation against every real Facebook export variant.
 
 > **Versioning:** `v0.1.0-beta.1` and `v0.1.0-beta.2` are candidates for the same `0.1.0` milestone. The next feature milestone begins at `v0.2.0-beta.1`; later feature milestones advance the minor number. `.beta.n` counts repeated candidates for one target version. `v1.0.0` remains gated on the stable-release checklist.
 
@@ -158,7 +158,7 @@
 - [x] Add a repeatable 50,000-record synthetic SQLite/FTS benchmark for Exact and Fuzzy Search; report observed timings without hardware-independent pass/fail speed thresholds.
 - [ ] Benchmark full real directory and ZIP backups, including import, media indexing/streaming, search, and recovery; complete an end-to-end pass with a real Facebook Backup. Synthetic search benchmarks and unit/build checks do not replace this validation.
 - [x] Add Windows CI lifecycle smoke coverage for silent install, application process startup, and uninstall of the generated NSIS installer.
-- [x] Pass the hosted Windows lifecycle smoke test after verifying the application process tree exits and NSIS completes file cleanup (Windows installer workflow run `45685589885`, including install, launch, uninstall, and cleanup).
+- [x] Pass the hosted Windows lifecycle smoke test after verifying the application process tree exits and NSIS completes file cleanup (latest main build: [Windows installer workflow run `46180382074`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382074), including install, launch, uninstall, and cleanup).
 - [ ] Manual install, launch, upgrade, and uninstall smoke tests on a clean Windows device. The hosted-runner smoke test does not replace a clean-device manual pass.
 - [x] Support optional trusted Authenticode signing and verify all packaged Windows executable binaries when signing credentials are configured; publish clearly labelled unsigned personal-use builds and beta releases otherwise.
 - [ ] (Only if public distribution is planned) Configure a trusted signing identity and complete code-signing provider onboarding. Personal-use builds do not require a paid certificate, but unsigned binaries may be blocked by Smart App Control.
@@ -169,6 +169,14 @@
 - [x] Ensure packaged applications always load their bundled renderer; restrict the development renderer override to unauthenticated loopback HTTP.
 - [x] Block cross-origin renderer redirects and subframe redirects; explicitly deny browser permission requests and checks in the default session.
 - [ ] Final privacy/security review and release checklist.
+
+## Current build verification (2026-11-28)
+
+- Main commit: [`944e7e19003be272406048b0f0b1fa4c440ae113`](https://github.com/Alkbany/facebook-archive-explorer/commit/944e7e19003be272406048b0f0b1fa4c440ae113).
+- Package version in `package.json`: `0.2.0`; no `v0.2.0-beta.1` tag or corresponding versioned Release has been published yet.
+- [CI run `46180382080`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382080): passed type-check, unit tests, and Electron build.
+- [Windows installer run `46180382074`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382074): passed type-check, unit tests, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke test.
+- The resulting `facebook-archive-explorer-windows-test` Actions artifact is temporary (14-day retention; expires 2026-12-12). It is a fresh test build, not a stable 1.0 release and not a substitute for real-archive validation.
 
 ## Stable 1.0.0 release gate
 

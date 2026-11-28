@@ -46,14 +46,20 @@ function timestampString(value: unknown): string | null {
   return stamp >= 100_000_000 ? String(stamp) : null;
 }
 
-function extractContexts(value: unknown): SavedContext[] {
-  if (!Array.isArray(value)) return [];
+interface SavedContextExtraction {
+  contexts: SavedContext[];
+  skippedContexts: number;
+}
+
+function extractContexts(value: unknown): SavedContextExtraction {
+  if (!Array.isArray(value)) return { contexts: [], skippedContexts: 0 };
   const contexts: SavedContext[] = [];
-  for (const attachment of value.slice(0, MAX_CONTEXTS)) {
+  let skippedContexts = 0;
+  for (const attachment of value) {
     if (typeof attachment !== 'object' || attachment === null || Array.isArray(attachment)) continue;
     const rows = (attachment as Record<string, unknown>).data;
     if (!Array.isArray(rows)) continue;
-    for (const rowValue of rows.slice(0, MAX_CONTEXTS)) {
+    for (const rowValue of rows) {
       if (typeof rowValue !== 'object' || rowValue === null || Array.isArray(rowValue)) continue;
       const external = (rowValue as Record<string, unknown>).external_context;
       if (typeof external !== 'object' || external === null || Array.isArray(external)) continue;
@@ -63,29 +69,37 @@ function extractContexts(value: unknown): SavedContext[] {
         url: normalizeSafeExternalUrl(context.url),
         source: cleanText(context.source, 500)
       };
-      if (item.name || item.url || item.source) contexts.push(item);
-      if (contexts.length >= MAX_CONTEXTS) return contexts;
+      if (!item.name && !item.url && !item.source) continue;
+      if (contexts.length < MAX_CONTEXTS) contexts.push(item);
+      else skippedContexts += 1;
     }
   }
-  return contexts;
+  return { contexts, skippedContexts };
 }
 
-function parseSavedItems(jsonText: string): { recognized: boolean; items: SavedItem[]; invalid: number; availableItems: number; truncatedItems: number } {
+function parseSavedItems(jsonText: string): { recognized: boolean; items: SavedItem[]; invalid: number; availableItems: number; truncatedItems: number; truncatedContexts: number; itemsWithTruncatedContexts: number } {
   const parsed: unknown = JSON.parse(jsonText);
   const saves = typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
     ? (parsed as Record<string, unknown>).saves_v2
     : null;
-  if (!Array.isArray(saves)) return { recognized: false, items: [], invalid: 0, availableItems: 0, truncatedItems: 0 };
+  if (!Array.isArray(saves)) return { recognized: false, items: [], invalid: 0, availableItems: 0, truncatedItems: 0, truncatedContexts: 0, itemsWithTruncatedContexts: 0 };
 
   const items: SavedItem[] = [];
   let invalid = 0;
+  let truncatedContexts = 0;
+  let itemsWithTruncatedContexts = 0;
   saves.slice(0, MAX_ITEMS).forEach((raw, sourceIndex) => {
     if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
       invalid += 1;
       return;
     }
     const value = raw as Record<string, unknown>;
-    const contexts = extractContexts(value.attachments);
+    const extracted = extractContexts(value.attachments);
+    const contexts = extracted.contexts;
+    if (extracted.skippedContexts > 0) {
+      truncatedContexts += extracted.skippedContexts;
+      itemsWithTruncatedContexts += 1;
+    }
     const title = cleanText(value.title) ?? contexts.find((item) => item.name)?.name ?? null;
     if (!title) {
       invalid += 1;
@@ -106,7 +120,15 @@ function parseSavedItems(jsonText: string): { recognized: boolean; items: SavedI
       })
     });
   });
-  return { recognized: true, items, invalid, availableItems: saves.length, truncatedItems: Math.max(0, saves.length - MAX_ITEMS) };
+  return {
+    recognized: true,
+    items,
+    invalid,
+    availableItems: saves.length,
+    truncatedItems: Math.max(0, saves.length - MAX_ITEMS),
+    truncatedContexts,
+    itemsWithTruncatedContexts
+  };
 }
 
 function insertIssue(
@@ -209,6 +231,15 @@ export async function importSavedItemsJsonSection(
         insertIssue(database, runId, file.id, 'SAVED_ITEMS_RECORD_LIMIT_REACHED',
           'The Saved Items file exceeded the maximum number of entries imported from one file.',
           'warning', { maximumRecords: MAX_ITEMS, availableRecords: parsed.availableItems, skippedRecords: parsed.truncatedItems });
+      }
+      if (parsed.truncatedContexts > 0) {
+        insertIssue(database, runId, file.id, 'SAVED_ITEM_CONTEXT_LIMIT_REACHED',
+          'Some Saved Items contained more external references than the per-item limit; additional references were omitted.',
+          'warning', {
+            maximumContextsPerItem: MAX_CONTEXTS,
+            affectedItems: parsed.itemsWithTruncatedContexts,
+            skippedContexts: parsed.truncatedContexts
+          });
       }
       if (parsed.invalid > 0) {
         insertIssue(database, runId, file.id, 'SAVED_ITEMS_WITHOUT_TITLE',

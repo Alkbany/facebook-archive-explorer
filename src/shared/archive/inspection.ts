@@ -344,6 +344,9 @@ export interface ImportAllSupportedDataResult {
     marketplace: JsonImportSectionResult;
     savedItems: JsonImportSectionResult;
     followingFollowers: JsonImportSectionResult;
+    aboutYou: JsonImportSectionResult;
+    ads: JsonImportSectionResult;
+    appsAndWebsites: JsonImportSectionResult;
     otherActivity: JsonImportSectionResult;
     callsAndMessages: JsonImportSectionResult;
     pages: JsonImportSectionResult;

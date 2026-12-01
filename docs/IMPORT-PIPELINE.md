@@ -70,7 +70,7 @@ For the reviewed Arabic legacy HTML date form (`D/M/YYYY h:mm ص|م`), the parse
 
 The reviewed Accounts Center Groups importer preserves each source timestamp as exported and also fills the normalized UTC field when the value is an unambiguous Unix timestamp or timezone-qualified ISO value accepted by the shared Facebook date converter. Unrecognized numeric widths and unsupported date strings remain available in the raw field with a null UTC value; the importer never guesses a timezone.
 
-## Other Activity HTML importer
+## Calls and Messages HTML importer\n\nThe sampled Calls and Messages export contains repeated `div.pam._3-95` cards with a display title in `div._3-96._2pio`, raw date in `div._3-94._2lem`, and call details under `div._2let`. The importer stores one sensitive `html_item` per card with source-card provenance. `sensitivity` is `sensitive`, `search_enabled` is `0`, and `normalized_text` remains null; the records are not added to global FTS5. No hrefs are fetched or indexed. Unknown layouts remain in generic HTML fallback. Reads are bounded to 20 MiB per file and details to 10,000 characters per record.\n\n## Other Activity HTML importer
 
 The sampled Other Activity export contains repeated `div.pam._3-95` cards. The importer creates one `html_item` record per card, taking the title from `div._3-96._2pio`, optional raw date from `div._3-94._2lem`, and remaining visible card text as the body. It does not import anchor hrefs or external resources. Unknown layouts are left to the generic HTML fallback. Reads are bounded to 20 MiB per file and body text to 10,000 characters per record. Synthetic parser and Import All fixtures cover the observed card structure; real-export validation remains a release gate.
 

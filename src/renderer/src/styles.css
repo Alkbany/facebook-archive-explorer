@@ -2487,3 +2487,6 @@ h1 {
 
 .main-content[data-active-navigation="activity"] > #comments-import-action,
 .main-content[data-active-navigation="activity"] > #reactions-import-action { display: flex !important; }
+
+/* Files has a useful first-run state before an inventory has been created. */
+.main-content[data-active-navigation="files"][data-has-file-inventory="false"] > #welcome-panel { display: block !important; }

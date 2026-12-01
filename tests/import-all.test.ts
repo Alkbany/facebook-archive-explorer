@@ -529,7 +529,7 @@ describe('Import all supported data', () => {
     expect(states.every((row) => row.status === 'completed' && row.parserKey !== null)).toBe(true);
   });
 
-  it('imports sampled About You, Ads, Apps, Events, Marketplace, and Groups HTML with section-specific privacy rules', async () => {
+  it('imports sampled About You, Ads, Apps, Events, Groups, Marketplace, and Search History HTML with section-specific privacy rules', async () => {
     const fixtures = [
       {
         section: 'about_you', name: 'about.html',
@@ -550,6 +550,13 @@ describe('Import all supported data', () => {
         html: `<div class="pam _3-95">
           <div class="_3-96 _2pio">Synthetic connected app</div>
           <div class="_3-94 _2lem">Raw app date</div><div>App detail</div>
+        </div>`
+      },
+      {
+        section: 'search_history', name: 'search_history.html',
+        html: `<div class="pam _3-95">
+          <div class="_3-96 _2pio">Synthetic search query</div>
+          <div class="_3-94 _2lem">Raw search date</div>
         </div>`
       },
       {
@@ -594,10 +601,11 @@ describe('Import all supported data', () => {
     expect(result.sections.marketplace).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
     expect(result.sections.groups).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
     expect(result.sections.events).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
+    expect(result.sections.searchHistory).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
 
     const records = database.prepare(
       "SELECT section_key AS sectionKey, title, body_text AS body, sensitivity, search_enabled AS searchEnabled, normalized_text AS normalizedText " +
-      "FROM records WHERE snapshot_id = ? AND section_key IN ('about_you', 'ads', 'apps_and_websites', 'marketplace', 'groups', 'events') ORDER BY section_key, source_record_index"
+      "FROM records WHERE snapshot_id = ? AND section_key IN ('about_you', 'ads', 'apps_and_websites', 'marketplace', 'groups', 'events', 'search_history') ORDER BY section_key, source_record_index"
     ).all(snapshotId) as Array<{ sectionKey: string; title: string; body: string | null; sensitivity: string; searchEnabled: number; normalizedText: string | null }>;
     expect(records).toEqual([
       { sectionKey: 'about_you', title: 'Synthetic private label', body: 'Synthetic private value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
@@ -606,7 +614,8 @@ describe('Import all supported data', () => {
       { sectionKey: 'apps_and_websites', title: 'Synthetic connected app', body: 'App detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
       { sectionKey: 'events', title: 'Synthetic event activity', body: null, sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
       { sectionKey: 'groups', title: 'Synthetic joined group', body: null, sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
-      { sectionKey: 'marketplace', title: 'Synthetic marketplace listing', body: 'Listing detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) }
+      { sectionKey: 'marketplace', title: 'Synthetic marketplace listing', body: 'Listing detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
+      { sectionKey: 'search_history', title: 'Synthetic search query', body: null, sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null }
     ]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic private label', 'about_you', 'exact')).toEqual([]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic ad preference', 'ads', 'exact'))
@@ -619,6 +628,7 @@ describe('Import all supported data', () => {
       .toEqual([expect.objectContaining({ title: 'Synthetic joined group' })]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic event activity', 'events', 'exact'))
       .toEqual([expect.objectContaining({ title: 'Synthetic event activity' })]);
+    expect(searchArchiveRecords(database, snapshotId, 'Synthetic search query', 'search_history', 'exact')).toEqual([]);
   });
 
   it('runs every reviewed importer sequentially and reports unsupported structures', async () => {

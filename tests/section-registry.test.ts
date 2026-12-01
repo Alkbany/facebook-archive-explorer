@@ -40,6 +40,8 @@ describe('archive section catalogue', () => {
     expect(getArchiveImportCapability('events')).toBe('sampled-html-json');
     expect(getArchiveSection('events')?.evidence).toBe('sampled');
     expect(getArchiveImportCapability('marketplace')).toBe('sampled-html-json');
+    expect(getArchiveImportCapability('search_history')).toBe('sampled-html');
+    expect(getArchiveSection('search_history')?.sensitivity).toBe('sensitive');
     expect(getArchiveImportCapability('saved_items_and_collections')).toBe('sampled-json');
     expect(getArchiveImportCapability('unknown-section')).toBe('generic-fallback');
   });

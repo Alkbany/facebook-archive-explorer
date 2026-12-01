@@ -529,7 +529,7 @@ describe('Import all supported data', () => {
     expect(states.every((row) => row.status === 'completed' && row.parserKey !== null)).toBe(true);
   });
 
-  it('imports sampled About You, Ads, Apps, and Marketplace HTML with section-specific privacy rules', async () => {
+  it('imports sampled About You, Ads, Apps, Marketplace, and Groups HTML with section-specific privacy rules', async () => {
     const fixtures = [
       {
         section: 'about_you', name: 'about.html',
@@ -550,6 +550,13 @@ describe('Import all supported data', () => {
         html: `<div class="pam _3-95">
           <div class="_3-96 _2pio">Synthetic connected app</div>
           <div class="_3-94 _2lem">Raw app date</div><div>App detail</div>
+        </div>`
+      },
+      {
+        section: 'groups', name: 'groups.html',
+        html: `<div class="pam _3-95">
+          <div class="_3-96 _2pio">Synthetic joined group</div>
+          <div class="_3-94 _2lem">Raw group date</div>
         </div>`
       },
       {
@@ -576,17 +583,19 @@ describe('Import all supported data', () => {
     expect(result.sections.ads).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
     expect(result.sections.appsAndWebsites).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
     expect(result.sections.marketplace).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
+    expect(result.sections.groups).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
 
     const records = database.prepare(
       "SELECT section_key AS sectionKey, title, body_text AS body, sensitivity, search_enabled AS searchEnabled, normalized_text AS normalizedText " +
-      "FROM records WHERE snapshot_id = ? AND section_key IN ('about_you', 'ads', 'apps_and_websites', 'marketplace') ORDER BY section_key, source_record_index"
+      "FROM records WHERE snapshot_id = ? AND section_key IN ('about_you', 'ads', 'apps_and_websites', 'marketplace', 'groups') ORDER BY section_key, source_record_index"
     ).all(snapshotId) as Array<{ sectionKey: string; title: string; body: string | null; sensitivity: string; searchEnabled: number; normalizedText: string | null }>;
     expect(records).toEqual([
       { sectionKey: 'about_you', title: 'Synthetic private label', body: 'Synthetic private value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
       { sectionKey: 'about_you', title: 'Another private label', body: 'Another private value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
       { sectionKey: 'ads', title: 'Synthetic ad preference', body: 'Ad detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
       { sectionKey: 'apps_and_websites', title: 'Synthetic connected app', body: 'App detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
-      { sectionKey: 'marketplace', title: 'Synthetic marketplace listing', body: 'Listing detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) }
+      { sectionKey: 'marketplace', title: 'Synthetic marketplace listing', body: 'Listing detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
+      { sectionKey: 'groups', title: 'Synthetic joined group', body: null, sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) }
     ]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic private label', 'about_you', 'exact')).toEqual([]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic ad preference', 'ads', 'exact'))
@@ -595,6 +604,8 @@ describe('Import all supported data', () => {
       .toEqual([expect.objectContaining({ title: 'Synthetic connected app' })]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic marketplace listing', 'marketplace', 'exact'))
       .toEqual([expect.objectContaining({ title: 'Synthetic marketplace listing' })]);
+    expect(searchArchiveRecords(database, snapshotId, 'Synthetic joined group', 'groups', 'exact'))
+      .toEqual([expect.objectContaining({ title: 'Synthetic joined group' })]);
   });
 
   it('runs every reviewed importer sequentially and reports unsupported structures', async () => {

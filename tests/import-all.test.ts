@@ -200,6 +200,61 @@ describe('Import all supported data', () => {
     expect(source).toEqual({ status: 'completed', parser_key: 'other_activity_html', record_count: 2 });
   });
 
+  it('imports Calls and Messages HTML cards without global search indexing', async () => {
+    const callDirectory = join(root, 'calls_and_messages');
+    await mkdir(callDirectory, { recursive: true });
+    const relativePath = 'calls_and_messages/call_history.html';
+    await writeFile(join(root, relativePath), `<html><body>
+      <div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic Caller One</div>
+        <div class="_3-94 _2lem">Raw call date one</div>
+        <div class="_2let"><div class="_3-8o"><div>Audio call · 12 minutes</div></div></div>
+      </div>
+      <div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic Caller Two</div>
+        <div class="_3-94 _2lem">Raw call date two</div>
+        <div class="_2let"><div class="_3-8o"><div>Missed video call</div></div></div>
+      </div>
+    </body></html>`, 'utf8');
+    const now = new Date().toISOString();
+    database.prepare(
+      "INSERT INTO source_files (snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at) " +
+      "VALUES (?, ?, 'call_history.html', 'calls_and_messages', 'html', 'discovered', ?)"
+    ).run(snapshotId, relativePath, now);
+
+    const result = await importAllSupportedData(database, snapshotId, root);
+    expect(result.sections.callsAndMessages).toMatchObject({
+      filesAttempted: 1,
+      recordsImported: 2,
+      unsupportedFiles: 0,
+      failedFiles: 0
+    });
+
+    const rows = database.prepare(
+      "SELECT title, body_text AS body, event_time_raw AS dateRaw, sensitivity, search_enabled AS searchEnabled, normalized_text AS normalizedText " +
+      "FROM records WHERE snapshot_id = ? AND section_key = 'calls_and_messages' ORDER BY source_record_index"
+    ).all(snapshotId) as Array<{ title: string; body: string | null; dateRaw: string | null; sensitivity: string; searchEnabled: number; normalizedText: string | null }>;
+    expect(rows).toEqual([
+      expect.objectContaining({
+        title: 'Synthetic Caller One',
+        body: 'Audio call · 12 minutes',
+        dateRaw: 'Raw call date one',
+        sensitivity: 'sensitive',
+        searchEnabled: 0,
+        normalizedText: null
+      }),
+      expect.objectContaining({
+        title: 'Synthetic Caller Two',
+        body: 'Missed video call',
+        dateRaw: 'Raw call date two',
+        sensitivity: 'sensitive',
+        searchEnabled: 0,
+        normalizedText: null
+      })
+    ]);
+    expect(searchArchiveRecords(database, snapshotId, 'Synthetic Caller One', 'calls_and_messages', 'exact')).toEqual([]);
+  });
+
   it('imports the three reviewed TNG Groups JSON collections through Import All', async () => {
     const groupDirectory = join(root, 'your_facebook_activity', 'groups');
     await mkdir(groupDirectory, { recursive: true });

@@ -172,7 +172,7 @@ describe('generic HTML fallback importer', () => {
       SELECT title, body_text AS body FROM records
       WHERE snapshot_id = ? AND source_file_id = ?
     `).all(snapshotId, sourceId) as Array<{ title: string; body: string }>;
-    expect(records).toEqual([{ title: 'City', body: 'City\\nAlexandria' }]);
+    expect(records).toEqual([{ title: 'City', body: 'City\nAlexandria' }]);
     const source = database.prepare('SELECT parser_key AS parserKey FROM source_files WHERE id = ?').get(sourceId) as { parserKey: string };
     expect(source.parserKey).toBe('html_fallback_profile_information_html');
   });

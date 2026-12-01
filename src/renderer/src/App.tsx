@@ -1643,7 +1643,7 @@ function App() {
         <p className="nav-label">WORKSPACE</p>
         <button type="button" aria-current={activeNavigation === 'overview' ? 'page' : undefined} className={activeNavigation === 'overview' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('overview', 'overview')}><span>⌂</span> Overview</button>
         <button type="button" aria-current={activeNavigation === 'friends' ? 'page' : undefined} className={activeNavigation === 'friends' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('friends', 'friends-directory')}><span>♙</span> Friends</button>
-        <button type="button" aria-current={activeNavigation === 'files' ? 'page' : undefined} className={activeNavigation === 'files' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('files', 'archive-files-workspace')}><span>▦</span> Files</button>
+        <button type="button" aria-current={activeNavigation === 'files' ? 'page' : undefined} className={activeNavigation === 'files' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadArchiveFiles('all', 'all', '', 1); navigateToSection('files', 'archive-files-workspace'); }}><span>▦</span> Files</button>
         <button type="button" aria-current={activeNavigation === 'conversations' ? 'page' : undefined} className={activeNavigation === 'conversations' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('conversations', 'conversation-explorer')}><span>▤</span> Conversations</button>
         {(conversationsTotal > 0 || messagesImport) && (
           <button type="button" aria-current={activeNavigation === 'attachments' ? 'page' : undefined} className={activeNavigation === 'attachments' ? 'nav-item nav-item-active' : 'nav-item'}
@@ -1707,7 +1707,7 @@ function App() {
         </div>
       </aside>
 
-      <main className="main-content" data-active-navigation={activeNavigation}>
+      <main className="main-content" data-active-navigation={activeNavigation} data-has-file-inventory={archiveFileDirectory ? 'true' : 'false'}>
         <header className="topbar" id="overview">
           <div>
             <p className="eyebrow">YOUR PERSONAL ARCHIVE</p>

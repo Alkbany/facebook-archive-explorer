@@ -1639,7 +1639,7 @@ function App() {
           </div>
         </div>
 
-        <p className="nav-label">WORKSPACE</p>
+        <nav className="workspace-nav" aria-label="Archive workspaces">\n        <p className="nav-label">WORKSPACE</p>
         <button type="button" className={activeNavigation === 'overview' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('overview', 'overview')}><span>⌂</span> Overview</button>
         <button type="button" className={activeNavigation === 'friends' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('friends', 'friends-directory')}><span>♙</span> Friends</button>
         <button type="button" className={activeNavigation === 'files' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('files', 'archive-files-workspace')}><span>▦</span> Files</button>
@@ -1697,7 +1697,7 @@ function App() {
           ><span>▤</span> Other data</button>
         )}
 
-        <div className="sidebar-bottom">
+        </nav>\n\n        <div className="sidebar-bottom">
           <div className="local-indicator"><i /> Local workspace</div>
           <p>Your archive is processed on this device.</p>
           <span className="version-label">Version {version}</span>

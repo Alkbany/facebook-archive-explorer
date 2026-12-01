@@ -205,8 +205,7 @@ export async function importAllSupportedData(
       unsupportedFiles: followingFollowersJson.unsupportedFiles + followingFollowersHtml.unsupportedFiles,
       failedFiles: followingFollowersJson.failedFiles + followingFollowersHtml.failedFiles
     };
-    const personalSections = await importPersonalHtmlSections(database, snapshotId, archiveRoot, onProgress);
-    await afterSectionImport?.();
+    const personalSections = await importPersonalHtmlSections(database, snapshotId, archiveRoot, onProgress, afterSectionImport);
     const pages = await importPagesHtmlSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
     const callsAndMessages = await importCallsAndMessagesHtmlSection(database, snapshotId, archiveRoot, onProgress);

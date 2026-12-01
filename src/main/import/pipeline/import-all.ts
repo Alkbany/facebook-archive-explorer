@@ -15,6 +15,7 @@ import { importGroupsJsonSection } from './groups-json-importer';
 import { importEventsJsonSection } from './events-json-importer';
 import { importMarketplaceJsonSection } from './marketplace-json-importer';
 import { importSavedItemsJsonSection } from './saved-items-json-importer';
+import { importFollowingFollowersSection } from './following-followers-json-importer';
 import type { ImportProgressReporter } from './import-progress';
 
 /**
@@ -189,6 +190,8 @@ export async function importAllSupportedData(
     await afterSectionImport?.();
     const savedItems = await importSavedItemsJsonSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
+    const followingFollowers = await importFollowingFollowersSection(database, snapshotId, archiveRoot, onProgress);
+    await afterSectionImport?.();
     const htmlFallback = await importHtmlFallbackFilesSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
     const textFallback = await importTextFallbackFilesSection(database, snapshotId, archiveRoot, onProgress);
@@ -196,7 +199,7 @@ export async function importAllSupportedData(
     const json = await importJsonFilesSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
 
-    const sections = { friends, messages, posts, comments, reactions, photosAndVideos, groups, events, marketplace, savedItems, htmlFallback, textFallback, json };
+    const sections = { friends, messages, posts, comments, reactions, photosAndVideos, groups, events, marketplace, savedItems, followingFollowers, htmlFallback, textFallback, json };
     const totals = Object.values(sections).reduce<ImportAllSupportedDataResult['totals']>((result, section) => {
       const mediaReferences = 'mediaReferences' in section ? section.mediaReferences : 0;
       return {

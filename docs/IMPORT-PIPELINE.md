@@ -70,7 +70,11 @@ For the reviewed Arabic legacy HTML date form (`D/M/YYYY h:mm ص|م`), the parse
 
 The reviewed Accounts Center Groups importer preserves each source timestamp as exported and also fills the normalized UTC field when the value is an unambiguous Unix timestamp or timezone-qualified ISO value accepted by the shared Facebook date converter. Unrecognized numeric widths and unsupported date strings remain available in the raw field with a null UTC value; the importer never guesses a timezone.
 
-## Other Activity HTML importer\n\nThe sampled Other Activity export contains repeated `div.pam._3-95` cards. The importer creates one `html_item` record per card, taking the title from `div._3-96._2pio`, optional raw date from `div._3-94._2lem`, and remaining visible card text as the body. It does not import anchor hrefs or external resources. Unknown layouts are left to the generic HTML fallback. Reads are bounded to 20 MiB per file and body text to 10,000 characters per record. Synthetic parser and Import All fixtures cover the observed card structure; real-export validation remains a release gate.\n\n## Following and Followers HTML and JSON importers
+## Other Activity HTML importer
+
+The sampled Other Activity export contains repeated `div.pam._3-95` cards. The importer creates one `html_item` record per card, taking the title from `div._3-96._2pio`, optional raw date from `div._3-94._2lem`, and remaining visible card text as the body. It does not import anchor hrefs or external resources. Unknown layouts are left to the generic HTML fallback. Reads are bounded to 20 MiB per file and body text to 10,000 characters per record. Synthetic parser and Import All fixtures cover the observed card structure; real-export validation remains a release gate.
+
+## Following and Followers HTML and JSON importers
 
 The HTML importer recognizes the sampled repeated `div.pam._3-95` cards and extracts only the account display name from `div._3-96._2pio` or the alternate direct `div._2lek` child, plus the optional raw date from `div._3-94._2lem`. It does not import profile hrefs. Unknown HTML layouts remain available to the generic HTML fallback.
 

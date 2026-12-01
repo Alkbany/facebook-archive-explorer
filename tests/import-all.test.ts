@@ -255,6 +255,45 @@ describe('Import all supported data', () => {
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic Caller One', 'calls_and_messages', 'exact')).toEqual([]);
   });
 
+  it('imports sampled Pages HTML cards through Import All', async () => {
+    const pagesDirectory = join(root, 'pages');
+    await mkdir(pagesDirectory, { recursive: true });
+    const relativePath = 'pages/your_pages.html';
+    await writeFile(join(root, relativePath), `<html><body>
+      <div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic Page Name</div>
+        <div class="_3-94 _2lem">Raw page activity date</div>
+        <div class="_3-96 _2let">Synthetic page activity detail</div>
+      </div>
+    </body></html>`, 'utf8');
+    const now = new Date().toISOString();
+    database.prepare(
+      "INSERT INTO source_files (snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at) " +
+      "VALUES (?, ?, 'your_pages.html', 'pages', 'html', 'discovered', ?)"
+    ).run(snapshotId, relativePath, now);
+
+    const result = await importAllSupportedData(database, snapshotId, root);
+    expect(result.sections.pages).toMatchObject({
+      filesAttempted: 1,
+      recordsImported: 1,
+      unsupportedFiles: 0,
+      failedFiles: 0
+    });
+    const row = database.prepare(
+      "SELECT title, body_text AS body, event_time_raw AS dateRaw, sensitivity, search_enabled AS searchEnabled " +
+      "FROM records WHERE snapshot_id = ? AND section_key = 'pages'"
+    ).get(snapshotId) as { title: string; body: string | null; dateRaw: string | null; sensitivity: string; searchEnabled: number };
+    expect(row).toEqual({
+      title: 'Synthetic Page Name',
+      body: 'Synthetic page activity detail',
+      dateRaw: 'Raw page activity date',
+      sensitivity: 'personal',
+      searchEnabled: 1
+    });
+    expect(searchArchiveRecords(database, snapshotId, 'Synthetic Page Name', 'pages', 'exact'))
+      .toEqual([expect.objectContaining({ title: 'Synthetic Page Name' })]);
+  });
+
   it('imports the three reviewed TNG Groups JSON collections through Import All', async () => {
     const groupDirectory = join(root, 'your_facebook_activity', 'groups');
     await mkdir(groupDirectory, { recursive: true });

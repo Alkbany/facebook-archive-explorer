@@ -1976,6 +1976,13 @@ function App() {
                 </>
               )}
             </section>
+            {!archiveFileDirectory && activeNavigation === 'files' && (
+              <p className="archive-files-empty" id="archive-files-loading">
+                {isLoadingArchiveFiles
+                  ? 'Loading the selected backup file inventory…'
+                  : 'The file inventory is not loaded yet. Select Files again to retry, or inspect the backup from Overview.'}
+              </p>
+            )}
             {archiveFileDirectory && (
               <section className="archive-files-panel" id="archive-files-workspace">
                 <div className="archive-files-heading">

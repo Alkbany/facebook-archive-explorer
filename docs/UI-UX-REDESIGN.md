@@ -58,3 +58,6 @@ Do not ask the user to install every intermediate build. Validate each coherent 
 - [x] Make the Files destination request the selected backup's inventory and retain a useful first-run prompt when no inventory exists yet.
 
 - [x] Add a keyboard-only skip link so keyboard users can bypass the sidebar and move directly to the workspace.
+
+- [x] Keep application errors visible in every focused workspace through a shared alert region.
+- [x] Exempt the local media viewer overlay from workspace filtering so previews remain usable.

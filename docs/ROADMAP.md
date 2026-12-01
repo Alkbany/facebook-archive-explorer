@@ -221,3 +221,6 @@ The first stylesheet pass is a foundation only. It does not mean the complete UI
 
 - [x] Change the renderer from an all-sections-at-once long dashboard to a focused workspace view controlled by the selected navigation destination (initial implementation; verify all empty/loading/error states before release).
 - [ ] Complete destination-by-destination visibility checks, including all import feedback and backup/database tools.
+
+
+- [x] Add a semantic workspace navigation landmark and programmatic current-page state for assistive technology.

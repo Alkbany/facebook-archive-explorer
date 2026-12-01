@@ -16,6 +16,7 @@ import { importEventsJsonSection } from './events-json-importer';
 import { importMarketplaceJsonSection } from './marketplace-json-importer';
 import { importSavedItemsJsonSection } from './saved-items-json-importer';
 import { importFollowingFollowersSection } from './following-followers-json-importer';
+import { importFollowingFollowersHtmlSection } from './following-followers-html-importer';
 import type { ImportProgressReporter } from './import-progress';
 
 /**
@@ -190,8 +191,16 @@ export async function importAllSupportedData(
     await afterSectionImport?.();
     const savedItems = await importSavedItemsJsonSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
-    const followingFollowers = await importFollowingFollowersSection(database, snapshotId, archiveRoot, onProgress);
+    const followingFollowersJson = await importFollowingFollowersSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
+    const followingFollowersHtml = await importFollowingFollowersHtmlSection(database, snapshotId, archiveRoot, onProgress);
+    await afterSectionImport?.();
+    const followingFollowers = {
+      filesAttempted: followingFollowersJson.filesAttempted + followingFollowersHtml.filesAttempted,
+      recordsImported: followingFollowersJson.recordsImported + followingFollowersHtml.recordsImported,
+      unsupportedFiles: followingFollowersJson.unsupportedFiles + followingFollowersHtml.unsupportedFiles,
+      failedFiles: followingFollowersJson.failedFiles + followingFollowersHtml.failedFiles
+    };
     const htmlFallback = await importHtmlFallbackFilesSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
     const textFallback = await importTextFallbackFilesSection(database, snapshotId, archiveRoot, onProgress);

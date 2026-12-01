@@ -2507,3 +2507,18 @@ h1 {
   box-shadow: 0 5px 18px #202b3d30;
 }
 .skip-link:focus { transform: translateY(0); }
+
+/* Workspace-level feedback and media overlays must survive focused-view filtering. */
+.main-content[data-active-navigation] > .workspace-error,
+.main-content[data-active-navigation] > .media-viewer-backdrop { display: block !important; }
+.workspace-error {
+  margin: 0 0 18px;
+  padding: 12px 15px;
+  border: 1px solid #f0d1d1;
+  border-radius: 10px;
+  color: #9e4141;
+  background: #fff7f7;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.main-content[data-active-navigation] > .media-viewer-backdrop { display: flex !important; }

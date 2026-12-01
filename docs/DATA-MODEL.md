@@ -38,7 +38,11 @@ The name and normalized name are searchable. Contact information remains in `pay
 
 The conversation importer stores sender text, body text, raw timestamp, source file, and original card index. Reaction text and media references are retained separately in `payload_json`; linked local media references use `media_assets` and `record_media`. Message records are classified as sensitive and are excluded from FTS5 by default. Media bytes remain in the original export folder.
 
-## Following and Followers records\n\nThe Following and Followers importers preserve one record per observed relationship card or supported JSON relationship entry. The record title is the display name only; raw date text is stored separately in `event_time_raw`, with UTC left null unless an explicitly supported conversion is available. Each record retains its source file and original card/item index. HTML profile links are not imported, and JSON payload fields are not included in the searchable text. The section is classified as personal data.\n\nOther section-specific record models and parsers are still pending.
+## Following and Followers records
+
+The Following and Followers importers preserve one record per observed relationship card or supported JSON relationship entry. The record title is the display name only; raw date text is stored separately in `event_time_raw`, with UTC left null unless an explicitly supported conversion is available. Each record retains its source file and original card/item index. HTML profile links are not imported, and JSON payload fields are not included in the searchable text. The section is classified as personal data.
+
+Other section-specific record models and parsers are still pending.
 
 ## Search preferences and optional AI
 

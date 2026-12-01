@@ -346,6 +346,7 @@ export interface ImportAllSupportedDataResult {
     followingFollowers: JsonImportSectionResult;
     otherActivity: JsonImportSectionResult;
     callsAndMessages: JsonImportSectionResult;
+    pages: JsonImportSectionResult;
     htmlFallback: JsonImportSectionResult;
     textFallback: JsonImportSectionResult;
     json: JsonImportSectionResult;

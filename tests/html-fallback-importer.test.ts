@@ -133,9 +133,9 @@ describe('generic HTML fallback importer', () => {
     `).all(snapshotId) as Array<{ title: string; body: string; sensitivity: string; searchEnabled: number; payload: string }>;
 
     expect(records.map((record) => ({ title: record.title, body: record.body }))).toEqual([
-      { title: 'Full name', body: 'Full name\\nSynthetic Person' },
-      { title: 'Contact details', body: 'Contact details\\nprivate@example.invalid' },
-      { title: 'Education', body: 'Education\\nExample University' }
+      { title: 'Full name', body: 'Full name\nSynthetic Person' },
+      { title: 'Contact details', body: 'Contact details\nprivate@example.invalid' },
+      { title: 'Education', body: 'Education\nExample University' }
     ]);
     expect(records.every((record) => record.sensitivity === 'sensitive' && record.searchEnabled === 0)).toBe(true);
     expect(JSON.parse(records[0].payload)).toMatchObject({

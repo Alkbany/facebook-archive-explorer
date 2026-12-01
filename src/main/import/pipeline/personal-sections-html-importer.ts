@@ -11,7 +11,7 @@ import { parseAboutYouHtml, parseAdsOrAppsHtml, type PersonalHtmlCardRecord } fr
 
 interface SourceFile { id: number; relative_path: string; file_size_bytes: number | null; }
 const MAX_HTML_FILE_BYTES = 20 * 1024 * 1024;
-type PersonalSectionKey = 'about_you' | 'ads' | 'apps_and_websites';
+type PersonalSectionKey = 'about_you' | 'ads' | 'apps_and_websites' | 'marketplace';
 const emptyResult = (): JsonImportSectionResult => ({ filesAttempted: 0, recordsImported: 0, unsupportedFiles: 0, failedFiles: 0 });
 
 async function importSection(
@@ -112,5 +112,7 @@ export async function importPersonalHtmlSections(
   const ads = await importSection(database, snapshotId, archiveRoot, 'ads', onProgress);
   await afterSectionImport?.();
   const appsAndWebsites = await importSection(database, snapshotId, archiveRoot, 'apps_and_websites', onProgress);
-  return { aboutYou, ads, appsAndWebsites };
+  await afterSectionImport?.();
+  const marketplace = await importSection(database, snapshotId, archiveRoot, 'marketplace', onProgress);
+  return { aboutYou, ads, appsAndWebsites, marketplace };
 }

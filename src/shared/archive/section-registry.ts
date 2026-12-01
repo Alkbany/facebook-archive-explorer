@@ -20,7 +20,7 @@ export const ARCHIVE_SECTIONS: readonly ArchiveSectionDefinition[] = [
   { key: 'calls_and_messages', title: 'Calls and messages', evidence: 'sampled', sensitivity: 'sensitive' },
   { key: 'comments', title: 'Comments', evidence: 'sampled', sensitivity: 'personal' },
   { key: 'events', title: 'Events', evidence: 'sampled', sensitivity: 'personal' },
-  { key: 'following_and_followers', title: 'Following and followers', evidence: 'filename-only', sensitivity: 'personal' },
+  { key: 'following_and_followers', title: 'Following and followers', evidence: 'sampled', sensitivity: 'personal' },
   { key: 'friends', title: 'Friends', evidence: 'sampled', sensitivity: 'sensitive' },
   { key: 'groups', title: 'Groups', evidence: 'sampled', sensitivity: 'personal' },
   { key: 'likes_and_reactions', title: 'Likes and reactions', evidence: 'sampled', sensitivity: 'personal' },
@@ -56,7 +56,7 @@ const SECTION_IMPORT_CAPABILITIES: Readonly<Record<string, SectionImportCapabili
   events: 'sampled-json',
   marketplace: 'sampled-json',
   saved_items_and_collections: 'sampled-json',
-  following_and_followers: 'sampled-json',
+  following_and_followers: 'sampled-html-json',
   profile_information: 'sampled-html',
   security_and_login_information: 'sampled-html'
 };

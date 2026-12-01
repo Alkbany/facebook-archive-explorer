@@ -9,7 +9,7 @@ export interface DiagnosticSampleSourceFile {
 }
 
 export interface DiagnosticSampleReport {
-  schemaVersion: 1;
+  schemaVersion: 2;
   generatedAt: string;
   privacy: {
     localOnly: true;
@@ -25,6 +25,9 @@ export interface DiagnosticSampleReport {
     maximumBytesPerFile: number;
     maximumJsonDepth: number;
     maximumArrayItems: number;
+    maximumHtmlElements: number;
+    maximumHtmlContexts: number;
+    maximumHtmlContextDepth: number;
   };
   sections: string[];
   files: Array<{
@@ -49,6 +52,10 @@ const MAX_BYTES_PER_FILE = 256 * 1024;
 const MAX_JSON_DEPTH = 8;
 const MAX_ARRAY_ITEMS = 2;
 const MAX_JSON_NODES = 3_000;
+const MAX_HTML_ELEMENTS = 5_000;
+const MAX_HTML_CONTEXTS = 80;
+const MAX_HTML_CONTEXT_DEPTH = 4;
+const MAX_HTML_TABLES = 20;
 
 function syntheticString(key: string, value: string): string {
   const normalizedKey = key.toLocaleLowerCase();
@@ -93,30 +100,116 @@ function sanitizeJson(value: unknown): unknown {
   return visit(value, 'root', 0);
 }
 
-function summarizeHtml(source: string): { tagCounts: Record<string, number>; classTokens: string[]; elementCount: number } {
+function summarizeHtml(source: string): {
+  tagCounts: Record<string, number>;
+  classTokens: string[];
+  elementCount: number;
+  nodeContexts: Array<{ path: string; count: number }>;
+  textLengthBuckets: Record<string, number>;
+  linkKinds: Record<string, number>;
+  tables: Array<{
+    rowCount: number;
+    headerCellCount: number;
+    dataCellCount: number;
+    rowShapes: Array<{ shape: string; count: number }>;
+  }>;
+} {
   const $ = load(source);
   const tagCounts: Record<string, number> = {};
   const classes = new Set<string>();
+  const contextCounts = new Map<string, number>();
+  const textLengthBuckets: Record<string, number> = {
+    '1-16': 0,
+    '17-64': 0,
+    '65-256': 0,
+    '257+': 0
+  };
+  const linkKinds: Record<string, number> = { external: 0, relative: 0, other: 0, missing: 0 };
   let elementCount = 0;
+
+  const safeClasses = (element: any): string[] => {
+    const classValue = $(element).attr('class') ?? '';
+    return classValue.split(/\\s+/u).filter((token: string) =>
+      token.length > 0 &&
+      token.length <= 40 &&
+      /^[A-Za-z_-][A-Za-z0-9_-]*$/u.test(token) &&
+      !/\\d{5,}/u.test(token)
+    );
+  };
+
   $('*').each((_index, element) => {
     if (!('tagName' in element)) return;
     elementCount += 1;
     const tag = element.tagName.toLocaleLowerCase();
     tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
-    const classValue = $(element).attr('class') ?? '';
-    for (const token of classValue.split(/\s+/u)) {
-      if (
-        token.length > 0 &&
-        token.length <= 40 &&
-        /^[A-Za-z_-][A-Za-z0-9_-]*$/u.test(token) &&
-        !/\d{5,}/u.test(token)
-      ) classes.add(token);
+    for (const token of safeClasses(element)) classes.add(token);
+
+    if (_index < MAX_HTML_ELEMENTS) {
+      const path: string[] = [];
+      let cursor: any = element;
+      while (cursor && path.length < MAX_HTML_CONTEXT_DEPTH) {
+        if (cursor.type === 'tag' && cursor.tagName) {
+          const nodeTag = cursor.tagName.toLocaleLowerCase();
+          const nodeClasses = safeClasses(cursor).slice(0, 2);
+          path.unshift(nodeTag + nodeClasses.map((token) => '.' + token).join(''));
+        }
+        cursor = cursor.parent;
+      }
+      if (path.length > 0) {
+        const signature = path.join(' > ');
+        contextCounts.set(signature, (contextCounts.get(signature) ?? 0) + 1);
+      }
     }
   });
+
+  $('body').find('*').addBack().contents().each((_index, node) => {
+    if (node.type !== 'text') return;
+    const length = (node.data ?? '').trim().length;
+    if (length === 0) return;
+    const bucket = length <= 16 ? '1-16' : length <= 64 ? '17-64' : length <= 256 ? '65-256' : '257+';
+    textLengthBuckets[bucket] += 1;
+  });
+
+  $('a').each((_index, element) => {
+    const href = ($(element).attr('href') ?? '').trim();
+    if (!href) linkKinds.missing += 1;
+    else if (/^https?:\\/\\//iu.test(href)) linkKinds.external += 1;
+    else if (/^(?:\\.\\.?\\/|\\/|#|\\?)/u.test(href) || !/^[a-z][a-z0-9+.-]*:/iu.test(href)) linkKinds.relative += 1;
+    else linkKinds.other += 1;
+  });
+
+  const tables = $('table').toArray().slice(0, MAX_HTML_TABLES).map((table) => {
+    const rows = $(table).find('tr').toArray();
+    const rowShapes = new Map<string, number>();
+    let headerCellCount = 0;
+    let dataCellCount = 0;
+    for (const row of rows) {
+      const headers = $(row).find('th').length;
+      const cells = $(row).find('td').length;
+      headerCellCount += headers;
+      dataCellCount += cells;
+      const shape = `th:${headers},td:${cells}`;
+      rowShapes.set(shape, (rowShapes.get(shape) ?? 0) + 1);
+    }
+    return {
+      rowCount: rows.length,
+      headerCellCount,
+      dataCellCount,
+      rowShapes: [...rowShapes.entries()].map(([shape, count]) => ({ shape, count })).slice(0, 20)
+    };
+  });
+
   return {
     tagCounts: Object.fromEntries(Object.entries(tagCounts).sort(([a], [b]) => a.localeCompare(b))),
     classTokens: [...classes].sort().slice(0, 100),
-    elementCount
+    elementCount,
+    nodeContexts: [...contextCounts.entries()]
+      .map(([path, count]) => ({ path, count }))
+      .sort((a, b) => b.count - a.count || a.path.localeCompare(b.path))
+      .slice(0, MAX_HTML_CONTEXTS),
+    textLengthBuckets,
+    linkKinds,
+    tables
   };
 }
 
@@ -175,7 +268,7 @@ export async function createDiagnosticSample(
   }
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     generatedAt: new Date().toISOString(),
     privacy: {
       localOnly: true,
@@ -190,7 +283,10 @@ export async function createDiagnosticSample(
       maximumFilesTotal: MAX_FILES_TOTAL,
       maximumBytesPerFile: MAX_BYTES_PER_FILE,
       maximumJsonDepth: MAX_JSON_DEPTH,
-      maximumArrayItems: MAX_ARRAY_ITEMS
+      maximumArrayItems: MAX_ARRAY_ITEMS,
+      maximumHtmlElements: MAX_HTML_ELEMENTS,
+      maximumHtmlContexts: MAX_HTML_CONTEXTS,
+      maximumHtmlContextDepth: MAX_HTML_CONTEXT_DEPTH
     },
     sections: [...new Set(files.map((file) => file.section))].sort(),
     files,

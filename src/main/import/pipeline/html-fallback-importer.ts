@@ -95,6 +95,30 @@ function makeHtmlItems(html: string, sectionKey: string): HtmlItem[] {
     }
     if (profileRows.length > 0) return profileRows;
   }
+
+  // The schema-v2 sample shows Security & Login Information also contains
+  // repeated two-column table rows (340 rows across 117 tables in one file).
+  // Keep each observed label/value row separate and rely on the section's
+  // sensitive classification to prevent global search indexing. Other
+  // observed layouts without table rows continue through the generic fallback.
+  if (sectionKey === 'security_and_login_information') {
+    const securityRows: HtmlItem[] = [];
+    for (const row of body.find('table tr').toArray().slice(0, MAX_HTML_RECORDS_PER_FILE)) {
+      const cells = $(row).find('th, td').toArray();
+      if (cells.length !== 2) continue;
+      const label = extractElementText($, cells[0]);
+      const value = cleanText(extractElementText($, cells[1]));
+      if (!label || !value) continue;
+      securityRows.push({
+        element: 'tr',
+        title: label.slice(0, 200),
+        text: `${label}\n${value}`,
+        dateRaw: rawDate($, row),
+        fields: { label, value }
+      });
+    }
+    if (securityRows.length > 0) return securityRows;
+  }
   const candidateSelector = 'article, [role="article"], li, .pam';
   const candidates = body.find(candidateSelector).toArray();
   const topLevelCandidates = candidates.filter((element: any) =>
@@ -223,7 +247,11 @@ async function importHtmlFile(
     const timestamp = new Date().toISOString();
     const fallbackParserKey = getFallbackParserKey(
       file.parser_key,
-      file.section_key === 'profile_information' ? 'profile_information_html' : 'html_fallback'
+      file.section_key === 'profile_information'
+        ? 'profile_information_html'
+        : file.section_key === 'security_and_login_information' && items.some((item) => item.fields)
+          ? 'security_login_information_html'
+          : 'html_fallback'
     );
     database.prepare(`
       UPDATE source_files
@@ -287,7 +315,7 @@ export async function importHtmlFallbackFilesSection(
           )
         )
         OR (
-          section_key = 'profile_information'
+          section_key IN ('profile_information', 'security_and_login_information')
           AND status IN ('completed', 'empty')
           AND parser_key LIKE '%html_fallback'
         )

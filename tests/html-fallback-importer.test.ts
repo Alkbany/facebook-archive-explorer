@@ -148,6 +148,76 @@ describe('generic HTML fallback importer', () => {
     expect(source.parserKey).toBe('profile_information_html');
   });
 
+  it('imports Security & Login table rows separately and keeps them out of global search', async () => {
+    const path = 'security_and_login_information/security.html';
+    const html = '<html><body><table><tbody>' +
+      '<tr><td>Login activity</td><td>Example session</td></tr>' +
+      '<tr><td>Recognized devices</td><td>Example device</td></tr>' +
+      '</tbody></table><table><tbody>' +
+      '<tr><td>Security setting</td><td>Enabled</td></tr>' +
+      '</tbody></table></body></html>';
+    await writeFile(join(root, path), html, 'utf8');
+    const now = new Date().toISOString();
+    database.prepare(`
+      INSERT INTO source_files (
+        snapshot_id, relative_path, file_name, section_key, detected_format,
+        file_size_bytes, status, discovered_at
+      ) VALUES (?, ?, 'security.html', 'security_and_login_information', 'html', ?, 'discovered', ?)
+    `).run(snapshotId, path, Buffer.byteLength(html), now);
+
+    const result = await importHtmlFallbackFilesSection(database, snapshotId, root);
+    expect(result).toMatchObject({ filesAttempted: 1, recordsImported: 3, failedFiles: 0 });
+    const records = database.prepare(`
+      SELECT title, body_text AS body, sensitivity, search_enabled AS searchEnabled, payload_json AS payload
+      FROM records WHERE snapshot_id = ? AND section_key = 'security_and_login_information'
+      ORDER BY source_record_index
+    `).all(snapshotId) as Array<{ title: string; body: string; sensitivity: string; searchEnabled: number; payload: string }>;
+
+    expect(records.map(({ title, body }) => ({ title, body }))).toEqual([
+      { title: 'Login activity', body: 'Login activity\nExample session' },
+      { title: 'Recognized devices', body: 'Recognized devices\nExample device' },
+      { title: 'Security setting', body: 'Security setting\nEnabled' }
+    ]);
+    expect(records.every((record) => record.sensitivity === 'sensitive' && record.searchEnabled === 0)).toBe(true);
+    expect(JSON.parse(records[0].payload)).toMatchObject({
+      element: 'tr',
+      fields: { label: 'Login activity', value: 'Example session' }
+    });
+    const source = database.prepare('SELECT parser_key AS parserKey FROM source_files WHERE snapshot_id = ? AND relative_path = ?')
+      .get(snapshotId, path) as { parserKey: string };
+    expect(source.parserKey).toBe('security_login_information_html');
+  });
+
+  it('promotes previously imported generic Security & Login table records', async () => {
+    const path = 'security_and_login_information/previously_imported.html';
+    const html = '<html><body><table><tr><td>Session</td><td>Example session</td></tr></table></body></html>';
+    await writeFile(join(root, path), html, 'utf8');
+    const now = new Date().toISOString();
+    const sourceId = Number(database.prepare(`
+      INSERT INTO source_files (
+        snapshot_id, relative_path, file_name, section_key, detected_format,
+        file_size_bytes, status, parser_key, record_count, discovered_at, processed_at
+      ) VALUES (?, ?, 'previously_imported.html', 'security_and_login_information', 'html', ?, 'completed', 'html_fallback', 1, ?, ?)
+    `).run(snapshotId, path, Buffer.byteLength(html), now, now).lastInsertRowid);
+    database.prepare(`
+      INSERT INTO records (
+        snapshot_id, source_file_id, source_record_index, section_key, record_type,
+        title, body_text, sensitivity, search_enabled, payload_json, created_at
+      ) VALUES (?, ?, 0, 'security_and_login_information', 'html_item', 'Old fallback', 'Flattened record', 'sensitive', 0, '{}', ?)
+    `).run(snapshotId, sourceId, now);
+
+    const result = await importHtmlFallbackFilesSection(database, snapshotId, root);
+    expect(result).toMatchObject({ filesAttempted: 1, recordsImported: 1, failedFiles: 0 });
+    const records = database.prepare(`
+      SELECT title, body_text AS body FROM records
+      WHERE snapshot_id = ? AND source_file_id = ?
+    `).all(snapshotId, sourceId) as Array<{ title: string; body: string }>;
+    expect(records).toEqual([{ title: 'Session', body: 'Session\nExample session' }]);
+    const source = database.prepare('SELECT parser_key AS parserKey FROM source_files WHERE id = ?')
+      .get(sourceId) as { parserKey: string };
+    expect(source.parserKey).toBe('html_fallback_security_login_information_html');
+  });
+
   it('promotes previously imported generic Profile Information records to the reviewed table parser', async () => {
     const path = 'profile_information/previously_imported.html';
     const html = '<html><body><table><tr><th>City</th><td>Alexandria</td></tr></table></body></html>';

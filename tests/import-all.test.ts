@@ -594,8 +594,8 @@ describe('Import all supported data', () => {
       { sectionKey: 'about_you', title: 'Another private label', body: 'Another private value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
       { sectionKey: 'ads', title: 'Synthetic ad preference', body: 'Ad detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
       { sectionKey: 'apps_and_websites', title: 'Synthetic connected app', body: 'App detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
-      { sectionKey: 'marketplace', title: 'Synthetic marketplace listing', body: 'Listing detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
-      { sectionKey: 'groups', title: 'Synthetic joined group', body: null, sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) }
+      { sectionKey: 'groups', title: 'Synthetic joined group', body: null, sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
+      { sectionKey: 'marketplace', title: 'Synthetic marketplace listing', body: 'Listing detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) }
     ]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic private label', 'about_you', 'exact')).toEqual([]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic ad preference', 'ads', 'exact'))

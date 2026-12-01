@@ -67,6 +67,7 @@
 - [x] Report exact nested external-context omissions when an individual Saved Item exceeds its 100-reference limit.
 - [x] Display safe numeric truncation details in Import Diagnostics while keeping raw issue context JSON and archive payloads private.
 - [x] Add a bounded generic HTML fallback for unreviewed sections, preserving visible text and source provenance while keeping sensitive sections out of full-text search.
+- [x] Add the sampled Security & Login Information HTML table parser: separate two-cell table rows into local label/value records, retain provenance, keep the section excluded from global search, and promote prior generic fallback records; preserve non-table layouts through generic fallback.
 - [x] Add the sampled Profile Information HTML table parser: one record per label/value row, local field provenance, sensitive classification, and no global search indexing; cover the observed table shape with synthetic fixtures.
 - [x] Upgrade the local anonymized diagnostic exporter to schema v2 with bounded HTML nesting paths, text-length buckets, link-kind counts, and table-shape summaries; continue excluding all text values, hrefs, attributes, and original paths.
 - [x] Add a dedicated Groups workspace for the three reviewed TNG activity collections, with group/author fields shown only where present in the observed source objects. Keep it isolated from the generic Other Data section selector.

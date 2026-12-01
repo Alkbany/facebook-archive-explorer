@@ -39,3 +39,13 @@ The installed beta's interface feels cluttered, elements visually run together, 
 ## Validation policy
 
 Do not ask the user to install every intermediate build. Validate each coherent batch through type-check, unit tests, Windows packaging, and automated smoke checks. Request one consolidated hands-on review on a production-candidate build, then fix the issues found before stable 1.0.0.
+
+
+## Workspace navigation refinement
+
+- [x] Replace the all-sections-at-once dashboard presentation with a focused workspace view driven by the active sidebar destination.
+- [x] Give the page heading a destination-specific title and description.
+- [x] Separate Posts, Comments, and Reactions as distinct Activity destinations within one Activity workspace.
+- [x] Keep Search and the optional local assistant together; keep the Files inventory isolated from the other panels.
+- [ ] Review whether Overview should use progressive disclosure for import coverage, diagnostics, backup comparison, and database safety tools.
+- [ ] Verify each destination with empty, populated, importing, and error states so no relevant action or status is hidden.

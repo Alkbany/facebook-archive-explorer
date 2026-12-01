@@ -2774,7 +2774,7 @@ function App() {
                 )}
               </section>
             )}
-            <div className="friends-import-action">
+            <div className="friends-import-action" id="comments-import-action">
               <div>
                 <strong>Comments</strong>
                 <span>Import sampled comment/reply activity cards. Keep the original activity wording, group label, comment text, and raw date separately.</span>
@@ -2823,7 +2823,7 @@ function App() {
                 <ActivityFeedPagination page={commentPage} total={commentTotal} isLoading={isLoadingComments} onPageChange={(page) => void loadCommentActivity(page)} />
               </section>
             )}
-            <div className="friends-import-action">
+            <div className="friends-import-action" id="reactions-import-action">
               <div>
                 <strong>Likes &amp; Reactions</strong>
                 <span>Import observed reaction cards while keeping their original descriptions and raw dates.</span>

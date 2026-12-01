@@ -56,3 +56,5 @@ Do not ask the user to install every intermediate build. Validate each coherent 
 - [x] Keep the Posts, Comments, and Reactions import actions visible inside the Activity workspace.
 
 - [x] Make the Files destination request the selected backup's inventory and retain a useful first-run prompt when no inventory exists yet.
+
+- [x] Add a keyboard-only skip link so keyboard users can bypass the sidebar and move directly to the workspace.

@@ -2490,3 +2490,20 @@ h1 {
 
 /* Files has a useful first-run state before an inventory has been created. */
 .main-content[data-active-navigation="files"][data-has-file-inventory="false"] > #welcome-panel { display: block !important; }
+
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 10px;
+  left: 10px;
+  transform: translateY(-160%);
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #fff;
+  background: #40378f;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 5px 18px #202b3d30;
+}
+.skip-link:focus { transform: translateY(0); }

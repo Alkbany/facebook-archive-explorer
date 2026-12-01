@@ -71,9 +71,9 @@ describe('Following and Followers JSON parser', () => {
     expect(parsed.records).toEqual([]);
   });
 
-  it('does not treat arbitrary objects or rows without names as relationships', () => {
+  it('does not treat rows without recognized display-name fields as relationships', () => {
     const parsed = parseFollowingFollowersJson(JSON.stringify([
-      { title: 'Not an account name' },
+      { description: 'Not an account name' },
       null,
       'plain string'
     ]));

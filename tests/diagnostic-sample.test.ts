@@ -47,6 +47,41 @@ describe('anonymized diagnostic sample', () => {
     expect(serialized).not.toContain('private.example');
   });
 
+  it('summarizes HTML nesting, text lengths, link kinds, and table shapes without exporting content', async () => {
+    const report = await createDiagnosticSample([
+      { relativePath: 'pages/index.html', sectionKey: 'pages', detectedFormat: 'html', fileSizeBytes: 400 }
+    ], async () => '<html><body><section class="page-section"><div class="page-card"><h2>Private Page Name</h2>' +
+      '<p>Private page description that must not be copied into the report.</p>' +
+      '<a href="https://private.example/page">Private link label</a>' +
+      '<a href="../relative.html">Relative link label</a>' +
+      '<table><tr><th>Field</th><td>Private value</td></tr></table>' +
+      '</div></section></body></html>');
+
+    const structure = report.files[0].structure as {
+      nodeContexts: Array<{ path: string; count: number }>;
+      textLengthBuckets: Record<string, number>;
+      linkKinds: Record<string, number>;
+      tables: Array<{ rowCount: number; headerCellCount: number; dataCellCount: number; rowShapes: Array<{ shape: string; count: number }> }>;
+    };
+    const serialized = JSON.stringify(report);
+    expect(report.schemaVersion).toBe(2);
+    expect(structure.nodeContexts.some((item) => item.path.includes('section.page-section') && item.path.includes('div.page-card'))).toBe(true);
+    expect(structure.textLengthBuckets['17-64']).toBeGreaterThan(0);
+    expect(structure.linkKinds).toMatchObject({ external: 1, relative: 1 });
+    expect(structure.tables[0]).toMatchObject({
+      rowCount: 1,
+      headerCellCount: 1,
+      dataCellCount: 1,
+      rowShapes: [{ shape: 'th:1,td:1', count: 1 }]
+    });
+    expect(serialized).not.toContain('Private Page Name');
+    expect(serialized).not.toContain('Private page description');
+    expect(serialized).not.toContain('Private link label');
+    expect(serialized).not.toContain('private.example');
+    expect(serialized).not.toContain('Private value');
+    expect(serialized).not.toContain('relative.html');
+  });
+
   it('bounds file count per section and total bytes read', async () => {
     const sources = Array.from({ length: 8 }, (_, index) => ({
       relativePath: `section/${index}.json`,

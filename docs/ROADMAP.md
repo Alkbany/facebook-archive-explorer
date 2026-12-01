@@ -234,3 +234,5 @@ The first stylesheet pass is a foundation only. It does not mean the complete UI
 - [x] Preserve global error feedback and media viewer overlays while only one workspace is visible.
 
 - [x] Apply focused visibility to the actual nested renderer hierarchy (core workspaces inside the shared inspection panel), with a first-run fallback when no backup is selected.
+
+- [x] Add an explicit Files workspace loading/empty state when no file inventory is available yet.

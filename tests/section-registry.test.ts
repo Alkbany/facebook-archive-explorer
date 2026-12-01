@@ -22,6 +22,7 @@ describe('archive section catalogue', () => {
     expect(getArchiveImportCapability('messages')).toBe('sampled-html-json');
     expect(getArchiveSection('calls_and_messages')?.sensitivity).toBe('sensitive');
     expect(getArchiveImportCapability('calls_and_messages')).toBe('sampled-html');
+    expect(getArchiveImportCapability('pages')).toBe('sampled-html');
     expect(getArchiveImportCapability('posts')).toBe('sampled-html-json');
     expect(getArchiveImportCapability('photos_and_videos')).toBe('sampled-html-json');
     expect(getArchiveImportCapability('groups')).toBe('sampled-json');

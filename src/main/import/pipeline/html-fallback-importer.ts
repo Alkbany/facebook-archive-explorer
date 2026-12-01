@@ -62,9 +62,39 @@ function rawDate($: any, element: any): string | null {
   return documentDate?.trim().slice(0, 500) || null;
 }
 
-function makeHtmlItems(html: string): Array<{ element: string; title: string | null; text: string; dateRaw: string | null }> {
+interface HtmlItem {
+  element: string;
+  title: string | null;
+  text: string;
+  dateRaw: string | null;
+  fields?: { label: string; value: string };
+}
+
+function makeHtmlItems(html: string, sectionKey: string): HtmlItem[] {
   const $ = load(html);
   const body: any = $('body').length > 0 ? $('body') : $.root();
+
+  // The uploaded anonymized sample shows Profile Information as a two-column
+  // table (25 header/data rows). Preserve each label/value pair separately
+  // instead of flattening the entire table into one generic HTML record.
+  if (sectionKey === 'profile_information') {
+    const profileRows: HtmlItem[] = [];
+    for (const row of body.find('table tr').toArray().slice(0, MAX_HTML_RECORDS_PER_FILE)) {
+      const cells = $(row).find('th, td').toArray();
+      if (cells.length < 2) continue;
+      const label = extractElementText($, cells[0]);
+      const value = cleanText(cells.slice(1).map((cell: any) => extractElementText($, cell)).filter(Boolean).join('\n'));
+      if (!label || !value) continue;
+      profileRows.push({
+        element: 'tr',
+        title: label.slice(0, 200),
+        text: `${label}\n${value}`,
+        dateRaw: rawDate($, row),
+        fields: { label, value }
+      });
+    }
+    if (profileRows.length > 0) return profileRows;
+  }
   const candidateSelector = 'article, [role="article"], li, .pam';
   const candidates = body.find(candidateSelector).toArray();
   const topLevelCandidates = candidates.filter((element: any) =>
@@ -152,7 +182,7 @@ async function importHtmlFile(
       throw new ArchiveReadError('FILE_TOO_LARGE');
     }
     const html = await readArchiveUtf8File(archiveRoot, file.relative_path, MAX_HTML_FILE_BYTES);
-    const items = makeHtmlItems(html);
+    const items = makeHtmlItems(html, file.section_key);
     clearSourceFileRecords(database, file.id);
     const section = getArchiveSection(file.section_key);
     const sensitivity = section?.sensitivity ?? 'sensitive';
@@ -179,7 +209,7 @@ async function importHtmlFile(
     `);
 
     for (const [index, item] of items.entries()) {
-      const payload = JSON.stringify({ element: item.element, text: item.text });
+      const payload = JSON.stringify({ element: item.element, text: item.text, ...(item.fields ? { fields: item.fields } : {}) });
       const title = item.title ?? (index === 0 ? file.relative_path : 'Entry ' + (index + 1));
       const normalized = searchEnabled
         ? normalizeSearchText([title, item.text].filter(Boolean).join(' '))
@@ -191,7 +221,10 @@ async function importHtmlFile(
     }
 
     const timestamp = new Date().toISOString();
-    const fallbackParserKey = getFallbackParserKey(file.parser_key, 'html_fallback');
+    const fallbackParserKey = getFallbackParserKey(
+      file.parser_key,
+      file.section_key === 'profile_information' ? 'profile_information_html' : 'html_fallback'
+    );
     database.prepare(`
       UPDATE source_files
       SET status = ?, parser_key = ?, record_count = ?,
@@ -243,12 +276,21 @@ export async function importHtmlFallbackFilesSection(
     SELECT id, relative_path, file_size_bytes, section_key, parser_key
     FROM source_files
     WHERE snapshot_id = ? AND detected_format = 'html'
-      AND status IN ('discovered', 'failed', 'unsupported')
       AND (
-        section_key NOT IN (
-          'friends', 'messages', 'posts', 'comments', 'likes_and_reactions', 'photos_and_videos'
+        (
+          status IN ('discovered', 'failed', 'unsupported')
+          AND (
+            section_key NOT IN (
+              'friends', 'messages', 'posts', 'comments', 'likes_and_reactions', 'photos_and_videos'
+            )
+            OR status = 'unsupported'
+          )
         )
-        OR status = 'unsupported'
+        OR (
+          section_key = 'profile_information'
+          AND status IN ('completed', 'empty')
+          AND parser_key LIKE '%html_fallback'
+        )
       )
     ORDER BY section_key COLLATE NOCASE, relative_path COLLATE NOCASE
   `).all(snapshotId) as unknown as HtmlSourceFile[];

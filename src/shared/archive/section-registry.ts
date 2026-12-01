@@ -32,7 +32,7 @@ export const ARCHIVE_SECTIONS: readonly ArchiveSectionDefinition[] = [
   { key: 'payment_history', title: 'Payment history', evidence: 'filename-only', sensitivity: 'sensitive' },
   { key: 'photos_and_videos', title: 'Photos and videos', evidence: 'sampled', sensitivity: 'sensitive' },
   { key: 'posts', title: 'Posts', evidence: 'sampled', sensitivity: 'personal' },
-  { key: 'profile_information', title: 'Profile information', evidence: 'filename-only', sensitivity: 'sensitive' },
+  { key: 'profile_information', title: 'Profile information', evidence: 'sampled', sensitivity: 'sensitive' },
   { key: 'saved_items_and_collections', title: 'Saved items and collections', evidence: 'sampled', sensitivity: 'personal' },
   { key: 'search_history', title: 'Search history', evidence: 'filename-only', sensitivity: 'sensitive' },
   { key: 'security_and_login_information', title: 'Security and login information', evidence: 'filename-only', sensitivity: 'sensitive' },
@@ -55,7 +55,8 @@ const SECTION_IMPORT_CAPABILITIES: Readonly<Record<string, SectionImportCapabili
   groups: 'sampled-json',
   events: 'sampled-json',
   marketplace: 'sampled-json',
-  saved_items_and_collections: 'sampled-json'
+  saved_items_and_collections: 'sampled-json',
+  profile_information: 'sampled-html'
 };
 
 /** Describes actual importer scope; filename evidence alone never implies parser support. */

@@ -343,6 +343,7 @@ export interface ImportAllSupportedDataResult {
     events: JsonImportSectionResult;
     marketplace: JsonImportSectionResult;
     savedItems: JsonImportSectionResult;
+    followingFollowers: JsonImportSectionResult;
     htmlFallback: JsonImportSectionResult;
     textFallback: JsonImportSectionResult;
     json: JsonImportSectionResult;

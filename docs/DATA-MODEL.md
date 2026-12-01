@@ -38,7 +38,7 @@ The name and normalized name are searchable. Contact information remains in `pay
 
 The conversation importer stores sender text, body text, raw timestamp, source file, and original card index. Reaction text and media references are retained separately in `payload_json`; linked local media references use `media_assets` and `record_media`. Message records are classified as sensitive and are excluded from FTS5 by default. Media bytes remain in the original export folder.
 
-## Other Activity records
+## Calls and Messages records\n\nCalls and Messages records are classified as sensitive. The sampled HTML parser preserves the display title, call details, raw date, source file, and source-card index, but leaves `normalized_text` null and `search_enabled` false. They remain available for local section browsing without entering global FTS5.\n\n## Other Activity records
 
 The sampled Other Activity HTML importer stores one record per recognized card. The display title, remaining visible card text, raw date, source file, and source-card index are preserved independently. Search indexes the title and body text; raw dates remain unconverted unless an explicit timezone is available.
 

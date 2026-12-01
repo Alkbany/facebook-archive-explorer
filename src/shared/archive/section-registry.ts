@@ -58,6 +58,7 @@ const SECTION_IMPORT_CAPABILITIES: Readonly<Record<string, SectionImportCapabili
   saved_items_and_collections: 'sampled-json',
   following_and_followers: 'sampled-html-json',
   calls_and_messages: 'sampled-html',
+  pages: 'sampled-html',
   other_activity: 'sampled-html',
   profile_information: 'sampled-html',
   security_and_login_information: 'sampled-html'

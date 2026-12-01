@@ -148,6 +148,35 @@ describe('generic HTML fallback importer', () => {
     expect(source.parserKey).toBe('profile_information_html');
   });
 
+  it('promotes previously imported generic Profile Information records to the reviewed table parser', async () => {
+    const path = 'profile_information/previously_imported.html';
+    const html = '<html><body><table><tr><th>City</th><td>Alexandria</td></tr></table></body></html>';
+    await writeFile(join(root, path), html, 'utf8');
+    const now = new Date().toISOString();
+    const sourceId = Number(database.prepare(`
+      INSERT INTO source_files (
+        snapshot_id, relative_path, file_name, section_key, detected_format,
+        file_size_bytes, status, parser_key, record_count, discovered_at, processed_at
+      ) VALUES (?, ?, 'previously_imported.html', 'profile_information', 'html', ?, 'completed', 'html_fallback', 1, ?, ?)
+    `).run(snapshotId, path, Buffer.byteLength(html), now, now).lastInsertRowid);
+    database.prepare(`
+      INSERT INTO records (
+        snapshot_id, source_file_id, source_record_index, section_key, record_type,
+        title, body_text, sensitivity, search_enabled, payload_json, created_at
+      ) VALUES (?, ?, 0, 'profile_information', 'html_item', 'Old fallback', 'Flattened old record', 'sensitive', 0, '{}', ?)
+    `).run(snapshotId, sourceId, now);
+
+    const result = await importHtmlFallbackFilesSection(database, snapshotId, root);
+    expect(result).toMatchObject({ filesAttempted: 1, recordsImported: 1, failedFiles: 0 });
+    const records = database.prepare(`
+      SELECT title, body_text AS body FROM records
+      WHERE snapshot_id = ? AND source_file_id = ?
+    `).all(snapshotId, sourceId) as Array<{ title: string; body: string }>;
+    expect(records).toEqual([{ title: 'City', body: 'City\\nAlexandria' }]);
+    const source = database.prepare('SELECT parser_key AS parserKey FROM source_files WHERE id = ?').get(sourceId) as { parserKey: string };
+    expect(source.parserKey).toBe('html_fallback_profile_information_html');
+  });
+
   it('does not take over HTML sections before their reviewed importer runs', async () => {
     const path = 'posts/your_posts.html';
     await writeFile(join(root, path), '<html><body><p>Reviewed section</p></body></html>', 'utf8');

@@ -57,7 +57,10 @@
 - [x] Implement the sampled Posts card parser/importer with local media references and searchable activity browsing.
 - [x] Parse the observed TNG `your_posts__check_ins__photos_and_videos` timeline JSON chunks into the Posts workspace and link only discovered local post media.
 - [x] Implement the sampled Comments activity-card parser/importer with separate activity, group, body, and raw-date fields.
-- [ ] Implement additional activity-card sections beyond the reviewed Posts, Comments, and Likes & Reactions structures.
+- [x] Add a sampled Pages HTML card importer that creates one searchable record per observed page card with display title, remaining visible text, raw date, and source provenance; unknown layouts remain in generic fallback.
+- [x] Add a privacy-preserving Calls and Messages HTML card importer for the sampled repeated `div.pam._3-95` + `div._2let` structure; preserve call details and raw dates as sensitive records excluded from global FTS5.
+- [x] Add a conservative Other Activity HTML card importer for the sampled repeated div.pam._3-95 structure, preserving one searchable record per card with title, body, raw date, and source-card provenance; unknown layouts remain in generic fallback.
+- [ ] Implement additional activity-card sections beyond the reviewed Posts, Comments, Likes & Reactions, and Other Activity structures.
 - [x] Add a bounded local-only anonymized HTML/JSON structure-sample exporter so real archive layouts can be reviewed without uploading the full backup; sample selection is round-robin across known sections so large sections cannot starve smaller ones, and unknown folder labels share one capped bucket; review remains required before sharing.
 - [x] Review the uploaded 2026-12-01 anonymized structure sample (45 files across 22 section labels); document the six files skipped by the sampler's 256 KiB ceiling and distinguish that diagnostic ceiling from the import readers' limits. The sample confirms Messenger HTML contains image/audio/video elements but does not establish parser compatibility for every card.
 - [x] Implement the observed Likes & Reactions card parser and snapshot-scoped importer.
@@ -195,6 +198,7 @@ The beta release is not the product's completion point. Do not tag v1.0.0 until 
 
 ## Next implementation order
 
+0. **Priority:** finish the primary import, browsing, search, and privacy features first. UI-only PR #42 is deliberately deferred; do not merge UI polish ahead of core feature coverage.
 1. **Parser coverage:** finish the conservative Following & Followers real-export check, then inspect each remaining section's actual export files; add a section-specific parser only when its structure is evidenced, and add non-personal fixtures for every supported variant.
 2. **Activity and date handling:** extend activity-card coverage, then normalize observed Facebook date formats and add date filters without guessing ambiguous dates.
 3. **Media completeness:** broaden album-layout recognition and safely improve metadata coverage while retaining bounded reads and original-file references.

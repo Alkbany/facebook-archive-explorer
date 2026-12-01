@@ -27,7 +27,7 @@ export const ARCHIVE_SECTIONS: readonly ArchiveSectionDefinition[] = [
   { key: 'location', title: 'Location', evidence: 'no-data', sensitivity: 'sensitive' },
   { key: 'marketplace', title: 'Marketplace', evidence: 'sampled', sensitivity: 'personal' },
   { key: 'messages', title: 'Messages', evidence: 'sampled', sensitivity: 'sensitive' },
-  { key: 'other_activity', title: 'Other activity', evidence: 'filename-only', sensitivity: 'personal' },
+  { key: 'other_activity', title: 'Other activity', evidence: 'sampled', sensitivity: 'personal' },
   { key: 'pages', title: 'Pages', evidence: 'sampled', sensitivity: 'personal' },
   { key: 'payment_history', title: 'Payment history', evidence: 'filename-only', sensitivity: 'sensitive' },
   { key: 'photos_and_videos', title: 'Photos and videos', evidence: 'sampled', sensitivity: 'sensitive' },
@@ -57,6 +57,9 @@ const SECTION_IMPORT_CAPABILITIES: Readonly<Record<string, SectionImportCapabili
   marketplace: 'sampled-json',
   saved_items_and_collections: 'sampled-json',
   following_and_followers: 'sampled-html-json',
+  calls_and_messages: 'sampled-html',
+  pages: 'sampled-html',
+  other_activity: 'sampled-html',
   profile_information: 'sampled-html',
   security_and_login_information: 'sampled-html'
 };

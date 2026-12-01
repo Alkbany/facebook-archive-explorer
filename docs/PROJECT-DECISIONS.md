@@ -150,6 +150,7 @@ Example: a query such as `Alexandrea` can suggest or find `Alexandria`.
 
 - Work directly on `main` unless a separate branch is explicitly agreed.
 - Work in coherent batches and complete connected tasks without asking the owner to approve every small technical step.
+- Prioritize primary archive features, importer coverage, search, and privacy correctness before UI/UX redesign. Keep UI-only PR #42 deferred until core feature coverage is complete.
 - Do not silently change approved product decisions. Discuss material scope or privacy changes first.
 - Keep the decision record, roadmap, README, and implementation status aligned.
 - Add tests and update documentation for meaningful features.
@@ -179,5 +180,8 @@ This section is deliberately a status snapshot, not a promise that every feature
 - Implemented hybrid AI Assistant evidence ranking: bounded lexical BM25 and optional semantic results are merged with reciprocal-rank fusion; matching records gain a combined rank contribution, and lexical retrieval remains the fallback when semantic search is unavailable.
 - Implemented Events workspace for reviewed RSVP/invitation/hosted JSON formats, Marketplace listings workspace for the reviewed `items_selling_v2` + label-value pair, and Saved Items workspace for `saves_v2`. Unsupported files stay in generic fallback.
 - Added Following and Followers HTML parsing for the sampled relationship-card variants, plus conservative JSON relationship-list parsing. HTML structure is sampled; JSON variants still need real-export validation. Both are integrated into Import All, searchable by display name, and preserve source provenance.
+- Implemented sampled Pages HTML card parsing with one searchable record per recognized page card and source provenance.
+- Implemented privacy-preserving Calls and Messages HTML card parsing for the sampled call-detail structure; records are sensitive and excluded from global FTS5.
+- Implemented Other Activity HTML card parsing for the sampled repeated card structure, with one searchable record per activity card and generic fallback for unrecognized layouts.
 - Implemented media library pagination: 100 items by default, selectable 50/100/250, Grid/List views, and filtering before pagination.
 - Message content is eligible for assistant evidence only when the independent message-search privacy setting is enabled; neither AI feature uploads archive content to an external inference endpoint.

@@ -38,6 +38,18 @@ The name and normalized name are searchable. Contact information remains in `pay
 
 The conversation importer stores sender text, body text, raw timestamp, source file, and original card index. Reaction text and media references are retained separately in `payload_json`; linked local media references use `media_assets` and `record_media`. Message records are classified as sensitive and are excluded from FTS5 by default. Media bytes remain in the original export folder.
 
+## Pages records
+
+The sampled Pages importer stores one record per recognized page card with display title, remaining visible text, raw date, source file, and source-card index. The title and body are searchable; raw dates remain unconverted unless an explicit timezone is available.
+
+## Calls and Messages records
+
+Calls and Messages records are classified as sensitive. The sampled HTML parser preserves the display title, call details, raw date, source file, and source-card index, but leaves `normalized_text` null and `search_enabled` false. They remain available for local section browsing without entering global FTS5.
+
+## Other Activity records
+
+The sampled Other Activity HTML importer stores one record per recognized card. The display title, remaining visible card text, raw date, source file, and source-card index are preserved independently. Search indexes the title and body text; raw dates remain unconverted unless an explicit timezone is available.
+
 ## Following and Followers records
 
 The Following and Followers importers preserve one record per observed relationship card or supported JSON relationship entry. The record title is the display name only; raw date text is stored separately in `event_time_raw`, with UTC left null unless an explicitly supported conversion is available. Each record retains its source file and original card/item index. HTML profile links are not imported, and JSON payload fields are not included in the searchable text. The section is classified as personal data.

@@ -20,10 +20,15 @@ describe('archive section catalogue', () => {
   it('describes parser availability separately from sampled section evidence', () => {
     expect(getArchiveImportCapability('friends')).toBe('known-html-json');
     expect(getArchiveImportCapability('messages')).toBe('sampled-html-json');
+    expect(getArchiveSection('calls_and_messages')?.sensitivity).toBe('sensitive');
+    expect(getArchiveImportCapability('calls_and_messages')).toBe('sampled-html');
+    expect(getArchiveImportCapability('pages')).toBe('sampled-html');
     expect(getArchiveImportCapability('posts')).toBe('sampled-html-json');
     expect(getArchiveImportCapability('photos_and_videos')).toBe('sampled-html-json');
     expect(getArchiveImportCapability('groups')).toBe('sampled-json');
     expect(getArchiveSection('groups')?.evidence).toBe('sampled');
+    expect(getArchiveSection('other_activity')?.evidence).toBe('sampled');
+    expect(getArchiveImportCapability('other_activity')).toBe('sampled-html');
     expect(getArchiveImportCapability('events')).toBe('sampled-json');
     expect(getArchiveSection('events')?.evidence).toBe('sampled');
     expect(getArchiveImportCapability('marketplace')).toBe('sampled-json');

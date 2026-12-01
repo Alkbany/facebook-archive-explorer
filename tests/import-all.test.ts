@@ -146,6 +146,154 @@ describe('Import all supported data', () => {
     expect(sourceStates.every((row) => row.status === 'completed' && ['following_followers_json', 'following_followers_html'].includes(row.parser_key ?? ''))).toBe(true);
   });
 
+  it('imports sampled Other Activity HTML cards through Import All', async () => {
+    const activityDirectory = join(root, 'other_activity');
+    await mkdir(activityDirectory, { recursive: true });
+    const relativePath = 'other_activity/your_activity.html';
+    await writeFile(join(root, relativePath), `<html><body>
+      <div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic saved activity entry</div>
+        <div class="_3-94 _2lem">Raw activity date</div>
+        <div class="_3b0c"><div class="_3b0d">Synthetic activity detail for search</div></div>
+      </div>
+      <div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic liked activity entry</div>
+        <div class="_3-94 _2lem">Second raw activity date</div>
+      </div>
+    </body></html>`, 'utf8');
+    const now = new Date().toISOString();
+    database.prepare(
+      "INSERT INTO source_files (snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at) " +
+      "VALUES (?, ?, 'your_activity.html', 'other_activity', 'html', 'discovered', ?)"
+    ).run(snapshotId, relativePath, now);
+
+    const result = await importAllSupportedData(database, snapshotId, root);
+    expect(result.sections.otherActivity).toMatchObject({
+      filesAttempted: 1,
+      recordsImported: 2,
+      unsupportedFiles: 0,
+      failedFiles: 0
+    });
+
+    const rows = database.prepare(
+      "SELECT title, body_text AS body, event_time_raw AS dateRaw, record_type AS recordType " +
+      "FROM records WHERE snapshot_id = ? AND section_key = 'other_activity' ORDER BY source_record_index"
+    ).all(snapshotId) as Array<{ title: string; body: string | null; dateRaw: string | null; recordType: string }>;
+    expect(rows).toEqual([
+      expect.objectContaining({
+        title: 'Synthetic saved activity entry',
+        body: 'Synthetic activity detail for search',
+        dateRaw: 'Raw activity date',
+        recordType: 'html_item'
+      }),
+      expect.objectContaining({
+        title: 'Synthetic liked activity entry',
+        dateRaw: 'Second raw activity date',
+        recordType: 'html_item'
+      })
+    ]);
+    const searchResults = searchArchiveRecords(database, snapshotId, 'Synthetic activity detail', 'other_activity', 'exact');
+    expect(searchResults).toEqual([expect.objectContaining({ title: 'Synthetic saved activity entry' })]);
+    const source = database.prepare(
+      "SELECT status, parser_key, record_count FROM source_files WHERE snapshot_id = ? AND section_key = 'other_activity'"
+    ).get(snapshotId) as { status: string; parser_key: string | null; record_count: number };
+    expect(source).toEqual({ status: 'completed', parser_key: 'other_activity_html', record_count: 2 });
+  });
+
+  it('imports Calls and Messages HTML cards without global search indexing', async () => {
+    const callDirectory = join(root, 'calls_and_messages');
+    await mkdir(callDirectory, { recursive: true });
+    const relativePath = 'calls_and_messages/call_history.html';
+    await writeFile(join(root, relativePath), `<html><body>
+      <div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic Caller One</div>
+        <div class="_3-94 _2lem">Raw call date one</div>
+        <div class="_2let"><div class="_3-8o"><div>Audio call · 12 minutes</div></div></div>
+      </div>
+      <div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic Caller Two</div>
+        <div class="_3-94 _2lem">Raw call date two</div>
+        <div class="_2let"><div class="_3-8o"><div>Missed video call</div></div></div>
+      </div>
+    </body></html>`, 'utf8');
+    const now = new Date().toISOString();
+    database.prepare(
+      "INSERT INTO source_files (snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at) " +
+      "VALUES (?, ?, 'call_history.html', 'calls_and_messages', 'html', 'discovered', ?)"
+    ).run(snapshotId, relativePath, now);
+
+    const result = await importAllSupportedData(database, snapshotId, root);
+    expect(result.sections.callsAndMessages).toMatchObject({
+      filesAttempted: 1,
+      recordsImported: 2,
+      unsupportedFiles: 0,
+      failedFiles: 0
+    });
+
+    const rows = database.prepare(
+      "SELECT title, body_text AS body, event_time_raw AS dateRaw, sensitivity, search_enabled AS searchEnabled, normalized_text AS normalizedText " +
+      "FROM records WHERE snapshot_id = ? AND section_key = 'calls_and_messages' ORDER BY source_record_index"
+    ).all(snapshotId) as Array<{ title: string; body: string | null; dateRaw: string | null; sensitivity: string; searchEnabled: number; normalizedText: string | null }>;
+    expect(rows).toEqual([
+      expect.objectContaining({
+        title: 'Synthetic Caller One',
+        body: 'Audio call · 12 minutes',
+        dateRaw: 'Raw call date one',
+        sensitivity: 'sensitive',
+        searchEnabled: 0,
+        normalizedText: null
+      }),
+      expect.objectContaining({
+        title: 'Synthetic Caller Two',
+        body: 'Missed video call',
+        dateRaw: 'Raw call date two',
+        sensitivity: 'sensitive',
+        searchEnabled: 0,
+        normalizedText: null
+      })
+    ]);
+    expect(searchArchiveRecords(database, snapshotId, 'Synthetic Caller One', 'calls_and_messages', 'exact')).toEqual([]);
+  });
+
+  it('imports sampled Pages HTML cards through Import All', async () => {
+    const pagesDirectory = join(root, 'pages');
+    await mkdir(pagesDirectory, { recursive: true });
+    const relativePath = 'pages/your_pages.html';
+    await writeFile(join(root, relativePath), `<html><body>
+      <div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic Page Name</div>
+        <div class="_3-94 _2lem">Raw page activity date</div>
+        <div class="_3-96 _2let">Synthetic page activity detail</div>
+      </div>
+    </body></html>`, 'utf8');
+    const now = new Date().toISOString();
+    database.prepare(
+      "INSERT INTO source_files (snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at) " +
+      "VALUES (?, ?, 'your_pages.html', 'pages', 'html', 'discovered', ?)"
+    ).run(snapshotId, relativePath, now);
+
+    const result = await importAllSupportedData(database, snapshotId, root);
+    expect(result.sections.pages).toMatchObject({
+      filesAttempted: 1,
+      recordsImported: 1,
+      unsupportedFiles: 0,
+      failedFiles: 0
+    });
+    const row = database.prepare(
+      "SELECT title, body_text AS body, event_time_raw AS dateRaw, sensitivity, search_enabled AS searchEnabled " +
+      "FROM records WHERE snapshot_id = ? AND section_key = 'pages'"
+    ).get(snapshotId) as { title: string; body: string | null; dateRaw: string | null; sensitivity: string; searchEnabled: number };
+    expect(row).toEqual({
+      title: 'Synthetic Page Name',
+      body: 'Synthetic page activity detail',
+      dateRaw: 'Raw page activity date',
+      sensitivity: 'personal',
+      searchEnabled: 1
+    });
+    expect(searchArchiveRecords(database, snapshotId, 'Synthetic Page Name', 'pages', 'exact'))
+      .toEqual([expect.objectContaining({ title: 'Synthetic Page Name' })]);
+  });
+
   it('imports the three reviewed TNG Groups JSON collections through Import All', async () => {
     const groupDirectory = join(root, 'your_facebook_activity', 'groups');
     await mkdir(groupDirectory, { recursive: true });

@@ -17,6 +17,9 @@ import { importMarketplaceJsonSection } from './marketplace-json-importer';
 import { importSavedItemsJsonSection } from './saved-items-json-importer';
 import { importFollowingFollowersSection } from './following-followers-json-importer';
 import { importFollowingFollowersHtmlSection } from './following-followers-html-importer';
+import { importOtherActivityHtmlSection } from './other-activity-html-importer';
+import { importCallsAndMessagesHtmlSection } from './calls-and-messages-html-importer';
+import { importPagesHtmlSection } from './pages-html-importer';
 import type { ImportProgressReporter } from './import-progress';
 
 /**
@@ -201,6 +204,12 @@ export async function importAllSupportedData(
       unsupportedFiles: followingFollowersJson.unsupportedFiles + followingFollowersHtml.unsupportedFiles,
       failedFiles: followingFollowersJson.failedFiles + followingFollowersHtml.failedFiles
     };
+    const pages = await importPagesHtmlSection(database, snapshotId, archiveRoot, onProgress);
+    await afterSectionImport?.();
+    const callsAndMessages = await importCallsAndMessagesHtmlSection(database, snapshotId, archiveRoot, onProgress);
+    await afterSectionImport?.();
+    const otherActivity = await importOtherActivityHtmlSection(database, snapshotId, archiveRoot, onProgress);
+    await afterSectionImport?.();
     const htmlFallback = await importHtmlFallbackFilesSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
     const textFallback = await importTextFallbackFilesSection(database, snapshotId, archiveRoot, onProgress);
@@ -208,7 +217,7 @@ export async function importAllSupportedData(
     const json = await importJsonFilesSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
 
-    const sections = { friends, messages, posts, comments, reactions, photosAndVideos, groups, events, marketplace, savedItems, followingFollowers, htmlFallback, textFallback, json };
+    const sections = { friends, messages, posts, comments, reactions, photosAndVideos, groups, events, marketplace, savedItems, followingFollowers, pages, callsAndMessages, otherActivity, htmlFallback, textFallback, json };
     const totals = Object.values(sections).reduce<ImportAllSupportedDataResult['totals']>((result, section) => {
       const mediaReferences = 'mediaReferences' in section ? section.mediaReferences : 0;
       return {

@@ -1630,6 +1630,7 @@ function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#workspace-content">Skip to workspace content</a>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">FA</div>
@@ -1707,7 +1708,7 @@ function App() {
         </div>
       </aside>
 
-      <main className="main-content" data-active-navigation={activeNavigation} data-has-file-inventory={archiveFileDirectory ? 'true' : 'false'}>
+      <main id="workspace-content" className="main-content" data-active-navigation={activeNavigation} data-has-file-inventory={archiveFileDirectory ? 'true' : 'false'}>
         <header className="topbar" id="overview">
           <div>
             <p className="eyebrow">YOUR PERSONAL ARCHIVE</p>

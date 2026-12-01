@@ -224,3 +224,5 @@ The first stylesheet pass is a foundation only. It does not mean the complete UI
 
 
 - [x] Add a semantic workspace navigation landmark and programmatic current-page state for assistive technology.
+
+- [x] Keep Posts, Comments, and Reactions import controls available in the focused Activity workspace.

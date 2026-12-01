@@ -46,9 +46,9 @@ The sampled Pages importer stores one record per recognized page card with displ
 
 About You rows are stored as local label/value records with table and row provenance. The section is sensitive: `normalized_text` is null, `search_enabled` is false, and values are excluded from global FTS5.
 
-## Ads and Apps & Websites records
+## Ads, Apps & Websites, and Marketplace HTML records
 
-The sampled Ads and Apps & Websites card importers store visible titles, optional remaining visible text, raw dates, and source-card indices. These sections are classified as personal and indexed for local search. Link hrefs are not retained or fetched.
+The sampled Ads, Apps & Websites, and Marketplace HTML card importers store visible titles, optional remaining visible text, raw dates, and source-card indices. These sections are classified as personal and indexed for local search. Marketplace also retains its separately reviewed JSON importer. Link hrefs are not retained or fetched.
 
 ## Calls and Messages records
 

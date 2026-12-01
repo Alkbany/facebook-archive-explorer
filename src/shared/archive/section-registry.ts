@@ -56,7 +56,8 @@ const SECTION_IMPORT_CAPABILITIES: Readonly<Record<string, SectionImportCapabili
   events: 'sampled-json',
   marketplace: 'sampled-json',
   saved_items_and_collections: 'sampled-json',
-  profile_information: 'sampled-html'
+  profile_information: 'sampled-html',
+  security_and_login_information: 'sampled-html'
 };
 
 /** Describes actual importer scope; filename evidence alone never implies parser support. */

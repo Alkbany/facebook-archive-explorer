@@ -276,12 +276,21 @@ export async function importHtmlFallbackFilesSection(
     SELECT id, relative_path, file_size_bytes, section_key, parser_key
     FROM source_files
     WHERE snapshot_id = ? AND detected_format = 'html'
-      AND status IN ('discovered', 'failed', 'unsupported')
       AND (
-        section_key NOT IN (
-          'friends', 'messages', 'posts', 'comments', 'likes_and_reactions', 'photos_and_videos'
+        (
+          status IN ('discovered', 'failed', 'unsupported')
+          AND (
+            section_key NOT IN (
+              'friends', 'messages', 'posts', 'comments', 'likes_and_reactions', 'photos_and_videos'
+            )
+            OR status = 'unsupported'
+          )
         )
-        OR status = 'unsupported'
+        OR (
+          section_key = 'profile_information'
+          AND status IN ('completed', 'empty')
+          AND parser_key LIKE '%html_fallback'
+        )
       )
     ORDER BY section_key COLLATE NOCASE, relative_path COLLATE NOCASE
   `).all(snapshotId) as unknown as HtmlSourceFile[];

@@ -104,10 +104,13 @@ async function importSection(
 }
 
 export async function importPersonalHtmlSections(
-  database: DatabaseSync, snapshotId: string, archiveRoot: string, onProgress?: ImportProgressReporter
+  database: DatabaseSync, snapshotId: string, archiveRoot: string, onProgress?: ImportProgressReporter,
+  afterSectionImport?: () => Promise<void>
 ): Promise<{ aboutYou: JsonImportSectionResult; ads: JsonImportSectionResult; appsAndWebsites: JsonImportSectionResult }> {
   const aboutYou = await importSection(database, snapshotId, archiveRoot, 'about_you', onProgress);
+  await afterSectionImport?.();
   const ads = await importSection(database, snapshotId, archiveRoot, 'ads', onProgress);
+  await afterSectionImport?.();
   const appsAndWebsites = await importSection(database, snapshotId, archiveRoot, 'apps_and_websites', onProgress);
   return { aboutYou, ads, appsAndWebsites };
 }

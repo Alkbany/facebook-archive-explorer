@@ -217,3 +217,7 @@ The installed beta was reported as visually cluttered and difficult to navigate.
 - [ ] Obtain one consolidated real-world usability review from the user on a production-candidate build; do not ask for repeated installs for individual UI changes.
 
 The first stylesheet pass is a foundation only. It does not mean the complete UI/UX redesign is finished. Continue improving the actual screens and validate them before the stable 1.0.0 release.
+
+
+- [x] Change the renderer from an all-sections-at-once long dashboard to a focused workspace view controlled by the selected navigation destination (initial implementation; verify all empty/loading/error states before release).
+- [ ] Complete destination-by-destination visibility checks, including all import feedback and backup/database tools.

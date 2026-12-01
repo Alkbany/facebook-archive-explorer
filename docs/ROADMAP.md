@@ -67,6 +67,7 @@
 - [x] Report exact nested external-context omissions when an individual Saved Item exceeds its 100-reference limit.
 - [x] Display safe numeric truncation details in Import Diagnostics while keeping raw issue context JSON and archive payloads private.
 - [x] Add a bounded generic HTML fallback for unreviewed sections, preserving visible text and source provenance while keeping sensitive sections out of full-text search.
+- [x] Add the sampled Profile Information HTML table parser: one record per label/value row, local field provenance, sensitive classification, and no global search indexing; cover the observed table shape with synthetic fixtures.
 - [x] Add a dedicated Groups workspace for the three reviewed TNG activity collections, with group/author fields shown only where present in the observed source objects. Keep it isolated from the generic Other Data section selector.
 - [x] Add a paginated Other Data workspace for browsing preserved HTML/JSON/text records by section, with source provenance and sensitivity labels.
 - [x] Add a bounded plain-text fallback for discovered `.txt` files, preserving original text while limiting full-text indexing and respecting section sensitivity.

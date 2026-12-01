@@ -2579,3 +2579,15 @@ h1 {
 .main-content[data-active-navigation="activity"] > .inspection-panel > #posts-explorer,
 .main-content[data-active-navigation="activity"] > .inspection-panel > #comments-explorer,
 .main-content[data-active-navigation="activity"] > .inspection-panel > #reactions-explorer { margin-top: 14px; }
+
+.main-content[data-active-navigation="files"] > .inspection-panel > #archive-files-loading {
+  display: block !important;
+  margin: 18px 0 0;
+  padding: 18px;
+  border: 1px dashed #d9dfeb;
+  border-radius: 10px;
+  color: #687386;
+  background: #fafbfe;
+  font-size: 12px;
+  line-height: 1.6;
+}

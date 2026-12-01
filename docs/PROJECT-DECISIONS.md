@@ -149,7 +149,7 @@ Example: a query such as `Alexandrea` can suggest or find `Alexandria`.
 - The combined **Import All** orchestration must have regression coverage that exercises supported section importers together against one synthetic snapshot, checks the resulting database records, and verifies source-file processing states. Individual importer tests remain necessary and do not replace cross-section integration coverage.
 
 - Work directly on `main` unless a separate branch is explicitly agreed.
-- Work in coherent batches and complete connected tasks without asking the owner to approve every small technical step.
+- Work in coherent batches and complete connected tasks without asking the owner to approve every small technical step.\n- Prioritize primary archive features, importer coverage, search, and privacy correctness before UI/UX redesign. Keep UI-only PR #42 deferred until core feature coverage is complete.
 - Do not silently change approved product decisions. Discuss material scope or privacy changes first.
 - Keep the decision record, roadmap, README, and implementation status aligned.
 - Add tests and update documentation for meaningful features.

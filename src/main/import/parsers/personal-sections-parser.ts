@@ -17,14 +17,15 @@ function cleanText(value: string, limit: number): string {
 }
 
 /** Parses the sampled Ads and Apps & Websites card variants without reading hrefs. */
-export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_websites'): PersonalHtmlParseResult<PersonalHtmlCardRecord> {
+export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_websites' | 'marketplace'): PersonalHtmlParseResult<PersonalHtmlCardRecord> {
   const $ = cheerio.load(html);
   const cards = $('div.pam._3-95');
   const records: PersonalHtmlCardRecord[] = [];
   let invalidCards = 0;
   cards.each((sourceCardIndex, element) => {
     const card = $(element);
-    const titleSelector = section === 'ads' ? 'div._2lek' : 'div._3-96._2pio';
+    const hasAdsActionLabel = section === 'ads' && card.find('div._2lek').length > 0;
+    const titleSelector = hasAdsActionLabel ? 'div._2lek' : 'div._3-96._2pio';
     const title = cleanText(card.find(titleSelector).first().text(), 500);
     if (!title) { invalidCards += 1; return; }
     const dateRaw = cleanText(card.find('div._3-94._2lem').first().text(), 500);

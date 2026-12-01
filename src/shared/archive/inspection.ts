@@ -269,7 +269,7 @@ export interface ImportIssueReport {
 
 
 
-export type ImportProgressSectionKey = 'friends' | 'messages' | 'posts' | 'comments' | 'likes_and_reactions' | 'photos_and_videos' | 'groups' | 'events' | 'marketplace' | 'saved_items_and_collections' | 'about_you' | 'ads' | 'apps_and_websites' | 'html_fallback' | 'text_fallback' | 'json';
+export type ImportProgressSectionKey = 'friends' | 'messages' | 'posts' | 'comments' | 'likes_and_reactions' | 'photos_and_videos' | 'groups' | 'events' | 'marketplace' | 'saved_items_and_collections' | 'about_you' | 'ads' | 'apps_and_websites' | 'search_history' | 'html_fallback' | 'text_fallback' | 'json';
 
 export interface ImportProgressEvent {
   sectionKey: ImportProgressSectionKey;
@@ -347,6 +347,7 @@ export interface ImportAllSupportedDataResult {
     aboutYou: JsonImportSectionResult;
     ads: JsonImportSectionResult;
     appsAndWebsites: JsonImportSectionResult;
+    searchHistory: JsonImportSectionResult;
     otherActivity: JsonImportSectionResult;
     callsAndMessages: JsonImportSectionResult;
     pages: JsonImportSectionResult;

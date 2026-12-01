@@ -87,10 +87,21 @@ describe('Import all supported data', () => {
       ).run(snapshotId, relativePath, file.name, now);
     }
 
+    const htmlRelativePath = 'connections/followers_and_following/followers.html';
+    const htmlPath = join(root, htmlRelativePath);
+    await writeFile(htmlPath, `<div class="pam _3-95">
+      <div class="_3-96 _2pio">Synthetic HTML Follower</div>
+      <div class="_3-94 _2lem">Raw HTML relationship date</div>
+    </div>`, 'utf8');
+    database.prepare(
+      "INSERT INTO source_files (snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at) " +
+      "VALUES (?, ?, 'followers.html', 'following_and_followers', 'html', 'discovered', ?)"
+    ).run(snapshotId, htmlRelativePath, now);
+
     const result = await importAllSupportedData(database, snapshotId, root);
     expect(result.sections.followingFollowers).toMatchObject({
-      filesAttempted: 2,
-      recordsImported: 3,
+      filesAttempted: 3,
+      recordsImported: 4,
       unsupportedFiles: 0,
       failedFiles: 0
     });
@@ -120,6 +131,13 @@ describe('Import all supported data', () => {
       })
     ]);
 
+    expect(rows).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        title: 'Synthetic HTML Follower',
+        dateRaw: 'Raw HTML relationship date',
+        sectionKey: 'following_and_followers'
+      })
+    ]));
     const searchResults = searchArchiveRecords(database, snapshotId, 'Synthetic Follower One', 'following_and_followers', 'exact');
     expect(searchResults).toEqual([expect.objectContaining({ title: 'Synthetic Follower One' })]);
     const sourceStates = database.prepare(

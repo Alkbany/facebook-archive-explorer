@@ -65,3 +65,5 @@ Do not ask the user to install every intermediate build. Validate each coherent 
 ### Renderer hierarchy correction
 
 The core navigation targets live inside the shared `.inspection-panel` container. Focused visibility rules must target that nested structure, not assume every workspace is a direct child of `main`. The main container exposes whether a backup inspection exists so first-run navigation can fall back to the backup-selection prompt.
+
+- [x] Show a clear loading/empty state in Files while the selected backup's file inventory is being loaded or needs a retry.

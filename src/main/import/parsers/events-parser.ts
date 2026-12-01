@@ -33,7 +33,7 @@ export function parseEventsHtml(html: string): EventsHtmlParseResult {
   cards.each((sourceCardIndex, element) => {
     const content = $(element).find('div._2let > div._3-95').first().clone();
     const dateRaw = cleanText(content.find('div._3-94._2lem').first().text(), 500);
-    content.find('div._3-94._2lem, hr, a, img').remove();
+    content.find('div._3-94._2lem, hr, img').remove();
     const title = cleanText(content.text(), 10_000);
     if (!title) {
       invalidCards += 1;

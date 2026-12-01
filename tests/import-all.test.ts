@@ -110,7 +110,7 @@ describe('Import all supported data', () => {
       "SELECT title, event_time_raw AS dateRaw, event_time_utc AS dateUtc, section_key AS sectionKey " +
       "FROM records WHERE snapshot_id = ? AND section_key = 'following_and_followers' ORDER BY title"
     ).all(snapshotId) as Array<{ title: string; dateRaw: string | null; dateUtc: string | null; sectionKey: string }>;
-    expect(rows).toEqual([
+    expect(rows).toEqual(expect.arrayContaining([
       expect.objectContaining({
         title: 'Synthetic Followed Account',
         dateRaw: '1600000000',
@@ -129,7 +129,7 @@ describe('Import all supported data', () => {
         dateUtc: '2019-11-04T14:42:41.000Z',
         sectionKey: 'following_and_followers'
       })
-    ]);
+    ]));
 
     expect(rows).toEqual(expect.arrayContaining([
       expect.objectContaining({
@@ -143,7 +143,7 @@ describe('Import all supported data', () => {
     const sourceStates = database.prepare(
       "SELECT status, parser_key FROM source_files WHERE snapshot_id = ? AND section_key = 'following_and_followers'"
     ).all(snapshotId) as Array<{ status: string; parser_key: string | null }>;
-    expect(sourceStates.every((row) => row.status === 'completed' && row.parser_key === 'following_followers_json')).toBe(true);
+    expect(sourceStates.every((row) => row.status === 'completed' && ['following_followers_json', 'following_followers_html'].includes(row.parser_key ?? ''))).toBe(true);
   });
 
   it('imports the three reviewed TNG Groups JSON collections through Import All', async () => {

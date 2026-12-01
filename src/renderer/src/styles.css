@@ -2522,3 +2522,60 @@ h1 {
   line-height: 1.55;
 }
 .main-content[data-active-navigation] > .media-viewer-backdrop { display: flex !important; }
+
+
+/* The inspection panel is the shared container for the core workspaces. */
+.main-content[data-active-navigation][data-has-inspection="true"] > .inspection-panel {
+  display: block !important;
+}
+.main-content[data-active-navigation][data-has-inspection="false"] > #welcome-panel {
+  display: block !important;
+}
+.inspection-panel > * { display: none !important; }
+.inspection-panel > .import-progress-panel { display: block !important; }
+
+/* Overview keeps the inventory and import health summary together. */
+.main-content[data-active-navigation="overview"] > .inspection-panel > .inspection-heading,
+.main-content[data-active-navigation="overview"] > .inspection-panel > .inventory-stats,
+.main-content[data-active-navigation="overview"] > .inspection-panel > .import-all-action,
+.main-content[data-active-navigation="overview"] > .inspection-panel > .diagnostic-sample-panel,
+.main-content[data-active-navigation="overview"] > .inspection-panel > .import-coverage-panel,
+.main-content[data-active-navigation="overview"] > .inspection-panel > .section-counts {
+  display: block !important;
+}
+.main-content[data-active-navigation="overview"] > .inspection-panel > .import-progress-panel { display: block !important; }
+
+/* Core destinations are children of the inspection container, not of main. */
+.main-content[data-active-navigation="friends"] > .inspection-panel > #import-actions,
+.main-content[data-active-navigation="friends"] > .inspection-panel > #friends-directory,
+.main-content[data-active-navigation="files"] > .inspection-panel > #archive-files-workspace,
+.main-content[data-active-navigation="search"] > .inspection-panel > #unified-search-panel,
+.main-content[data-active-navigation="search"] > .inspection-panel > #archive-assistant-panel,
+.main-content[data-active-navigation="conversations"] > .inspection-panel > #conversation-import-action,
+.main-content[data-active-navigation="conversations"] > .inspection-panel > #conversation-explorer,
+.main-content[data-active-navigation="conversations"] > .inspection-panel > #message-attachments-workspace,
+.main-content[data-active-navigation="attachments"] > .inspection-panel > #message-attachments-workspace,
+.main-content[data-active-navigation="photos"] > .inspection-panel > #photo-import-action,
+.main-content[data-active-navigation="photos"] > .inspection-panel > #photo-albums-workspace,
+.main-content[data-active-navigation="photos"] > .inspection-panel > #media-gallery-workspace,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #activity-tools,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #posts-explorer,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #comments-import-action,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #comments-explorer,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #reactions-import-action,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #reactions-explorer {
+  display: block !important;
+}
+.main-content[data-active-navigation="friends"] > .inspection-panel > .friends-import-result,
+.main-content[data-active-navigation="conversations"] > .inspection-panel > .friends-import-result,
+.main-content[data-active-navigation="photos"] > .inspection-panel > .friends-import-result,
+.main-content[data-active-navigation="activity"] > .inspection-panel > .friends-import-result {
+  display: block !important;
+}
+.main-content[data-active-navigation="files"][data-has-file-inventory="false"] > .inspection-panel > .inspection-heading,
+.main-content[data-active-navigation="files"][data-has-file-inventory="false"] > .inspection-panel > .inventory-stats {
+  display: block !important;
+}
+.main-content[data-active-navigation="activity"] > .inspection-panel > #posts-explorer,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #comments-explorer,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #reactions-explorer { margin-top: 14px; }

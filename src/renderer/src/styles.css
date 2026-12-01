@@ -2484,3 +2484,6 @@ h1 {
 @media (max-width: 900px) {
   .workspace-nav { display: contents; }
 }
+
+.main-content[data-active-navigation="activity"] > #comments-import-action,
+.main-content[data-active-navigation="activity"] > #reactions-import-action { display: flex !important; }

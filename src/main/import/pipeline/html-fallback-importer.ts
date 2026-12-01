@@ -105,14 +105,14 @@ function makeHtmlItems(html: string, sectionKey: string): HtmlItem[] {
     const securityRows: HtmlItem[] = [];
     for (const row of body.find('table tr').toArray().slice(0, MAX_HTML_RECORDS_PER_FILE)) {
       const cells = $(row).find('th, td').toArray();
-      if (cells.length < 2) continue;
+      if (cells.length !== 2) continue;
       const label = extractElementText($, cells[0]);
-      const value = cleanText(cells.slice(1).map((cell: any) => extractElementText($, cell)).filter(Boolean).join('\\n'));
+      const value = cleanText(extractElementText($, cells[1]));
       if (!label || !value) continue;
       securityRows.push({
         element: 'tr',
         title: label.slice(0, 200),
-        text: `${label}\\n${value}`,
+        text: `${label}\n${value}`,
         dateRaw: rawDate($, row),
         fields: { label, value }
       });

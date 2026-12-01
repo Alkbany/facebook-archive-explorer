@@ -106,7 +106,7 @@ async function importSection(
 export async function importPersonalHtmlSections(
   database: DatabaseSync, snapshotId: string, archiveRoot: string, onProgress?: ImportProgressReporter,
   afterSectionImport?: () => Promise<void>
-): Promise<{ aboutYou: JsonImportSectionResult; ads: JsonImportSectionResult; appsAndWebsites: JsonImportSectionResult }> {
+): Promise<{ aboutYou: JsonImportSectionResult; ads: JsonImportSectionResult; appsAndWebsites: JsonImportSectionResult; marketplace: JsonImportSectionResult }> {
   const aboutYou = await importSection(database, snapshotId, archiveRoot, 'about_you', onProgress);
   await afterSectionImport?.();
   const ads = await importSection(database, snapshotId, archiveRoot, 'ads', onProgress);
@@ -114,5 +114,6 @@ export async function importPersonalHtmlSections(
   const appsAndWebsites = await importSection(database, snapshotId, archiveRoot, 'apps_and_websites', onProgress);
   await afterSectionImport?.();
   const marketplace = await importSection(database, snapshotId, archiveRoot, 'marketplace', onProgress);
+  await afterSectionImport?.();
   return { aboutYou, ads, appsAndWebsites, marketplace };
 }

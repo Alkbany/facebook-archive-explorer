@@ -150,7 +150,7 @@ Example: a query such as `Alexandrea` can suggest or find `Alexandria`.
 
 - Work directly on `main` unless a separate branch is explicitly agreed.
 - Work in coherent batches and complete connected tasks without asking the owner to approve every small technical step.
-- Prioritize primary archive features, importer coverage, search, and privacy correctness before UI/UX redesign. Keep UI-only PR #42 deferred until core feature coverage is complete.
+- Prioritize primary archive features, importer coverage, search, and privacy correctness before UI/UX redesign.\n- Promote an archive section from filename-only to sampled only after a structure sample has been reviewed; implement only the observed variant and preserve generic fallback for unknown layouts. Keep UI-only PR #42 deferred until core feature coverage is complete.
 - Do not silently change approved product decisions. Discuss material scope or privacy changes first.
 - Keep the decision record, roadmap, README, and implementation status aligned.
 - Add tests and update documentation for meaningful features.

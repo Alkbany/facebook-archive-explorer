@@ -52,7 +52,7 @@ const SECTION_IMPORT_CAPABILITIES: Readonly<Record<string, SectionImportCapabili
   comments: 'sampled-html-json',
   likes_and_reactions: 'sampled-html-json',
   photos_and_videos: 'sampled-html-json',
-  groups: 'sampled-json',
+  groups: 'sampled-html-json',
   events: 'sampled-json',
   marketplace: 'sampled-html-json',
   saved_items_and_collections: 'sampled-json',

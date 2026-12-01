@@ -5,6 +5,7 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 ## Unreleased — 0.2.0
 
 ### Additional reviewed HTML importers
+- Added Events HTML card import from the sampled nested `div._2let > div._3-95` structure, preserving visible event text and raw dates alongside the existing Events JSON importer.
 - Added a Groups HTML card importer for the sampled group-title/date cards, alongside the existing Groups TNG JSON importer.
 - Added About You table-row import from the sampled two-cell HTML table. Values remain sensitive and excluded from global FTS5.
 - Added Ads card import using the sampled repeated card and action-label/date fields.

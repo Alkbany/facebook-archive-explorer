@@ -129,11 +129,11 @@ function summarizeHtml(source: string): {
 
   const safeClasses = (element: any): string[] => {
     const classValue = $(element).attr('class') ?? '';
-    return classValue.split(/\\s+/u).filter((token: string) =>
+    return classValue.split(/\s+/u).filter((token: string) =>
       token.length > 0 &&
       token.length <= 40 &&
       /^[A-Za-z_-][A-Za-z0-9_-]*$/u.test(token) &&
-      !/\\d{5,}/u.test(token)
+      !/\d{5,}/u.test(token)
     );
   };
 
@@ -173,8 +173,8 @@ function summarizeHtml(source: string): {
   $('a').each((_index, element) => {
     const href = ($(element).attr('href') ?? '').trim();
     if (!href) linkKinds.missing += 1;
-    else if (/^https?:\\/\\//iu.test(href)) linkKinds.external += 1;
-    else if (/^(?:\\.\\.?\\/|\\/|#|\\?)/u.test(href) || !/^[a-z][a-z0-9+.-]*:/iu.test(href)) linkKinds.relative += 1;
+    else if (/^https?:/iu.test(href)) linkKinds.external += 1;
+    else if (href.startsWith('/') || href.startsWith('./') || href.startsWith('../') || href.startsWith('#') || href.startsWith('?') || !/^[a-z][a-z0-9+.-]*:/iu.test(href)) linkKinds.relative += 1;
     else linkKinds.other += 1;
   });
 

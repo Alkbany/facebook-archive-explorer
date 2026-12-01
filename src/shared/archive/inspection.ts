@@ -345,6 +345,7 @@ export interface ImportAllSupportedDataResult {
     savedItems: JsonImportSectionResult;
     followingFollowers: JsonImportSectionResult;
     otherActivity: JsonImportSectionResult;
+    callsAndMessages: JsonImportSectionResult;
     htmlFallback: JsonImportSectionResult;
     textFallback: JsonImportSectionResult;
     json: JsonImportSectionResult;

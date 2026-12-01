@@ -13,7 +13,7 @@ describe('Following and Followers JSON parser', () => {
     expect(parsed.records[0]).toMatchObject({
       name: 'Synthetic Follower',
       timestampRaw: '1572878551',
-      timestampUtc: '2019-11-04T19:22:31.000Z',
+      timestampUtc: '2019-11-04T14:42:31.000Z',
       sourceIndex: 0
     });
     expect(parsed.records[1]).toMatchObject({

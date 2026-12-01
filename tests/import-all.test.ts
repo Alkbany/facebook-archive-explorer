@@ -529,7 +529,7 @@ describe('Import all supported data', () => {
     expect(states.every((row) => row.status === 'completed' && row.parserKey !== null)).toBe(true);
   });
 
-  it('imports sampled About You, Ads, and Apps HTML with section-specific privacy rules', async () => {
+  it('imports sampled About You, Ads, Apps, and Marketplace HTML with section-specific privacy rules', async () => {
     const fixtures = [
       {
         section: 'about_you', name: 'about.html',
@@ -551,6 +551,14 @@ describe('Import all supported data', () => {
           <div class="_3-96 _2pio">Synthetic connected app</div>
           <div class="_3-94 _2lem">Raw app date</div><div>App detail</div>
         </div>`
+      },
+      {
+        section: 'marketplace', name: 'marketplace.html',
+        html: `<div class="pam _3-95">
+          <div class="_3-96 _2pio">Synthetic marketplace listing</div>
+          <div class="_3-94 _2lem">Raw listing date</div>
+          <div class="_3-96 _2let">Listing detail</div>
+        </div>`
       }
     ];
     for (const fixture of fixtures) {
@@ -567,22 +575,26 @@ describe('Import all supported data', () => {
     expect(result.sections.aboutYou).toMatchObject({ filesAttempted: 1, recordsImported: 2, unsupportedFiles: 0, failedFiles: 0 });
     expect(result.sections.ads).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
     expect(result.sections.appsAndWebsites).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
+    expect(result.sections.marketplace).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
 
     const records = database.prepare(
       "SELECT section_key AS sectionKey, title, body_text AS body, sensitivity, search_enabled AS searchEnabled, normalized_text AS normalizedText " +
-      "FROM records WHERE snapshot_id = ? AND section_key IN ('about_you', 'ads', 'apps_and_websites') ORDER BY section_key, source_record_index"
+      "FROM records WHERE snapshot_id = ? AND section_key IN ('about_you', 'ads', 'apps_and_websites', 'marketplace') ORDER BY section_key, source_record_index"
     ).all(snapshotId) as Array<{ sectionKey: string; title: string; body: string | null; sensitivity: string; searchEnabled: number; normalizedText: string | null }>;
     expect(records).toEqual([
       { sectionKey: 'about_you', title: 'Synthetic private label', body: 'Synthetic private value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
       { sectionKey: 'about_you', title: 'Another private label', body: 'Another private value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
       { sectionKey: 'ads', title: 'Synthetic ad preference', body: 'Ad detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
-      { sectionKey: 'apps_and_websites', title: 'Synthetic connected app', body: 'App detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) }
+      { sectionKey: 'apps_and_websites', title: 'Synthetic connected app', body: 'App detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
+      { sectionKey: 'marketplace', title: 'Synthetic marketplace listing', body: 'Listing detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) }
     ]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic private label', 'about_you', 'exact')).toEqual([]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic ad preference', 'ads', 'exact'))
       .toEqual([expect.objectContaining({ title: 'Synthetic ad preference' })]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic connected app', 'apps_and_websites', 'exact'))
       .toEqual([expect.objectContaining({ title: 'Synthetic connected app' })]);
+    expect(searchArchiveRecords(database, snapshotId, 'Synthetic marketplace listing', 'marketplace', 'exact'))
+      .toEqual([expect.objectContaining({ title: 'Synthetic marketplace listing' })]);
   });
 
   it('runs every reviewed importer sequentially and reports unsupported structures', async () => {

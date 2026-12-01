@@ -12,6 +12,14 @@ describe('archive section catalogue', () => {
     expect(getArchiveSection('your_places')?.evidence).toBe('no-data');
   });
 
+  it('marks About You, Ads, and Apps & Websites as structurally sampled', () => {
+    for (const key of ['about_you', 'ads', 'apps_and_websites']) {
+      expect(getArchiveSection(key)?.evidence).toBe('sampled');
+      expect(getArchiveImportCapability(key)).toBe('sampled-html');
+    }
+    expect(getArchiveSection('about_you')?.sensitivity).toBe('sensitive');
+  });
+
   it('marks Following and Followers as structurally sampled', () => {
     expect(getArchiveSection('following_and_followers')?.evidence).toBe('sampled');
     expect(getArchiveImportCapability('following_and_followers')).toBe('sampled-html-json');
@@ -31,7 +39,7 @@ describe('archive section catalogue', () => {
     expect(getArchiveImportCapability('other_activity')).toBe('sampled-html');
     expect(getArchiveImportCapability('events')).toBe('sampled-json');
     expect(getArchiveSection('events')?.evidence).toBe('sampled');
-    expect(getArchiveImportCapability('marketplace')).toBe('sampled-json');
+    expect(getArchiveImportCapability('marketplace')).toBe('sampled-html-json');
     expect(getArchiveImportCapability('saved_items_and_collections')).toBe('sampled-json');
     expect(getArchiveImportCapability('unknown-section')).toBe('generic-fallback');
   });

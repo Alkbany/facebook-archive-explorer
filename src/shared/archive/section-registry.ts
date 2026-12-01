@@ -14,9 +14,9 @@ export interface ArchiveSectionDefinition {
  * must always verify the actual export contents.
  */
 export const ARCHIVE_SECTIONS: readonly ArchiveSectionDefinition[] = [
-  { key: 'about_you', title: 'About you', evidence: 'filename-only', sensitivity: 'sensitive' },
-  { key: 'ads', title: 'Ads', evidence: 'filename-only', sensitivity: 'personal' },
-  { key: 'apps_and_websites', title: 'Apps and websites', evidence: 'filename-only', sensitivity: 'personal' },
+  { key: 'about_you', title: 'About you', evidence: 'sampled', sensitivity: 'sensitive' },
+  { key: 'ads', title: 'Ads', evidence: 'sampled', sensitivity: 'personal' },
+  { key: 'apps_and_websites', title: 'Apps and websites', evidence: 'sampled', sensitivity: 'personal' },
   { key: 'calls_and_messages', title: 'Calls and messages', evidence: 'sampled', sensitivity: 'sensitive' },
   { key: 'comments', title: 'Comments', evidence: 'sampled', sensitivity: 'personal' },
   { key: 'events', title: 'Events', evidence: 'sampled', sensitivity: 'personal' },
@@ -54,10 +54,13 @@ const SECTION_IMPORT_CAPABILITIES: Readonly<Record<string, SectionImportCapabili
   photos_and_videos: 'sampled-html-json',
   groups: 'sampled-json',
   events: 'sampled-json',
-  marketplace: 'sampled-json',
+  marketplace: 'sampled-html-json',
   saved_items_and_collections: 'sampled-json',
   following_and_followers: 'sampled-html-json',
   calls_and_messages: 'sampled-html',
+  about_you: 'sampled-html',
+  ads: 'sampled-html',
+  apps_and_websites: 'sampled-html',
   pages: 'sampled-html',
   other_activity: 'sampled-html',
   profile_information: 'sampled-html',

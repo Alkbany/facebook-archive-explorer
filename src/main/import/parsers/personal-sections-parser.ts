@@ -1,0 +1,61 @@
+import * as cheerio from 'cheerio';
+
+export interface PersonalHtmlCardRecord {
+  title: string;
+  body: string | null;
+  dateRaw: string | null;
+  sourceCardIndex: number;
+}
+export interface PersonalHtmlTableRecord {
+  label: string; value: string; sourceRecordIndex: number; tableIndex: number; rowIndex: number;
+}
+export interface PersonalHtmlParseResult<T> {
+  records: T[]; recognized: boolean; cardsFound: number; invalidCards: number;
+}
+function cleanText(value: string, limit: number): string {
+  return value.replace(/\u00a0/gu, ' ').replace(/\s+/gu, ' ').trim().slice(0, limit);
+}
+
+/** Parses the sampled Ads and Apps & Websites card variants without reading hrefs. */
+export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_websites' | 'marketplace'): PersonalHtmlParseResult<PersonalHtmlCardRecord> {
+  const $ = cheerio.load(html);
+  const cards = $('div.pam._3-95');
+  const records: PersonalHtmlCardRecord[] = [];
+  let invalidCards = 0;
+  cards.each((sourceCardIndex, element) => {
+    const card = $(element);
+    const hasAdsActionLabel = section === 'ads' && card.find('div._2lek').length > 0;
+    const titleSelector = hasAdsActionLabel ? 'div._2lek' : 'div._3-96._2pio';
+    const title = cleanText(card.find(titleSelector).first().text(), 500);
+    if (!title) { invalidCards += 1; return; }
+    const dateRaw = cleanText(card.find('div._3-94._2lem').first().text(), 500);
+    const bodyCard = card.clone();
+    bodyCard.find(titleSelector).remove();
+    bodyCard.find('div._3-94._2lem').remove();
+    bodyCard.find('a').remove();
+    const body = cleanText(bodyCard.text(), 10_000);
+    records.push({ title, body: body || null, dateRaw: dateRaw || null, sourceCardIndex });
+  });
+  return { records, recognized: cards.length > 0 && records.length > 0, cardsFound: cards.length, invalidCards };
+}
+
+/** About You is sampled as a sensitive two-cell-per-row HTML table. */
+export function parseAboutYouHtml(html: string): PersonalHtmlParseResult<PersonalHtmlTableRecord> {
+  const $ = cheerio.load(html);
+  const tables = $('table.uiGrid._51mz');
+  const records: PersonalHtmlTableRecord[] = [];
+  let invalidCards = 0;
+  let sourceRecordIndex = 0;
+  tables.each((tableIndex, tableElement) => {
+    $(tableElement).find('tr').each((rowIndex, rowElement) => {
+      const cells = $(rowElement).children('td');
+      if (cells.length !== 2) return;
+      const label = cleanText($(cells[0]).text(), 500);
+      const value = cleanText($(cells[1]).text(), 10_000);
+      if (!label || !value) { invalidCards += 1; return; }
+      records.push({ label, value, sourceRecordIndex, tableIndex, rowIndex });
+      sourceRecordIndex += 1;
+    });
+  });
+  return { records, recognized: records.length > 0, cardsFound: records.length + invalidCards, invalidCards };
+}

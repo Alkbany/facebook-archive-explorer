@@ -39,6 +39,18 @@ describe('sampled personal section HTML parsers', () => {
     }]);
   });
 
+  it('parses sampled Search History cards for sensitive local-only browsing', () => {
+    const parsed = parseAdsOrAppsHtml(`<div class="pam _3-95">
+      <div class="_3-96 _2pio">Synthetic search query</div>
+      <div class="_3-94 _2lem">Raw search date</div>
+    </div>`, 'search_history');
+    expect(parsed).toMatchObject({ recognized: true, cardsFound: 1, invalidCards: 0 });
+    expect(parsed.records).toEqual([{
+      title: 'Synthetic search query', body: null,
+      dateRaw: 'Raw search date', sourceCardIndex: 0
+    }]);
+  });
+
   it('parses the sampled Groups HTML membership cards', () => {
     const parsed = parseAdsOrAppsHtml(`<div class="pam _3-95">
       <div class="_3-96 _2pio">Synthetic joined group</div>

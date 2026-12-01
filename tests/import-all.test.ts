@@ -146,6 +146,60 @@ describe('Import all supported data', () => {
     expect(sourceStates.every((row) => row.status === 'completed' && ['following_followers_json', 'following_followers_html'].includes(row.parser_key ?? ''))).toBe(true);
   });
 
+  it('imports sampled Other Activity HTML cards through Import All', async () => {
+    const activityDirectory = join(root, 'other_activity');
+    await mkdir(activityDirectory, { recursive: true });
+    const relativePath = 'other_activity/your_activity.html';
+    await writeFile(join(root, relativePath), `<html><body>
+      <div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic saved activity entry</div>
+        <div class="_3-94 _2lem">Raw activity date</div>
+        <div class="_3b0c"><div class="_3b0d">Synthetic activity detail for search</div></div>
+      </div>
+      <div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic liked activity entry</div>
+        <div class="_3-94 _2lem">Second raw activity date</div>
+      </div>
+    </body></html>`, 'utf8');
+    const now = new Date().toISOString();
+    database.prepare(
+      "INSERT INTO source_files (snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at) " +
+      "VALUES (?, ?, 'your_activity.html', 'other_activity', 'html', 'discovered', ?)"
+    ).run(snapshotId, relativePath, now);
+
+    const result = await importAllSupportedData(database, snapshotId, root);
+    expect(result.sections.otherActivity).toMatchObject({
+      filesAttempted: 1,
+      recordsImported: 2,
+      unsupportedFiles: 0,
+      failedFiles: 0
+    });
+
+    const rows = database.prepare(
+      "SELECT title, body_text AS body, event_time_raw AS dateRaw, record_type AS recordType " +
+      "FROM records WHERE snapshot_id = ? AND section_key = 'other_activity' ORDER BY source_record_index"
+    ).all(snapshotId) as Array<{ title: string; body: string | null; dateRaw: string | null; recordType: string }>;
+    expect(rows).toEqual([
+      expect.objectContaining({
+        title: 'Synthetic saved activity entry',
+        body: 'Synthetic activity detail for search',
+        dateRaw: 'Raw activity date',
+        recordType: 'html_item'
+      }),
+      expect.objectContaining({
+        title: 'Synthetic liked activity entry',
+        dateRaw: 'Second raw activity date',
+        recordType: 'html_item'
+      })
+    ]);
+    const searchResults = searchArchiveRecords(database, snapshotId, 'Synthetic activity detail', 'other_activity', 'exact');
+    expect(searchResults).toEqual([expect.objectContaining({ title: 'Synthetic saved activity entry' })]);
+    const source = database.prepare(
+      "SELECT status, parser_key, record_count FROM source_files WHERE snapshot_id = ? AND section_key = 'other_activity'"
+    ).get(snapshotId) as { status: string; parser_key: string | null; record_count: number };
+    expect(source).toEqual({ status: 'completed', parser_key: 'other_activity_html', record_count: 2 });
+  });
+
   it('imports the three reviewed TNG Groups JSON collections through Import All', async () => {
     const groupDirectory = join(root, 'your_facebook_activity', 'groups');
     await mkdir(groupDirectory, { recursive: true });

@@ -2425,3 +2425,54 @@ h1 {
   .section-count-list { grid-template-columns: minmax(0, 1fr); }
   .inspection-panel, .saved-backups-panel { padding: 17px; }
 }
+
+
+/* Workspace focus: show one destination at a time instead of a long mixed dashboard. */
+.main-content[data-active-navigation] > :not(.topbar) { display: none !important; }
+.main-content[data-active-navigation] > .import-progress-panel { display: block !important; }
+.main-content[data-active-navigation="overview"] > #welcome-panel,
+.main-content[data-active-navigation="overview"] > .inspection-panel,
+.main-content[data-active-navigation="overview"] > .import-coverage-panel,
+.main-content[data-active-navigation="overview"] > .diagnostic-sample-panel,
+.main-content[data-active-navigation="overview"] > .saved-backups-panel,
+.main-content[data-active-navigation="overview"] > .section-counts,
+.main-content[data-active-navigation="overview"] > .section-heading,
+.main-content[data-active-navigation="overview"] > .feature-grid,
+.main-content[data-active-navigation="overview"] > .page-footer { display: block !important; }
+
+.main-content[data-active-navigation="friends"] > #import-actions,
+.main-content[data-active-navigation="friends"] > #friends-directory,
+.main-content[data-active-navigation="files"] > #archive-files-workspace,
+.main-content[data-active-navigation="search"] > #unified-search-panel,
+.main-content[data-active-navigation="search"] > #archive-assistant-panel,
+.main-content[data-active-navigation="conversations"] > #conversation-import-action,
+.main-content[data-active-navigation="conversations"] > #conversation-explorer,
+.main-content[data-active-navigation="conversations"] > #message-attachments-workspace,
+.main-content[data-active-navigation="attachments"] > #message-attachments-workspace,
+.main-content[data-active-navigation="photos"] > #photo-import-action,
+.main-content[data-active-navigation="photos"] > #photo-albums-workspace,
+.main-content[data-active-navigation="photos"] > #media-gallery-workspace,
+.main-content[data-active-navigation="activity"] > #activity-tools,
+.main-content[data-active-navigation="activity"] > #posts-explorer,
+.main-content[data-active-navigation="activity"] > #comments-explorer,
+.main-content[data-active-navigation="activity"] > #reactions-explorer,
+.main-content[data-active-navigation="events"] > #events-workspace,
+.main-content[data-active-navigation="marketplace"] > #marketplace-workspace,
+.main-content[data-active-navigation="saved-items"] > #saved-items-workspace,
+.main-content[data-active-navigation="groups"] > #fallback-records-workspace,
+.main-content[data-active-navigation="other"] > #fallback-records-workspace {
+  display: block !important;
+}
+.main-content[data-active-navigation="friends"] > .friends-import-result,
+.main-content[data-active-navigation="conversations"] > .friends-import-result,
+.main-content[data-active-navigation="photos"] > .friends-import-result,
+.main-content[data-active-navigation="activity"] > .friends-import-result { display: block !important; }
+.main-content[data-active-navigation="activity"] > #posts-explorer,
+.main-content[data-active-navigation="activity"] > #comments-explorer,
+.main-content[data-active-navigation="activity"] > #reactions-explorer { margin-top: 14px; }
+.main-content[data-active-navigation="search"] > #archive-assistant-panel { margin-top: 18px; }
+.main-content[data-active-navigation="attachments"] > #message-attachments-workspace { margin-top: 0; }
+.main-content[data-active-navigation="overview"] > .page-footer { display: flex !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

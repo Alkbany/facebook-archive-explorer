@@ -14,7 +14,7 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const MAX_RECORD_BYTES = 1024 * 1024;
 const MAX_RECORDS_PER_FILE = 20_000;
 const SUPPORTED_FILE_NAMES = [
-  /^followers_\\d+\\.json$/iu, /^following\\.json$/iu, /^pending_follow_requests\\.json$/iu,
+  /^followers_\\d+\\.json$/iu, /^following(?:_\\d+)?\\.json$/iu, /^pending_follow_requests\\.json$/iu,
   /^follow_requests_received\\.json$/iu, /^follow_requests_sent\\.json$/iu,
   /^recently_followed_accounts\\.json$/iu, /^recently_unfollowed_accounts\\.json$/iu
 ];

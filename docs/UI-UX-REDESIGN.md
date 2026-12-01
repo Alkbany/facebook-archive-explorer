@@ -61,3 +61,7 @@ Do not ask the user to install every intermediate build. Validate each coherent 
 
 - [x] Keep application errors visible in every focused workspace through a shared alert region.
 - [x] Exempt the local media viewer overlay from workspace filtering so previews remain usable.
+
+### Renderer hierarchy correction
+
+The core navigation targets live inside the shared `.inspection-panel` container. Focused visibility rules must target that nested structure, not assume every workspace is a direct child of `main`. The main container exposes whether a backup inspection exists so first-run navigation can fall back to the backup-selection prompt.

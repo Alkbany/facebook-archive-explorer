@@ -7,7 +7,7 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 ### Additional reviewed HTML importers
 - Added About You table-row import from the sampled two-cell HTML table. Values remain sensitive and excluded from global FTS5.
 - Added Ads card import using the sampled repeated card and action-label/date fields.
-- Added Apps & Websites card import using the sampled title/date fields.
+- Added Apps & Websites card import using the sampled title/date fields.\n- Added Marketplace HTML card import using the sampled title/details/date fields alongside the existing Marketplace JSON importer.\n- Expanded Ads parsing to support both sampled card variants (`_2lek` action label and `_3-96._2pio` title).
 - Integrated all three into Import All with bounded reads, per-file savepoints, fallback for unrecognized layouts, and synthetic parser/privacy integration tests.
 - Updated the section evidence catalogue and all import/data/architecture/decision/roadmap documentation.
 

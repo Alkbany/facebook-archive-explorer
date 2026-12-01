@@ -49,3 +49,6 @@ Do not ask the user to install every intermediate build. Validate each coherent 
 - [x] Keep Search and the optional local assistant together; keep the Files inventory isolated from the other panels.
 - [ ] Review whether Overview should use progressive disclosure for import coverage, diagnostics, backup comparison, and database safety tools.
 - [ ] Verify each destination with empty, populated, importing, and error states so no relevant action or status is hidden.
+
+
+- [x] Expose the sidebar destinations as a named navigation landmark and mark the current workspace with `aria-current="page"`.

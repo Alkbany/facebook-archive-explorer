@@ -1718,6 +1718,8 @@ function App() {
           <div className="privacy-pill"><i /> On this device</div>
         </header>
 
+        {error && <div className="workspace-error" role="alert">{error}</div>}
+
         <section className="welcome-panel" id="welcome-panel">
           <div className="welcome-copy">
             <p className="panel-kicker">GET STARTED</p>
@@ -1752,7 +1754,7 @@ function App() {
                 </div>
               </div>
             )}
-            {error && <p className="error-message">{error}</p>}
+
             <p className="helper-text">Use the same label for backups from one account, or a different label for another account. Original exports are never moved or modified; ZIP archives are read in place.</p>
           </div>
 

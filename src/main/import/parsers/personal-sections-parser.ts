@@ -17,7 +17,7 @@ function cleanText(value: string, limit: number): string {
 }
 
 /** Parses the sampled Ads and Apps & Websites card variants without reading hrefs. */
-export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_websites' | 'marketplace' | 'groups'): PersonalHtmlParseResult<PersonalHtmlCardRecord> {
+export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_websites' | 'marketplace' | 'groups' | 'search_history'): PersonalHtmlParseResult<PersonalHtmlCardRecord> {
   const $ = cheerio.load(html);
   const cards = $('div.pam._3-95');
   const records: PersonalHtmlCardRecord[] = [];

@@ -6,7 +6,7 @@ describe('Events HTML parser', () => {
     const html = `<div class="pam _3-95">
       <div class="_2let"><div class="_3-95">
         <div class="_3-94 _2lem">Raw event date one</div>
-        Synthetic event activity one
+        <a href="https://example.invalid/event">Synthetic event activity one</a>
       </div></div>
     </div>
     <div class="pam _3-95">

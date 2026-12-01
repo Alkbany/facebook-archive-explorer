@@ -63,6 +63,7 @@
 - [x] Add sampled Ads HTML card parsing for both observed repeated-card variants: `div._2lek` action label and `div._3-96._2pio` title; retain raw dates and keep external hrefs out of imported text.
 - [x] Add sampled Apps & Websites HTML card parsing using the observed repeated card + `div._3-96._2pio` title + raw-date structure.
 - [x] Add Marketplace HTML card parsing using the sampled repeated card + `div._3-96._2pio` title + `div._3-96._2let` details + raw date, in addition to the reviewed Marketplace JSON importer.
+- [x] Add Groups HTML card parsing for the sampled repeated `div.pam._3-95` cards with `div._3-96._2pio` group titles and `div._3-94._2lem` raw dates, alongside the existing Groups TNG JSON importer; unrecognized Groups HTML remains in generic fallback.
 - [x] Add sampled About You HTML two-cell table parsing; preserve label/value locally as sensitive records excluded from global FTS5.
 - [ ] Implement additional activity-card sections beyond the reviewed Posts, Comments, Likes & Reactions, and Other Activity structures.
 - [x] Add a bounded local-only anonymized HTML/JSON structure-sample exporter so real archive layouts can be reviewed without uploading the full backup; sample selection is round-robin across known sections so large sections cannot starve smaller ones, and unknown folder labels share one capped bucket; review remains required before sharing.

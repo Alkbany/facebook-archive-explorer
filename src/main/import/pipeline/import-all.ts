@@ -187,7 +187,7 @@ export async function importAllSupportedData(
     await afterSectionImport?.();
     const photosAndVideos = await importPhotosAndVideosSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
-    const groups = await importGroupsJsonSection(database, snapshotId, archiveRoot, onProgress);
+    const groupsJson = await importGroupsJsonSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
     const events = await importEventsJsonSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
@@ -206,6 +206,12 @@ export async function importAllSupportedData(
       failedFiles: followingFollowersJson.failedFiles + followingFollowersHtml.failedFiles
     };
     const personalSections = await importPersonalHtmlSections(database, snapshotId, archiveRoot, onProgress, afterSectionImport);
+    const groups = {
+      filesAttempted: groupsJson.filesAttempted + personalSections.groups.filesAttempted,
+      recordsImported: groupsJson.recordsImported + personalSections.groups.recordsImported,
+      unsupportedFiles: groupsJson.unsupportedFiles + personalSections.groups.unsupportedFiles,
+      failedFiles: groupsJson.failedFiles + personalSections.groups.failedFiles
+    };
     const marketplace = {
       filesAttempted: marketplaceJson.filesAttempted + personalSections.marketplace.filesAttempted,
       recordsImported: marketplaceJson.recordsImported + personalSections.marketplace.recordsImported,

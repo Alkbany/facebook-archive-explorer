@@ -39,6 +39,18 @@ describe('sampled personal section HTML parsers', () => {
     }]);
   });
 
+  it('parses the sampled Groups HTML membership cards', () => {
+    const parsed = parseAdsOrAppsHtml(`<div class="pam _3-95">
+      <div class="_3-96 _2pio">Synthetic joined group</div>
+      <div class="_3-94 _2lem">Raw group date</div>
+    </div>`, 'groups');
+    expect(parsed).toMatchObject({ recognized: true, cardsFound: 1, invalidCards: 0 });
+    expect(parsed.records).toEqual([{
+      title: 'Synthetic joined group', body: null,
+      dateRaw: 'Raw group date', sourceCardIndex: 0
+    }]);
+  });
+
   it('parses Apps and Websites cards using the sampled title selector', () => {
     const parsed = parseAdsOrAppsHtml(`<div class="pam _3-95">
       <div class="_3-96 _2pio">Synthetic connected app</div>

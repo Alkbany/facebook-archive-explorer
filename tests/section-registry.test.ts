@@ -12,8 +12,9 @@ describe('archive section catalogue', () => {
     expect(getArchiveSection('your_places')?.evidence).toBe('no-data');
   });
 
-  it('does not claim filename-only sections have been sampled', () => {
-    expect(getArchiveSection('following_and_followers')?.evidence).toBe('filename-only');
+  it('marks Following and Followers as structurally sampled', () => {
+    expect(getArchiveSection('following_and_followers')?.evidence).toBe('sampled');
+    expect(getArchiveImportCapability('following_and_followers')).toBe('sampled-html-json');
   });
 
   it('describes parser availability separately from sampled section evidence', () => {

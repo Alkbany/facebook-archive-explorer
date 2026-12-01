@@ -50,7 +50,7 @@ export function getSectionKeyForArchivePath(relativePath: string): string {
 
   if (root === 'connections') {
     if (category === 'friends') return 'friends';
-    if (category === 'following_and_followers' || category === 'followers' || category === 'following') {
+    if (category === 'following_and_followers' || category === 'followers_and_following' || category === 'followers' || category === 'following') {
       return 'following_and_followers';
     }
     return 'connections';

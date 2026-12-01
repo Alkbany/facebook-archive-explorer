@@ -61,6 +61,91 @@ describe('Import all supported data', () => {
     await rm(root, { recursive: true, force: true });
   });
 
+  it('imports Following and Followers relationship lists through Import All', async () => {
+    const relationshipDirectory = join(root, 'connections', 'followers_and_following');
+    await mkdir(relationshipDirectory, { recursive: true });
+    const relationshipFiles = [
+      {
+        name: 'followers_1.json',
+        values: [
+          { name: 'Synthetic Follower One', timestamp: 1572878551 },
+          { name: 'Synthetic Follower Two', timestamp: 1572878561 }
+        ]
+      },
+      {
+        name: 'following.json',
+        values: [{ name: 'Synthetic Followed Account', timestamp: 1600000000 }]
+      }
+    ];
+    const now = new Date().toISOString();
+    for (const file of relationshipFiles) {
+      const relativePath = 'connections/followers_and_following/' + file.name;
+      await writeFile(join(root, relativePath), JSON.stringify(file.values), 'utf8');
+      database.prepare(
+        "INSERT INTO source_files (snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at) " +
+        "VALUES (?, ?, ?, 'following_and_followers', 'json', 'discovered', ?)"
+      ).run(snapshotId, relativePath, file.name, now);
+    }
+
+    const htmlRelativePath = 'connections/followers_and_following/followers.html';
+    const htmlPath = join(root, htmlRelativePath);
+    await writeFile(htmlPath, `<div class="pam _3-95">
+      <div class="_3-96 _2pio">Synthetic HTML Follower</div>
+      <div class="_3-94 _2lem">Raw HTML relationship date</div>
+    </div>`, 'utf8');
+    database.prepare(
+      "INSERT INTO source_files (snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at) " +
+      "VALUES (?, ?, 'followers.html', 'following_and_followers', 'html', 'discovered', ?)"
+    ).run(snapshotId, htmlRelativePath, now);
+
+    const result = await importAllSupportedData(database, snapshotId, root);
+    expect(result.sections.followingFollowers).toMatchObject({
+      filesAttempted: 3,
+      recordsImported: 4,
+      unsupportedFiles: 0,
+      failedFiles: 0
+    });
+
+    const rows = database.prepare(
+      "SELECT title, event_time_raw AS dateRaw, event_time_utc AS dateUtc, section_key AS sectionKey " +
+      "FROM records WHERE snapshot_id = ? AND section_key = 'following_and_followers' ORDER BY title"
+    ).all(snapshotId) as Array<{ title: string; dateRaw: string | null; dateUtc: string | null; sectionKey: string }>;
+    expect(rows).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        title: 'Synthetic Followed Account',
+        dateRaw: '1600000000',
+        dateUtc: '2020-09-13T12:26:40.000Z',
+        sectionKey: 'following_and_followers'
+      }),
+      expect.objectContaining({
+        title: 'Synthetic Follower One',
+        dateRaw: '1572878551',
+        dateUtc: '2019-11-04T14:42:31.000Z',
+        sectionKey: 'following_and_followers'
+      }),
+      expect.objectContaining({
+        title: 'Synthetic Follower Two',
+        dateRaw: '1572878561',
+        dateUtc: '2019-11-04T14:42:41.000Z',
+        sectionKey: 'following_and_followers'
+      })
+    ]));
+
+    expect(rows).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        title: 'Synthetic HTML Follower',
+        dateRaw: 'Raw HTML relationship date',
+        sectionKey: 'following_and_followers'
+      })
+    ]));
+    const searchResults = searchArchiveRecords(database, snapshotId, 'Synthetic Follower One', 'following_and_followers', 'exact');
+    expect(searchResults).toEqual([expect.objectContaining({ title: 'Synthetic Follower One' })]);
+    const sourceStates = database.prepare(
+      "SELECT status, parser_key FROM source_files WHERE snapshot_id = ? AND section_key = 'following_and_followers'"
+    ).all(snapshotId) as Array<{ status: string; parser_key: string | null }>;
+    expect(sourceStates.every((row) => row.status === 'completed' && ['following_followers_json', 'following_followers_html'].includes(row.parser_key ?? ''))).toBe(true);
+  });
+
   it('imports the three reviewed TNG Groups JSON collections through Import All', async () => {
     const groupDirectory = join(root, 'your_facebook_activity', 'groups');
     await mkdir(groupDirectory, { recursive: true });

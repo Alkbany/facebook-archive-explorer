@@ -8,6 +8,8 @@ describe('Facebook archive root section classification', () => {
     ['apps_and_websites/apps.json', 'apps_and_websites'],
     ['calls_and_messages/calls.json', 'calls_and_messages'],
     ['events/events.json', 'events'],
+    ['connections/followers_and_following/followers_1.json', 'following_and_followers'],
+    ['connections/following_and_followers/following.json', 'following_and_followers'],
     ['groups/groups.json', 'groups'],
     ['marketplace/items.json', 'marketplace'],
     ['search_history/search.json', 'search_history'],

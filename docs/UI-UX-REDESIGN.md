@@ -54,3 +54,5 @@ Do not ask the user to install every intermediate build. Validate each coherent 
 - [x] Expose the sidebar destinations as a named navigation landmark and mark the current workspace with `aria-current="page"`.
 
 - [x] Keep the Posts, Comments, and Reactions import actions visible inside the Activity workspace.
+
+- [x] Make the Files destination request the selected backup's inventory and retain a useful first-run prompt when no inventory exists yet.

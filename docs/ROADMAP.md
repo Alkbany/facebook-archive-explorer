@@ -198,7 +198,8 @@ The beta release is not the product's completion point. Do not tag v1.0.0 until 
 
 ## Next implementation order
 
-0. **Priority:** finish the primary import, browsing, search, and privacy features first. UI-only PR #42 is deliberately deferred; do not merge UI polish ahead of core feature coverage.\n1. **Parser coverage:** finish the conservative Following & Followers real-export check, then inspect each remaining section's actual export files; add a section-specific parser only when its structure is evidenced, and add non-personal fixtures for every supported variant.
+0. **Priority:** finish the primary import, browsing, search, and privacy features first. UI-only PR #42 is deliberately deferred; do not merge UI polish ahead of core feature coverage.
+1. **Parser coverage:** finish the conservative Following & Followers real-export check, then inspect each remaining section's actual export files; add a section-specific parser only when its structure is evidenced, and add non-personal fixtures for every supported variant.
 2. **Activity and date handling:** extend activity-card coverage, then normalize observed Facebook date formats and add date filters without guessing ambiguous dates.
 3. **Media completeness:** broaden album-layout recognition and safely improve metadata coverage while retaining bounded reads and original-file references.
 4. **Reliability at scale:** benchmark large directory and ZIP backups, test retries/recovery, and run a complete real-backup end-to-end pass.

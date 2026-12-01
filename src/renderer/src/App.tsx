@@ -1704,12 +1704,12 @@ function App() {
         </div>
       </aside>
 
-      <main className="main-content">
+      <main className="main-content" data-active-navigation={activeNavigation}>
         <header className="topbar" id="overview">
           <div>
             <p className="eyebrow">YOUR PERSONAL ARCHIVE</p>
-            <h1>Everything in its place.</h1>
-            <p className="page-subtitle">A clearer way to explore the history you exported.</p>
+            <h1>{activeNavigation === 'overview' ? 'Your archive overview' : activeNavigation === 'friends' ? 'Friends' : activeNavigation === 'files' ? 'Archive files' : activeNavigation === 'conversations' ? 'Conversations' : activeNavigation === 'attachments' ? 'Message attachments' : activeNavigation === 'photos' ? 'Photos & videos' : activeNavigation === 'activity' ? 'Activity history' : activeNavigation === 'events' ? 'Events' : activeNavigation === 'marketplace' ? 'Marketplace' : activeNavigation === 'saved-items' ? 'Saved items' : activeNavigation === 'search' ? 'Search your archive' : activeNavigation === 'groups' ? 'Groups' : 'Other archive data'}</h1>
+            <p className="page-subtitle">{activeNavigation === 'overview' ? 'A clear starting point for your local backups and archive tools.' : activeNavigation === 'search' ? 'Find records across the selected backup using exact, fuzzy, or optional semantic search.' : activeNavigation === 'files' ? 'Inspect source files, import status, and preserved archive content.' : 'Browse this part of your selected Facebook archive.'}</p>
           </div>
           <div className="privacy-pill"><i /> On this device</div>
         </header>
@@ -2787,7 +2787,7 @@ function App() {
               </p>
             )}
             {(commentsImport || commentTotal > 0 || commentAppliedFilter !== '' || commentDateFrom !== '' || commentDateTo !== '') && (
-              <section className="conversation-workspace">
+              <section className="conversation-workspace" id="comments-explorer">
                 <div className="conversation-workspace-heading">
                   <div>
                     <p className="eyebrow">YOUR ACTIVITY</p>
@@ -2836,7 +2836,7 @@ function App() {
               </p>
             )}
             {(reactionsImport || reactionTotal > 0 || reactionAppliedFilter !== '' || reactionDateFrom !== '' || reactionDateTo !== '') && (
-              <section className="conversation-workspace">
+              <section className="conversation-workspace" id="reactions-explorer">
                 <div className="conversation-workspace-heading">
                   <div>
                     <p className="eyebrow">YOUR ACTIVITY</p>
@@ -3095,7 +3095,7 @@ function App() {
                 />
               </section>
             )}
-            <section className="media-gallery-panel">
+            <section className="media-gallery-panel" id="media-gallery-workspace">
               <div className="media-gallery-heading">
                 <div>
                   <p className="eyebrow">MEDIA DISCOVERED IN THIS BACKUP</p>

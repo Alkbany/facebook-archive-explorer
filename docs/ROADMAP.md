@@ -201,3 +201,19 @@ The beta release is not the product's completion point. Do not tag v1.0.0 until 
 5. **Windows release readiness:** complete clean-device install/upgrade/uninstall checks, validate optional Authenticode signing on a trusted Windows 11 device, review privacy/security, and finish the 1.0.0 release checklist.
 
 **Evidence rule:** when a section's export structure has not been inspected, keep it clearly marked as fallback/unsupported. Do not promote filename discovery or generic text preservation to verified parser support. Ask for a representative export sample only when implementation of that exact section requires it; never commit personal export data or fixtures derived from it.
+
+
+## UI/UX quality gate (added 2026-12-01)
+
+The installed beta was reported as visually cluttered and difficult to navigate. Treat this as a release-blocking product-quality issue, not cosmetic polish.
+
+- [x] Establish a readable application shell: consistent content width, clearer sidebar hierarchy, visible active navigation, and a responsive navigation layout for narrower windows.
+- [x] Remove the forced 1,000px minimum window width so the interface can adapt instead of creating horizontal overflow.
+- [x] Improve baseline typography, spacing, focus visibility, and consistency across the overview and major data workspaces.
+- [ ] Complete a screen-by-screen UX pass for Overview, Search, Conversations, Photos & Videos, Friends, Activity, Files, Groups, Events, Marketplace, Saved Items, and Import Diagnostics.
+- [ ] Reduce information overload by grouping related actions, filters, metadata, and empty/loading/error states within each workspace.
+- [ ] Add automated renderer-level layout/navigation regression checks at common Windows window sizes and verify keyboard navigation.
+- [ ] Review the final design at 100%, 125%, and 150% Windows display scaling, including long Arabic/English content and large archive counts.
+- [ ] Obtain one consolidated real-world usability review from the user on a production-candidate build; do not ask for repeated installs for individual UI changes.
+
+The first stylesheet pass is a foundation only. It does not mean the complete UI/UX redesign is finished. Continue improving the actual screens and validate them before the stable 1.0.0 release.

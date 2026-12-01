@@ -2476,3 +2476,11 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+.workspace-nav { display: flex; flex-direction: column; gap: 2px; }
+.workspace-nav .nav-label { margin-top: 10px; }
+.nav-item[aria-current="page"] { color: #443b9b; border-color: #e9e7ff; background: #f1f0ff; }
+.nav-item[aria-current="page"] > span { color: #6256c9; }
+@media (max-width: 900px) {
+  .workspace-nav { display: contents; }
+}

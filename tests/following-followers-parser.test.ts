@@ -39,6 +39,28 @@ describe('Following and Followers JSON parser', () => {
     ]);
   });
 
+  it('parses the title and string_list_data value variant without indexing hrefs', () => {
+    const parsed = parseFollowingFollowersJson(JSON.stringify([
+      {
+        title: 'Synthetic Followed Page',
+        string_list_data: [{
+          value: 'Synthetic Followed Page',
+          timestamp: 1600000000,
+          href: 'https://example.invalid/private-profile'
+        }]
+      }
+    ]));
+
+    expect(parsed.recognized).toBe(true);
+    expect(parsed.records).toHaveLength(1);
+    expect(parsed.records[0]).toMatchObject({
+      name: 'Synthetic Followed Page',
+      timestampRaw: '1600000000',
+      timestampUtc: '2020-09-13T12:26:40.000Z'
+    });
+    expect(parsed.records[0].payload).toContain('private-profile');
+  });
+
   it('rejects ambiguous root objects with multiple arrays', () => {
     const parsed = parseFollowingFollowersJson(JSON.stringify({
       followers: [{ name: 'Synthetic Follower' }],

@@ -21,7 +21,7 @@ const SUPPORTED_FILE_NAMES = [
 
 /**
  * Conservative relationship-list parser: accepts a root array or one named
- * root collection containing objects with a non-empty name and optional timestamp.
+ * root collection containing objects with a display name in name, title, or string_list_data[].value and an optional timestamp.
  * Unknown shapes remain available to the generic JSON fallback.
  */
 export function parseFollowingFollowersJson(jsonText: string): {

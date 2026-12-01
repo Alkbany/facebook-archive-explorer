@@ -83,12 +83,12 @@ function makeHtmlItems(html: string, sectionKey: string): HtmlItem[] {
       const cells = $(row).find('th, td').toArray();
       if (cells.length < 2) continue;
       const label = extractElementText($, cells[0]);
-      const value = cleanText(cells.slice(1).map((cell: any) => extractElementText($, cell)).filter(Boolean).join('\\n'));
+      const value = cleanText(cells.slice(1).map((cell: any) => extractElementText($, cell)).filter(Boolean).join('\n'));
       if (!label || !value) continue;
       profileRows.push({
         element: 'tr',
         title: label.slice(0, 200),
-        text: `${label}\\n${value}`,
+        text: `${label}\n${value}`,
         dateRaw: rawDate($, row),
         fields: { label, value }
       });

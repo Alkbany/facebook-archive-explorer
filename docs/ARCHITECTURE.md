@@ -37,7 +37,7 @@ src/
 
 ## Import formats
 
-The importer is planned to support HTML and JSON. A discovery pass inventories files before parsing. Parser selection considers both section and observed structure, not filename alone.
+The import pipeline supports section-specific HTML and JSON parsers plus bounded generic fallbacks. A discovery pass inventories files before parsing. Parser selection considers both section and observed structure, not filename alone. The sampled Following and Followers HTML parser recognizes repeated relationship cards; its JSON parser accepts only reviewed relationship-list filenames and conservative entry shapes. Unrecognized layouts remain available to generic fallback rather than being force-parsed.
 
 HTML must be parsed with a DOM parser. External URLs found in exports are data only and must not be fetched during import.
 

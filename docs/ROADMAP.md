@@ -59,6 +59,7 @@
 - [x] Implement the sampled Comments activity-card parser/importer with separate activity, group, body, and raw-date fields.
 - [ ] Implement additional activity-card sections beyond the reviewed Posts, Comments, and Likes & Reactions structures.
 - [x] Add a bounded local-only anonymized HTML/JSON structure-sample exporter so real archive layouts can be reviewed without uploading the full backup; sample selection is round-robin across known sections so large sections cannot starve smaller ones, and unknown folder labels share one capped bucket; review remains required before sharing.
+- [x] Review the uploaded 2026-12-01 anonymized structure sample (45 files across 22 section labels); document the six files skipped by the sampler's 256 KiB ceiling and distinguish that diagnostic ceiling from the import readers' limits. The sample confirms Messenger HTML contains image/audio/video elements but does not establish parser compatibility for every card.
 - [x] Implement the observed Likes & Reactions card parser and snapshot-scoped importer.
 - [x] Add a schema-agnostic JSON fallback importer that preserves source values, safely extracts text, and keeps unreviewed sections out of full-text search.
 - [x] Report accurate JSON fallback truncation diagnostics, including exact skipped-entry counts, without flagging files that contain exactly the configured limit.

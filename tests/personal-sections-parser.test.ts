@@ -15,6 +15,30 @@ describe('sampled personal section HTML parsers', () => {
     }]);
   });
 
+  it('parses the alternate Ads card layout using its sampled title selector', () => {
+    const parsed = parseAdsOrAppsHtml(`<div class="pam _3-95">
+      <div class="_3-96 _2pio">Synthetic alternate ad title</div>
+      <div class="_3-94 _2lem">Raw alternate ad date</div>
+      <div class="_3-96 _2let">Alternate ad details</div>
+    </div>`, 'ads');
+    expect(parsed.records).toEqual([{
+      title: 'Synthetic alternate ad title', body: 'Alternate ad details',
+      dateRaw: 'Raw alternate ad date', sourceCardIndex: 0
+    }]);
+  });
+
+  it('parses Marketplace cards using the sampled title and details selectors', () => {
+    const parsed = parseAdsOrAppsHtml(`<div class="pam _3-95">
+      <div class="_3-96 _2pio">Synthetic marketplace listing</div>
+      <div class="_3-94 _2lem">Raw listing date</div>
+      <div class="_3-96 _2let">Listing details</div>
+    </div>`, 'marketplace');
+    expect(parsed.records).toEqual([{
+      title: 'Synthetic marketplace listing', body: 'Listing details',
+      dateRaw: 'Raw listing date', sourceCardIndex: 0
+    }]);
+  });
+
   it('parses Apps and Websites cards using the sampled title selector', () => {
     const parsed = parseAdsOrAppsHtml(`<div class="pam _3-95">
       <div class="_3-96 _2pio">Synthetic connected app</div>

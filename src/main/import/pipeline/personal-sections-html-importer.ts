@@ -11,7 +11,7 @@ import { parseAboutYouHtml, parseAdsOrAppsHtml, type PersonalHtmlCardRecord } fr
 
 interface SourceFile { id: number; relative_path: string; file_size_bytes: number | null; }
 const MAX_HTML_FILE_BYTES = 20 * 1024 * 1024;
-type PersonalSectionKey = 'about_you' | 'ads' | 'apps_and_websites' | 'marketplace';
+type PersonalSectionKey = 'about_you' | 'ads' | 'apps_and_websites' | 'marketplace' | 'groups';
 const emptyResult = (): JsonImportSectionResult => ({ filesAttempted: 0, recordsImported: 0, unsupportedFiles: 0, failedFiles: 0 });
 
 async function importSection(
@@ -106,7 +106,7 @@ async function importSection(
 export async function importPersonalHtmlSections(
   database: DatabaseSync, snapshotId: string, archiveRoot: string, onProgress?: ImportProgressReporter,
   afterSectionImport?: () => Promise<void>
-): Promise<{ aboutYou: JsonImportSectionResult; ads: JsonImportSectionResult; appsAndWebsites: JsonImportSectionResult; marketplace: JsonImportSectionResult }> {
+): Promise<{ aboutYou: JsonImportSectionResult; ads: JsonImportSectionResult; appsAndWebsites: JsonImportSectionResult; marketplace: JsonImportSectionResult; groups: JsonImportSectionResult }> {
   const aboutYou = await importSection(database, snapshotId, archiveRoot, 'about_you', onProgress);
   await afterSectionImport?.();
   const ads = await importSection(database, snapshotId, archiveRoot, 'ads', onProgress);
@@ -115,5 +115,7 @@ export async function importPersonalHtmlSections(
   await afterSectionImport?.();
   const marketplace = await importSection(database, snapshotId, archiveRoot, 'marketplace', onProgress);
   await afterSectionImport?.();
-  return { aboutYou, ads, appsAndWebsites, marketplace };
+  const groups = await importSection(database, snapshotId, archiveRoot, 'groups', onProgress);
+  await afterSectionImport?.();
+  return { aboutYou, ads, appsAndWebsites, marketplace, groups };
 }

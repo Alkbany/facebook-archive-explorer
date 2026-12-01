@@ -24,6 +24,8 @@ describe('archive section catalogue', () => {
     expect(getArchiveImportCapability('photos_and_videos')).toBe('sampled-html-json');
     expect(getArchiveImportCapability('groups')).toBe('sampled-json');
     expect(getArchiveSection('groups')?.evidence).toBe('sampled');
+    expect(getArchiveSection('other_activity')?.evidence).toBe('sampled');
+    expect(getArchiveImportCapability('other_activity')).toBe('sampled-html');
     expect(getArchiveImportCapability('events')).toBe('sampled-json');
     expect(getArchiveSection('events')?.evidence).toBe('sampled');
     expect(getArchiveImportCapability('marketplace')).toBe('sampled-json');

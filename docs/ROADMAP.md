@@ -228,3 +228,5 @@ The first stylesheet pass is a foundation only. It does not mean the complete UI
 - [x] Keep Posts, Comments, and Reactions import controls available in the focused Activity workspace.
 
 - [x] Ensure Files navigation loads the inventory and shows a first-run prompt when no inventory is available.
+
+- [x] Add a keyboard skip link from the sidebar to the main workspace.

@@ -112,7 +112,7 @@
 - [x] Fill missing Marketplace description fields from the matched label/value details record when the primary listing record omits them; preserve the combined source provenance and keep seller data out of the rendered/searchable listing fields.
 - [x] Saved Items JSON support: import `saves_v2` from `your_saved_items.json`, preserving external-context names, source domains, and validated HTTP(S) links.
 - [x] Add the sampled Saved Items HTML card importer for repeated `div.pam._3-95` cards with `div._3-96._2pio` titles, `div._3-94._2lem` raw dates, and optional visible details under `div._3-96._2let`; save as `saved_item` records in the dedicated workspace, omit anchor hrefs, and combine HTML + JSON counts in Import All. Unrecognized layouts remain generic fallback.
-- [ ] Expand coverage for additional Marketplace listing variants, Saved Items collections beyond the reviewed `saves_v2` JSON and sampled HTML card layout, and additional Groups export formats. The observed Groups TNG collections (`group_posts_v2`, `group_comments_v2`, `groups_joined_v2`) already have a reviewed importer.
+- [ ] Expand coverage for additional Marketplace listing variants, Saved Items collections beyond the reviewed `saves_v2` JSON and sampled HTML card layout, and additional Groups export formats. The reviewed Groups HTML coverage now also preserves the sampled compact `div._2pin` layout as generic line-by-line text, without assigning field semantics; the observed Groups TNG collections (`group_posts_v2`, `group_comments_v2`, `groups_joined_v2`) already have a reviewed importer.
 
 ## Milestone 4 — Browsing and search
 

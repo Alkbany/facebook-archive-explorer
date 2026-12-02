@@ -10,7 +10,11 @@ import { listMarketplaceListings } from '../src/main/database/marketplace-reposi
 import { listSavedItems } from '../src/main/database/saved-items-repository';
 import { importMarketplaceJsonSection } from '../src/main/import/pipeline/marketplace-json-importer';
 import { importSavedItemsJsonSection } from '../src/main/import/pipeline/saved-items-json-importer';
-import { importMarketplaceHtmlSection, importSavedItemsHtmlSection } from '../src/main/import/pipeline/personal-sections-html-importer';
+import {
+  importMarketplaceHtmlSection,
+  importSavedItemsHtmlSection,
+  importPersonalHtmlSections
+} from '../src/main/import/pipeline/personal-sections-html-importer';
 
 const migrationFiles = [
   '001_initial_schema.sql',
@@ -70,7 +74,7 @@ describe('Marketplace and Saved Items JSON importers', () => {
   }
 
   async function addHtmlFile(
-    section: 'marketplace' | 'saved_items_and_collections',
+    section: 'marketplace' | 'saved_items_and_collections' | 'groups',
     relativePath: string,
     fileName: string,
     html: string
@@ -205,6 +209,47 @@ describe('Marketplace and Saved Items JSON importers', () => {
       listingDateRaw: 'Raw marketplace date',
       sources: [{ sourcePath: 'your_facebook_activity/facebook_marketplace/marketplace.html' }]
     }]);
+  });
+
+  it('preserves the sampled Groups _2pin layout as generic text without inventing field labels', async () => {
+    const html = '<div class="_2pin"><div>' +
+      '<span>First exported line</span><br />' +
+      '<a href="https://example.invalid/group-private">Second exported line</a><br />' +
+      '<span>Third exported line</span>' +
+      '</div></div><div class="_2pin"><div><span>Fourth exported line</span></div></div>';
+    await addHtmlFile(
+      'groups',
+      'your_facebook_activity/groups/group_details.html',
+      'group_details.html',
+      html
+    );
+
+    const imported = await importPersonalHtmlSections(database, snapshotId, root);
+    expect(imported.groups).toMatchObject({
+      filesAttempted: 1,
+      recordsImported: 4,
+      unsupportedFiles: 0,
+      failedFiles: 0
+    });
+
+    const records = database.prepare(
+      "SELECT title, body_text AS body, payload_json AS payload FROM records " +
+      "WHERE snapshot_id = ? AND section_key = 'groups' ORDER BY source_record_index"
+    ).all(snapshotId) as Array<{ title: string; body: string | null; payload: string }>;
+
+    expect(records.map((record) => ({ title: record.title, body: record.body }))).toEqual([
+      { title: 'Group export text', body: 'First exported line' },
+      { title: 'Group export text', body: 'Second exported line' },
+      { title: 'Group export text', body: 'Third exported line' },
+      { title: 'Group export text', body: 'Fourth exported line' }
+    ]);
+    expect(records.every((record) =>
+      JSON.parse(record.payload).cardClass === 'div._2pin' &&
+      !record.payload.includes('example.invalid')
+    )).toBe(true);
+    expect(database.prepare(
+      "SELECT parser_key FROM source_files WHERE snapshot_id = ? AND file_name = 'group_details.html'"
+    ).get(snapshotId)).toMatchObject({ parser_key: 'groups_html' });
   });
 
   it('imports saves_v2 titles, external context and HTTP(S) links while rejecting unsafe schemes', async () => {

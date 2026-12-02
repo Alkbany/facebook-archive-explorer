@@ -5,6 +5,8 @@ export interface PersonalHtmlCardRecord {
   body: string | null;
   dateRaw: string | null;
   sourceCardIndex: number;
+  /** Observed source layout for generic raw-text records; does not imply field semantics. */
+  cardClass?: string;
 }
 export interface PersonalHtmlTableRecord {
   label: string; value: string; sourceRecordIndex: number; tableIndex: number; rowIndex: number;
@@ -36,6 +38,54 @@ export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_webs
     const body = section === 'search_history' ? '' : cleanText(bodyCard.text(), 10_000);
     records.push({ title, body: body || null, dateRaw: dateRaw || null, sourceCardIndex });
   });
+  if (section === 'groups' && records.length === 0) {
+    // The schema-v2 Groups sample also contains a compact div._2pin list.
+    // It exposes line-separated text but no reviewed field labels, so each
+    // visible line is retained as a generic searchable value.
+    const detailBlocks = $('div._2pin').filter((_index, element) =>
+      $(element).parents('div._2pin').length === 0
+    );
+    let sourceRecordIndex = 0;
+    invalidCards = 0;
+
+    detailBlocks.each((_blockIndex, element) => {
+      if (sourceRecordIndex >= 500) return;
+      const block = $(element).clone();
+      block.find('script, style').remove();
+      block.find('br').each((_index, breakElement) => {
+        $(breakElement).replaceWith('\n');
+      });
+      const lines = block.text()
+        .split(/\r?\n/u)
+        .map((line) => cleanText(line, 10_000))
+        .filter(Boolean);
+
+      if (lines.length === 0) {
+        invalidCards += 1;
+        return;
+      }
+
+      for (const line of lines) {
+        records.push({
+          title: 'Group export text',
+          body: line,
+          dateRaw: null,
+          sourceCardIndex: sourceRecordIndex,
+          cardClass: 'div._2pin'
+        });
+        sourceRecordIndex += 1;
+        if (sourceRecordIndex >= 500) break;
+      }
+    });
+
+    return {
+      records,
+      recognized: records.length > 0,
+      cardsFound: detailBlocks.length,
+      invalidCards
+    };
+  }
+
   return { records, recognized: cards.length > 0 && records.length > 0, cardsFound: cards.length, invalidCards };
 }
 

@@ -4,6 +4,11 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Additional Groups HTML layout
+- Added support for the sampled compact `div._2pin` Groups export layout.
+- Preserve each visible line as a generic searchable `Group export text` record and keep the observed layout class in provenance.
+- Do not infer group names, membership states, dates, or external link targets.
+
 ### Stream gallery images directly from the backup
 - Added safe local image MIME mappings to the `archive-media` protocol for JPEG, PNG, GIF, WebP, BMP, TIFF, HEIC, HEIF, and AVIF.
 - Changed the media viewer, album cover thumbnails, and inline conversation image/sticker thumbnails to use local stream URLs instead of copying original image bytes into base64 renderer strings.

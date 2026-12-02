@@ -70,7 +70,7 @@ async function importSection(
           insert.run(snapshotId, file.id, record.sourceCardIndex, sectionKey, recordType, record.title, record.body,
             sensitive ? null : normalizeSearchText(searchableText), record.dateRaw,
             sensitive ? 'sensitive' : 'personal', sensitive ? 0 : 1,
-            JSON.stringify({ cardClass: 'pam _3-95' }), timestamp);
+            JSON.stringify({ cardClass: record.cardClass ?? 'pam _3-95' }), timestamp);
         }
       }
       if (parsed.invalidCards > 0) {

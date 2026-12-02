@@ -53,3 +53,15 @@ Semantic Search and AI Assistant are required 1.0 capabilities. Their runtime us
 - The sampled Saved Items HTML importer stores visible card titles/details and raw dates as personal local records, removes anchor elements from extracted details, and does not retain or fetch hrefs. It remains complementary to the `saves_v2` JSON importer; unknown layouts stay on fallback.
 - Event, saved-item, and Marketplace external links are retained only when their scheme is HTTP or HTTPS. Events and Saved Items use the shared URL validator at import and read time, which rejects malformed URLs, embedded credentials, and values longer than 4,096 characters. The application does not fetch or preview these URLs automatically. An explicit click routes the URL through a narrow main-process IPC handler, which validates the URL again before opening the operating system's default browser. Arbitrary renderer navigation and new windows remain denied.
 - Conversation content, Marketplace messages, saved searches, and unsupported Marketplace/Collections files are not treated as listing records. They remain in generic fallback and follow the applicable sensitivity rules.
+
+
+## Source-level review record (2026-12-02)
+
+The following security boundaries were reviewed in the current implementation and are covered by automated regression tests:
+
+- Electron uses context isolation, disabled Node integration, and renderer sandboxing. Packaged startup loads the bundled renderer; unexpected navigation, redirects, new windows, and browser permissions are denied.
+- The renderer Content Security Policy restricts active content to the local application. The preload exposes typed, purpose-specific operations instead of unrestricted Electron IPC or filesystem access.
+- The archive-media handler accepts opaque numeric asset identifiers scoped to the currently selected snapshot, validates MIME types and safe archive-relative paths, supports byte ranges, sets no-store/nosniff headers, and hides local filesystem details from renderer-facing errors.
+- ZIP path validation rejects absolute paths, drive-qualified paths, parent traversal, duplicate normalized paths, and symbolic-link entries. Reads are bounded and archives are not extracted for inventory.
+- Diagnostic samples preserve bounded structure while replacing string values with synthetic placeholders and omitting raw text, original paths, and media bytes. Local database restore validates integrity and preserves a recovery copy.
+- TypeScript, unit tests, and packaged Windows smoke checks passed on the current candidate. This source-level review does not replace a clean-device review or a full real-archive acceptance test.

@@ -49,13 +49,17 @@ The only expected network activity for these features is downloading model/token
 
 ## Real-model smoke test
 
-The repository includes a one-command smoke test for the exact two local models and quantization used by the application:
+The repository provides a repeatable local command:
 
 ```powershell
 npm install
 npm run smoke:models
 ```
 
-The script downloads model files to the local model cache (or to MODEL_CACHE_DIR when set), runs Arabic and English input through the multilingual embedding pipeline, runs an Arabic chat prompt through the Qwen assistant, checks the embedding dimensions and non-empty generation, then disposes both pipelines. It does not read or send any Facebook archive data. The first run requires an internet connection and enough disk space for both model caches; later runs can reuse the cached files.
+It downloads the two application model IDs into the configured local model cache, runs Arabic and English inputs through the multilingual embedding pipeline, checks that each produces a finite 384-dimensional vector, generates an Arabic response through the Qwen assistant, then disposes both pipelines. It does not read or send any Facebook archive data. The first run requires internet access and several GB of free disk space; later runs can reuse the downloaded model files.
 
-A manual Windows-hosted version is available in GitHub Actions under **Local model smoke**. It tests actual model download and inference on a clean hosted Windows runner, not on the owner's computer and not against the owner's archive. It therefore closes the model API/load/inference uncertainty but does not replace local quality, memory, or real-archive evaluation.
+**Verified on Windows:** [GitHub Actions run `46869770348`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) passed for `Xenova/multilingual-e5-small` and `onnx-community/Qwen2.5-0.5B-Instruct`. The hosted runner loaded both models, verified Arabic/English embeddings and non-empty Arabic generation, and disposed both pipelines.
+
+This confirms the current model IDs and Transformers.js pipeline APIs work on a hosted Windows runner. It does not benchmark the owner's laptop, semantic ranking quality against a real archive, citation entailment, Arabic answer quality, or long-session memory behavior. The GitHub workflow remains manual (`workflow_dispatch`) so future pushes do not automatically download multiple GB of model data.
+
+Model references: [multilingual E5 small](https://huggingface.co/Xenova/multilingual-e5-small) and [Qwen2.5 0.5B Instruct ONNX](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct).

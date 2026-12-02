@@ -6,7 +6,7 @@ A local-first Windows desktop application for exploring personal Facebook data e
 >
 > **Packaging note:** the preload bundle is built explicitly as CommonJS at `out/preload/index.cjs` to keep Electron's sandboxed preload compatible with `sandbox: true`. The Windows installer smoke test verifies that `window.desktopApi.onImportProgress` is exposed and that the React root mounts before the build is accepted.
 >
-> **Latest verified main build (2026-12-02):** commit [174c457](https://github.com/Alkbany/facebook-archive-explorer/commit/174c457721e0b4092e7155140162d35bac64fc74), package version 0.2.0. [Windows CI run 46864396729](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396729) passed TypeScript checks, all 451 unit tests across 73 files, and the Electron build. [Windows installer run 46864396570](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396570) on the same commit passed TypeScript, unit tests, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests. The test installer is attached as [artifact 15593829212](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396570/artifacts/15593829212) and expires 2026-12-16. Installer SHA-256: 9073470cf4f143688167a1b992ae0272e9c8c8742bfbdc088440852231d7324d; uploaded artifact digest: d6720f67b3b28e44258265fd4325f9bd068dc3f8f8644fe684066af370034b62. These are hosted Windows checks, not a stable 1.0 release or a manual clean-device test. The installer is unsigned because no trusted signing certificate is configured; Smart App Control may block unrecognised unsigned binaries. The latest versioned release remains v0.1.0-beta.2. Parser checkboxes mean reviewed implementation plus automated fixtures, not universal compatibility with every Facebook export variant.
+> **Latest verified main build (2026-12-02):** commit [`08aa607`](https://github.com/Alkbany/facebook-archive-explorer/commit/6126284251eaef37bb10018021dd31009303ca78), package version `0.2.0`. [Windows CI run `46871447009`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447009) passed TypeScript, all 458 unit tests across 75 files, and the Electron build. [Windows installer run `46871447014`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447014) on the same commit passed NSIS packaging, packaged-output verification, and hosted install/launch/uninstall tests. The installer is attached as [artifact `15598936040`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447014/artifacts/15598936040) (233,866,413 bytes; expires 2026-12-16). Installer SHA-256: `124606637e6a046f5135df3ba832c9e604b6eb22db6da1549caa356608a7f760`; uploaded artifact digest: `4df0ab7aa044cb0491718ea672f1284b395bb3312d95f5fa3345f9cd7d4ab435`. [Real-model Windows smoke run `46869770348`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) downloaded and ran both production model IDs, verified 384-dimensional Arabic/English embeddings and non-empty Arabic text generation, then disposed both pipelines. These are hosted Windows checks, not a stable 1.0 release or owner-device/real-archive validation. The installer is unsigned because no trusted certificate is configured; Smart App Control may block unrecognised unsigned binaries. The latest versioned release remains `v0.1.0-beta.2`.
 
 
 ## Product decisions
@@ -30,6 +30,8 @@ This repository stores source code and generic documentation only. Never commit 
 - Windows 10/11 (initial target)
 
 ## Development
+
+`npm run smoke:models` downloads and runs the actual Semantic Search and AI Assistant model pipelines without opening a Facebook archive. The hosted Windows smoke test passed for both models; running it locally is optional and downloads several GB of model files on the first run. See [Local AI](docs/LOCAL-AI.md).
 
 ```bash
 npm install
@@ -56,7 +58,7 @@ The project uses Semantic Versioning with separate beta and stable channels:
 
 The Windows workflow supports optional Authenticode signing. Without a trusted signing certificate, the main-branch test installer and beta releases are unsigned; the release page clearly identifies that status. **Smart App Control may block unsigned files that Microsoft does not already recognize.** It has no per-app allow-list. For personal testing on the owner's device, Smart App Control can be turned off in Windows Security while keeping Microsoft Defender Antivirus enabled. This is a local device choice, not a workaround for public distribution.
 
-The latest main-branch test installer is available from [Actions run #46862850823](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46862850823) as the `facebook-archive-explorer-windows-test` artifact ZIP (created 2026-12-02; expected to expire 2026-12-16). Download artifact [15594843476](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46862850823/artifacts/15594843476). Installer SHA-256: `c8bdb82544aeb89f2c6ba30bedb6de3fef462e4d0e5f7770d4d576efd7b85be5`; uploaded artifact digest: `46a05d9658820fb98aa4c051050123bba2ed0adcc78a453a8286eea59fb8a7b2`.
+The latest verified main-branch test installer is available from [Windows installer run #46871447014](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447014) as the `facebook-archive-explorer-windows-test` artifact ZIP. Download artifact [15598936040](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447014/artifacts/15598936040) (created 2026-12-02; expires 2026-12-16). Installer SHA-256: `124606637e6a046f5135df3ba832c9e604b6eb22db6da1549caa356608a7f760`; uploaded artifact digest: `4df0ab7aa044cb0491718ea672f1284b395bb3312d95f5fa3345f9cd7d4ab435`.
 
 ## Current capabilities
 
@@ -140,6 +142,7 @@ The detailed snapshot-comparison browser and CSV/JSON comparison export, Archive
 - [Approved project decisions](docs/PROJECT-DECISIONS.md)
 - [Local AI features and privacy](docs/LOCAL-AI.md)
 - [UI/UX redesign and acceptance checklist](docs/UI-UX-REDESIGN.md)
+- [Release-candidate validation checklist](docs/RELEASE-CANDIDATE-VALIDATION.md)
 - [Windows code signing](docs/CODE-SIGNING.md)
 
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Latest passing Windows verification (2026-12-02):** [CI run 46864396729](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396729) and [Windows installer run 46864396570](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396570) passed on main commit [174c457](https://github.com/Alkbany/facebook-archive-explorer/commit/174c457721e0b4092e7155140162d35bac64fc74); the installer includes a hosted install/launch/uninstall smoke test. The current installer is unsigned and is a personal-use test artifact, not a stable release. Manual clean-device and real-archive checks remain external validation gates.
+> **Latest passing Windows verification (2026-12-02):** [CI run `46871447009`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447009) passed TypeScript, 458 tests across 75 files, and Electron build. [Windows installer run `46871447014`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447014) passed NSIS packaging, packaged-output verification, and hosted install/launch/uninstall. [Real-model smoke run `46869770348`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) passed real Semantic Search and AI Assistant model loading/inference on a hosted Windows runner. Current test artifact [`15598936040`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447014/artifacts/15598936040) is unsigned and expires 2026-12-16. Owner-device and full real-archive validation remain release gates.
 
 > **Current search privacy behavior (2026-12-02):** Sampled sensitive sections have independent global Exact/Fuzzy Search opt-ins. The default remains off; section-scoped searches scan their own sensitive records on demand. These records are not added to FTS5 or Semantic Search embeddings. Exact Search applies normalized filters in SQLite before pagination. Ordinary indexed Fuzzy Search checks at most 3,000 vocabulary candidates per query term; opted-in sensitive-section Fuzzy Search scans at most 50,000 records on demand. The sensitive Fuzzy boundary has a regression test, while large-section latency and false-positive quality still need wider benchmark coverage.
 
@@ -165,18 +165,18 @@
 - [x] Backfill eligible existing records when Semantic Search is enabled later; no archive re-import is required.
 - [x] Persist model-versioned jobs and vectors in SQLite; reset interrupted processing jobs on restart and allow failed jobs to be retried.
 - [x] Show model download/loading/indexing state and progress; Semantic Search is disabled by default and starts downloading only after explicit enablement.
-- [ ] **1.0 release gate:** validate actual model download and inference, Arabic/English semantic relevance, storage usage, and bounded performance on a clean Windows device with a representative archive.
+- [x] Verify actual download, load, inference, output dimensions, and disposal for both production model IDs on a hosted Windows runner (`46869770348`). Owner-device storage/performance and real-archive relevance remain in the external validation checklist.
 - [x] **AI Assistant foundation:** separate opt-in local Qwen2.5-0.5B-Instruct runtime, independent from Semantic Search.
 - [x] Retrieve local archive evidence, answer through a bounded local conversation context, and validate citation IDs before exposing navigable source cards.
 - [x] Exclude sensitive message content unless the independent message-search setting is enabled; no archive text is sent to a cloud inference provider.
-- [ ] **1.0 release gate:** validate real model inference, Arabic response quality, citation completeness, and grounding against adversarial/instruction-like text inside archived content. The small model may be less reliable than larger local models.
+- [x] Verify production Qwen model loading and Arabic generation on hosted Windows (`46869770348`). Arabic answer quality, citation entailment/completeness, and adversarial real-archive grounding remain external validation gates.
 - [x] Combine bounded lexical BM25 and optional semantic retrieval rankings with reciprocal-rank fusion, deduplicating records and assigning citation IDs only after final ranking.
 - [x] Add question-focused AI Assistant comparison across two saved backups of the same account, with separate evidence retrieval and snapshot-labelled source citations. A synthetic integration test verifies retrieval, labels, prompt scope, and citation provenance; the complete diff remains in the dedicated archive comparison view.
 - [x] Require every generated sentence or non-heading line to include at least one valid retrieved citation; withhold the complete answer when coverage is incomplete.
 - [x] Add regression coverage that instruction-like text in archived bodies, record titles, source paths, and comparison backup names remains inside JSON-encoded untrusted data and is not promoted into system instructions. Real-model resistance still requires adversarial inference testing.
 - [x] Keep Exact and Fuzzy Search independent of the AI Assistant enable/disable setting; model loading and inference are isolated runtime paths, while the AI capability itself remains required for 1.0.
 - [x] Add automated fault-injection coverage proving assistant model-load and inference failures leave archive evidence browsing, Exact Search, and Fuzzy Search usable.
-- [ ] **1.0 release gate:** validate the same failure paths manually on a clean Windows device with the packaged application.
+- [x] Verify the packaged installer builds and passes hosted install/launch/uninstall smoke tests (`46871447014`). Manual owner-device failure recovery and upgrade checks remain external.
 
 
 
@@ -190,7 +190,7 @@
 - [ ] Benchmark full real directory and ZIP backups, including import, media indexing/streaming, search, and recovery; complete an end-to-end pass with a real Facebook Backup. Synthetic search benchmarks and unit/build checks do not replace this validation.
 - [x] Add Windows CI lifecycle smoke coverage for silent install, application process startup, and uninstall of the generated NSIS installer.
 - [x] Pass the hosted Windows lifecycle smoke test after verifying the application process tree exits and NSIS completes file cleanup (latest main build: [Windows installer workflow run `46180382074`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382074), including install, launch, uninstall, and cleanup).
-- [ ] Manual install, launch, upgrade, and uninstall smoke tests on a clean Windows device. The hosted-runner smoke test does not replace a clean-device manual pass.
+- [ ] Manually install, launch, upgrade over the current version, and uninstall on the owner's clean Windows 11 device; hosted install/launch/uninstall already passes.
 - [x] Support optional trusted Authenticode signing and verify all packaged Windows executable binaries when signing credentials are configured; publish clearly labelled unsigned personal-use builds and beta releases otherwise.
 - [ ] (Only if public distribution is planned) Configure a trusted signing identity and complete code-signing provider onboarding. Personal-use builds do not require a paid certificate, but unsigned binaries may be blocked by Smart App Control.
 - [ ] (Only if public distribution is planned) Verify signed release behavior on a clean Windows 11 device.
@@ -203,14 +203,15 @@
 
 ## Current build verification (2026-12-02)
 
-- Main commit: 174c457721e0b4092e7155140162d35bac64fc74.
-- Windows CI [run 46864396729](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396729) passed TypeScript type-check, 451 tests across 73 files, and the Electron application build.
-- Windows installer [run 46864396570](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396570) on the same commit passed TypeScript, unit tests, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests.
-- Installer filename: Facebook Archive Explorer Setup 0.2.0.exe.
-- Installer SHA-256: 9073470cf4f143688167a1b992ae0272e9c8c8742bfbdc088440852231d7324d.
-- Uploaded [test artifact 15593829212](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396570/artifacts/15593829212); artifact digest: d6720f67b3b28e44258265fd4325f9bd068dc3f8f8644fe684066af370034b62; expires 2026-12-16.
-- Signing was skipped because no trusted certificate is configured. This is an unsigned personal-use test build; Smart App Control may block it.
-- Hosted checks do not prove model inference on the user's hardware, compatibility with every real Facebook export, clean-device upgrade behavior, or final 1.0 privacy/security acceptance. The latest versioned release remains v0.1.0-beta.2; 0.2.0 is not stable.
+- Verified application code commit: `08aa6076a9b67f4346bc036f056fd631e8686928`.
+- Windows CI [run `46871447009`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447009) passed TypeScript, **458 tests across 75 test files**, and the Electron application build.
+- Windows installer [run `46871447014`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447014) passed TypeScript, unit tests, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests.
+- Installer filename: `Facebook Archive Explorer Setup 0.2.0.exe`; size: 233,866,413 bytes.
+- Installer SHA-256: `124606637e6a046f5135df3ba832c9e604b6eb22db6da1549caa356608a7f760`.
+- Uploaded [test artifact `15598936040`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447014/artifacts/15598936040); ZIP digest: `4df0ab7aa044cb0491718ea672f1284b395bb3312d95f5fa3345f9cd7d4ab435`; expires 2026-12-16.
+- Real-model Windows smoke [run `46869770348`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) loaded the exact application model IDs, produced finite 384-dimensional vectors for Arabic and English input, generated non-empty Arabic assistant output, and disposed both pipelines.
+- No trusted Authenticode certificate is configured, so installer signing was skipped. This is an unsigned personal-use test build; Smart App Control may block it.
+- Hosted checks do not prove owner-device performance, semantic ranking quality, assistant citation entailment, complete Facebook export compatibility, clean-device upgrade behavior, or final 1.0 acceptance. The latest versioned release remains `v0.1.0-beta.2`; 0.2.0 is not a stable release.
 
 ## Windows renderer/preload packaging regression
 
@@ -224,14 +225,25 @@ The beta release is not the product's completion point. Do not tag v1.0.0 until 
 
 ## Remaining release-candidate validation
 
-No additional feature branch or implementation batch is required for the currently reviewed 1.0 feature scope. Implementation is tracked by passing automated CI and Windows packaging checks. The remaining unchecked work requires a real Windows device, a real backup/model download, or final release-owner sign-off:
+The source implementation and hosted Windows checks that can be verified without the owner's personal files or hardware are complete. **The open items below are real-world experiments or final release-owner acceptance, not another feature-development backlog.**
 
-1. Run Semantic Search and AI Assistant with both local models on a clean Windows device; verify Arabic/English relevance, response quality, citations, resource use, and failure recovery.
-2. Import and browse full directory and ZIP backups; verify Messages/attachments, media formats, 100-item media pagination, search/date filters, and interruption recovery.
-3. Install, upgrade over the existing version, launch, and uninstall on a clean Windows 11 device at 100%, 125%, and 150% scaling; inspect Arabic RTL and every core workspace.
-4. Complete the final privacy/security checklist before tagging v1.0.0.
+- [x] Automated CI: TypeScript, 458 unit tests across 75 files, and Electron build.
+- [x] Windows packaging: NSIS installer, packaged-output verification, install/launch/uninstall smoke test.
+- [x] Actual local model smoke on hosted Windows: multilingual E5 Arabic/English embeddings and Qwen Arabic generation; both pipelines disposed after inference.
+- [x] Source-level privacy/security audit: sandboxed Electron window, restricted preload/CSP/navigation/permissions, local media protocol validation, ZIP traversal/symlink protections, anonymized diagnostic sample, and local database recovery controls; corresponding regression suites pass.
+- [x] UI workspace implementation: dedicated workspaces, stable initial navigation targets, import-status scoping, responsive navigation breakpoint, and regression tests.
 
-Marketplace variants, Payments enrichment, and unreviewed archive structures remain explicitly deferred; generic fallback preserves available source data without claiming verified section-specific parsing.
+The remaining release-candidate experiments:
+
+1. **Owner's hardware:** run both local models on the actual laptop; record peak RAM/VRAM, CPU/GPU use, cache/storage size, latency, behavior when disabling a model, and whether ordinary browsing/search remains responsive.
+2. **Real archive:** import one complete directory backup and one ZIP backup; compare inventory and imported counts, browse Messages and attachments, photos/videos and 100-item pagination, and confirm source files remain unchanged.
+3. **Search quality:** use known Arabic and English queries to test Exact, Fuzzy, Arabic normalization, Semantic results, date filters, false positives, and large-section response times.
+4. **AI grounding:** verify answer usefulness, every citation opens the correct source, cited records support the generated claims, and instruction-like text inside archived content is treated as data rather than instructions.
+5. **Windows UX/recovery:** manually install, launch, upgrade over the previous version, and uninstall on Windows 11; inspect all workspaces at 100%, 125%, and 150% display scaling, keyboard navigation, small-window layout, and Arabic RTL. Interrupt an import and confirm recovery/retry.
+6. **Release owner sign-off:** complete the final privacy/security checklist and only then tag `v1.0.0`.
+
+Signing is optional for personal use; a trusted Authenticode certificate and signed Smart App Control verification are required only if the product is being publicly distributed as a signed Windows application.
+
 **Explicitly de-prioritized for 1.0:** Marketplace variants, Payments/Payment History enrichment, and other low-use sections. Keep existing basic import/fallback behavior safe and local, but do not add complex field mapping, dedicated screens, transaction interpretation, or advanced filtering unless a demonstrated core requirement depends on it. These sections must not delay the stable release.
 
 **Evidence rule:** when a section's export structure has not been inspected, keep it clearly marked as fallback/unsupported. Do not promote filename discovery or generic text preservation to verified parser support. Ask for a representative export sample only when implementation of that exact section requires it; never commit personal export data or fixtures derived from it.

@@ -18,9 +18,11 @@ Status: focused-workspace navigation and responsive foundation implemented; fina
 - [x] Destination-specific page title and description.
 - [x] Focused workspace rendering: only the selected workspace is shown, while global errors and media overlays remain available.
 - [x] Files destination loads the selected backup inventory and presents a first-run/loading/retry state.
-- [x] Responsive sidebar layout below 900px and compact spacing below 600px.
+- [x] Responsive sidebar layout below 900px and compact spacing below 600px; Electron's minimum width is 900px so the breakpoint is reachable.
 - [x] Visible keyboard focus and reduced-motion support.
-- [x] Separate Activity targets for Posts, Comments, and Reactions; Photos & Videos includes the unified media library.
+- [x] Separate Activity targets for Posts, Comments, and Reactions; their import statuses appear only in Activity. Photos & Videos includes the unified media library.
+- [x] First-time Friends, Files, Conversations, and Photos navigation lands on stable targets even before data is imported.
+- [x] Navigation regression tests cover destination state, stable initial targets, import-status placement, and minimum window width.
 
 ## Final candidate validation
 

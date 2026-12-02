@@ -4,6 +4,17 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Real local-model verification
+- Add a Windows-hosted real-model smoke test for the exact Semantic Search and AI Assistant model IDs used by the app.
+- Verify Arabic/English 384-dimensional embeddings, non-empty Arabic generation, and disposal of both model pipelines; the hosted Windows run passed.
+- Keep real-archive relevance, answer grounding/citations, and owner-device resource benchmarking as release-candidate experiments.
+
+### Workspace navigation and responsive fixes
+- Route first-time Friends, Files, Conversations, and Photos navigation to stable destinations even before records have been imported.
+- Scope Posts, Comments, and Reactions import feedback to the Activity workspace.
+- Reduce the minimum window width to 900px so the responsive navigation breakpoint is reachable in the desktop app.
+- Add dedicated workspace navigation regression tests for current destination, stable targets, status placement, and window width.
+
 ### Focused workspace navigation and renderer usability
 - Replace the crowded all-sections view with focused workspaces for Overview, Friends, Files, Conversations, Attachments, Photos & Videos, Activity, Events, Marketplace, Saved Items, Search, Groups, and Other Data.
 - Add a named navigation landmark, visible current-workspace state, keyboard skip link, destination-specific headings, and shared error feedback.

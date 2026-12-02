@@ -52,7 +52,7 @@ export function listMarketplaceListings(
     INNER JOIN source_files AS source ON source.id = records.source_file_id
       AND source.snapshot_id = records.snapshot_id
     WHERE records.snapshot_id = ? AND records.section_key = 'marketplace'
-      AND records.record_type = 'listing'
+      AND records.record_type IN ('listing', 'html_item')
     ORDER BY source.relative_path COLLATE NOCASE, records.source_record_index ASC
   `).all(snapshotId) as Array<{
     id: number; title: string; body: string | null; dateRaw: string | null;
@@ -78,7 +78,7 @@ export function listMarketplaceListings(
       facebookId: nullableString(payload.facebook_id),
       title: row.title,
       price: nullableString(payload.price),
-      description: nullableString(payload.description),
+      description: nullableString(payload.description) ?? nullableString(row.body),
       category: nullableString(payload.category),
       marketplace: nullableString(payload.marketplace),
       listingDateRaw: row.dateRaw,

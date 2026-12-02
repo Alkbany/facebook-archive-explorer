@@ -10,7 +10,7 @@ import { listMarketplaceListings } from '../src/main/database/marketplace-reposi
 import { listSavedItems } from '../src/main/database/saved-items-repository';
 import { importMarketplaceJsonSection } from '../src/main/import/pipeline/marketplace-json-importer';
 import { importSavedItemsJsonSection } from '../src/main/import/pipeline/saved-items-json-importer';
-import { importSavedItemsHtmlSection } from '../src/main/import/pipeline/personal-sections-html-importer';
+import { importMarketplaceHtmlSection, importSavedItemsHtmlSection } from '../src/main/import/pipeline/personal-sections-html-importer';
 
 const migrationFiles = [
   '001_initial_schema.sql',
@@ -70,7 +70,7 @@ describe('Marketplace and Saved Items JSON importers', () => {
   }
 
   async function addHtmlFile(
-    section: 'saved_items_and_collections',
+    section: 'marketplace' | 'saved_items_and_collections',
     relativePath: string,
     fileName: string,
     html: string
@@ -185,6 +185,26 @@ describe('Marketplace and Saved Items JSON importers', () => {
     expect(result.unsupportedFiles).toBe(1);
     expect(database.prepare("SELECT status FROM source_files WHERE file_name = 'items_sold.json'").get())
       .toMatchObject({ status: 'unsupported' });
+  });
+
+  it('imports sampled Marketplace HTML cards into the Marketplace workspace data source', async () => {
+    await addHtmlFile('marketplace',
+      'your_facebook_activity/facebook_marketplace/marketplace.html',
+      'marketplace.html',
+      `<div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic HTML marketplace item</div>
+        <div class="_3-94 _2lem">Raw marketplace date</div>
+        <div class="_3-96 _2let">Visible marketplace details</div>
+      </div>`);
+
+    const result = await importMarketplaceHtmlSection(database, snapshotId, root);
+    expect(result).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
+    expect(listMarketplaceListings(database, snapshotId)).toMatchObject([{
+      title: 'Synthetic HTML marketplace item',
+      description: 'Visible marketplace details',
+      listingDateRaw: 'Raw marketplace date',
+      sources: [{ sourcePath: 'your_facebook_activity/facebook_marketplace/marketplace.html' }]
+    }]);
   });
 
   it('imports saves_v2 titles, external context and HTTP(S) links while rejecting unsafe schemes', async () => {

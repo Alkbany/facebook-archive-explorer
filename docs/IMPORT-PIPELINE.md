@@ -94,6 +94,10 @@ The JSON importer recognizes the relationship-list filenames `followers_1.json` 
 
 The 2026-12-02 schema-v2 sample confirms both HTML name selectors: two sampled files use `div._3-96._2pio`, and one uses the alternate `div._2lek`; all three show matching raw-date nodes. No Following & Followers JSON file was sampled, so the conservative JSON parser remains covered by synthetic fixtures only. Do not claim complete JSON compatibility or every export variant without direct evidence.
 
+## Marketplace HTML card importer
+
+The sampled Marketplace HTML importer stores the observed title, visible details, raw date, and source-card provenance as one local record per card. These `html_item` records are included in the Marketplace workspace alongside structured JSON listings; fields not present in the HTML card (such as price or seller identifiers) remain empty rather than inferred. The standalone **Import Marketplace** action runs both the reviewed JSON importer and this HTML importer in sequence, forwards progress from both, and aggregates their result counts, matching Import All. Unknown layouts remain generic fallback.
+
 ## Saved Items HTML card importer
 
 The 2026-12-02 schema-v2 sample contains a Saved Items & Collections HTML file with 90 repeated `div.pam._3-95` cards. Each sampled card has a direct `div._3-96._2pio` title and `div._3-94._2lem` raw date; 13 cards also expose visible details under `div._3-96._2let`. The importer stores each recognized card as a `saved_item` record with its source-card index, raw date, and optional remaining visible text, so the dedicated Saved Items workspace can display it alongside `saves_v2` JSON entries. Anchor elements are removed from the extracted details; hrefs are neither stored nor fetched. Dates remain raw and `event_time_utc` remains null because the sample does not establish timezone semantics. Unknown layouts remain eligible for generic fallback. Parser and Import All tests use synthetic non-personal values.

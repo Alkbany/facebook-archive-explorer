@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.test.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "package:win": "npm run build && electron-builder --win nsis --publish never"
+    "package:win": "npm run build && electron-builder --win nsis --publish never",
+    "smoke:models": "node scripts/smoke-test-local-models.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",

@@ -1,0 +1,29 @@
+name: Local model smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-model-smoke-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  real-model-inference:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Download and run both local models
+        run: npm run smoke:models
+        env:
+          MODEL_CACHE_DIR: ${{ runner.temp }}/facebook-archive-explorer-model-cache

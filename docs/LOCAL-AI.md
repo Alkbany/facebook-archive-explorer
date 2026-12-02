@@ -45,3 +45,17 @@ The only expected network activity for these features is downloading model/token
 - Model preparation, inference, and empty-output errors are isolated to the optional assistant, surfaced through its error status, and do not gate archive browsing or Exact/Fuzzy Search. Automated tests inject these failures to verify this separation; packaged-app verification on a clean Windows device remains outstanding.
 - The small local LLM may simplify long or complicated questions. Missing evidence must be treated as missing, not as permission to infer.
 - Model downloads require an internet connection once per model/version. Search and browsing continue to work when models are disabled or unavailable.
+
+
+## Real-model smoke test
+
+The repository includes a one-command smoke test for the exact two local models and quantization used by the application:
+
+```powershell
+npm install
+npm run smoke:models
+```
+
+The script downloads model files to the local model cache (or to MODEL_CACHE_DIR when set), runs Arabic and English input through the multilingual embedding pipeline, runs an Arabic chat prompt through the Qwen assistant, checks the embedding dimensions and non-empty generation, then disposes both pipelines. It does not read or send any Facebook archive data. The first run requires an internet connection and enough disk space for both model caches; later runs can reuse the cached files.
+
+A manual Windows-hosted version is available in GitHub Actions under **Local model smoke**. It tests actual model download and inference on a clean hosted Windows runner, not on the owner's computer and not against the owner's archive. It therefore closes the model API/load/inference uncertainty but does not replace local quality, memory, or real-archive evaluation.

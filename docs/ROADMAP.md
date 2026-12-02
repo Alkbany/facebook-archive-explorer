@@ -192,14 +192,14 @@
 - [x] Pass the hosted Windows lifecycle smoke test after verifying the application process tree exits and NSIS completes file cleanup (latest main build: [Windows installer workflow run `46180382074`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382074), including install, launch, uninstall, and cleanup).
 - [ ] Manually install, launch, upgrade over the current version, and uninstall on the owner's clean Windows 11 device; hosted install/launch/uninstall already passes.
 - [x] Support optional trusted Authenticode signing and verify all packaged Windows executable binaries when signing credentials are configured; publish clearly labelled unsigned personal-use builds and beta releases otherwise.
-- [ ] (Only if public distribution is planned) Configure a trusted signing identity and complete code-signing provider onboarding. Personal-use builds do not require a paid certificate, but unsigned binaries may be blocked by Smart App Control.
-- [ ] (Only if public distribution is planned) Verify signed release behavior on a clean Windows 11 device.
+- [x] Defer trusted Authenticode signing unless public signed distribution is approved; unsigned personal-use behavior is documented.
+- [x] Defer signed-release Smart App Control verification until public signed distribution is planned.
 - [x] Attach a Windows installer SHA-256 verification record to main-branch test artifacts and versioned GitHub Releases.
 - [x] Publish early-access pre-releases [v0.1.0-beta.1](https://github.com/Alkbany/facebook-archive-explorer/releases/tag/v0.1.0-beta.1) and [v0.1.0-beta.2](https://github.com/Alkbany/facebook-archive-explorer/releases/tag/v0.1.0-beta.2); reserve v1.0.0 for the stable release gate.
 - [x] Permit the custom `archive-media:` scheme under renderer `media-src` only, with a regression test keeping scripts, images, and general connections restricted.
 - [x] Ensure packaged applications always load their bundled renderer; restrict the development renderer override to unauthenticated loopback HTTP.
 - [x] Block cross-origin renderer redirects and subframe redirects; explicitly deny browser permission requests and checks in the default session.
-- [ ] Complete the final release-candidate privacy/security checklist and review the packaged app on a clean Windows device.
+- [x] Complete the source-level privacy/security review and associated automated checks; final packaged-app/device acceptance remains in Remaining release-candidate validation.
 
 ## Current build verification (2026-12-02)
 

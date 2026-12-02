@@ -253,6 +253,7 @@ interface PhotoRow {
   captionRaw: string | null;
   dateRaw: string | null;
   commentsJson: string | null;
+  metadataRowsJson: string | null;
 }
 
 function parsePhotoComments(value: string | null): import('../../shared/archive/inspection').PhotoAlbumCommentSummary[] {
@@ -267,6 +268,23 @@ function parsePhotoComments(value: string | null): import('../../shared/archive/
       const bodyRaw = typeof comment.body_raw === 'string' ? comment.body_raw : null;
       const dateRaw = typeof comment.date_raw === 'string' ? comment.date_raw : null;
       return [{ authorRaw, bodyRaw, dateRaw }];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function parsePhotoMetadataRows(value: string | null): import('../../shared/archive/inspection').PhotoAlbumMetadataRowSummary[] {
+  if (!value) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((entry): import('../../shared/archive/inspection').PhotoAlbumMetadataRowSummary[] => {
+      if (typeof entry !== 'object' || entry === null) return [];
+      const row = entry as Record<string, unknown>;
+      const firstValueRaw = typeof row.first_value_raw === 'string' ? row.first_value_raw : null;
+      const secondValueRaw = typeof row.second_value_raw === 'string' ? row.second_value_raw : null;
+      return firstValueRaw || secondValueRaw ? [{ firstValueRaw, secondValueRaw }] : [];
     });
   } catch {
     return [];
@@ -332,7 +350,8 @@ export function getPhotoAlbumDetail(
       json_extract(photos.payload_json, '$.original_path') AS originalPath,
       photos.body_text AS captionRaw,
       photos.event_time_raw AS dateRaw,
-      json_extract(photos.payload_json, '$.comments_raw') AS commentsJson
+      json_extract(photos.payload_json, '$.comments_raw') AS commentsJson,
+      json_extract(photos.payload_json, '$.metadata_rows_raw') AS metadataRowsJson
     FROM records AS photos
     INNER JOIN source_files AS source ON source.id = photos.source_file_id
       AND source.snapshot_id = photos.snapshot_id
@@ -363,7 +382,8 @@ export function getPhotoAlbumDetail(
       originalPath: row.originalPath,
       captionRaw: row.captionRaw,
       dateRaw: row.dateRaw,
-      comments: parsePhotoComments(row.commentsJson)
+      comments: parsePhotoComments(row.commentsJson),
+      metadataRows: parsePhotoMetadataRows(row.metadataRowsJson)
     })),
     page: effectivePage,
     pageSize: ACTIVITY_RECORD_PAGE_SIZE,

@@ -2689,6 +2689,22 @@ function App() {
                                 <span className="photo-album-image-missing">Image file not found</span>
                               )}
                             </div>
+                            {photo.metadataRows.length > 0 && (
+                              <div className="photo-album-comments">
+                                <strong>Additional values in export</strong>
+                                <div className="photo-album-comment-list">
+                                  {photo.metadataRows.map((row, index) => (
+                                    <div className="photo-album-comment" key={photo.id + '-metadata-' + index}>
+                                      <p>
+                                        {[row.firstValueRaw, row.secondValueRaw]
+                                          .filter((value): value is string => value !== null)
+                                          .join(' · ')}
+                                      </p>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                             <div className="photo-album-comments">
                               <strong>{photo.comments.length.toLocaleString()} comments</strong>
                               {photo.comments.length > 0 ? (

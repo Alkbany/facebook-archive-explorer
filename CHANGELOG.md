@@ -4,6 +4,11 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Photos & Videos album details
+- Added the compact album photo-card variant found in the 2026-12-02 schema-v2 sample, including its shorter comment container class.
+- Preserve each observed two-cell table row as an ordered pair of raw values, store it locally, and show it in the album detail workspace without guessing labels or semantics.
+- Keep relative image linking local-only; external href values are not stored or fetched.
+
 ### Bounded image metadata
 - Extended dimension extraction to Windows BMP, classic TIFF, and BigTIFF in addition to PNG, JPEG, GIF, and WebP.
 - Support little- and big-endian TIFF metadata and top-down BMP headers without decoding pixels or loading the complete source image.

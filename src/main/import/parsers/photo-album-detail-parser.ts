@@ -7,6 +7,11 @@ export interface PhotoCommentRecord {
   dateRaw: string | null;
 }
 
+export interface PhotoMetadataRowRecord {
+  firstValueRaw: string | null;
+  secondValueRaw: string | null;
+}
+
 export interface AlbumPhotoRecord {
   albumTitle: string | null;
   imagePath: string;
@@ -14,6 +19,7 @@ export interface AlbumPhotoRecord {
   captionRaw: string | null;
   dateRaw: string | null;
   comments: PhotoCommentRecord[];
+  metadataRows: PhotoMetadataRowRecord[];
   sourceFile: string;
   sourceCardIndex: number;
 }
@@ -29,9 +35,12 @@ export interface AlbumPhotoParseResult {
   issues: AlbumPhotoParseIssue[];
 }
 
-const CARD_SELECTOR = 'div.pam._3-95._2pi0._2lej.uiBoxWhite.noborder';
+// The sampled compact variant uses only these stable outer classes. The nested
+// content and local-image checks below keep this selector specific to photos.
+const CARD_SELECTOR = 'div.pam._3-95';
 const CONTENT_SELECTOR = 'div._3-96._2let';
-const COMMENT_SELECTOR = 'div.pas._3-94.uiBoxGray.noborder';
+// uiBoxGray/noborder are optional in the compact card variant.
+const COMMENT_SELECTOR = 'div.pas._3-94';
 const DIRECTIONAL_MARKS = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;
 
 function cleanText(value: string): string {
@@ -71,6 +80,23 @@ function parseComments($: cheerio.CheerioAPI, content: cheerio.Cheerio<Element>)
     comments.push({ authorRaw, bodyRaw, dateRaw });
   });
   return comments;
+}
+
+/** Preserve sampled two-cell photo metadata without inferring field semantics. */
+function parseMetadataRows(
+  $: cheerio.CheerioAPI,
+  content: cheerio.Cheerio<Element>
+): PhotoMetadataRowRecord[] {
+  const rows: PhotoMetadataRowRecord[] = [];
+  content.find('table.uiGrid._51mz > tbody > tr._51mx').each((_index, element) => {
+    const cells = $(element).children('td');
+    if (cells.length !== 2) return;
+    const firstValueRaw = cleanText(cells.eq(0).text()) || null;
+    const secondValueRaw = cleanText(cells.eq(1).text()) || null;
+    if (!firstValueRaw && !secondValueRaw) return;
+    rows.push({ firstValueRaw, secondValueRaw });
+  });
+  return rows;
 }
 
 /**
@@ -120,6 +146,7 @@ export function parsePhotoAlbumDetail(html: string, sourceFile: string): AlbumPh
       captionRaw,
       dateRaw,
       comments: parseComments($, content),
+      metadataRows: parseMetadataRows($, content),
       sourceFile: normalizedSource,
       sourceCardIndex
     });

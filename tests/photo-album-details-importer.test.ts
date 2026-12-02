@@ -189,6 +189,44 @@ describe('Photos & Videos album detail import', () => {
     expect(getPhotoAlbumDetail(database, snapshotId, albumRecordId, 999).page).toBe(22);
   });
 
+  it('persists compact photo metadata rows and exposes them in the album workspace', async () => {
+    const imagePath = 'photos_and_videos/InstagramPhotos_token/photo-1.jpg';
+    const html = `
+      <div class="pam _3-95">
+        <div class="_3-96 _2let">
+          <a href="https://external.invalid/never-fetch"><img src="${imagePath}" /></a>
+          <table class="uiGrid _51mz"><tbody><tr class="_51mx">
+            <td class="_51m- _2oao"><div class="_tqp">Exported label</div></td>
+            <td class="_51m- _2piu"><div class="_tqp">Exported value</div></td>
+          </tr></tbody></table>
+          <div class="pas _3-94">
+            <div><div><span class="_3-8_ _2oao">Compact commenter</span>Compact body</div>
+            <div class="_67gx">Compact comment date</div></div>
+          </div>
+        </div>
+        <div class="_3-94 _2lem">Compact photo date</div>
+      </div>`;
+    await writeFile(join(root, 'photos_and_videos', 'album', '0.html'), html, 'utf8');
+    await writeFile(join(root, ...imagePath.split('/')), 'synthetic photo bytes', 'utf8');
+
+    const result = await importPhotoAlbumDetailsSection(database, snapshotId, root);
+    expect(result).toMatchObject({ recordsImported: 1, mediaReferences: 1, unsupportedFiles: 0, failedFiles: 0 });
+    const detail = getPhotoAlbumDetail(database, snapshotId, albumRecordId);
+    expect(detail.photos[0]).toMatchObject({
+      imagePath,
+      originalPath: null,
+      dateRaw: 'Compact photo date',
+      comments: [{ authorRaw: 'Compact commenter', bodyRaw: 'Compact body', dateRaw: 'Compact comment date' }],
+      metadataRows: [{ firstValueRaw: 'Exported label', secondValueRaw: 'Exported value' }]
+    });
+    const stored = database.prepare(
+      "SELECT payload_json FROM records WHERE source_file_id = (SELECT id FROM source_files WHERE snapshot_id = ? AND relative_path = 'photos_and_videos/album/0.html') AND record_type = 'photo'"
+    ).get(snapshotId) as { payload_json: string };
+    expect(JSON.parse(stored.payload_json)).toMatchObject({
+      metadata_rows_raw: [{ first_value_raw: 'Exported label', second_value_raw: 'Exported value' }]
+    });
+  });
+
   it('keeps a photo record and reports a warning if its local image file is missing', async () => {
     const missingPath = 'photos_and_videos/InstagramPhotos_token/missing.jpg';
     const html = `<div class="pam _3-95 _2pi0 _2lej uiBoxWhite noborder">

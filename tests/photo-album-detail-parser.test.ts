@@ -62,6 +62,40 @@ describe('Facebook photo album detail parser', () => {
     expect(result.photos[1].comments[0].bodyRaw).toBe('اخوااتي <3 <3');
   });
 
+  it('parses compact photo cards, two-cell metadata rows, and compact comments', () => {
+    const html = `
+      <div class="pam _3-95">
+        <div class="_3-96 _2let">
+          <a href="https://external.invalid/never-fetch"><img src="photos_and_videos/AlbumToken/photo-compact.jpg" /></a>
+          <table class="uiGrid _51mz"><tbody><tr class="_51mx">
+            <td class="_51m- _2oao"><div class="_tqp">Exported field A</div></td>
+            <td class="_51m- _2piu"><div class="_tqp">Exported field B</div></td>
+          </tr></tbody></table>
+          <div class="pas _3-94">
+            <div><div><span class="_3-8_ _2oao">Compact commenter</span>Compact comment body</div>
+            <div class="_67gx">Raw compact comment date</div></div>
+          </div>
+        </div>
+        <div class="_3-94 _2lem">Raw compact photo date</div>
+      </div>`;
+    const result = parsePhotoAlbumDetail(html, 'photos_and_videos/album/4.html');
+    expect(result.photos).toHaveLength(1);
+    expect(result.photos[0]).toMatchObject({
+      imagePath: 'photos_and_videos/AlbumToken/photo-compact.jpg',
+      originalPath: null,
+      dateRaw: 'Raw compact photo date',
+      comments: [{
+        authorRaw: 'Compact commenter',
+        bodyRaw: 'Compact comment body',
+        dateRaw: 'Raw compact comment date'
+      }],
+      metadataRows: [{
+        firstValueRaw: 'Exported field A',
+        secondValueRaw: 'Exported field B'
+      }]
+    });
+  });
+
   it('rejects traversal and external media links', () => {
     const result = parsePhotoAlbumDetail(
       photoCard('../outside.jpg', 'Caption', [], 'Raw date') +

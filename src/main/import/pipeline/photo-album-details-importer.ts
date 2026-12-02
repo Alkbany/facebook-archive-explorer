@@ -130,6 +130,10 @@ export async function importPhotoAlbumDetailsSection(
             image_path: photo.imagePath,
             original_path: photo.originalPath,
             caption_raw: photo.captionRaw,
+            metadata_rows_raw: photo.metadataRows.map((row) => ({
+              first_value_raw: row.firstValueRaw,
+              second_value_raw: row.secondValueRaw
+            })),
             comments_raw: photo.comments.map((comment) => ({
               author_raw: comment.authorRaw,
               body_raw: comment.bodyRaw,

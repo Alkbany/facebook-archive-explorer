@@ -160,6 +160,11 @@ export interface PhotoAlbumCommentSummary {
   dateRaw: string | null;
 }
 
+export interface PhotoAlbumMetadataRowSummary {
+  firstValueRaw: string | null;
+  secondValueRaw: string | null;
+}
+
 export interface PhotoAlbumPhotoSummary {
   id: number;
   sourcePath: string;
@@ -171,6 +176,7 @@ export interface PhotoAlbumPhotoSummary {
   captionRaw: string | null;
   dateRaw: string | null;
   comments: PhotoAlbumCommentSummary[];
+  metadataRows: PhotoAlbumMetadataRowSummary[];
 }
 
 export interface PhotoAlbumDetailView {

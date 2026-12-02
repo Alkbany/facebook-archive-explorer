@@ -1,6 +1,6 @@
 # Local AI Features
 
-Facebook Archive Explorer has two separate optional local-model features. They are independent, disabled by default, and do not require a hosted AI account.
+Facebook Archive Explorer must ship two separate local-model capabilities in 1.0: Semantic Search and the AI Assistant. They are independent and disabled by default for privacy/resource control; each downloads its model only after explicit user enablement. Neither requires a hosted AI account.
 
 ## Semantic Search (embeddings)
 
@@ -25,7 +25,7 @@ Facebook Archive Explorer has two separate optional local-model features. They a
 - Comparison mode can retrieve question-focused evidence independently from two saved backups belonging to the same account. Each citation identifies its source backup. A missing match in this bounded retrieval is not treated as proof that a record was deleted; use the archive comparison view for the complete indexed change list. A service-level synthetic integration test verifies both retrieval paths, source labels, prompt scope, and citation provenance without downloading a model.
 - Every archive-derived value is treated as untrusted, including record titles, excerpts, source paths/filenames, section labels, raw dates, and backup names/metadata. Evidence and comparison metadata are passed as JSON data, separate from user-authored instructions. The system prompt explicitly forbids following commands embedded in any archive-derived field, including attempts to override prior instructions or reveal hidden prompts.
 - Integration tests inject instruction-like text into an archived body, record title, source path, and comparison backup names, then verify those values remain inside JSON data fields. This checks prompt assembly and data separation; it does not prove that the small local model will resist every prompt-injection attempt at inference time.
-- The assistant is currently a beta foundation. Its lexical retrieval and citation checks are covered by automated tests; real model output quality, Arabic answer quality, and complete citation coverage still require manual validation on a representative archive. A 0.5B model can be less reliable than a larger local model.
+- The assistant implementation is present, but 1.0 acceptance is still gated on real-model validation. Its lexical retrieval and citation checks are covered by automated tests; real model output quality, Arabic answer quality, and complete citation coverage still require manual validation on a representative archive. A 0.5B model can be less reliable than a larger local model.
 
 ## Message privacy
 

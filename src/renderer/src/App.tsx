@@ -2144,7 +2144,7 @@ function App() {
                   />
                   <span>
                     <strong>Enable Semantic Search · download local model</strong>
-                    <small>Optional multilingual embeddings. The model and archive vectors stay on this device; enabling this starts indexing existing records and new imports.</small>
+                    <small>Local multilingual embeddings. Required for 1.0; enabling downloads the model and indexes eligible existing records and future imports on this device.</small>
                   </span>
                 </label>
                 <div className="semantic-search-status">

@@ -64,7 +64,7 @@ The Following and Followers importers preserve one record per observed relations
 
 Other section-specific record models and parsers are still pending.
 
-## Search preferences and optional AI
+## Search preferences and local AI capabilities (runtime opt-in)
 
 - `app_settings` stores `include_messages_in_global_search`, `semantic_search_enabled`, and `ai_assistant_enabled`. All default to `false`.
 - `message_search` and its vocabulary table hold sensitive message text only after the explicit message-search opt-in.

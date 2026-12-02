@@ -11,6 +11,12 @@ export interface DiscoverySession {
   importRunId: string;
 }
 
+export interface DiscoveryInventoryMetadata {
+  truncated: boolean;
+  skippedSymlinks: number;
+  unreadableDirectories: number;
+}
+
 const now = (): string => new Date().toISOString();
 
 export function getOrCreateAccount(database: DatabaseSync, displayName: string): string {
@@ -121,9 +127,15 @@ export function insertDiscoveredFiles(
 export function completeDiscoverySession(
   database: DatabaseSync,
   session: DiscoverySession,
-  filesDiscovered: number
+  filesDiscovered: number,
+  inventory: DiscoveryInventoryMetadata = {
+    truncated: false,
+    skippedSymlinks: 0,
+    unreadableDirectories: 0
+  }
 ): void {
   const timestamp = now();
+  const isIncomplete = inventory.truncated || inventory.unreadableDirectories > 0;
   database.exec('BEGIN IMMEDIATE');
 
   try {
@@ -135,9 +147,17 @@ export function completeDiscoverySession(
 
     database.prepare(`
       UPDATE archive_snapshots
-      SET status = 'discovered', updated_at = ?
+      SET status = ?, inventory_truncated = ?, skipped_symlinks = ?,
+        unreadable_directories = ?, updated_at = ?
       WHERE id = ? AND status = 'importing'
-    `).run(timestamp, session.snapshotId);
+    `).run(
+      isIncomplete ? 'partial' : 'discovered',
+      inventory.truncated ? 1 : 0,
+      inventory.skippedSymlinks,
+      inventory.unreadableDirectories,
+      timestamp,
+      session.snapshotId
+    );
 
     database.exec('COMMIT');
   } catch (error) {
@@ -178,6 +198,9 @@ export interface ArchiveSnapshotOpenDetails {
   sourcePath: string;
   sourceKind: 'directory' | 'zip';
   createdAt: string;
+  inventoryTruncated: boolean;
+  skippedSymlinks: number;
+  unreadableDirectories: number;
   totalFiles: number;
   filesByFormat: { html: number; json: number; media: number; other: number };
   sectionFileCounts: Record<string, number>;
@@ -189,11 +212,14 @@ export function getArchiveSnapshotOpenDetails(database: DatabaseSync, snapshotId
     SELECT snapshots.id AS id, snapshots.account_id AS accountId,
       accounts.display_name AS accountName, snapshots.display_name AS backupName,
       snapshots.source_path AS sourcePath, snapshots.source_kind AS sourceKind,
-      snapshots.created_at AS createdAt
+      snapshots.created_at AS createdAt,
+      snapshots.inventory_truncated AS inventoryTruncatedFlag,
+      snapshots.skipped_symlinks AS skippedSymlinks,
+      snapshots.unreadable_directories AS unreadableDirectories
     FROM archive_snapshots AS snapshots
     INNER JOIN accounts ON accounts.id = snapshots.account_id
     WHERE snapshots.id = ?
-  `).get(snapshotId) as Omit<ArchiveSnapshotOpenDetails, 'totalFiles' | 'filesByFormat' | 'sectionFileCounts' | 'noDataSections'> | undefined;
+  `).get(snapshotId) as (Omit<ArchiveSnapshotOpenDetails, 'totalFiles' | 'filesByFormat' | 'sectionFileCounts' | 'noDataSections' | 'inventoryTruncated'> & { inventoryTruncatedFlag: number }) | undefined;
   if (!snapshot) return null;
 
   const filesByFormat = { html: 0, json: 0, media: 0, other: 0 };
@@ -218,7 +244,16 @@ export function getArchiveSnapshotOpenDetails(database: DatabaseSync, snapshotId
   `).all(snapshotId) as Array<{ sectionKey: string }>;
 
   return {
-    ...snapshot,
+    id: snapshot.id,
+    accountId: snapshot.accountId,
+    accountName: snapshot.accountName,
+    backupName: snapshot.backupName,
+    sourcePath: snapshot.sourcePath,
+    sourceKind: snapshot.sourceKind,
+    createdAt: snapshot.createdAt,
+    inventoryTruncated: snapshot.inventoryTruncatedFlag === 1,
+    skippedSymlinks: snapshot.skippedSymlinks,
+    unreadableDirectories: snapshot.unreadableDirectories,
     totalFiles: Object.values(filesByFormat).reduce((total, count) => total + count, 0),
     filesByFormat,
     sectionFileCounts: Object.fromEntries(sectionRows.map((row) => [row.sectionKey, row.count])),

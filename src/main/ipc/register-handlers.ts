@@ -359,9 +359,9 @@ export function registerIpcHandlers(
       filesByFormat: snapshot.filesByFormat,
       sectionFileCounts: snapshot.sectionFileCounts,
       noDataSections: snapshot.noDataSections,
-      skippedSymlinks: null,
-      unreadableDirectories: null,
-      truncated: null
+      skippedSymlinks: snapshot.skippedSymlinks,
+      unreadableDirectories: snapshot.unreadableDirectories,
+      truncated: snapshot.inventoryTruncated
     };
   });
 
@@ -396,7 +396,11 @@ export function registerIpcHandlers(
 
       database.exec('RELEASE archive_discovery');
       discoverySavepointActive = false;
-      completeDiscoverySession(database, session, report.totalFiles);
+      completeDiscoverySession(database, session, report.totalFiles, {
+        truncated: report.truncated,
+        skippedSymlinks: report.skippedSymlinks,
+        unreadableDirectories: report.unreadableDirectories
+      });
       indexDiscoveredMediaAssets(database, session.snapshotId);
       selectedSnapshotId = session.snapshotId;
       return report;

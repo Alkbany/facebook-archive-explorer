@@ -52,6 +52,11 @@ const migrations = [
     version: 8,
     name: 'ai_assistant',
     sql: readFileSync(resolve(process.cwd(), 'src/main/database/migrations/008_ai_assistant.sql'), 'utf8')
+  },
+  {
+    version: 9,
+    name: 'inventory_completeness',
+    sql: readFileSync(resolve(process.cwd(), 'src/main/database/migrations/009_inventory_completeness.sql'), 'utf8')
   }
 ] as const;
 
@@ -71,7 +76,7 @@ describe('local SQLite storage', () => {
       'SELECT COUNT(*) AS count FROM schema_migrations'
     ).get() as { count: number };
 
-    expect(initialCount.count).toBe(8);
+    expect(initialCount.count).toBe(9);
     expect(database.prepare('PRAGMA foreign_keys').get()).toMatchObject({ foreign_keys: 1 });
 
     applyMigrations(database, migrations);
@@ -80,7 +85,7 @@ describe('local SQLite storage', () => {
       'SELECT COUNT(*) AS count FROM schema_migrations'
     ).get() as { count: number };
 
-    expect(finalCount.count).toBe(8);
+    expect(finalCount.count).toBe(9);
   });
 
   it('backfills only verified Unix timestamps for records imported by older versions', () => {
@@ -326,6 +331,38 @@ describe('local SQLite storage', () => {
 
   });
   
+  it('persists incomplete inventory warnings and restores them when reopening a snapshot', () => {
+    const accountId = getOrCreateAccount(database, 'Incomplete inventory account');
+    const session = beginDiscoverySession(database, accountId, 'Large export', '/tmp/large-export');
+    completeDiscoverySession(database, session, 100_000, {
+      truncated: true,
+      skippedSymlinks: 4,
+      unreadableDirectories: 2
+    });
+
+    const snapshot = database.prepare(
+      'SELECT status, inventory_truncated AS inventoryTruncated, skipped_symlinks AS skippedSymlinks, unreadable_directories AS unreadableDirectories FROM archive_snapshots WHERE id = ?'
+    ).get(session.snapshotId) as {
+      status: string;
+      inventoryTruncated: number;
+      skippedSymlinks: number;
+      unreadableDirectories: number;
+    };
+    expect(snapshot).toEqual({
+      status: 'partial',
+      inventoryTruncated: 1,
+      skippedSymlinks: 4,
+      unreadableDirectories: 2
+    });
+
+    expect(getArchiveSnapshotOpenDetails(database, session.snapshotId)).toMatchObject({
+      inventoryTruncated: true,
+      skippedSymlinks: 4,
+      unreadableDirectories: 2
+    });
+    expect(listArchiveSnapshots(database)[0]).toMatchObject({ status: 'partial' });
+  });
+
   it('reconstructs saved snapshot metadata so an existing backup can be reopened', () => {
     const accountId = getOrCreateAccount(database, 'Reopenable account');
     const session = beginDiscoverySession(database, accountId, 'Reopenable export', '/tmp/reopenable-export');
@@ -348,7 +385,10 @@ describe('local SQLite storage', () => {
       totalFiles: 4,
       filesByFormat: { html: 1, json: 1, media: 1, other: 1 },
       sectionFileCounts: { friends: 1, location: 1, photos_and_videos: 1, posts: 1 },
-      noDataSections: ['location']
+      noDataSections: ['location'],
+      inventoryTruncated: false,
+      skippedSymlinks: 0,
+      unreadableDirectories: 0
     });
     expect(getArchiveSnapshotOpenDetails(database, 'missing-snapshot')).toBeNull();
   });

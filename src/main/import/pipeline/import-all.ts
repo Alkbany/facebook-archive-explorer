@@ -255,7 +255,16 @@ export async function importAllSupportedData(
     });
 
     const finishedAt = new Date().toISOString();
-    const snapshotStatus = totals.failedFiles > 0 || totals.unsupportedFiles > 0 ? 'partial' : 'completed';
+    const inventoryState = database.prepare(`
+      SELECT inventory_truncated AS inventoryTruncated,
+        unreadable_directories AS unreadableDirectories
+      FROM archive_snapshots WHERE id = ?
+    `).get(snapshotId) as { inventoryTruncated: number; unreadableDirectories: number } | undefined;
+    const inventoryIncomplete = inventoryState?.inventoryTruncated === 1 ||
+      (inventoryState?.unreadableDirectories ?? 0) > 0;
+    const snapshotStatus = inventoryIncomplete || totals.failedFiles > 0 || totals.unsupportedFiles > 0
+      ? 'partial'
+      : 'completed';
     database.prepare(`
       UPDATE archive_snapshots
       SET status = ?, imported_at = ?, updated_at = ?

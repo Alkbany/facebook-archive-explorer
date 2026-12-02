@@ -37,7 +37,8 @@ Directory and ZIP discovery use the same path classifier. In addition to the cur
 - The renderer can list saved backup inventories after the application restarts.
 - Symbolic links are skipped during discovery.
 - Inaccessible folders are counted as warnings.
-- Inventory stops at a fixed entry limit and sets `truncated` when the limit is reached.
+- Inventory stops at a fixed entry limit and sets `truncated` when the limit is reached. The truncation flag, skipped symbolic-link count, and unreadable-directory count are persisted with the snapshot, restored when a saved backup is reopened, and shown again in the inventory warning.
+- A truncated inventory or unreadable directory keeps the snapshot status `partial`, including after Import All finishes. Successfully importing every file that was discovered does not relabel an incomplete inventory as `completed`.
 - Explicit `no-data.txt` markers are reported by section.
 
 ## First supported importer: Friends

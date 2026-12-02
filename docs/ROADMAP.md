@@ -6,9 +6,6 @@
 
 > **Versioning:** `v0.1.0-beta.1` and `v0.1.0-beta.2` are candidates for the same `0.1.0` milestone. The next feature milestone begins at `v0.2.0-beta.1`; later feature milestones advance the minor number. `.beta.n` counts repeated candidates for one target version. The current package version `0.2.0` is not a stable release. `v1.0.0` remains gated on the stable-release checklist.
 
-> **Latest passing Windows verification (2026-12-02):** [CI run `46871447009`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447009) passed TypeScript, 458 tests across 75 files, and Electron build. [Windows installer run `46871447014`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447014) passed NSIS packaging, packaged-output verification, and hosted install/launch/uninstall. [Real-model smoke run `46869770348`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) passed real Semantic Search and AI Assistant model loading/inference on a hosted Windows runner. Current test artifact [`15598936040`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46871447014/artifacts/15598936040) is unsigned and expires 2026-12-16. Owner-device and full real-archive validation remain release gates.
-
-> **Current search privacy behavior (2026-12-02):** Sampled sensitive sections have independent global Exact/Fuzzy Search opt-ins. The default remains off; section-scoped searches scan their own sensitive records on demand. These records are not added to FTS5 or Semantic Search embeddings. Exact Search applies normalized filters in SQLite before pagination. Ordinary indexed Fuzzy Search checks at most 3,000 vocabulary candidates per query term; opted-in sensitive-section Fuzzy Search scans at most 50,000 records on demand. The sensitive Fuzzy boundary has a regression test, while large-section latency and false-positive quality still need wider benchmark coverage.
 
 > **Versioning:** `v0.1.0-beta.1` and `v0.1.0-beta.2` are candidates for the same `0.1.0` milestone. The next feature milestone begins at `v0.2.0-beta.1`; later feature milestones advance the minor number. `.beta.n` counts repeated candidates for one target version. `v1.0.0` remains gated on the stable-release checklist.
 
@@ -29,6 +26,7 @@
 - [x] Inventory filenames and basic file formats without opening file contents.
 - [x] Persist account labels, independent backup snapshots, discovery runs, and source-file metadata.
 - [x] Show saved backup inventories from the local database.
+- [x] Persist inventory truncation, skipped-symlink, and unreadable-directory diagnostics so reopened backups retain the warning and an incomplete inventory cannot be marked fully completed after Import All.
 - [x] Validate each file-open path component and reject symbolic links.
 - [x] Add SQLite driver, migration runner, and repositories.
 - [x] Add one-click sequential import orchestration for the reviewed Friends, Messages, Posts, Comments, Likes & Reactions, and sampled Photos & Videos importers.

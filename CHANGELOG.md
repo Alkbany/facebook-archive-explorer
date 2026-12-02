@@ -4,6 +4,14 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Incomplete archive inventory remains visible
+
+- Persist the inventory truncation flag, skipped symbolic-link count, and unreadable-directory count with each backup snapshot.
+- Restore inventory warnings when reopening a saved backup instead of losing them after application restart.
+- Keep snapshots partial when discovery stopped at the safety limit or could not read a directory, even if every discovered file imports successfully.
+- Add migration and regression coverage for discovery metadata persistence and Import All status handling.
+
+
 ### Documentation and release-status refresh
 
 - Reworked the README into a concise product overview, Windows setup guide, core capability summary, known-limitations section, and release-readiness summary.

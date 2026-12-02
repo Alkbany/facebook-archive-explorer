@@ -20,7 +20,8 @@ describe('Import all supported data', () => {
     const migrations = [
       { version: 1, name: 'initial_schema', sql: await readFile(join(process.cwd(), 'src/main/database/migrations/001_initial_schema.sql'), 'utf8') },
       { version: 2, name: 'unique_account_display_names', sql: await readFile(join(process.cwd(), 'src/main/database/migrations/002_account_names.sql'), 'utf8') },
-      { version: 6, name: 'search_preferences', sql: await readFile(join(process.cwd(), 'src/main/database/migrations/006_search_preferences.sql'), 'utf8') }
+      { version: 6, name: 'search_preferences', sql: await readFile(join(process.cwd(), 'src/main/database/migrations/006_search_preferences.sql'), 'utf8') },
+      { version: 9, name: 'inventory_completeness', sql: await readFile(join(process.cwd(), 'src/main/database/migrations/009_inventory_completeness.sql'), 'utf8') }
     ];
     database = openAppDatabase(':memory:', migrations);
     root = await mkdtemp(join(tmpdir(), 'import-all-test-'));
@@ -1083,6 +1084,31 @@ describe('Import all supported data', () => {
       .get(snapshotId) as { status: string };
     expect(snapshot.status).toBe('completed');
   });
+  it('keeps a snapshot partial after Import All when discovery hit the inventory safety limit', async () => {
+    const accountId = getOrCreateAccount(database, 'Truncated inventory account');
+    const id = 'truncated-inventory-snapshot';
+    const now = new Date().toISOString();
+    database.prepare(`
+      INSERT INTO archive_snapshots (
+        id, account_id, display_name, source_kind, source_path,
+        status, inventory_truncated, created_at, updated_at
+      ) VALUES (?, ?, 'Truncated synthetic export', 'directory', ?, 'partial', 1, ?, ?)
+    `).run(id, accountId, root, now, now);
+
+    const result = await importAllSupportedData(database, id, root);
+    expect(result.totals).toEqual({
+      filesAttempted: 0,
+      recordsImported: 0,
+      mediaReferences: 0,
+      unsupportedFiles: 0,
+      failedFiles: 0
+    });
+    const snapshot = database.prepare(
+      'SELECT status, inventory_truncated AS inventoryTruncated FROM archive_snapshots WHERE id = ?'
+    ).get(id) as { status: string; inventoryTruncated: number };
+    expect(snapshot).toEqual({ status: 'partial', inventoryTruncated: 1 });
+  });
+
   it('recovers files and runs left in processing state after an interrupted session', async () => {
     const now = new Date().toISOString();
     database.prepare("UPDATE source_files SET status = 'processing' WHERE snapshot_id = ?").run(snapshotId);

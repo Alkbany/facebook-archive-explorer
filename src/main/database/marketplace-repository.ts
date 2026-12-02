@@ -44,7 +44,7 @@ export function listMarketplaceListings(
   snapshotId: string
 ): MarketplaceListingSummary[] {
   const rows = database.prepare(`
-    SELECT records.id AS id, records.title AS title, records.body_text AS body,
+    SELECT records.id AS id, records.title AS title, records.body_text AS body, records.record_type AS recordType,
       records.event_time_raw AS dateRaw, records.event_time_utc AS dateUtc,
       records.payload_json AS payloadJson, source.relative_path AS sourcePath,
       source.file_name AS fileName, records.source_record_index AS sourceCardIndex
@@ -55,7 +55,7 @@ export function listMarketplaceListings(
       AND records.record_type IN ('listing', 'html_item')
     ORDER BY source.relative_path COLLATE NOCASE, records.source_record_index ASC
   `).all(snapshotId) as Array<{
-    id: number; title: string; body: string | null; dateRaw: string | null;
+    id: number; title: string; body: string | null; recordType: string; dateRaw: string | null;
     dateUtc: string | null; payloadJson: string; sourcePath: string;
     fileName: string; sourceCardIndex: number;
   }>;
@@ -78,7 +78,7 @@ export function listMarketplaceListings(
       facebookId: nullableString(payload.facebook_id),
       title: row.title,
       price: nullableString(payload.price),
-      description: nullableString(payload.description) ?? nullableString(row.body),
+      description: nullableString(payload.description) ?? (row.recordType === 'html_item' ? nullableString(row.body) : null),
       category: nullableString(payload.category),
       marketplace: nullableString(payload.marketplace),
       listingDateRaw: row.dateRaw,

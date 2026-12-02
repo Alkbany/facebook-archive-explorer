@@ -224,9 +224,10 @@ The beta release is not the product's completion point. Do not tag v1.0.0 until 
 
 0. **Core-first release scope:** focus on reliable import/recovery, Friends, Messages and attachments, Posts/Comments/Reactions, Photos & Videos, unified media, Exact/Fuzzy Search (including Arabic), privacy, and usable navigation/UI. Keep the main user journey simple and fast.
 1. **Close evidenced core parser gaps:** add only structures supported by reviewed archive evidence and synthetic regression fixtures. Prefer core sections and media layouts over expanding low-use sections.
-2. **Search and dates:** validate Arabic/English relevance, false positives, and reliable date filters; never infer timezone or historical DST rules from raw dates.
-3. **Scale and recovery:** exercise large directory and ZIP backups, retries, interruption recovery, and media streaming. Use bounded anonymized structure samples when a parser needs evidence; never require uploading a full personal backup.
-4. **Windows release readiness:** complete clean-device install/upgrade/uninstall checks, final privacy/security review, and the 1.0.0 checklist.
+2. **Complete required Semantic Search and AI:** validate real model download/inference, Arabic/English semantic relevance, incremental/resumable indexing, local resource usage, AI evidence grounding, citation completeness, and failure isolation. Runtime enablement stays opt-in, but both capabilities are mandatory for 1.0.
+3. **Search and dates:** validate Exact/Fuzzy/Semantic quality across Arabic and English, false positives, and reliable date filters; never infer timezone or historical DST rules from raw dates.
+4. **Scale and recovery:** exercise large directory and ZIP backups, retries, interruption recovery, and media streaming. Use bounded anonymized structure samples when a parser needs evidence; never require uploading a full personal backup.
+5. **UI/UX and Windows release readiness:** complete the cohesive desktop usability redesign after core workflows are stable, then finish clean-device install/upgrade/uninstall checks, final privacy/security review, and the 1.0.0 checklist.
 
 **Explicitly de-prioritized for 1.0:** Marketplace variants, Payments/Payment History enrichment, and other low-use sections. Keep existing basic import/fallback behavior safe and local, but do not add complex field mapping, dedicated screens, transaction interpretation, or advanced filtering unless a demonstrated core requirement depends on it. These sections must not delay the stable release.
 

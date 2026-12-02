@@ -182,10 +182,10 @@ A feature is complete only when its implementation, tests, user-facing behavior,
 
 This section is deliberately a status snapshot, not a promise that every feature has passed real-archive validation.
 
-**Latest verified automation (2 December 2026):**
+**Latest verified automation (3 December 2026):**
 
-- Verified code commit: `0275855350ba7e5cc1254e1250a5d68bb1437f6d`. Windows installer [run 46877715115](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46877715115) passed TypeScript, 460 tests across 75 files, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall.
-- The [test artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46877715115/artifacts/15601492016) expires 16 December 2026. Installer SHA-256: `493828ef376e549c3ca2f51d61c319dd40530208cda1d33c4ae212358a61588a`; artifact digest: `dff49dd8d4f713713c213c9f1925d5c838c1cb280967ba028cf5c4c17f390f16`.
+- Verified code commit: `4dd90b59e8a215073099a42f3ff421228b437b7f`. CI [run 46989555256](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46989555256) and Windows installer [run 46989555265](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46989555265) passed; Windows validation included TypeScript, 462 tests across 75 files, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall.
+- The [test artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46989555265/artifacts/15662398907) expires 16 December 2026. Installer SHA-256: `900063a70378e6c5f603f2873ab6da43a388e6f5373a60c0f480e66875735139`; artifact digest: `bd7c054ae52db0e41861cddb264fe55e87ca47e864f3ccc0dd94423f27423ace`.
 - Real model smoke [run 46869770348](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) passed hosted Windows loading and inference for multilingual E5 and Qwen. This verifies model/runtime compatibility, not search relevance, answer quality, citation entailment, or owner-device performance.
 - The installer is unsigned because no trusted Authenticode certificate is configured. The latest published release remains `v0.1.0-beta.2`; package version `0.2.0` is not stable 1.0.
 - Full real-archive validation and clean owner-device acceptance remain release gates.

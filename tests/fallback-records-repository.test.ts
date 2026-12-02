@@ -68,7 +68,7 @@ describe('fallback archive records repository', () => {
       .toMatchObject({ total: 0, records: [] });
     expect(listFallbackArchiveRecords(database, snapshotId, 'security_and_login_information', 1, 'Private'))
       .toMatchObject({ total: 1, records: [{ title: 'Login record', sensitivity: 'sensitive' }] });
-    expect(database.prepare('SELECT COUNT(*) AS count FROM record_search').get()).toMatchObject({ count: 2 });
+    expect(database.prepare('SELECT COUNT(*) AS count FROM record_search').get()).toMatchObject({ count: 3 });
   });
 
   it('normalizes Arabic alef variants and diacritics in section-scoped search', () => {

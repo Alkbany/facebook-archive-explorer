@@ -31,6 +31,7 @@ import { ARCHIVE_SECTIONS, getArchiveImportCapability } from '../../shared/archi
 import { getGroupActivityMetadata } from '../../shared/archive/groups';
 import { MESSAGE_CONVERSATION_LIST_PAGE_SIZE, MESSAGE_CONVERSATION_PAGE_SIZE, type MessageConversationSummary, type MessageRecordSummary, type MessageMediaGalleryFilter, type MessageMediaGalleryItem } from '../../shared/archive/messages';
 import { createRequestGate } from '../../shared/request-gate';
+import { getArchiveMediaUrl } from '../../shared/archive/media-url';
 import type { ArchiveMediaGalleryFilter, ArchiveMediaGalleryItem } from '../../shared/archive/media';
 import { ARCHIVE_SEARCH_PAGE_SIZE, MAX_ARCHIVE_SEARCH_OFFSET, type ArchiveSearchMode, type ArchiveSearchResult, type SemanticSearchStatus } from '../../shared/archive/search';
 import { ACTIVITY_RECORD_PAGE_SIZE } from '../../shared/archive/inspection';
@@ -350,7 +351,7 @@ function App() {
       ...current,
       ...Object.fromEntries(pendingAlbums.map((album) => [
         album.id,
-        `archive-media://media/${album.coverAssetId}`
+        getArchiveMediaUrl(album.coverAssetId as number)
       ]))
     }));
   }, [photoAlbums, photoAlbumCovers, photoAlbumCoverFailures]);
@@ -1490,20 +1491,14 @@ function App() {
     setIsLoadingConversation(true);
     try {
       const result = await window.desktopApi.getMessagesForSelectedConversation(sourceFileId, page, searchQuery);
-      let previewsLoaded = 0;
-      const withPreviews = await Promise.all(result.records.map(async (message) => ({
+      const withPreviews = result.records.map((message) => ({
         ...message,
-        media: await Promise.all(message.media.map(async (media) => {
-          if (media.mediaKind !== 'image' && media.mediaKind !== 'sticker') return media;
-          if (previewsLoaded >= 8) return media;
-          previewsLoaded += 1;
-          try {
-            return { ...media, previewDataUrl: await window.desktopApi.getMessageMediaPreview(media.id) };
-          } catch {
-            return media;
-          }
-        }))
-      })));
+        media: message.media.map((media) => (
+          media.mediaKind === 'image' || media.mediaKind === 'sticker'
+            ? { ...media, previewUrl: getArchiveMediaUrl(media.id) }
+            : media
+        ))
+      }));
       if (!conversationRequestGate.current.isCurrent(requestId)) return;
       setConversationMessages(withPreviews);
       setConversationPage(result.page);
@@ -1534,7 +1529,7 @@ function App() {
   function openMedia(media: { id: number; mediaKind: string; relativePath: string }) {
     const streamableKinds = new Set(['image', 'sticker', 'video', 'audio']);
     const streamUrl = streamableKinds.has(media.mediaKind)
-      ? `archive-media://media/${media.id}`
+      ? getArchiveMediaUrl(media.id)
       : null;
     setActiveMedia({
       ...media,
@@ -3007,9 +3002,9 @@ function App() {
                                     <div className="message-attachments">
                                       {message.media.map((media) => (
                                         <div className="message-attachment" key={media.id} title={media.relativePath}>
-                                          {media.previewDataUrl ? (
+                                          {media.previewUrl ? (
                                             <button className="media-preview-trigger" onClick={() => void openMedia(media)} aria-label="Open image preview">
-                                              <img src={media.previewDataUrl} alt={media.mediaKind === 'sticker' ? 'Message sticker' : 'Message attachment'} loading="lazy" />
+                                              <img src={media.previewUrl} alt={media.mediaKind === 'sticker' ? 'Message sticker' : 'Message attachment'} loading="lazy" />
                                             </button>
                                           ) : (
                                             <button className="media-open-button" onClick={() => void openMedia(media)}>

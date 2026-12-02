@@ -38,7 +38,7 @@ export interface MessageMediaSummary {
   relativePath: string;
   mediaKind: string;
   role: string | null;
-  previewDataUrl?: string;
+  previewUrl?: string;
 }
 
 export interface MessageRecordSummary {

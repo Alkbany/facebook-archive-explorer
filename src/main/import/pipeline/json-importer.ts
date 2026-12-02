@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import { facebookDateToUtc } from '../../../shared/time/facebook-date';
 import { clearSourceFileRecords } from './source-file-records';
 import { getFallbackParserKey } from './fallback-parser-key';
 import type { ImportProgressEvent } from '../../../shared/archive/inspection';
@@ -121,7 +122,7 @@ function collectText(value: unknown, output: string[], depth = 0, key = ''): voi
 }
 
 /** Converts only unambiguous epoch values or ISO timestamps with an explicit timezone. */
-function parseKnownUtcTimestamp(rawTimestamp: string | null): string | null {
+export function parseKnownUtcTimestamp(rawTimestamp: string | null): string | null {
   if (!rawTimestamp) return null;
   const value = rawTimestamp.trim();
   if (!value) return null;
@@ -139,11 +140,10 @@ function parseKnownUtcTimestamp(rawTimestamp: string | null): string | null {
     return Number.isNaN(date.getTime()) ? null : date.toISOString();
   }
 
-  // Facebook's locale-formatted dates often omit their timezone; leave those raw.
-  if (!/[Tt].*(?:Z|[+-]\d{2}:?\d{2})$/iu.test(value)) return null;
-  const milliseconds = Date.parse(value);
-  if (!Number.isFinite(milliseconds)) return null;
-  return new Date(milliseconds).toISOString();
+  // Keep the generic fallback aligned with reviewed importers: only strict,
+  // calendar-valid ISO timestamps with an explicit UTC offset are normalized.
+  // Locale-formatted dates and malformed ISO values remain raw.
+  return facebookDateToUtc(value);
 }
 
 function findRawTimestamp(value: unknown, depth = 0): string | null {

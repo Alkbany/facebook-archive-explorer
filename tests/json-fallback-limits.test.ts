@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countJsonItems, toJsonItems } from '../src/main/import/pipeline/json-importer';
+import { countJsonItems, parseKnownUtcTimestamp, toJsonItems } from '../src/main/import/pipeline/json-importer';
 
 describe('generic JSON fallback record limits', () => {
   it('does not report truncation when a file contains exactly 5,000 root entries', () => {
@@ -23,5 +23,27 @@ describe('generic JSON fallback record limits', () => {
   it('counts primitive JSON values as one root entry', () => {
     expect(countJsonItems('value')).toBe(1);
     expect(countJsonItems(null)).toBe(1);
+  });
+});
+
+
+describe('generic JSON fallback timestamp normalization', () => {
+  it('normalizes only calendar-valid timezone-qualified ISO timestamps', () => {
+    expect(parseKnownUtcTimestamp('2020-01-02T03:04:05+02:00'))
+      .toBe('2020-01-02T01:04:05.000Z');
+    expect(parseKnownUtcTimestamp('2020-02-29T23:59:59Z'))
+      .toBe('2020-02-29T23:59:59.000Z');
+  });
+
+  it('leaves impossible dates, invalid offsets, and timezone-free strings raw', () => {
+    expect(parseKnownUtcTimestamp('2020-02-30T03:04:05Z')).toBeNull();
+    expect(parseKnownUtcTimestamp('2020-01-02T03:04:05+15:00')).toBeNull();
+    expect(parseKnownUtcTimestamp('2020-01-02T03:04:05')).toBeNull();
+    expect(parseKnownUtcTimestamp('15/10/2020 7:36 PM')).toBeNull();
+  });
+
+  it('continues to support unambiguous Unix seconds and milliseconds', () => {
+    expect(parseKnownUtcTimestamp('1540000000')).toBe('2018-10-20T01:46:40.000Z');
+    expect(parseKnownUtcTimestamp('1540000000000')).toBe('2018-10-20T01:46:40.000Z');
   });
 });

@@ -217,9 +217,9 @@ The plain-text fallback recognizes UTF-8, UTF-8 with BOM, and UTF-16 little-/big
 The **Other Data** workspace pages through the stored HTML/JSON/text fallback records by section. Its optional search filters only the selected section's visible title, text, and source path. This allows a user to inspect a sensitive section locally without adding its contents to global FTS5 search. JSON payload previews and the preserved text/HTML-item payloads are bounded to 20,000 characters in the UI; the stored record payload remains in the local database.
 
 
-Timezone-qualified ISO timestamps are checked for valid calendar dates, clock fields, and timezone offsets before conversion. Invalid values such as rolled-over month days or offsets beyond UTC±14:00 remain in `event_time_raw` and do not populate `event_time_utc`.
+Timezone-qualified ISO timestamps are checked by the shared strict date converter for valid calendar dates, clock fields, and timezone offsets before conversion. Invalid values such as rolled-over month days, impossible clock values, and offsets beyond UTC±14:00 remain in `event_time_raw` and do not populate `event_time_utc`.
 
-For generic JSON records, `event_time_utc` is populated only when the preserved date field is an unambiguous Unix timestamp (seconds or milliseconds within the supported 2000–2100 range) or an ISO timestamp carrying an explicit timezone. The original value remains in `event_time_raw`. Locale-formatted dates and ISO date-only strings without a timezone remain raw and are not assigned an invented UTC time.
+For generic JSON records, `event_time_utc` is populated only when the preserved date field is an unambiguous Unix timestamp (seconds or milliseconds within the supported 2000–2100 range) or a strict, calendar-valid ISO timestamp carrying an explicit timezone. The generic fallback uses the same strict ISO validation as the reviewed importers rather than permissive JavaScript date parsing. The original value remains in `event_time_raw`. Locale-formatted dates, invalid ISO values, and ISO date-only strings without a timezone remain raw and are not assigned an invented UTC time.
 
 
 ## Current nested Accounts Center layout

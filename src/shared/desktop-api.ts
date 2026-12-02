@@ -21,6 +21,7 @@ import type {
   PostsImportSectionResult,
   CommentsImportSectionResult,
   CommentActivitySummary,
+  OtherActivityRecordSummary,
   PostRecordSummary,
   MessagesImportSectionResult,
   ReactionsImportSectionResult,
@@ -86,6 +87,7 @@ export const IPC_CHANNELS = {
   importPostsForSelectedBackup: 'archive:import-posts',
   importCommentsForSelectedBackup: 'archive:import-comments',
   listCommentsForSelectedBackup: 'archive:list-comments',
+  listOtherActivityForSelectedBackup: 'archive:list-other-activity',
   listPostsForSelectedBackup: 'archive:list-posts',
   listEventsForSelectedBackup: 'archive:list-events',
   importEventsForSelectedBackup: 'archive:import-events',
@@ -154,6 +156,7 @@ export interface DesktopApi {
   importMessagesForSelectedBackup(): Promise<MessagesImportSectionResult>;
   importReactionsForSelectedBackup(): Promise<ReactionsImportSectionResult>;
   listReactionsForSelectedBackup(page?: number, query?: string, dateFrom?: string | null, dateTo?: string | null): Promise<ActivityRecordsPage<ReactionRecordSummary>>;
+  listOtherActivityForSelectedBackup(page?: number, query?: string): Promise<ActivityRecordsPage<OtherActivityRecordSummary>>;
   listPhotoAlbumsForSelectedBackup(page?: number, query?: string): Promise<ActivityRecordsPage<PhotoAlbumRecordSummary>>;
   getPhotoAlbumDetailForSelectedBackup(albumRecordId: number, page?: number): Promise<PhotoAlbumDetailView>;
   listMessagesForSelectedBackup(page?: number, searchQuery?: string): Promise<MessageConversationListPage>;

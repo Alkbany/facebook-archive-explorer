@@ -47,6 +47,7 @@ const desktopApi: DesktopApi = {
   importMessagesForSelectedBackup: () => ipcRenderer.invoke(IPC_CHANNELS.importMessagesForSelectedBackup),
   importReactionsForSelectedBackup: () => ipcRenderer.invoke(IPC_CHANNELS.importReactionsForSelectedBackup),
   listReactionsForSelectedBackup: (page, query, dateFrom, dateTo) => ipcRenderer.invoke(IPC_CHANNELS.listReactionsForSelectedBackup, page, query, dateFrom, dateTo),
+  listOtherActivityForSelectedBackup: (page, query) => ipcRenderer.invoke(IPC_CHANNELS.listOtherActivityForSelectedBackup, page, query),
   listPhotoAlbumsForSelectedBackup: (page, query) => ipcRenderer.invoke(IPC_CHANNELS.listPhotoAlbumsForSelectedBackup, page, query),
   getPhotoAlbumDetailForSelectedBackup: (albumRecordId, page) =>
     ipcRenderer.invoke(IPC_CHANNELS.getPhotoAlbumDetailForSelectedBackup, albumRecordId, page),

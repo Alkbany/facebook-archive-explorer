@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { ActivityRecordsPage, CommentActivitySummary, PostRecordSummary, ReactionRecordSummary } from '../../shared/archive/inspection';
+import type { ActivityRecordsPage, CommentActivitySummary, OtherActivityRecordSummary, PostRecordSummary, ReactionRecordSummary } from '../../shared/archive/inspection';
 import { ACTIVITY_RECORD_PAGE_SIZE } from '../../shared/archive/inspection';
 import { normalizeSearchText } from '../../shared/text/normalize';
 import { getUtcDateRangeBounds } from '../../shared/text/utc-date-range';
@@ -176,6 +176,44 @@ export function listCommentActivities(
     snapshotId, ...filter.values, ACTIVITY_RECORD_PAGE_SIZE,
     (arguments_.page - 1) * ACTIVITY_RECORD_PAGE_SIZE
   ) as unknown as CommentActivitySummary[];
+  return getActivityPageResult(rows, arguments_.page, totalRow.total);
+}
+
+/** Lists reviewed Other Activity cards in source order, excluding generic fallback rows. */
+export function listOtherActivityRecords(
+  database: DatabaseSync,
+  snapshotId: string,
+  page = 1,
+  query = ''
+): ActivityRecordsPage<OtherActivityRecordSummary> {
+  const arguments_ = validateActivityPageArguments(page, query, null, null);
+  const filter = activityPageFilter(arguments_);
+  const totalRow = database.prepare(`
+    SELECT COUNT(*) AS total
+    FROM records
+    INNER JOIN source_files AS source ON source.id = records.source_file_id
+      AND source.snapshot_id = records.snapshot_id
+    WHERE records.snapshot_id = ? AND records.section_key = 'other_activity'
+      AND source.parser_key = 'other_activity_html'
+  ${filter.sql}
+  `).get(snapshotId, ...filter.values) as { total: number };
+  const rows = database.prepare(`
+    SELECT records.id AS id, source.relative_path AS sourcePath,
+      records.source_record_index AS sourceCardIndex,
+      records.title AS title, records.body_text AS body,
+      records.event_time_raw AS dateRaw
+    FROM records
+    INNER JOIN source_files AS source ON source.id = records.source_file_id
+      AND source.snapshot_id = records.snapshot_id
+    WHERE records.snapshot_id = ? AND records.section_key = 'other_activity'
+      AND source.parser_key = 'other_activity_html'
+  ${filter.sql}
+    ORDER BY source.relative_path COLLATE NOCASE, records.source_record_index ASC
+    LIMIT ? OFFSET ?
+  `).all(
+    snapshotId, ...filter.values, ACTIVITY_RECORD_PAGE_SIZE,
+    (arguments_.page - 1) * ACTIVITY_RECORD_PAGE_SIZE
+  ) as unknown as OtherActivityRecordSummary[];
   return getActivityPageResult(rows, arguments_.page, totalRow.total);
 }
 

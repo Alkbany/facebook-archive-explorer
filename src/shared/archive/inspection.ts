@@ -210,6 +210,15 @@ export interface PostRecordSummary {
   mediaCount: number;
 }
 
+export interface OtherActivityRecordSummary {
+  id: number;
+  sourcePath: string;
+  sourceCardIndex: number;
+  title: string;
+  body: string | null;
+  dateRaw: string | null;
+}
+
 export interface CommentsImportSectionResult {
   filesAttempted: number;
   recordsImported: number;

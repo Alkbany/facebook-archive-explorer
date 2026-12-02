@@ -36,7 +36,7 @@ import { importCommentsSection } from '../import/pipeline/comments-importer';
 import { listPostRecords, listCommentActivities, listPhotoAlbums, getPhotoAlbumDetail, listEventRecords } from '../database/activity-repository';
 import { importMessagesSection } from '../import/pipeline/messages-importer';
 import { importReactionsSection } from '../import/pipeline/reactions-importer';
-import { listReactionRecords } from '../database/activity-repository';
+import { listReactionRecords, listOtherActivityRecords } from '../database/activity-repository';
 import { listFriendDirectory } from '../database/friends-repository';
 import { listArchiveFiles } from '../database/archive-files-repository';
 import { listFallbackArchiveRecords, listFallbackRecordSections } from '../database/fallback-records-repository';
@@ -1002,6 +1002,13 @@ export function registerIpcHandlers(
     if (dateFrom !== null && typeof dateFrom !== 'string') throw new Error('Invalid Likes & Reactions start date.');
     if (dateTo !== null && typeof dateTo !== 'string') throw new Error('Invalid Likes & Reactions end date.');
     return listReactionRecords(database, selectedSnapshotId, requestedPage as number, query, dateFrom as string | null, dateTo as string | null);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.listOtherActivityForSelectedBackup, (_event, requestedPage: unknown = 1, query: unknown = '') => {
+    if (!selectedSnapshotId) throw new Error('Inspect a backup before viewing Other Activity.');
+    if (!Number.isSafeInteger(requestedPage) || (requestedPage as number) < 1 || (requestedPage as number) > 50_000) throw new Error('Invalid Other Activity page.');
+    if (typeof query !== 'string' || query.length > 180) throw new Error('Invalid Other Activity filter.');
+    return listOtherActivityRecords(database, selectedSnapshotId, requestedPage as number, query);
   });
 
   ipcMain.handle(IPC_CHANNELS.importReactionsForSelectedBackup, async (event) => {

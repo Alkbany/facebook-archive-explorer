@@ -7,7 +7,7 @@ import { getOrCreateAccount, listArchiveSnapshots } from '../src/main/database/a
 import { indexDiscoveredMediaAssets } from '../src/main/database/media-indexer';
 import { getMessageConversation, listArchiveMediaGallery } from '../src/main/database/messages-repository';
 import { searchArchiveRecords } from '../src/main/database/search-repository';
-import { listPostRecords, listCommentActivities, listReactionRecords } from '../src/main/database/activity-repository';
+import { listPostRecords, listCommentActivities, listReactionRecords, listOtherActivityRecords } from '../src/main/database/activity-repository';
 import { normalizeSearchText } from '../src/shared/text/normalize';
 import { getArchiveSearchSettings, setIncludeMessagesInGlobalSearch } from '../src/main/database/search-settings-repository';
 import { compareArchiveSnapshots, listArchiveComparisonChanges } from '../src/main/database/comparison-repository';
@@ -58,6 +58,47 @@ describe('archive-wide media, search, and comparison', () => {
       VALUES (?, ?, ?, 'posts', 'post', ?, ?, ?, 'Raw date', 'personal', 1, '{}', ?)
     `).run(snapshotId, sourceId, index, title, body, `${title} ${body}`.toLocaleLowerCase(), now);
   }
+
+  it('pages and filters reviewed Other Activity cards while excluding generic fallback rows', () => {
+    const reviewedSource = addSource(baselineId, 'other_activity/activity.html', 'html', 'other_activity');
+    database.prepare("UPDATE source_files SET parser_key = 'other_activity_html' WHERE id = ?").run(reviewedSource);
+    const now = new Date().toISOString();
+    const insert = database.prepare(`
+      INSERT INTO records (
+        snapshot_id, source_file_id, source_record_index, section_key, record_type,
+        title, body_text, normalized_text, event_time_raw, sensitivity,
+        search_enabled, payload_json, created_at
+      ) VALUES (?, ?, ?, 'other_activity', 'html_item', ?, ?, ?, ?, 'personal', 1, '{}', ?)
+    `);
+    for (let index = 0; index < 105; index += 1) {
+      const title = 'Activity card ' + index;
+      const body = 'Synthetic activity detail ' + index;
+      insert.run(baselineId, reviewedSource, index, title, body, normalizeSearchText(title + ' ' + body), 'Raw date ' + index, now);
+    }
+    const fallbackSource = addSource(baselineId, 'other_activity/unrecognized.html', 'html', 'other_activity');
+    database.prepare(`
+      INSERT INTO records (
+        snapshot_id, source_file_id, source_record_index, section_key, record_type,
+        title, body_text, normalized_text, sensitivity, search_enabled, payload_json, created_at
+      ) VALUES (?, ?, 0, 'other_activity', 'html_item', 'Fallback record', 'Not a reviewed card',
+        'fallback record not a reviewed card', 'personal', 1, '{}', ?)
+    `).run(baselineId, fallbackSource, now);
+
+    const first = listOtherActivityRecords(database, baselineId, 1);
+    const second = listOtherActivityRecords(database, baselineId, 2);
+    expect(first).toMatchObject({ page: 1, pageSize: 100, total: 105 });
+    expect(first.items).toHaveLength(100);
+    expect(first.items[0]).toMatchObject({
+      title: 'Activity card 0', body: 'Synthetic activity detail 0', dateRaw: 'Raw date 0',
+      sourcePath: 'other_activity/activity.html', sourceCardIndex: 0
+    });
+    expect(second).toMatchObject({ page: 2, total: 105 });
+    expect(second.items.map((record) => record.sourceCardIndex)).toEqual([100, 101, 102, 103, 104]);
+    expect(listOtherActivityRecords(database, baselineId, 1, 'card 104').items)
+      .toMatchObject([expect.objectContaining({ title: 'Activity card 104' })]);
+    expect(listOtherActivityRecords(database, baselineId).items.some((record) => record.title === 'Fallback record')).toBe(false);
+    expect(() => listOtherActivityRecords(database, baselineId, 0)).toThrow(/page/i);
+  });
 
   it('indexes all discovered media and keeps local record context when available', () => {
     const html = addSource(baselineId, 'posts/your_posts.html', 'html', 'posts');

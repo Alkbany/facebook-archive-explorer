@@ -123,6 +123,7 @@ describe('bounded video duration indexing', () => {
         return Buffer.concat([riff, payload]);
       })(), duration: 10000 }
     ];
+    await mkdir(join(root, 'clips'), { recursive: true });
     for (const entry of entries) {
       await writeFile(join(root, entry.path), entry.data);
       database.prepare(

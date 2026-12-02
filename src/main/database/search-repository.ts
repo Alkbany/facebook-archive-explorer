@@ -398,8 +398,7 @@ export function searchArchiveRecords(
     results.push(...messages);
   }
 
-  if (sectionKey && getArchiveSection(sectionKey)?.sensitivity === 'sensitive' && !['messages', 'friends', 'photos_and_videos'].includes(sectionKey)) results.push(...searchSensitiveSectionsOnDemand(database, snapshotId, query, [sectionKey], mode, similarityThreshold, dateRange, resultLimit));
-  else if (sectionKey === null && optedInSensitive.length) results.push(...searchSensitiveSectionsOnDemand(database, snapshotId, query, optedInSensitive, mode, similarityThreshold, dateRange, resultLimit));
+  if (sectionKey === null && optedInSensitive.length) results.push(...searchSensitiveSectionsOnDemand(database, snapshotId, query, optedInSensitive, mode, similarityThreshold, dateRange, resultLimit));
   if (mode === 'exact') results.push(...searchArchiveMetadata(database, snapshotId, query, sectionKey, messageSearchEnabled, dateRange, resultLimit));
 
   const unique = new Map<number, SearchHit>();

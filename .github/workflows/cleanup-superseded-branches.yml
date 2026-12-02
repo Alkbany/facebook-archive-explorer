@@ -1,0 +1,87 @@
+name: One-time superseded branch cleanup
+
+# This workflow is intentionally path-scoped to its own addition.
+# It runs once to remove the audited, superseded branch refs; it does not run
+# on later application changes.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/cleanup-superseded-branches.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    name: Delete audited superseded branches
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete obsolete branch refs
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const branches = [
+  "docs/release-audit-2026-11-28",
+  "docs/review-real-archive-structure-sample",
+  "feat/activity-feed-pagination",
+  "feat/activity-feed-pagination-rebased",
+  "feat/anonymized-diagnostic-sample",
+  "feat/conversation-scoped-message-search",
+  "feat/events-html-import",
+  "feat/following-followers-import",
+  "feat/groups-html-import",
+  "feat/hybrid-assistant-evidence-ranking",
+  "feat/media-album-pagination",
+  "feat/message-media-pagination",
+  "feat/other-activity-html-import",
+  "feat/personal-sections-html-import",
+  "feat/profile-information-html-parser",
+  "feat/richer-anonymized-html-structure",
+  "feat/security-login-html-table-parser",
+  "feat/ui-ux-foundation",
+  "feat/verified-html-timezone-dates",
+  "fix/block-renderer-redirects-and-permissions",
+  "fix/csp-allow-local-archive-media",
+  "fix/diagnostic-sample-section-coverage",
+  "fix/groups-utc-timestamps",
+  "fix/legacy-root-section-classification",
+  "fix/marketplace-description-merge",
+  "fix/message-conversation-request-race",
+  "fix/message-media-reference-dedup",
+  "fix/messages-arabic-bidi-rendering",
+  "fix/mp4-audio-folder-classification",
+  "fix/mp4-audio-playback-mime",
+  "fix/packaged-renderer-entry",
+  "fix/privacy-diagnostic-section-labels",
+  "fix/saved-item-context-truncation-diagnostics",
+  "fix/specialized-import-truncation-diagnostics",
+  "fix/strict-facebook-iso-dates",
+  "fix/windows-only-ci",
+  "fix/windows-preload-bundle-path",
+  "perf/semantic-search-topk",
+  "test/ai-assistant-archive-injection-boundary",
+  "test/ai-assistant-comparison-integration",
+  "test/arabic-fuzzy-search",
+  "test/import-all-json-sections-e2e",
+  "test/large-archive-search-benchmark",
+  "test/windows-installer-lifecycle",
+  "test/zip-symlink-exclusion"
+];
+            for (const branch of branches) {
+              try {
+                await github.rest.git.deleteRef({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  ref: `heads/${branch}`
+                });
+                core.info(`Deleted ${branch}`);
+              } catch (error) {
+                if (error.status === 404) {
+                  core.info(`Already absent: ${branch}`);
+                  continue;
+                }
+                throw error;
+              }
+            }

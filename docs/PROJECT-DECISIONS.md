@@ -30,6 +30,17 @@ The target product scope includes all of the following areas:
 
 A section is not complete merely because its files are discovered or preserved by a generic fallback. A section is marked supported only after its actual export structure has been reviewed, its parser preserves source provenance, and representative non-personal fixtures and tests cover the observed structure. Unsupported variants must remain visible as unsupported or fallback-preserved rather than being described as fully parsed.
 
+
+### 2.1 — 1.0 delivery priority
+
+The archive may expose many Facebook sections, but they are not equal release priorities:
+
+- **Core 1.0 workflows:** backup discovery/import/recovery; Friends; Messages and attachments; Posts, Comments, Likes & Reactions; Photos & Videos and unified media; Exact/Fuzzy Search with Arabic normalization; privacy controls; and a cohesive, usable Windows desktop UI.
+- **Basic coverage only before 1.0:** Marketplace, Payments/Payment History, and other low-use sections. Keep existing safe, local, bounded import/fallback behavior where available, but do not expand complex field mapping, inferred transaction semantics, dedicated advanced workflows, or specialized filters ahead of the core.
+- **Optional capabilities:** Semantic Search and the local AI Assistant remain opt-in and must not block ordinary import, browsing, or Exact/Fuzzy Search.
+
+A low-priority section's unreviewed variants are not a 1.0 blocker unless they affect a core workflow. This prioritization changes implementation order, not the requirement to label unsupported formats honestly.
+
 ## 3. Desktop UI and UX
 
 - Windows desktop application using Electron, React, and TypeScript.

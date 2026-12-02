@@ -13,7 +13,8 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 ### Strict timestamps in generic JSON fallback
 - Reuse the shared calendar-validating Facebook timestamp converter instead of permissive JavaScript date parsing for timezone-qualified ISO strings.
 - Keep malformed dates, invalid clock values/offsets, localized strings, and timezone-free timestamps in their original raw field without assigning UTC.
-- Add regression coverage for valid ISO, leap day, impossible calendar dates, invalid offsets, timezone-free values, and Unix seconds/milliseconds.
+- Recognize additional common Facebook JSON date keys, including creation, update, last-modified, message-sent, and event timestamps.
+- Add regression coverage for timestamp-key aliases, valid ISO, leap day, impossible calendar dates, invalid offsets, timezone-free values, and Unix seconds/milliseconds.
 
 ### Harden local AI archive-data boundaries
 - Explicitly classify every archive-derived field (titles, excerpts, filenames/paths, section labels, dates, and backup names/metadata) as untrusted data.

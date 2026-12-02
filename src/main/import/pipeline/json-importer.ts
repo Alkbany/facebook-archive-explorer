@@ -41,7 +41,12 @@ const PRIVATE_KEYS = new Set([
   'id', 'uuid', 'url', 'uri', 'email', 'phone', 'mobile', 'token',
   'password', 'username', 'ip', 'address', 'latitude', 'longitude', 'location', 'street', 'postal_code', 'zip', 'coordinates'
 ]);
-const RAW_DATE_KEYS = new Set(['date', 'time', 'timestamp', 'created_time', 'created_at', 'updated_time', 'updated_at', 'event_time', 'creation_time', 'last_updated']);
+const RAW_DATE_KEYS = new Set([
+  'date', 'time', 'timestamp', 'created_time', 'created_at', 'created_timestamp',
+  'creation_time', 'creation_timestamp', 'updated_time', 'updated_at', 'updated_timestamp',
+  'event_time', 'last_updated', 'last_modified_timestamp', 'timestamp_ms',
+  'sent_timestamp', 'start_timestamp', 'end_timestamp'
+]);
 
 function isPrivateFieldKey(key: string): boolean {
   const normalized = key.toLocaleLowerCase();
@@ -146,13 +151,13 @@ export function parseKnownUtcTimestamp(rawTimestamp: string | null): string | nu
   return facebookDateToUtc(value);
 }
 
-function findRawTimestamp(value: unknown, depth = 0): string | null {
+export function findRawTimestamp(value: unknown, depth = 0): string | null {
   if (depth > 8) return null;
   const entries = objectEntries(value);
   if (entries) {
     for (const [key, child] of entries) {
       const normalizedKey = key.toLocaleLowerCase();
-      if (['date', 'time', 'timestamp', 'created_time', 'created_at', 'updated_time', 'updated_at', 'event_time', 'creation_time', 'last_updated'].includes(normalizedKey)) {
+      if (RAW_DATE_KEYS.has(normalizedKey)) {
         if (typeof child === 'string' && child.trim()) return child.trim().slice(0, 500);
         if (typeof child === 'number' && Number.isFinite(child)) return String(child);
       }

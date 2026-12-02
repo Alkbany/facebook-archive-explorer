@@ -143,6 +143,7 @@
 - [x] Normalize the observed Arabic D/M/YYYY 12-hour HTML dates in Posts, Comments, Likes & Reactions, and Messages only when the same file's Facebook footer explicitly supplies a valid UTC offset; preserve raw dates and leave unsupported/missing-offset values unnormalized.
 - [x] Strictly validate timezone-qualified ISO timestamps before UTC conversion, rejecting impossible calendar dates, clock values, and offsets while preserving each original raw value.
 - [x] Reuse the same strict timezone-qualified ISO validation in the generic JSON fallback; invalid calendar dates and offsets stay as raw source timestamps instead of receiving permissive JavaScript date normalization.
+- [x] Recognize additional common generic JSON date-key aliases for creation, update, last-modified, sent, and event timestamps while preserving raw source values.
 - [ ] Validate and expand additional localized HTML date formats, offsets, and historical daylight-saving semantics only when the source export supplies sufficient evidence.
 - [x] Searchable Likes & Reactions activity panel with snapshot-scoped results.
 - [x] Paginate Posts, Comments, and Likes & Reactions feeds in SQLite-backed pages of 100, with database-side text/date filtering and total counts instead of silent fixed 1,000/2,000-record caps.

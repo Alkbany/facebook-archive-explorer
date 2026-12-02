@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countJsonItems, parseKnownUtcTimestamp, toJsonItems } from '../src/main/import/pipeline/json-importer';
+import { countJsonItems, findRawTimestamp, parseKnownUtcTimestamp, toJsonItems } from '../src/main/import/pipeline/json-importer';
 
 describe('generic JSON fallback record limits', () => {
   it('does not report truncation when a file contains exactly 5,000 root entries', () => {
@@ -45,5 +45,24 @@ describe('generic JSON fallback timestamp normalization', () => {
   it('continues to support unambiguous Unix seconds and milliseconds', () => {
     expect(parseKnownUtcTimestamp('1540000000')).toBe('2018-10-20T01:46:40.000Z');
     expect(parseKnownUtcTimestamp('1540000000000')).toBe('2018-10-20T01:46:40.000Z');
+  });
+});
+
+
+describe('generic JSON fallback timestamp field aliases', () => {
+  it('recognizes common Facebook creation and update timestamp keys recursively', () => {
+    expect(findRawTimestamp({
+      title: 'Synthetic archive record',
+      data: [{ creation_timestamp: 1_700_000_000 }]
+    })).toBe('1700000000');
+    expect(findRawTimestamp({ metadata: { last_modified_timestamp: '2022-01-02T03:04:05Z' } }))
+      .toBe('2022-01-02T03:04:05Z');
+  });
+
+  it('recognizes message and event timestamp aliases while leaving date fields raw', () => {
+    expect(findRawTimestamp({ sent_timestamp: 1_700_000_000 })).toBe('1700000000');
+    expect(findRawTimestamp({ event_time: '2020-02-30T10:00:00Z' })).toBe('2020-02-30T10:00:00Z');
+    expect(parseKnownUtcTimestamp(findRawTimestamp({ event_time: '2020-02-30T10:00:00Z' })))
+      .toBeNull();
   });
 });

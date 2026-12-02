@@ -2153,3 +2153,43 @@ h1 {
   .archive-data-actions { flex-direction:column; align-items:flex-start; }
 }
 
+
+
+.fallback-section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.fallback-section-tile {
+  display: flex;
+  min-width: 0;
+  min-height: 70px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid #e7eaf1;
+  border-radius: 9px;
+  background: #fbfbfd;
+  color: #646a7f;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.fallback-section-tile:hover { border-color: #aaa5e9; background: #f8f7ff; }
+.fallback-section-tile.active { border-color: #8179d9; background: #f2f0ff; box-shadow: inset 0 0 0 1px #8179d9; }
+.fallback-section-tile > span { font-size: 10px; font-weight: 600; overflow-wrap: anywhere; }
+.fallback-section-tile > strong { color: #383d55; font-size: 17px; font-variant-numeric: tabular-nums; }
+.fallback-section-tile > small { color: #a36c3b; font-size: 8px; }
+.fallback-section-tile.sensitive { border-left: 3px solid #c8955b; }
+.fallback-record-heading strong { font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.fallback-record-heading span { flex-shrink: 0; padding: 3px 6px; border-radius: 5px; background: #f0f1f6; }
+.fallback-record-card > small { display: block; margin-top: 7px; line-height: 1.6; }
+@media (max-width: 680px) {
+  .fallback-section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fallback-record-controls { align-items: stretch; }
+  .fallback-record-controls label { min-width: 100%; max-width: none; }
+  .fallback-query-actions { width: 100%; }
+}

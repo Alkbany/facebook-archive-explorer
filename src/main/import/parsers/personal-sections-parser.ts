@@ -39,6 +39,29 @@ export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_webs
   return { records, recognized: cards.length > 0 && records.length > 0, cardsFound: cards.length, invalidCards };
 }
 
+/** Profile Information has one sampled key/value table using one TH and one TD per row. */
+export function parseProfileInformationHtml(html: string): PersonalHtmlParseResult<PersonalHtmlTableRecord> {
+  const $ = cheerio.load(html);
+  const tables = $('table._4nkx');
+  const records: PersonalHtmlTableRecord[] = [];
+  let invalidCards = 0;
+  let sourceRecordIndex = 0;
+  tables.each((tableIndex, tableElement) => {
+    $(tableElement).find('tr').each((rowIndex, rowElement) => {
+      const row = $(rowElement);
+      const headers = row.children('th');
+      const cells = row.children('td');
+      if (headers.length !== 1 || cells.length !== 1) return;
+      const label = cleanText(headers.first().text(), 500);
+      const value = cleanText(cells.first().text(), 10_000);
+      if (!label || !value) { invalidCards += 1; return; }
+      records.push({ label, value, sourceRecordIndex, tableIndex, rowIndex });
+      sourceRecordIndex += 1;
+    });
+  });
+  return { records, recognized: records.length > 0, cardsFound: records.length + invalidCards, invalidCards };
+}
+
 /** About You is sampled as a sensitive two-cell-per-row HTML table. */
 export function parseAboutYouHtml(html: string): PersonalHtmlParseResult<PersonalHtmlTableRecord> {
   const $ = cheerio.load(html);

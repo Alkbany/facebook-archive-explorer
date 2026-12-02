@@ -571,7 +571,7 @@ describe('Import all supported data', () => {
     expect(states.every((row) => row.status === 'completed' && row.parserKey !== null)).toBe(true);
   });
 
-  it('imports sampled About You, Ads, Apps, Marketplace, Groups, and Search History HTML with section-specific privacy rules', async () => {
+  it('imports sampled About You, Profile Information, Ads, Apps, Marketplace, Groups, and Search History HTML with section-specific privacy rules', async () => {
     const fixtures = [
       {
         section: 'about_you', name: 'about.html',
@@ -579,6 +579,13 @@ describe('Import all supported data', () => {
           <tr><td>Synthetic private label</td><td>Synthetic private value</td></tr>
           <tr><td>Another private label</td><td>Another private value</td></tr>
         </tbody></table>`
+      },
+      {
+        section: 'profile_information', name: 'profile.html',
+        html: `<div class="pam uiBoxWhite"><table class="_4nkx"><tbody>
+          <tr><th>Synthetic profile label</th><td>Synthetic profile value</td></tr>
+          <tr><th>Another profile label</th><td>Another profile value</td></tr>
+        </tbody></table></div>`
       },
       {
         section: 'ads', name: 'ads.html',
@@ -630,6 +637,7 @@ describe('Import all supported data', () => {
 
     const result = await importAllSupportedData(database, snapshotId, root);
     expect(result.sections.aboutYou).toMatchObject({ filesAttempted: 1, recordsImported: 2, unsupportedFiles: 0, failedFiles: 0 });
+    expect(result.sections.profileInformation).toMatchObject({ filesAttempted: 1, recordsImported: 2, unsupportedFiles: 0, failedFiles: 0 });
     expect(result.sections.ads).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
     expect(result.sections.appsAndWebsites).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
     expect(result.sections.marketplace).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
@@ -638,11 +646,13 @@ describe('Import all supported data', () => {
 
     const records = database.prepare(
       "SELECT section_key AS sectionKey, title, body_text AS body, sensitivity, search_enabled AS searchEnabled, normalized_text AS normalizedText " +
-      "FROM records WHERE snapshot_id = ? AND section_key IN ('about_you', 'ads', 'apps_and_websites', 'marketplace', 'groups', 'search_history') ORDER BY section_key, source_record_index"
+      "FROM records WHERE snapshot_id = ? AND section_key IN ('about_you', 'profile_information', 'ads', 'apps_and_websites', 'marketplace', 'groups', 'search_history') ORDER BY section_key, source_record_index"
     ).all(snapshotId) as Array<{ sectionKey: string; title: string; body: string | null; sensitivity: string; searchEnabled: number; normalizedText: string | null }>;
     expect(records).toEqual([
       { sectionKey: 'about_you', title: 'Synthetic private label', body: 'Synthetic private value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
       { sectionKey: 'about_you', title: 'Another private label', body: 'Another private value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
+      { sectionKey: 'profile_information', title: 'Synthetic profile label', body: 'Synthetic profile value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
+      { sectionKey: 'profile_information', title: 'Another profile label', body: 'Another value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
       { sectionKey: 'ads', title: 'Synthetic ad preference', body: 'Ad detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
       { sectionKey: 'apps_and_websites', title: 'Synthetic connected app', body: 'App detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
       { sectionKey: 'groups', title: 'Synthetic joined group', body: null, sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
@@ -650,6 +660,7 @@ describe('Import all supported data', () => {
       { sectionKey: 'search_history', title: 'Synthetic private search query', body: null, sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null }
     ]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic private label', 'about_you', 'exact')).toEqual([]);
+    expect(searchArchiveRecords(database, snapshotId, 'Synthetic profile label', 'profile_information', 'exact')).toEqual([]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic ad preference', 'ads', 'exact'))
       .toEqual([expect.objectContaining({ title: 'Synthetic ad preference' })]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic connected app', 'apps_and_websites', 'exact'))

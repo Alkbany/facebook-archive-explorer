@@ -7,11 +7,11 @@ import { clearSourceFileRecords } from './source-file-records';
 import { ArchiveReadError, readArchiveUtf8File } from '../discovery/read-archive-file';
 import { waitIfImportPaused } from '../../ipc/import-operation-lock';
 import { reportImportProgress, type ImportProgressReporter } from './import-progress';
-import { parseAboutYouHtml, parseAdsOrAppsHtml, type PersonalHtmlCardRecord } from '../parsers/personal-sections-parser';
+import { parseAboutYouHtml, parseAdsOrAppsHtml, parseProfileInformationHtml, type PersonalHtmlCardRecord } from '../parsers/personal-sections-parser';
 
 interface SourceFile { id: number; relative_path: string; file_size_bytes: number | null; }
 const MAX_HTML_FILE_BYTES = 20 * 1024 * 1024;
-type PersonalSectionKey = 'about_you' | 'ads' | 'apps_and_websites' | 'marketplace' | 'groups' | 'saved_items_and_collections' | 'search_history';
+type PersonalSectionKey = 'about_you' | 'profile_information' | 'ads' | 'apps_and_websites' | 'marketplace' | 'groups' | 'saved_items_and_collections' | 'search_history';
 const emptyResult = (): JsonImportSectionResult => ({ filesAttempted: 0, recordsImported: 0, unsupportedFiles: 0, failedFiles: 0 });
 
 async function importSection(
@@ -46,7 +46,9 @@ async function importSection(
     try {
       if (file.file_size_bytes !== null && file.file_size_bytes > MAX_HTML_FILE_BYTES) throw new ArchiveReadError('FILE_TOO_LARGE');
       const html = await readArchiveUtf8File(archiveRoot, file.relative_path, MAX_HTML_FILE_BYTES);
-      const parsed = sectionKey === 'about_you' ? parseAboutYouHtml(html) : parseAdsOrAppsHtml(html, sectionKey);
+      const parsed = sectionKey === 'about_you' ? parseAboutYouHtml(html)
+        : sectionKey === 'profile_information' ? parseProfileInformationHtml(html)
+          : parseAdsOrAppsHtml(html, sectionKey);
       if (!parsed.recognized) throw new Error('PERSONAL_HTML_STRUCTURE_UNRECOGNIZED');
       clearSourceFileRecords(database, file.id);
       const timestamp = new Date().toISOString();
@@ -56,7 +58,7 @@ async function importSection(
         'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?) ' +
         'ON CONFLICT(source_file_id, source_record_index) DO UPDATE SET title = excluded.title, body_text = excluded.body_text, normalized_text = excluded.normalized_text, event_time_raw = excluded.event_time_raw, event_time_utc = excluded.event_time_utc, sensitivity = excluded.sensitivity, search_enabled = excluded.search_enabled, payload_json = excluded.payload_json, created_at = excluded.created_at'
       );
-      if (sectionKey === 'about_you') {
+      if (sectionKey === 'about_you' || sectionKey === 'profile_information') {
         for (const record of parsed.records as ReturnType<typeof parseAboutYouHtml>['records']) {
           insert.run(snapshotId, file.id, record.sourceRecordIndex, sectionKey, 'html_item', record.label, record.value, null, null,
             'sensitive', 0, JSON.stringify({ tableIndex: record.tableIndex, rowIndex: record.rowIndex, label: record.label, value: record.value }), timestamp);
@@ -119,8 +121,10 @@ export async function importSavedItemsHtmlSection(
 export async function importPersonalHtmlSections(
   database: DatabaseSync, snapshotId: string, archiveRoot: string, onProgress?: ImportProgressReporter,
   afterSectionImport?: () => Promise<void>
-): Promise<{ aboutYou: JsonImportSectionResult; ads: JsonImportSectionResult; appsAndWebsites: JsonImportSectionResult; marketplace: JsonImportSectionResult; groups: JsonImportSectionResult; savedItems: JsonImportSectionResult; searchHistory: JsonImportSectionResult }> {
+): Promise<{ aboutYou: JsonImportSectionResult; profileInformation: JsonImportSectionResult; ads: JsonImportSectionResult; appsAndWebsites: JsonImportSectionResult; marketplace: JsonImportSectionResult; groups: JsonImportSectionResult; savedItems: JsonImportSectionResult; searchHistory: JsonImportSectionResult }> {
   const aboutYou = await importSection(database, snapshotId, archiveRoot, 'about_you', onProgress);
+  await afterSectionImport?.();
+  const profileInformation = await importSection(database, snapshotId, archiveRoot, 'profile_information', onProgress);
   await afterSectionImport?.();
   const ads = await importSection(database, snapshotId, archiveRoot, 'ads', onProgress);
   await afterSectionImport?.();
@@ -134,5 +138,5 @@ export async function importPersonalHtmlSections(
   await afterSectionImport?.();
   const searchHistory = await importSection(database, snapshotId, archiveRoot, 'search_history', onProgress);
   await afterSectionImport?.();
-  return { aboutYou, ads, appsAndWebsites, marketplace, groups, savedItems, searchHistory };
+  return { aboutYou, profileInformation, ads, appsAndWebsites, marketplace, groups, savedItems, searchHistory };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAboutYouHtml, parseAdsOrAppsHtml } from '../src/main/import/parsers/personal-sections-parser';
+import { parseAboutYouHtml, parseAdsOrAppsHtml, parseProfileInformationHtml } from '../src/main/import/parsers/personal-sections-parser';
 
 describe('sampled personal section HTML parsers', () => {
   it('parses Ads cards using the sampled action label and raw date selectors', () => {
@@ -107,6 +107,21 @@ describe('sampled personal section HTML parsers', () => {
       { label: 'Contact label', value: 'Private value', sourceRecordIndex: 0, tableIndex: 0, rowIndex: 0 },
       { label: 'Profile label', value: 'Profile value', sourceRecordIndex: 1, tableIndex: 0, rowIndex: 1 }
     ]);
+  });
+
+  it('parses only the sampled Profile Information TH/TD table rows', () => {
+    const parsed = parseProfileInformationHtml(`<div class="pam uiBoxWhite">
+      <table class="_4nkx"><tbody>
+        <tr><th>Profile label</th><td>Profile value</td></tr>
+        <tr><th>Another label</th><td>Another value</td></tr>
+      </tbody></table>
+    </div>`);
+    expect(parsed).toMatchObject({ recognized: true, cardsFound: 2, invalidCards: 0 });
+    expect(parsed.records).toEqual([
+      { label: 'Profile label', value: 'Profile value', sourceRecordIndex: 0, tableIndex: 0, rowIndex: 0 },
+      { label: 'Another label', value: 'Another value', sourceRecordIndex: 1, tableIndex: 0, rowIndex: 1 }
+    ]);
+    expect(parseProfileInformationHtml('<table class="uiGrid _51mz"><tr><td>one</td></tr></table>').recognized).toBe(false);
   });
 
   it('does not recognize unrelated pages or malformed rows', () => {

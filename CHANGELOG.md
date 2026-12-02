@@ -4,6 +4,11 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Events HTML import
+- Added the reviewed nested-card Events HTML importer and combined it with Events JSON in Import All and the standalone Events action.
+- Preserve visible card text and raw dates without inventing event IDs, RSVP status, locations, or UTC timestamps. Records appear in the existing Events workspace.
+- Added regression coverage for importer aggregation, workspace visibility, raw date preservation, and exclusion of external href values. Unknown HTML layouts remain available to generic fallback.
+
 ### ZIP archive safety
 - Make archive discovery atomic across all bounded database batches; if a late ZIP validation error occurs, earlier inventory rows are rolled back instead of leaving a misleading partial inventory.
 - Reject ZIP archives containing duplicate file paths after slash normalization, rather than allowing ambiguous inventory-to-read resolution.

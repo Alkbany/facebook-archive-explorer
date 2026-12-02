@@ -74,6 +74,10 @@ For the reviewed Arabic legacy HTML date form (`D/M/YYYY h:mm ص|م`), the parse
 
 The reviewed Accounts Center Groups importer preserves each source timestamp as exported and also fills the normalized UTC field when the value is an unambiguous Unix timestamp or timezone-qualified ISO value accepted by the shared Facebook date converter. Unrecognized numeric widths and unsupported date strings remain available in the raw field with a null UTC value; the importer never guesses a timezone.
 
+## Events HTML importer
+
+The sampled Events HTML layout has an outer `div.pam._3-95` card containing a nested `div._2let > div._3-95` content block. The importer stores the visible nested text as an Events record and the observed `div._3-94._2lem` value as a raw date. It does not infer event identifiers, RSVP state, location, or UTC timestamps from the HTML card. Visible link text may be preserved as text, but href values are never retained or fetched. HTML records use the existing `event` record type so they appear in the dedicated Events workspace and its search. The reviewed Events JSON importer remains complementary. Unknown layouts continue through the generic fallback. Reads are bounded to 20 MiB per file and 10,000 characters per record.
+
 ## Pages HTML importer
 
 The sampled Pages export contains a `div.pam._3-95` card with a display title in `div._3-96._2pio` and optional raw date in `div._3-94._2lem`. The importer stores one searchable `html_item` per recognized card with remaining visible text as the body and source-card provenance. It does not import hrefs or fetch external resources. Unknown layouts remain in generic HTML fallback. Reads are bounded to 20 MiB per file and body text to 10,000 characters per record. Synthetic parser and Import All fixtures cover the sampled card.

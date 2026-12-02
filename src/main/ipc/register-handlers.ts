@@ -25,7 +25,7 @@ import { readArchiveUtf8File } from '../import/discovery/read-archive-file';
 import { createDiagnosticSample } from '../import/diagnostic-sample';
 import { importFriendsSection } from '../import/pipeline/friends-importer';
 import { importAllSupportedData, importPhotosAndVideosSection } from '../import/pipeline/import-all';
-import { importEventsJsonSection } from '../import/pipeline/events-json-importer';
+import { importEventsSection } from '../import/pipeline/events-importer';
 import { importMarketplaceJsonSection } from '../import/pipeline/marketplace-json-importer';
 import { importSavedItemsJsonSection } from '../import/pipeline/saved-items-json-importer';
 import { importMarketplaceHtmlSection, importSavedItemsHtmlSection } from '../import/pipeline/personal-sections-html-importer';
@@ -898,7 +898,7 @@ export function registerIpcHandlers(
     const snapshotId = selectedSnapshotId;
     const archiveRoot = selectedBackupDirectory;
     return runExclusiveImport('Events', () =>
-      importEventsJsonSection(database, snapshotId, archiveRoot, (progress: ImportProgressEvent) => {
+      importEventsSection(database, snapshotId, archiveRoot, (progress: ImportProgressEvent) => {
         if (!event.sender.isDestroyed()) event.sender.send(IPC_CHANNELS.importProgress, progress);
       })
     );

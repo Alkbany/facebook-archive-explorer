@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,6 +8,7 @@ import { openAppDatabase } from '../src/main/database/connection';
 import { getOrCreateAccount } from '../src/main/database/archive-repository';
 import { listEventRecords } from '../src/main/database/activity-repository';
 import { importEventsJsonSection } from '../src/main/import/pipeline/events-json-importer';
+import { importEventsSection } from '../src/main/import/pipeline/events-importer';
 import { importJsonFilesSection } from '../src/main/import/pipeline/json-importer';
 
 const migrationFiles = [
@@ -127,6 +128,42 @@ describe('Accounts Center Events JSON importer', () => {
     });
     expect(events.find((item) => item.title === 'A declined synthetic event')?.rsvp).toBe('declined');
     expect(events.find((item) => item.title === 'An unanswered synthetic invitation')?.rsvp).toBe('invited');
+  });
+
+  it('imports the sampled nested Events HTML card into the dedicated Events workspace', async () => {
+    const relativePath = 'your_facebook_activity/events/your_events.html';
+    const absolutePath = join(root, relativePath);
+    await mkdir(join(absolutePath, '..'), { recursive: true });
+    await writeFile(absolutePath, `<div class="pam _3-95">
+      <div class="_2let"><div class="_3-95">
+        <div class="_3-94 _2lem">Raw event date from export</div>
+        <a href="https://example.invalid/events/secret">Synthetic community event activity</a>
+      </div></div>
+    </div>`, 'utf8');
+    const now = new Date().toISOString();
+    database.prepare(`
+      INSERT INTO source_files (
+        snapshot_id, relative_path, file_name, section_key, detected_format, file_size_bytes, status, discovered_at
+      ) VALUES (?, ?, 'your_events.html', 'events', 'html', ?, 'discovered', ?)
+    `).run(snapshotId, relativePath, (await stat(absolutePath)).size, now);
+    const result = await importEventsSection(database, snapshotId, root);
+    expect(result).toMatchObject({
+      filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0
+    });
+    expect(listEventRecords(database, snapshotId)).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        title: 'Synthetic community event activity',
+        startDateRaw: 'Raw event date from export',
+        startDateUtc: null,
+        rsvp: 'unknown',
+        url: null
+      })
+    ]));
+    const stored = database.prepare(
+      "SELECT record_type AS recordType, payload_json AS payload FROM records WHERE snapshot_id = ? AND section_key = 'events' AND title = ?"
+    ).get(snapshotId, 'Synthetic community event activity') as { recordType: string; payload: string };
+    expect(stored.recordType).toBe('event');
+    expect(stored.payload).not.toContain('example.invalid');
   });
 
   it('rejects credential-bearing event URLs during import and when reading legacy records', async () => {

@@ -12,7 +12,7 @@ import { importJsonFilesSection } from './json-importer';
 import { importHtmlFallbackFilesSection } from './html-fallback-importer';
 import { importTextFallbackFilesSection } from './text-fallback-importer';
 import { importGroupsJsonSection } from './groups-json-importer';
-import { importEventsJsonSection } from './events-json-importer';
+import { importEventsSection } from './events-importer';
 import { importMarketplaceJsonSection } from './marketplace-json-importer';
 import { importSavedItemsJsonSection } from './saved-items-json-importer';
 import { importFollowingFollowersSection } from './following-followers-json-importer';
@@ -189,8 +189,7 @@ export async function importAllSupportedData(
     await afterSectionImport?.();
     const groupsJson = await importGroupsJsonSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
-    const events = await importEventsJsonSection(database, snapshotId, archiveRoot, onProgress);
-    await afterSectionImport?.();
+    const events = await importEventsSection(database, snapshotId, archiveRoot, onProgress, afterSectionImport);
     const marketplaceJson = await importMarketplaceJsonSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
     const savedItemsJson = await importSavedItemsJsonSection(database, snapshotId, archiveRoot, onProgress);

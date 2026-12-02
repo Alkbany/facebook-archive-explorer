@@ -67,6 +67,7 @@
 - [x] Add sampled Apps & Websites HTML card parsing using the observed repeated card + `div._3-96._2pio` title + raw-date structure.
 - [x] Add Marketplace HTML card parsing using the sampled repeated card + `div._3-96._2pio` title + `div._3-96._2let` details + raw date, in addition to the reviewed Marketplace JSON importer.
 - [x] Add Groups HTML card parsing for the sampled repeated `div.pam._3-95` cards with `div._3-96._2pio` group titles and `div._3-94._2lem` raw dates, alongside the existing Groups TNG JSON importer; unrecognized Groups HTML remains in generic fallback.
+- [x] Add the sampled Events HTML importer for nested `div._2let > div._3-95` cards and aggregate it with Events JSON for Import All and the standalone Events action. HTML records appear in the Events workspace with visible text and raw dates only.
 - [x] Add sampled About You HTML two-cell table parsing; preserve label/value locally as sensitive records excluded from global FTS5.
 - [x] Add the sampled Search History HTML importer for 741 repeated `div.pam._3-95` cards with `div._3-96._2pio` titles and `div._3-94._2lem` raw dates. Store title/date only as sensitive records, omit all body/link content, keep global FTS and Semantic Search embeddings disabled, and expose the records through Other Data.
 - [ ] Implement additional activity-card sections beyond the reviewed Posts, Comments, Likes & Reactions, and Other Activity structures.

@@ -7,5 +7,5 @@ export function getArchiveMediaUrl(mediaAssetId: number): string {
   if (!Number.isSafeInteger(mediaAssetId) || mediaAssetId < 1) {
     throw new RangeError('A valid archive media asset ID is required.');
   }
-  return \`archive-media://media/\${mediaAssetId}\`;
+  return 'archive-media://media/' + String(mediaAssetId);
 }

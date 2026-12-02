@@ -60,7 +60,7 @@
 - [x] Implement the sampled Posts card parser/importer with local media references and searchable activity browsing.
 - [x] Parse the observed TNG `your_posts__check_ins__photos_and_videos` timeline JSON chunks into the Posts workspace and link only discovered local post media.
 - [x] Implement the sampled Comments activity-card parser/importer with separate activity, group, body, and raw-date fields.
-- [x] Add a sampled Pages HTML card importer that creates one searchable record per observed page card with display title, remaining visible text, raw date, and source provenance; unknown layouts remain in generic fallback.
+- [x] Add a sampled Pages HTML importer for the standard `div.pam._3-95` card and the schema-v2 page heading/secondary `div._3-8y._3-95` layout. The additional heading and detail text are stored as generic searchable records without retaining hrefs or media paths; unknown layouts remain in generic fallback.
 - [x] Add a privacy-preserving Calls and Messages HTML card importer for the sampled repeated `div.pam._3-95` + `div._2let` structure; preserve call details and raw dates as sensitive records excluded from global FTS5.
 - [x] Add a conservative Other Activity HTML card importer for both sampled repeated-card layouts, preserving one searchable record per card with title, body, raw date, and source-card provenance. The nested-list variant is retained as visible body text, not parsed into semantically labeled fields; unknown layouts remain in generic fallback.
 - [x] Add sampled Ads HTML card parsing for both observed repeated-card variants: `div._2lek` action label and `div._3-96._2pio` title; retain raw dates and keep external hrefs out of imported text.

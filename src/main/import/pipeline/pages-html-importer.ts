@@ -83,7 +83,7 @@ export async function importPagesHtmlSection(
           record.body,
           normalizeSearchText(searchableText),
           record.dateRaw,
-          JSON.stringify({ cardClass: 'pam _3-95' }),
+          JSON.stringify({ cardClass: record.cardClass ?? 'pam _3-95' }),
           timestamp
         );
       }

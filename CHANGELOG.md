@@ -4,6 +4,13 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Expanded Pages HTML layout
+- Preserve the sampled page-level `h1._19ea` heading and secondary `div._3-8y._3-95` detail card as generic searchable records alongside the existing `pam` activity card.
+- Keep only visible text and source layout provenance; do not retain href values or media paths from the secondary layout.
+- Added a synthetic regression fixture for the complete observed schema-v2 page structure.
+
+
+
 ### Conservative Payment History HTML import
 - Added the sampled generic Payment History card importer for visible title/details and raw date only.
 - Persist records as sensitive, with no normalized search text and no global FTS5/Semantic Search indexing.

@@ -80,7 +80,7 @@ The sampled Events HTML layout has an outer `div.pam._3-95` card containing a ne
 
 ## Pages HTML importer
 
-The sampled Pages export contains a `div.pam._3-95` card with a display title in `div._3-96._2pio` and optional raw date in `div._3-94._2lem`. The importer stores one searchable `html_item` per recognized card with remaining visible text as the body and source-card provenance. It does not import hrefs or fetch external resources. Unknown layouts remain in generic HTML fallback. Reads are bounded to 20 MiB per file and body text to 10,000 characters per record. Synthetic parser and Import All fixtures cover the sampled card.
+The sampled Pages export contains a `div.pam._3-95` card with a display title in `div._3-96._2pio` and optional raw date in `div._3-94._2lem`. The schema-v2 layout also contains a page-level `h1._19ea` heading and a secondary `div._3-8y._3-95` detail card. The importer stores those extra elements as neutral generic records (`Page heading` and `Page export text`) using visible text only; it removes links/images/scripts/styles from the secondary card and never stores hrefs or media paths. The existing `pam` activity card still retains its visible title, remaining body text, raw date, and source-card provenance. Unknown layouts remain in generic HTML fallback. Reads are bounded to 20 MiB per file and each record to 10,000 characters. Synthetic parser fixtures cover both observed layouts.
 
 ## About You, Ads, Apps & Websites, Marketplace, and Groups HTML importers
 

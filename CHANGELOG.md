@@ -4,6 +4,13 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Harden local AI archive-data boundaries
+- Explicitly classify every archive-derived field (titles, excerpts, filenames/paths, section labels, dates, and backup names/metadata) as untrusted data.
+- Encode comparison backup labels and timestamps as JSON data rather than interpolating them as plain-text prompt instructions.
+- Expand regression coverage with instruction-like text in archived bodies, titles, source paths, and backup names; real-model adversarial inference remains a release validation task.
+
+
+
 ### Expanded Pages HTML layout
 - Preserve the sampled page-level `h1._19ea` heading and secondary `div._3-8y._3-95` detail card as generic searchable records alongside the existing `pam` activity card.
 - Keep only visible text and source layout provenance; do not retain href values or media paths from the secondary layout.

@@ -10,6 +10,7 @@ export type ArchiveReadErrorCode =
   | 'SYMLINK_NOT_ALLOWED'
   | 'NOT_A_FILE'
   | 'FILE_TOO_LARGE'
+  | 'DUPLICATE_ENTRY_PATH'
   | 'PATH_OUTSIDE_ARCHIVE';
 
 export class ArchiveReadError extends Error {

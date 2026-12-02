@@ -1942,6 +1942,8 @@ function App() {
                         ? 'Sampled TNG Groups JSON parser'
                         : capability === 'sampled-html-json'
                         ? 'Sampled HTML + TNG JSON parsers'
+                        : capability === 'sampled-html-json-unverified'
+                          ? 'Sampled HTML parser + conservative JSON parser (shape unverified)'
                         : capability === 'known-html-json'
                         ? 'Reviewed Friends HTML + TNG JSON parser'
                         : capability === 'known-html'

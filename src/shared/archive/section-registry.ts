@@ -43,7 +43,7 @@ export function getArchiveSection(key: string): ArchiveSectionDefinition | undef
   return ARCHIVE_SECTIONS.find((section) => section.key === key);
 }
 
-export type SectionImportCapability = 'known-html-json' | 'sampled-html-json' | 'sampled-json' | 'known-html' | 'sampled-html' | 'generic-fallback' | 'media-index-only' | 'not-implemented';
+export type SectionImportCapability = 'known-html-json' | 'sampled-html-json' | 'sampled-html-json-unverified' | 'sampled-json' | 'known-html' | 'sampled-html' | 'generic-fallback' | 'media-index-only' | 'not-implemented';
 
 const SECTION_IMPORT_CAPABILITIES: Readonly<Record<string, SectionImportCapability>> = {
   friends: 'known-html-json',
@@ -57,7 +57,7 @@ const SECTION_IMPORT_CAPABILITIES: Readonly<Record<string, SectionImportCapabili
   marketplace: 'sampled-html-json',
   saved_items_and_collections: 'sampled-html-json',
   search_history: 'sampled-html',
-  following_and_followers: 'sampled-html-json',
+  following_and_followers: 'sampled-html-json-unverified',
   calls_and_messages: 'sampled-html',
   about_you: 'sampled-html',
   ads: 'sampled-html',

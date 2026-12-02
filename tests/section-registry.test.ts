@@ -22,7 +22,7 @@ describe('archive section catalogue', () => {
 
   it('marks Following and Followers as structurally sampled', () => {
     expect(getArchiveSection('following_and_followers')?.evidence).toBe('sampled');
-    expect(getArchiveImportCapability('following_and_followers')).toBe('sampled-html-json');
+    expect(getArchiveImportCapability('following_and_followers')).toBe('sampled-html-json-unverified');
   });
 
   it('describes parser availability separately from sampled section evidence', () => {

@@ -1,5 +1,9 @@
 # Import pipeline
 
+## Discovery atomicity
+
+Directory and ZIP inventory callbacks are persisted in bounded batches, but the complete discovery operation is wrapped in one SQLite savepoint. If ZIP validation fails late (including duplicate normalized paths), all earlier batches are rolled back and the snapshot is marked partial without exposing an incomplete file inventory. Successfully completed discovery releases the savepoint before the snapshot is finalized.
+
 ## Required stages
 
 1. **Selection** — the user selects one source directory or ZIP archive through the native picker.

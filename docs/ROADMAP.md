@@ -37,6 +37,7 @@
 - [x] Add user-controlled pause/resume at file boundaries without interrupting an active file transaction.
 - [x] Add archive integrity reporting for record-count mismatches, cross-snapshot records/media links, missing media sources, invalid media metadata, and unfinished import markers.
 - [x] Add ZIP selection and streaming ZIP entry discovery.
+- [x] Commit discovery batches atomically so late ZIP validation failures roll back the entire inventory rather than leaving partial rows.
 - [x] Read HTML/JSON-sized entries from ZIP archives on demand without extraction.
 - [x] Stream ZIP media from the original archive with byte-range support, including deflated entries.
 - [x] Share the same nested Facebook export section-path classifier between directory and ZIP discovery.

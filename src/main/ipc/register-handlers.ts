@@ -374,7 +374,13 @@ export function registerIpcHandlers(
     const archiveName = sourceKind === 'zip' ? basename(sourcePath, extname(sourcePath)) : basename(sourcePath);
     const session = beginDiscoverySession(database, selectedAccountId, archiveName, sourcePath, sourceKind);
 
+    let discoverySavepointActive = false;
     try {
+      // Inventory callbacks persist bounded batches. Keep the whole discovery
+      // atomic so a late ZIP validation error (for example, a duplicate path)
+      // cannot leave a misleading partial file list in the failed snapshot.
+      database.exec('SAVEPOINT archive_discovery');
+      discoverySavepointActive = true;
       const discoveryOptions = {
         snapshotId: session.snapshotId,
         accountId: session.accountId,
@@ -385,11 +391,17 @@ export function registerIpcHandlers(
         ? await inspectArchiveZip(sourcePath, discoveryOptions)
         : await inspectArchiveDirectory(sourcePath, discoveryOptions);
 
+      database.exec('RELEASE archive_discovery');
+      discoverySavepointActive = false;
       completeDiscoverySession(database, session, report.totalFiles);
       indexDiscoveredMediaAssets(database, session.snapshotId);
       selectedSnapshotId = session.snapshotId;
       return report;
     } catch (error) {
+      if (discoverySavepointActive) {
+        database.exec('ROLLBACK TO archive_discovery');
+        database.exec('RELEASE archive_discovery');
+      }
       failDiscoverySession(database, session);
       throw error;
     }

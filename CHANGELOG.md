@@ -5,6 +5,7 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 ## Unreleased — 0.2.0
 
 ### ZIP archive safety
+- Make archive discovery atomic across all bounded database batches; if a late ZIP validation error occurs, earlier inventory rows are rolled back instead of leaving a misleading partial inventory.
 - Reject ZIP archives containing duplicate file paths after slash normalization, rather than allowing ambiguous inventory-to-read resolution.
 - Added a regression fixture for slash/backslash aliases.
 

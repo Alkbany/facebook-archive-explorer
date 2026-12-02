@@ -64,6 +64,23 @@ describe('sampled personal section HTML parsers', () => {
     expect(parsed.recognized).toBe(true);
   });
 
+  it('parses the sampled Saved Items HTML cards and drops anchor content', () => {
+    const parsed = parseAdsOrAppsHtml(`<div class="pam _3-95">
+      <div class="_3-96 _2pio">Synthetic saved item title</div>
+      <div class="_3-94 _2lem">Raw saved item date</div>
+      <div class="_3-96 _2let">Visible saved item details</div>
+      <a href="https://example.invalid/saved-item">External link label</a>
+    </div>`, 'saved_items_and_collections');
+
+    expect(parsed).toMatchObject({ recognized: true, cardsFound: 1, invalidCards: 0 });
+    expect(parsed.records).toEqual([{
+      title: 'Synthetic saved item title',
+      body: 'Visible saved item details',
+      dateRaw: 'Raw saved item date',
+      sourceCardIndex: 0
+    }]);
+  });
+
   it('parses About You as sensitive two-cell table rows', () => {
     const parsed = parseAboutYouHtml(`<table class="uiGrid _51mz"><tbody>
       <tr><td>Contact label</td><td>Private value</td></tr>

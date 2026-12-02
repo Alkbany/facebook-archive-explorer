@@ -107,6 +107,7 @@ export interface SavedItemContextSummary {
 export interface SavedItemSummary {
   id: number;
   title: string;
+  description: string | null;
   savedDateRaw: string | null;
   savedDateUtc: string | null;
   contexts: SavedItemContextSummary[];

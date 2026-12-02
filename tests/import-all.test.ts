@@ -7,6 +7,7 @@ import { openAppDatabase } from '../src/main/database/connection';
 import { getOrCreateAccount } from '../src/main/database/archive-repository';
 import { importAllSupportedData, importPhotosAndVideosSection, recoverAllInterruptedImports } from '../src/main/import/pipeline/import-all';
 import { searchArchiveRecords } from '../src/main/database/search-repository';
+import { listSavedItems } from '../src/main/database/saved-items-repository';
 import type { ImportProgressEvent } from '../src/shared/archive/inspection';
 
 describe('Import all supported data', () => {
@@ -480,6 +481,23 @@ describe('Import all supported data', () => {
       `).run(snapshotId, fixture.relativePath, fixture.fileName, fixture.section, now);
     }
 
+    const savedItemsHtmlRelativePath = 'your_facebook_activity/saved_items_and_collections/saved_items.html';
+    const savedItemsHtml = `<html><body>
+      <div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic Import-All HTML Saved Item</div>
+        <div class="_3-94 _2lem">Raw HTML saved-item date</div>
+        <div class="_3-96 _2let">Visible HTML saved-item details</div>
+        <a href="https://example.invalid/saved-item">External source label</a>
+      </div>
+    </body></html>`;
+    await mkdir(join(root, 'your_facebook_activity/saved_items_and_collections'), { recursive: true });
+    await writeFile(join(root, savedItemsHtmlRelativePath), savedItemsHtml, 'utf8');
+    database.prepare(`
+      INSERT INTO source_files (
+        snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at
+      ) VALUES (?, ?, 'saved_items.html', 'saved_items_and_collections', 'html', 'discovered', ?)
+    `).run(snapshotId, savedItemsHtmlRelativePath, now);
+
     const result = await importAllSupportedData(database, snapshotId, root);
 
     expect(result.sections.events).toMatchObject({
@@ -489,7 +507,7 @@ describe('Import all supported data', () => {
       filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0
     });
     expect(result.sections.savedItems).toMatchObject({
-      filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0
+      filesAttempted: 2, recordsImported: 2, unsupportedFiles: 0, failedFiles: 0
     });
 
     const imported = database.prepare(`
@@ -515,9 +533,32 @@ describe('Import all supported data', () => {
         sectionKey: 'saved_items_and_collections',
         title: 'Synthetic Import-All Saved Item',
         recordType: 'saved_item'
+      }),
+      expect.objectContaining({
+        sectionKey: 'saved_items_and_collections',
+        title: 'Synthetic Import-All HTML Saved Item',
+        recordType: 'saved_item'
       })
     ]));
-    expect(imported).toHaveLength(3);
+    expect(imported).toHaveLength(4);
+
+    expect(listSavedItems(database, snapshotId)).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        title: 'Synthetic Import-All HTML Saved Item',
+        description: 'Visible HTML saved-item details',
+        savedDateRaw: 'Raw HTML saved-item date',
+        savedDateUtc: null,
+        contexts: [],
+        sourcePath: savedItemsHtmlRelativePath,
+        sourceCardIndex: 0
+      })
+    ]));
+    expect(searchArchiveRecords(database, snapshotId, 'Visible HTML saved-item details', 'saved_items_and_collections', 'exact'))
+      .toEqual([expect.objectContaining({ title: 'Synthetic Import-All HTML Saved Item' })]);
+    const htmlSavedItemPayload = database.prepare(
+      "SELECT payload_json AS payload FROM records WHERE snapshot_id = ? AND source_file_id = (SELECT id FROM source_files WHERE snapshot_id = ? AND relative_path = ?) AND record_type = 'saved_item'"
+    ).get(snapshotId, snapshotId, savedItemsHtmlRelativePath) as { payload: string };
+    expect(htmlSavedItemPayload.payload).not.toContain('example.invalid');
 
     const states = database.prepare(`
       SELECT section_key AS sectionKey, status, parser_key AS parserKey

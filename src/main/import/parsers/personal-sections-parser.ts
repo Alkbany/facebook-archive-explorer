@@ -16,8 +16,8 @@ function cleanText(value: string, limit: number): string {
   return value.replace(/\u00a0/gu, ' ').replace(/\s+/gu, ' ').trim().slice(0, limit);
 }
 
-/** Parses the sampled Ads and Apps & Websites card variants without reading hrefs. */
-export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_websites' | 'marketplace' | 'groups'): PersonalHtmlParseResult<PersonalHtmlCardRecord> {
+/** Parses sampled Ads, Apps & Websites, Marketplace, Groups, and Saved Items cards without reading hrefs. */
+export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_websites' | 'marketplace' | 'groups' | 'saved_items_and_collections'): PersonalHtmlParseResult<PersonalHtmlCardRecord> {
   const $ = cheerio.load(html);
   const cards = $('div.pam._3-95');
   const records: PersonalHtmlCardRecord[] = [];

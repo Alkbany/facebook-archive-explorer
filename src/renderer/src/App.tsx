@@ -3617,6 +3617,7 @@ function App() {
                       <strong>{item.title}</strong>
                       <small>{item.savedDateUtc ? new Date(item.savedDateUtc).toLocaleString() : item.savedDateRaw || 'Date not recorded'}</small>
                     </div>
+                    {item.description && <p className="saved-item-description">{item.description}</p>}
                     {item.contexts.length > 0 && (
                       <div className="saved-item-contexts">
                         {item.contexts.map((context, index) => (

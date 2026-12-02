@@ -193,7 +193,7 @@ export async function importAllSupportedData(
     await afterSectionImport?.();
     const marketplaceJson = await importMarketplaceJsonSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
-    const savedItems = await importSavedItemsJsonSection(database, snapshotId, archiveRoot, onProgress);
+    const savedItemsJson = await importSavedItemsJsonSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
     const followingFollowersJson = await importFollowingFollowersSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
@@ -217,6 +217,12 @@ export async function importAllSupportedData(
       recordsImported: marketplaceJson.recordsImported + personalSections.marketplace.recordsImported,
       unsupportedFiles: marketplaceJson.unsupportedFiles + personalSections.marketplace.unsupportedFiles,
       failedFiles: marketplaceJson.failedFiles + personalSections.marketplace.failedFiles
+    };
+    const savedItems = {
+      filesAttempted: savedItemsJson.filesAttempted + personalSections.savedItems.filesAttempted,
+      recordsImported: savedItemsJson.recordsImported + personalSections.savedItems.recordsImported,
+      unsupportedFiles: savedItemsJson.unsupportedFiles + personalSections.savedItems.unsupportedFiles,
+      failedFiles: savedItemsJson.failedFiles + personalSections.savedItems.failedFiles
     };
     const pages = await importPagesHtmlSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();

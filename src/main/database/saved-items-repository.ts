@@ -34,7 +34,7 @@ export function listSavedItems(
   snapshotId: string
 ): SavedItemSummary[] {
   const rows = database.prepare(`
-    SELECT records.id AS id, records.title AS title,
+    SELECT records.id AS id, records.title AS title, records.body_text AS description,
       records.event_time_raw AS savedDateRaw, records.event_time_utc AS savedDateUtc,
       records.payload_json AS payloadJson, records.source_record_index AS sourceCardIndex,
       source.relative_path AS sourcePath
@@ -46,7 +46,7 @@ export function listSavedItems(
     ORDER BY records.event_time_utc DESC, source.relative_path COLLATE NOCASE,
       records.source_record_index ASC
   `).all(snapshotId) as Array<{
-    id: number; title: string; savedDateRaw: string | null;
+    id: number; title: string; description: string | null; savedDateRaw: string | null;
     savedDateUtc: string | null; payloadJson: string;
     sourceCardIndex: number; sourcePath: string;
   }>;
@@ -54,6 +54,7 @@ export function listSavedItems(
   return rows.map((row) => ({
     id: row.id,
     title: row.title,
+    description: row.description,
     savedDateRaw: row.savedDateRaw,
     savedDateUtc: row.savedDateUtc,
     contexts: parseContexts(parsePayload(row.payloadJson).contexts),

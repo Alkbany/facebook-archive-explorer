@@ -11,7 +11,7 @@ import { parseAboutYouHtml, parseAdsOrAppsHtml, type PersonalHtmlCardRecord } fr
 
 interface SourceFile { id: number; relative_path: string; file_size_bytes: number | null; }
 const MAX_HTML_FILE_BYTES = 20 * 1024 * 1024;
-type PersonalSectionKey = 'about_you' | 'ads' | 'apps_and_websites' | 'marketplace' | 'groups';
+type PersonalSectionKey = 'about_you' | 'ads' | 'apps_and_websites' | 'marketplace' | 'groups' | 'saved_items_and_collections';
 const emptyResult = (): JsonImportSectionResult => ({ filesAttempted: 0, recordsImported: 0, unsupportedFiles: 0, failedFiles: 0 });
 
 async function importSection(
@@ -53,18 +53,19 @@ async function importSection(
       const sensitive = getArchiveSection(sectionKey)?.sensitivity === 'sensitive';
       const insert = database.prepare(
         'INSERT INTO records (snapshot_id, source_file_id, source_record_index, section_key, record_type, title, body_text, normalized_text, event_time_raw, event_time_utc, sensitivity, search_enabled, payload_json, created_at) ' +
-        'VALUES (?, ?, ?, ?, \'html_item\', ?, ?, ?, ?, NULL, ?, ?, ?, ?) ' +
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?) ' +
         'ON CONFLICT(source_file_id, source_record_index) DO UPDATE SET title = excluded.title, body_text = excluded.body_text, normalized_text = excluded.normalized_text, event_time_raw = excluded.event_time_raw, event_time_utc = excluded.event_time_utc, sensitivity = excluded.sensitivity, search_enabled = excluded.search_enabled, payload_json = excluded.payload_json, created_at = excluded.created_at'
       );
       if (sectionKey === 'about_you') {
         for (const record of parsed.records as ReturnType<typeof parseAboutYouHtml>['records']) {
-          insert.run(snapshotId, file.id, record.sourceRecordIndex, sectionKey, record.label, record.value, null, null,
+          insert.run(snapshotId, file.id, record.sourceRecordIndex, sectionKey, 'html_item', record.label, record.value, null, null,
             'sensitive', 0, JSON.stringify({ tableIndex: record.tableIndex, rowIndex: record.rowIndex, label: record.label, value: record.value }), timestamp);
         }
       } else {
         for (const record of parsed.records as PersonalHtmlCardRecord[]) {
           const searchableText = [record.title, record.body].filter(Boolean).join(' ');
-          insert.run(snapshotId, file.id, record.sourceCardIndex, sectionKey, record.title, record.body,
+          const recordType = sectionKey === 'saved_items_and_collections' ? 'saved_item' : 'html_item';
+          insert.run(snapshotId, file.id, record.sourceCardIndex, sectionKey, recordType, record.title, record.body,
             sensitive ? null : normalizeSearchText(searchableText), record.dateRaw,
             sensitive ? 'sensitive' : 'personal', sensitive ? 0 : 1,
             JSON.stringify({ cardClass: 'pam _3-95' }), timestamp);
@@ -106,7 +107,7 @@ async function importSection(
 export async function importPersonalHtmlSections(
   database: DatabaseSync, snapshotId: string, archiveRoot: string, onProgress?: ImportProgressReporter,
   afterSectionImport?: () => Promise<void>
-): Promise<{ aboutYou: JsonImportSectionResult; ads: JsonImportSectionResult; appsAndWebsites: JsonImportSectionResult; marketplace: JsonImportSectionResult; groups: JsonImportSectionResult }> {
+): Promise<{ aboutYou: JsonImportSectionResult; ads: JsonImportSectionResult; appsAndWebsites: JsonImportSectionResult; marketplace: JsonImportSectionResult; groups: JsonImportSectionResult; savedItems: JsonImportSectionResult }> {
   const aboutYou = await importSection(database, snapshotId, archiveRoot, 'about_you', onProgress);
   await afterSectionImport?.();
   const ads = await importSection(database, snapshotId, archiveRoot, 'ads', onProgress);
@@ -117,5 +118,7 @@ export async function importPersonalHtmlSections(
   await afterSectionImport?.();
   const groups = await importSection(database, snapshotId, archiveRoot, 'groups', onProgress);
   await afterSectionImport?.();
-  return { aboutYou, ads, appsAndWebsites, marketplace, groups };
+  const savedItems = await importSection(database, snapshotId, archiveRoot, 'saved_items_and_collections', onProgress);
+  await afterSectionImport?.();
+  return { aboutYou, ads, appsAndWebsites, marketplace, groups, savedItems };
 }

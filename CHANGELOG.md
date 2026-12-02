@@ -4,6 +4,15 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Documentation and release-status refresh
+
+- Reworked the README into a concise product overview, Windows setup guide, core capability summary, known-limitations section, and release-readiness summary.
+- Updated the architecture guide to show the implemented source layout instead of a planned layout.
+- Synchronized the roadmap, project decisions, release-candidate checklist, and Windows signing guide with the 2 December 2026 CI, installer, and local-model smoke results.
+- Replaced stale Windows installer references and removed the outdated claim that the UI workspace foundation was still deferred.
+- Clarified that package version 0.2.0 and successful hosted checks do not mean stable 1.0 or complete real-archive acceptance.
+
+
 ### Real local-model verification
 - Add a Windows-hosted real-model smoke test for the exact Semantic Search and AI Assistant model IDs used by the app.
 - Verify Arabic/English 384-dimensional embeddings, non-empty Arabic generation, and disposal of both model pipelines; the hosted Windows run passed.

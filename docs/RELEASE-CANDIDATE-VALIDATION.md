@@ -1,6 +1,10 @@
 # Release-candidate validation
 
-This checklist is for the final experiments that cannot be proven from GitHub CI because they require the owner's Windows hardware and complete Facebook exports. The current source, unit tests, Windows installer packaging, hosted install/launch/uninstall test, and hosted real-model smoke test have already passed; see [the roadmap](ROADMAP.md).
+This checklist records the final experiments that cannot be proven from GitHub CI because they require the owner's Windows hardware and complete Facebook exports.
+
+**Latest automated baseline (2 December 2026):** [main CI run 46873185188](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46873185188) passed TypeScript, 458 tests across 75 files, and the Electron build. [Windows installer run 46872991134](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46872991134) passed NSIS packaging, packaged-output verification, and hosted install/launch/uninstall. [Local model smoke run 46869770348](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) passed real model loading and inference on hosted Windows. See the [roadmap](ROADMAP.md) for exact hashes, artifacts, and limitations.
+
+These hosted checks do **not** replace the owner-device and real-export checks below. The current package version is 0.2.0; stable 1.0.0 has not been released.
 
 ## 1. Record the test environment
 

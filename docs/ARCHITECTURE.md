@@ -2,30 +2,48 @@
 
 ## Electron process boundaries
 
-1. **Main process** owns native windows, file dialogs, filesystem access, database access, import orchestration, and media handling.
+1. **Main process** owns native windows, file dialogs, filesystem access, SQLite access, import orchestration, local model lifecycle, and media handling.
 2. **Preload** exposes a narrow, typed allowlist of operations to the renderer.
 3. **Renderer** contains the React UI. It must not receive unrestricted Node.js or filesystem access.
 
-The renderer must not import Node built-ins, Electron APIs, database drivers, or parser implementations directly.
+The renderer must not import Node built-ins, Electron APIs, database drivers, or parser implementations directly. Validate IPC arguments in the main process and keep the preload surface purpose-specific.
 
-## Planned source layout
+## Current source layout
+
+The following is the implemented high-level layout (not an exhaustive file list):
 
 ```text
 src/
-  main/database/migrations/
-  main/import/discovery/
-  main/import/parsers/
-  main/import/pipeline/
-  main/media/
-  main/ipc/
-  main/index.ts
-  preload/index.ts
-  renderer/index.html
-  renderer/src/
-  shared/archive/
-  shared/text/
-  shared/desktop-api.ts
+  main/
+    database/
+      migrations/
+    import/
+      discovery/
+      parsers/
+      pipeline/
+    ipc/
+    index.ts
+    renderer-entry.ts
+  preload/
+    index.ts
+  renderer/
+    index.html
+    src/
+      App.tsx
+      main.tsx
+      styles.css
+      types/
+  shared/
+    archive/
+    desktop-api.ts
+    request-gate.ts
 ```
+
+- SQLite repositories, migrations, media metadata, and local AI services live under `src/main/database/`.
+- Archive inventory and safe file reading live under `src/main/import/discovery/`.
+- Evidence-based HTML/JSON parsers live under `src/main/import/parsers/`; importer orchestration and bounded fallbacks live under `src/main/import/pipeline/`.
+- IPC handlers and the import-operation lock live under `src/main/ipc/`.
+- Shared archive contracts, typed desktop API definitions, and stale-request guards live under `src/shared/`.
 
 ## Data ownership
 
@@ -34,6 +52,7 @@ src/
 - Source files and imported records retain snapshot and source-file provenance.
 - Media is referenced by relative path and metadata; media bytes are not copied into SQLite.
 - Duplicate detection is advisory. Similar content must not be automatically deleted or merged.
+- The original selected directory or ZIP is a read-only source. The app database and model cache are stored separately in the app's local user-data area.
 
 ## Import formats
 
@@ -43,16 +62,16 @@ HTML must be parsed with a DOM parser. External URLs found in exports are data o
 
 ## Search and local AI pipeline
 
-- Exact Search and Fuzzy Search use local SQLite indexes only.
+- Exact Search and Fuzzy Search use local SQLite indexes and metadata.
 - Conversation listing and name/path filtering run in SQLite with 50-item pages; the renderer receives only the current page and the matching total.
 - Conversation-scoped message search builds a short-lived FTS5 index in SQLite's in-memory temp database from only the selected conversation, requires all query tokens to match as complete tokens, and paginates at 50 results. The temp index is cleared after retrieval and does not populate or depend on the global message FTS5 index.
 - Sensitive Messages content is held in a separate opt-in FTS5 index.
 - Semantic Search uses a separate local embedding pipeline. SQLite stores model-versioned jobs and embedding BLOBs; import code drains the queue between sections and on completion of individual section imports. Startup resumes unfinished work.
-- The AI Assistant has an independent local text-generation model, queries local FTS evidence, and returns bounded source citations. Its model cache is separate from the embedding model cache.
+- The AI Assistant has an independent local text-generation model, queries local lexical evidence and optional semantic evidence, and returns bounded source citations. Its model pipeline is separate from the embedding pipeline.
 - Neither model processes archive content through a cloud inference endpoint. Model assets are downloaded only after the corresponding user setting is enabled.
-- See [Local AI Features](LOCAL-AI.md) for model details, message privacy, and beta limitations.
+- Semantic Search and the AI Assistant are required 1.0 capabilities, but are independently disabled by default and must not block ordinary import, browsing, Exact Search, or Fuzzy Search.
 
-
+See [Local AI Features](LOCAL-AI.md) for model details, message privacy, and validation limitations.
 
 ## Packaged preload
 

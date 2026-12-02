@@ -4,9 +4,12 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Section-scoped search
+- Added Arabic-normalized filtering for preserved HTML/JSON/text records in Other Data, including sensitive sections. Normalization runs only during the selected-section query; sensitive records remain outside global FTS5 and Semantic Search.
+
 ### Import capability accuracy and Windows verification
 - Corrected the Following & Followers capability label: the sampled HTML parser is evidenced, while the conservative JSON importer remains explicitly marked as unverified because no JSON example was present in the reviewed structure sample.
-- Verified commit `ec60ad2` on Windows CI and installer workflows: type-check, 405 tests across 69 files, Electron build, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke test all passed.
+- Verified commit `03aea13` on Windows CI and installer workflows: type-check, 405 tests across 69 files, Electron build, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke test all passed.
 
 ### Search privacy and archive browsing
 - Added independent opt-in controls for sampled sensitive sections in unified Exact/Fuzzy Search. Opt-ins default off; selected records are scanned on demand from local SQLite and are not copied into FTS5 or Semantic Search embeddings. Other Data section-scoped browsing remains separate.

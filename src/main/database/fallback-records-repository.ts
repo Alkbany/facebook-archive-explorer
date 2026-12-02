@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import { normalizeSearchText } from '../../shared/text/normalize';
 import type {
   FallbackArchiveRecord,
   FallbackArchiveRecordsPage,
@@ -55,14 +56,16 @@ export function listFallbackArchiveRecords(
     throw new Error('The fallback archive search is invalid.');
   }
 
-  const query = requestedQuery.trim();
+  const originalQuery = requestedQuery.trim();
+  const query = normalizeSearchText(originalQuery);
+  // A query made only of Arabic diacritics or bidi controls must not become
+  // an empty filter that accidentally returns every record.
+  if (originalQuery && !query) return { records: [], total: 0, page: 1, pageSize: PAGE_SIZE };
   const escapedQuery = query.replace(/[!%_]/gu, (character) => '!' + character);
   const pattern = '%' + escapedQuery + '%';
   const searchCondition = [
     'AND (',
-    "  ? = '' OR COALESCE(records.title, '') LIKE ? ESCAPE '!'",
-    "  OR COALESCE(records.body_text, '') LIKE ? ESCAPE '!'",
-    "  OR source.relative_path LIKE ? ESCAPE '!'",
+    "  ? = '' OR archive_normalize_search_text(COALESCE(records.title, '') || ' ' || COALESCE(records.body_text, '') || ' ' || source.relative_path) LIKE ? ESCAPE '!'",
     ')'
   ].join('\n');
 
@@ -80,7 +83,7 @@ export function listFallbackArchiveRecords(
 
   const count = database.prepare(countSql).get(
     snapshotId, sectionKey, ...FALLBACK_RECORD_TYPES,
-    query, pattern, pattern, pattern
+    query, pattern
   ) as { total: number };
 
   const total = count.total;
@@ -114,7 +117,7 @@ export function listFallbackArchiveRecords(
 
   const rows = database.prepare(rowsSql).all(
     snapshotId, sectionKey, ...FALLBACK_RECORD_TYPES,
-    query, pattern, pattern, pattern,
+    query, pattern,
     PAGE_SIZE, (page - 1) * PAGE_SIZE
   ) as unknown as Array<Omit<FallbackArchiveRecord, 'payloadTruncated'> & { payloadTruncated: number }>;
 

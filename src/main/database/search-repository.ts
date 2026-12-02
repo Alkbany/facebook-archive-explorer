@@ -260,6 +260,10 @@ function searchSensitiveSectionsOnDemand(database: DatabaseSync, snapshotId: str
   );
   const terms = q.match(/[\p{L}\p{N}_]+/gu)?.slice(0, 12) ?? [];
   if (!terms.length) return [];
+  const normalizedRecordText = "archive_normalize_search_text(COALESCE(r.title, '') || ' ' || COALESCE(r.body_text, '') || ' ' || COALESCE(r.normalized_text, ''))";
+  const exactNeedles = mode === 'exact' ? (quotedPhrase ? [q] : terms) : [];
+  const exactSqlFilter = exactNeedles.map(() => `AND instr(${normalizedRecordText}, ?) > 0`).join('\\n      ');
+  const candidateLimit = mode === 'exact' ? resultLimit : 50_000;
   const rows = database.prepare(`
     SELECT r.id AS id, r.section_key AS sectionKey, r.record_type AS recordType,
       s.relative_path AS sourcePath, r.source_record_index AS sourceCardIndex,
@@ -268,9 +272,14 @@ function searchSensitiveSectionsOnDemand(database: DatabaseSync, snapshotId: str
     FROM records r JOIN source_files s ON s.id = r.source_file_id AND s.snapshot_id = r.snapshot_id
     WHERE r.snapshot_id = ? AND r.sensitivity = 'sensitive' AND r.search_enabled = 0
       AND r.section_key IN (${allowed.map(() => '?').join(',')})
+      ${exactSqlFilter}
       AND (? IS NULL OR r.event_time_utc >= ?) AND (? IS NULL OR r.event_time_utc < ?)
-    ORDER BY s.relative_path COLLATE NOCASE, r.source_record_index LIMIT 50000
-  `).all(snapshotId, ...allowed, dateRange.fromInclusive, dateRange.fromInclusive, dateRange.toExclusive, dateRange.toExclusive) as Array<Omit<SearchHit, 'matchType' | 'similarity'> & { normalizedText: string | null }>
+    ORDER BY s.relative_path COLLATE NOCASE, r.source_record_index LIMIT ?
+  `).all(
+    snapshotId, ...allowed, ...exactNeedles,
+    dateRange.fromInclusive, dateRange.fromInclusive,
+    dateRange.toExclusive, dateRange.toExclusive, candidateLimit
+  ) as Array<Omit<SearchHit, 'matchType' | 'similarity'> & { normalizedText: string | null }>
   const hits: SearchHit[] = [];
   for (const row of rows) {
     const text = normalizeSearchText([row.title ?? '', row.body ?? '', row.normalizedText ?? ''].join(' '));

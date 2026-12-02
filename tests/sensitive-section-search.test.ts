@@ -88,4 +88,31 @@ describe('sensitive section search privacy', () => {
     expect(searchArchiveRecords(database!, snapshotId, 'contact email', null, 'exact'))
       .toHaveLength(2);
   });
+
+  it('finds exact sensitive matches beyond the former 50,000-row candidate window', () => {
+    const { snapshotId } = setup();
+    const source = database!.prepare(
+      "SELECT id FROM source_files WHERE snapshot_id = ? AND section_key = 'profile_information' LIMIT 1"
+    ).get(snapshotId) as { id: number };
+    const now = new Date().toISOString();
+    const insert = database!.prepare(
+      "INSERT INTO records (snapshot_id, source_file_id, source_record_index, section_key, record_type, title, body_text, normalized_text, sensitivity, search_enabled, payload_json, created_at) VALUES (?, ?, ?, 'profile_information', 'html_item', ?, 'ordinary private data', NULL, 'sensitive', 0, '{}', ?)"
+    );
+    database!.exec('BEGIN IMMEDIATE');
+    try {
+      for (let index = 1; index <= 50_000; index += 1) {
+        insert.run(snapshotId, source.id, index, `Private record ${index}`, now);
+      }
+      database!.prepare(
+        "INSERT INTO records (snapshot_id, source_file_id, source_record_index, section_key, record_type, title, body_text, normalized_text, sensitivity, search_enabled, payload_json, created_at) VALUES (?, ?, 50001, 'profile_information', 'html_item', 'Tail marker', 'needle', NULL, 'sensitive', 0, '{}', ?)"
+      ).run(snapshotId, source.id, now);
+      database!.exec('COMMIT');
+    } catch (error) {
+      database!.exec('ROLLBACK');
+      throw error;
+    }
+    setSensitiveSectionInGlobalSearch(database!, 'profile_information', true);
+    expect(searchArchiveRecords(database!, snapshotId, 'needle', null, 'exact'))
+      .toEqual([expect.objectContaining({ title: 'Tail marker', body: 'needle' })]);
+  }, 15_000);
 });

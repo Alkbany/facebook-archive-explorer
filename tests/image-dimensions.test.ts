@@ -87,14 +87,14 @@ function heifImage(width: number, height: number, thumbnailWidth: number, thumbn
     spatialExtent(thumbnailWidth, thumbnailHeight),
     spatialExtent(width, height)
   ]));
-  const ipmaPayload = Buffer.alloc(16);
-  ipmaPayload.writeUInt32BE(2, 4);
-  ipmaPayload.writeUInt16BE(1, 8);
+  const ipmaPayload = Buffer.alloc(12);
+  ipmaPayload.writeUInt32BE(2, 0); // entry count follows the FullBox version/flags
+  ipmaPayload.writeUInt16BE(1, 4);
+  ipmaPayload[6] = 1;
+  ipmaPayload[7] = 2; // primary item uses property #2, not thumbnail property #1
+  ipmaPayload.writeUInt16BE(2, 8);
   ipmaPayload[10] = 1;
-  ipmaPayload[11] = 2;
-  ipmaPayload.writeUInt16BE(2, 12);
-  ipmaPayload[14] = 1;
-  ipmaPayload[15] = 1;
+  ipmaPayload[11] = 1;
   const ipma = fullBox('ipma', ipmaPayload);
   const iprp = isoBox('iprp', Buffer.concat([ipco, ipma]));
   const meta = fullBox('meta', Buffer.concat([primaryItem, iprp]));

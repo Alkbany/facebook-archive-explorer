@@ -2,6 +2,8 @@
 
 > **Current integration baseline (2026-12-02):** `main` is at [`e47f0b9`](https://github.com/Alkbany/facebook-archive-explorer/commit/e47f0b95e13b47b4e2fc37cf41ef053f68071ee2). Windows CI passed type-check, all 402 tests across 68 files, and the Electron build ([run #1163](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46806861121)). The Windows installer workflow passed NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests ([run #720](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46806861178)). The main test artifact expires 2026-12-16; SHA-256: `2786ba6e739cf87785046235f51219e1f5270f8a15fe53b89bfdba9a73dd51e6`. Package version `0.2.0` is not yet a versioned GitHub Release; the latest published Release remains `v0.1.0-beta.2`. Completed parser items mean reviewed implementation plus automated fixtures, not validation against every real Facebook export variant.
 
+> **Current search privacy behavior (2026-12-02):** Sampled sensitive sections have independent global Exact/Fuzzy Search opt-ins. The default remains off; section-scoped searches scan their own sensitive records on demand. These records are not added to FTS5 or Semantic Search embeddings. Each request scans at most 50,000 candidate records; large-section performance still needs benchmark coverage.
+
 > **Versioning:** `v0.1.0-beta.1` and `v0.1.0-beta.2` are candidates for the same `0.1.0` milestone. The next feature milestone begins at `v0.2.0-beta.1`; later feature milestones advance the minor number. `.beta.n` counts repeated candidates for one target version. `v1.0.0` remains gated on the stable-release checklist.
 
 ## Milestone 0 — Foundation

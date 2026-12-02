@@ -60,6 +60,8 @@ const desktopApi: DesktopApi = {
   getArchiveSearchSettings: () => ipcRenderer.invoke(IPC_CHANNELS.getArchiveSearchSettings),
   setIncludeMessagesInGlobalSearch: (enabled) =>
     ipcRenderer.invoke(IPC_CHANNELS.setIncludeMessagesInGlobalSearch, enabled),
+  setSensitiveSectionInGlobalSearch: (sectionKey, enabled) =>
+    ipcRenderer.invoke(IPC_CHANNELS.setSensitiveSectionInGlobalSearch, sectionKey, enabled),
   getSemanticSearchStatus: () => ipcRenderer.invoke(IPC_CHANNELS.getSemanticSearchStatus),
   setSemanticSearchEnabled: (enabled) =>
     ipcRenderer.invoke(IPC_CHANNELS.setSemanticSearchEnabled, enabled),

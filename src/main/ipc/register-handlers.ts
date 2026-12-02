@@ -45,7 +45,7 @@ import { getMessageMediaPreview } from '../database/media-preview';
 import { indexDiscoveredImageDimensions, indexDiscoveredMediaAssets, indexDiscoveredVideoDurations } from '../database/media-indexer';
 import { searchArchiveRecords } from '../database/search-repository';
 import { MAX_ARCHIVE_SEARCH_OFFSET } from '../../shared/archive/search';
-import { getArchiveSearchSettings, setAiAssistantEnabled, setIncludeMessagesInGlobalSearch, setSemanticSearchEnabled } from '../database/search-settings-repository';
+import { getArchiveSearchSettings, setAiAssistantEnabled, setIncludeMessagesInGlobalSearch, setSensitiveSectionInGlobalSearch, setSemanticSearchEnabled } from '../database/search-settings-repository';
 import { createSemanticQueryEmbedding, getSemanticSearchStatus, processSemanticIndexQueue, retryFailedSemanticJobs, searchSemanticArchiveRecords } from '../database/semantic-search-service';
 import { askLocalArchiveAssistant, getAiAssistantStatus, prepareAiAssistant } from '../database/ai-assistant-service';
 import { compareArchiveSnapshots, listArchiveComparisonChanges } from '../database/comparison-repository';
@@ -508,6 +508,11 @@ export function registerIpcHandlers(
       void processSemanticIndexQueue(database, getSemanticModelCacheDirectory()).catch(() => undefined);
     }
     return settings;
+  });
+
+  ipcMain.handle(IPC_CHANNELS.setSensitiveSectionInGlobalSearch, (_event, sectionKey: unknown, enabled: unknown) => {
+    if (typeof sectionKey !== 'string' || sectionKey.length > 128 || typeof enabled !== 'boolean') throw new Error('Invalid sensitive-section search setting.');
+    return setSensitiveSectionInGlobalSearch(database, sectionKey, enabled);
   });
 
   ipcMain.handle(IPC_CHANNELS.getSemanticSearchStatus, () => getSemanticSearchStatus(database));

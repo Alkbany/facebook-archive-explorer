@@ -187,6 +187,8 @@ function App() {
   const [searchedDateFrom, setSearchedDateFrom] = useState('');
   const [searchedDateTo, setSearchedDateTo] = useState('');
   const [includeMessagesInGlobalSearch, setIncludeMessagesInGlobalSearch] = useState(false);
+  const [includedSensitiveSectionsInGlobalSearch, setIncludedSensitiveSectionsInGlobalSearch] = useState<string[]>([]);
+  const [updatingSensitiveSectionKey, setUpdatingSensitiveSectionKey] = useState<string | null>(null);
   const [isUpdatingMessageSearch, setIsUpdatingMessageSearch] = useState(false);
   const [semanticSearchStatus, setSemanticSearchStatus] = useState<SemanticSearchStatus | null>(null);
   const [isUpdatingSemanticSearch, setIsUpdatingSemanticSearch] = useState(false);
@@ -408,7 +410,7 @@ function App() {
       .catch(() => setError('Could not load saved backups from the local database.'));
 
     void window.desktopApi.getArchiveSearchSettings()
-      .then((settings) => setIncludeMessagesInGlobalSearch(settings.includeMessagesInGlobalSearch))
+      .then((settings) => { setIncludeMessagesInGlobalSearch(settings.includeMessagesInGlobalSearch); setIncludedSensitiveSectionsInGlobalSearch(settings.includedSensitiveSectionsInGlobalSearch); })
       .catch(() => setError('Could not load local search privacy settings.'));
     void window.desktopApi.getSemanticSearchStatus()
       .then(setSemanticSearchStatus)
@@ -862,6 +864,17 @@ function App() {
     } finally {
       setIsUpdatingMessageSearch(false);
     }
+  }
+
+  async function updateSensitiveSectionSearchSetting(sectionKey: string, enabled: boolean) {
+    setUpdatingSensitiveSectionKey(sectionKey);
+    setError(null);
+    try {
+      const settings = await window.desktopApi.setSensitiveSectionInGlobalSearch(sectionKey, enabled);
+      setIncludedSensitiveSectionsInGlobalSearch(settings.includedSensitiveSectionsInGlobalSearch);
+      setSearchResults([]); setSearchedQuery(null); setSearchExportStatus('');
+    } catch { setError('The sensitive-section search setting could not be updated.'); }
+    finally { setUpdatingSensitiveSectionKey(null); }
   }
 
   async function updateSemanticSearchSetting(enabled: boolean) {
@@ -2091,6 +2104,14 @@ function App() {
                 </label>
                 {isUpdatingMessageSearch && <span>Updating private message index…</span>}
               </div>
+              <div className="search-privacy-setting sensitive-section-search-settings">
+                <strong>Include sensitive sections in global search</strong>
+                <small>Off by default. Selected sections are scanned on demand on this device; their text is not added to FTS indexes or Semantic Search embeddings. Section-only search remains available when switches are off.</small>
+                {ARCHIVE_SECTIONS.filter((section) => section.sensitivity === 'sensitive' && section.evidence === 'sampled' && !['messages', 'friends', 'photos_and_videos'].includes(section.key)).map((section) => (
+                  <label key={section.key}><input type="checkbox" checked={includedSensitiveSectionsInGlobalSearch.includes(section.key)} onChange={(event) => void updateSensitiveSectionSearchSetting(section.key, event.target.checked)} disabled={updatingSensitiveSectionKey !== null} /><span>{section.title}</span></label>
+                ))}
+                {updatingSensitiveSectionKey && <small>Updating {updatingSensitiveSectionKey.replaceAll('_', ' ')}…</small>}
+              </div>
               <div className="search-privacy-setting semantic-search-setting">
                 <label>
                   <input
@@ -2136,7 +2157,7 @@ function App() {
                 }} aria-label="Filter search by section">
                   <option value="all">All searchable sections</option>
                   <option value="messages">Messages (section only unless enabled above)</option>
-                  {ARCHIVE_SECTIONS.filter((section) => ['friends', 'posts', 'comments', 'likes_and_reactions', 'photos_and_videos'].includes(section.key)).map((section) => (
+                  {ARCHIVE_SECTIONS.filter((section) => ['friends', 'posts', 'comments', 'likes_and_reactions', 'photos_and_videos'].includes(section.key) || (section.sensitivity === 'sensitive' && section.evidence === 'sampled' && !['messages', 'friends', 'photos_and_videos'].includes(section.key))).map((section) => (
                     <option key={section.key} value={section.key}>{section.title}</option>
                   ))}
                 </select>

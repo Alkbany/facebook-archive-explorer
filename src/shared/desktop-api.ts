@@ -105,6 +105,7 @@ export const IPC_CHANNELS = {
   listMediaForSelectedBackup: 'archive:list-media',
   getArchiveSearchSettings: 'archive:get-search-settings',
   setIncludeMessagesInGlobalSearch: 'archive:set-message-search-setting',
+  setSensitiveSectionInGlobalSearch: 'archive:set-sensitive-section-search-setting',
   getSemanticSearchStatus: 'archive:get-semantic-search-status',
   setSemanticSearchEnabled: 'archive:set-semantic-search-enabled',
   retrySemanticIndexing: 'archive:retry-semantic-indexing',
@@ -162,6 +163,7 @@ export interface DesktopApi {
   listMediaForSelectedBackup(filter: ArchiveMediaGalleryFilter, page: number, query: string, pageSize?: number): Promise<ArchiveMediaGalleryPage>;
   getArchiveSearchSettings(): Promise<ArchiveSearchSettings>;
   setIncludeMessagesInGlobalSearch(enabled: boolean): Promise<ArchiveSearchSettings>;
+  setSensitiveSectionInGlobalSearch(sectionKey: string, enabled: boolean): Promise<ArchiveSearchSettings>;
   getSemanticSearchStatus(): Promise<SemanticSearchStatus>;
   setSemanticSearchEnabled(enabled: boolean): Promise<SemanticSearchStatus>;
   retrySemanticIndexing(): Promise<SemanticSearchStatus>;

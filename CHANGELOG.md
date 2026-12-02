@@ -4,6 +4,11 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Sensitive section search controls
+- Added independent opt-in switches for sampled sensitive sections in global Exact/Fuzzy Search; all remain off by default.
+- Opted-in sensitive records are scanned on demand from local SQLite instead of being copied into FTS5 or Semantic Search embeddings. Section-scoped searches remain available without global opt-in.
+- Added IPC validation and persisted the per-section choices locally.
+
 ### Import action consistency
 - Fixed the standalone Saved Items action to import both the reviewed `saves_v2` JSON collection and sampled HTML cards, matching Import All without running unrelated personal-section importers.
 - Combined file/record/error totals and forwarded progress from both importers; added a synthetic regression test for the dedicated HTML import path.

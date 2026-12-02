@@ -1,7 +1,37 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { ArchiveSearchSettings } from '../../shared/archive/search';
+import { ARCHIVE_SECTIONS } from '../../shared/archive/section-registry';
 
 const MESSAGE_SEARCH_SETTING = 'include_messages_in_global_search';
+const SENSITIVE_GLOBAL_SEARCH_SECTIONS = new Set(
+  ARCHIVE_SECTIONS.filter((section) =>
+    section.sensitivity === 'sensitive' && section.evidence === 'sampled' &&
+    !['messages', 'friends', 'photos_and_videos'].includes(section.key)
+  ).map((section) => section.key)
+);
+function parseSensitiveSectionSetting(value: string | undefined): string[] {
+  if (!value) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed)
+      ? [...new Set(parsed.filter((key): key is string => typeof key === 'string' && SENSITIVE_GLOBAL_SEARCH_SECTIONS.has(key)))].sort()
+      : [];
+  } catch { return []; }
+}
+export function setSensitiveSectionInGlobalSearch(database: DatabaseSync, sectionKey: string, enabled: boolean): ArchiveSearchSettings {
+  if (typeof sectionKey !== 'string' || !SENSITIVE_GLOBAL_SEARCH_SECTIONS.has(sectionKey)) {
+    throw new Error('The requested sensitive section cannot be enabled for global search.');
+  }
+  if (typeof enabled !== 'boolean') throw new TypeError('The sensitive-section search setting must be a boolean.');
+  const current = new Set(getArchiveSearchSettings(database).includedSensitiveSectionsInGlobalSearch);
+  if (enabled) current.add(sectionKey); else current.delete(sectionKey);
+  database.prepare(`
+    INSERT INTO app_settings (setting_key, setting_value, updated_at)
+    VALUES ('included_sensitive_sections_in_global_search', ?, ?)
+    ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value, updated_at = excluded.updated_at
+  `).run(JSON.stringify([...current].sort()), new Date().toISOString());
+  return getArchiveSearchSettings(database);
+}
 
 export function getArchiveSearchSettings(database: DatabaseSync): ArchiveSearchSettings {
   const row = database.prepare(
@@ -11,11 +41,13 @@ export function getArchiveSearchSettings(database: DatabaseSync): ArchiveSearchS
   const semantic = database.prepare(
     'SELECT setting_value AS value FROM app_settings WHERE setting_key = ?'
   ).get('semantic_search_enabled') as { value: string } | undefined;
+  const sensitive = database.prepare('SELECT setting_value AS value FROM app_settings WHERE setting_key = ?').get('included_sensitive_sections_in_global_search') as { value: string } | undefined;
   const assistant = database.prepare(
     'SELECT setting_value AS value FROM app_settings WHERE setting_key = ?'
   ).get('ai_assistant_enabled') as { value: string } | undefined;
   return {
     includeMessagesInGlobalSearch: row?.value === 'true',
+    includedSensitiveSectionsInGlobalSearch: parseSensitiveSectionSetting(sensitive?.value),
     semanticSearchEnabled: semantic?.value === 'true',
     aiAssistantEnabled: assistant?.value === 'true'
   };

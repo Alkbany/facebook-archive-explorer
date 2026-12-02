@@ -8,6 +8,7 @@ const MAX_QUERY_LENGTH = 180;
 const MAX_FUZZY_CANDIDATES = 3_000;
 const MAX_EXPANDED_TERMS = 12;
 const MESSAGE_SEARCH_SETTING = 'include_messages_in_global_search';
+const SENSITIVE_SECTION_SEARCH_SETTING = 'included_sensitive_sections_in_global_search';
 
 interface FuzzyTermCandidate {
   term: string;
@@ -247,6 +248,43 @@ function searchMessagesWithoutGlobalIndex(
   return rows.map((row) => ({ ...row, matchType: 'exact', similarity: 1 }));
 }
 
+
+function searchSensitiveSectionsOnDemand(database: DatabaseSync, snapshotId: string, query: string, keys: string[], mode: Exclude<ArchiveSearchMode, 'semantic'>, threshold: number, dateRange: UtcDateRangeBounds, resultLimit: number): SearchHit[] {
+  const allowed = [...new Set(keys.filter((key) => key !== 'messages'))];
+  if (!allowed.length) return [];
+  const q = normalizeSearchText(query.trim().replace(/^"|"$/gu, ''));
+  const terms = q.match(/[\\p{L}\\p{N}_]+/gu)?.slice(0, 12) ?? [];
+  if (!terms.length) return [];
+  const rows = database.prepare(`
+    SELECT r.id AS id, r.section_key AS sectionKey, r.record_type AS recordType,
+      s.relative_path AS sourcePath, r.source_record_index AS sourceCardIndex,
+      r.title AS title, r.body_text AS body, r.normalized_text AS normalizedText,
+      r.event_time_raw AS dateRaw, 10.0 AS relevance
+    FROM records r JOIN source_files s ON s.id = r.source_file_id AND s.snapshot_id = r.snapshot_id
+    WHERE r.snapshot_id = ? AND r.sensitivity = 'sensitive' AND r.search_enabled = 0
+      AND r.section_key IN (${allowed.map(() => '?').join(',')})
+      AND (? IS NULL OR r.event_time_utc >= ?) AND (? IS NULL OR r.event_time_utc < ?)
+    ORDER BY s.relative_path COLLATE NOCASE, r.source_record_index LIMIT 50000
+  `).all(snapshotId, ...allowed, dateRange.fromInclusive, dateRange.fromInclusive, dateRange.toExclusive, dateRange.toExclusive)
+    as Array<Omit<SearchHit, 'matchType' | 'similarity'> & { normalizedText: string | null }>;
+  const hits: SearchHit[] = [];
+  for (const row of rows) {
+    const text = normalizeSearchText([row.title ?? '', row.body ?? '', row.normalizedText ?? ''].join(' '));
+    let similarity = 1;
+    if (mode === 'exact') {
+      if (terms.some((term) => !text.includes(term))) continue;
+    } else {
+      const tokens = text.match(/[\\p{L}\\p{N}_]+/gu) ?? [];
+      const scores = terms.map((term) => tokens.length ? Math.max(...tokens.map((token) => tokenSimilarity(term, token))) : 0);
+      if (scores.some((score) => score < threshold)) continue;
+      similarity = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+    }
+    const { normalizedText: _normalizedText, ...hit } = row;
+    hits.push({ ...hit, matchType: mode === 'fuzzy' && similarity < 1 ? 'fuzzy' : 'exact', similarity });
+  }
+  return hits.slice(0, resultLimit);
+}
+
 function searchArchiveMetadata(
   database: DatabaseSync,
   snapshotId: string,
@@ -323,6 +361,9 @@ export function searchArchiveRecords(
   }
 
   const dateRange = getUtcDateRangeBounds(dateFrom, dateTo);
+  const sensitiveSetting = database.prepare('SELECT setting_value AS value FROM app_settings WHERE setting_key = ?').get(SENSITIVE_SECTION_SEARCH_SETTING) as { value: string } | undefined;
+  let optedInSensitive: string[] = [];
+  try { const parsed: unknown = JSON.parse(sensitiveSetting?.value ?? '[]'); if (Array.isArray(parsed)) optedInSensitive = parsed.filter((key): key is string => typeof key === 'string' && getArchiveSection(key)?.sensitivity === 'sensitive' && !['messages', 'friends', 'photos_and_videos'].includes(key)); } catch { optedInSensitive = []; }
   const messageSearchEnabled = (database.prepare(
     'SELECT setting_value AS value FROM app_settings WHERE setting_key = ?'
   ).get(MESSAGE_SEARCH_SETTING) as { value: string } | undefined)?.value === 'true';
@@ -358,9 +399,9 @@ export function searchArchiveRecords(
     results.push(...messages);
   }
 
-  if (mode === 'exact') {
-    results.push(...searchArchiveMetadata(database, snapshotId, query, sectionKey, messageSearchEnabled, dateRange, resultLimit));
-  }
+  if (sectionKey && getArchiveSection(sectionKey)?.sensitivity === 'sensitive' && !['messages', 'friends', 'photos_and_videos'].includes(sectionKey)) results.push(...searchSensitiveSectionsOnDemand(database, snapshotId, query, [sectionKey], mode, similarityThreshold, dateRange, resultLimit));
+  else if (sectionKey === null && optedInSensitive.length) results.push(...searchSensitiveSectionsOnDemand(database, snapshotId, query, optedInSensitive, mode, similarityThreshold, dateRange, resultLimit));
+  if (mode === 'exact') results.push(...searchArchiveMetadata(database, snapshotId, query, sectionKey, messageSearchEnabled, dateRange, resultLimit));
 
   const unique = new Map<number, SearchHit>();
   for (const result of results) {

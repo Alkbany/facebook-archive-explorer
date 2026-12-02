@@ -1,0 +1,74 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { DatabaseSync } from 'node:sqlite';
+import { afterEach, describe, expect, it } from 'vitest';
+import { openAppDatabase } from '../src/main/database/connection';
+import { getOrCreateAccount } from '../src/main/database/archive-repository';
+import { searchArchiveRecords } from '../src/main/database/search-repository';
+import { getArchiveSearchSettings, setSensitiveSectionInGlobalSearch } from '../src/main/database/search-settings-repository';
+
+const migrations = [
+  { version: 1, name: 'initial_schema', file: '001_initial_schema.sql' },
+  { version: 2, name: 'account_names', file: '002_account_names.sql' },
+  { version: 6, name: 'search_preferences', file: '006_search_preferences.sql' },
+  { version: 7, name: 'semantic_search', file: '007_semantic_search.sql' }
+].map(({ version, name, file }) => ({
+  version, name, sql: readFileSync(join(process.cwd(), 'src/main/database/migrations', file), 'utf8')
+}));
+
+describe('sensitive section search privacy', () => {
+  let database: DatabaseSync | null = null;
+  afterEach(() => { database?.close(); database = null; });
+
+  function setup() {
+    database = openAppDatabase(':memory:', migrations);
+    const accountId = getOrCreateAccount(database, 'Sensitive search fixture');
+    const now = new Date().toISOString();
+    const snapshotId = 'sensitive-search-snapshot';
+    database.prepare(`
+      INSERT INTO archive_snapshots (id, account_id, display_name, source_kind, source_path, status, created_at, updated_at)
+      VALUES (?, ?, 'Synthetic', 'directory', '/synthetic', 'completed', ?, ?)
+    `).run(snapshotId, accountId, now, now);
+    const sourceId = Number(database.prepare(`
+      INSERT INTO source_files (snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at)
+      VALUES (?, 'profile_information/index.html', 'index.html', 'profile_information', 'html', 'completed', ?)
+    `).run(snapshotId, now).lastInsertRowid);
+    const recordId = Number(database.prepare(`
+      INSERT INTO records (snapshot_id, source_file_id, source_record_index, section_key, record_type,
+        title, body_text, normalized_text, sensitivity, search_enabled, payload_json, created_at)
+      VALUES (?, ?, 0, 'profile_information', 'html_item', 'Contact email', 'private@example.test',
+        NULL, 'sensitive', 0, '{}', ?)
+    `).run(snapshotId, sourceId, now).lastInsertRowid);
+    return { snapshotId, recordId };
+  }
+
+  it('keeps sensitive section switches off by default and validates section keys', () => {
+    setup();
+    expect(getArchiveSearchSettings(database!).includedSensitiveSectionsInGlobalSearch).toEqual([]);
+    expect(() => setSensitiveSectionInGlobalSearch(database!, 'posts', true)).toThrow(/sensitive section/i);
+    expect(() => setSensitiveSectionInGlobalSearch(database!, 'profile_information', 'true' as unknown as boolean)).toThrow(/boolean/i);
+  });
+
+  it('allows section-only exact/fuzzy scans without adding sensitive text to FTS', () => {
+    const { snapshotId, recordId } = setup();
+    expect(searchArchiveRecords(database!, snapshotId, 'contact', 'profile_information', 'exact')).toEqual([
+      expect.objectContaining({ id: recordId, sectionKey: 'profile_information', matchType: 'exact' })
+    ]);
+    expect(searchArchiveRecords(database!, snapshotId, 'contcat', 'profile_information', 'fuzzy', 0.8)).toEqual([
+      expect.objectContaining({ id: recordId, matchType: 'fuzzy' })
+    ]);
+    expect(database!.prepare('SELECT COUNT(*) AS count FROM record_search WHERE CAST(record_id AS INTEGER) = ?').get(recordId)).toMatchObject({ count: 0 });
+  });
+
+  it('includes opted-in sensitive sections in global exact/fuzzy search on demand', () => {
+    const { snapshotId, recordId } = setup();
+    expect(searchArchiveRecords(database!, snapshotId, 'contact', null, 'exact')).toEqual([]);
+    setSensitiveSectionInGlobalSearch(database!, 'profile_information', true);
+    expect(searchArchiveRecords(database!, snapshotId, 'contact', null, 'exact')).toEqual([
+      expect.objectContaining({ id: recordId, sectionKey: 'profile_information' })
+    ]);
+    expect(getArchiveSearchSettings(database!).includedSensitiveSectionsInGlobalSearch).toEqual(['profile_information']);
+    setSensitiveSectionInGlobalSearch(database!, 'profile_information', false);
+    expect(searchArchiveRecords(database!, snapshotId, 'contact', null, 'exact')).toEqual([]);
+  });
+});

@@ -20,6 +20,7 @@ export interface ArchiveSearchResult {
 
 export interface ArchiveSearchSettings {
   includeMessagesInGlobalSearch: boolean;
+  includedSensitiveSectionsInGlobalSearch: string[];
   semanticSearchEnabled: boolean;
   aiAssistantEnabled: boolean;
 }

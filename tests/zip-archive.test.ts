@@ -166,7 +166,7 @@ describe('ZIP archive reader and inventory', () => {
       const zipPath = join(root, 'duplicate-paths.zip');
       await writeFile(zipPath, makeDeflatedZip([
         { name: 'posts/your_posts.html', content: Buffer.from('<html>first</html>') },
-        { name: 'posts\\\\your_posts.html', content: Buffer.from('<html>second</html>') }
+        { name: 'posts\\your_posts.html', content: Buffer.from('<html>second</html>') }
       ]));
       await expect(inspectArchiveZip(zipPath, {
         snapshotId: 'snapshot-zip-duplicate',

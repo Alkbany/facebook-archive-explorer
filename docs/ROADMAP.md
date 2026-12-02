@@ -63,6 +63,7 @@
 - [x] Add a sampled Pages HTML importer for the standard `div.pam._3-95` card and the schema-v2 page heading/secondary `div._3-8y._3-95` layout. The additional heading and detail text are stored as generic searchable records without retaining hrefs or media paths; unknown layouts remain in generic fallback.
 - [x] Add a privacy-preserving Calls and Messages HTML card importer for the sampled repeated `div.pam._3-95` + `div._2let` structure; preserve call details and raw dates as sensitive records excluded from global FTS5.
 - [x] Add a conservative Other Activity HTML card importer for both sampled repeated-card layouts, preserving one searchable record per card with title, body, raw date, and source-card provenance. The nested-list variant is retained as visible body text, not parsed into semantically labeled fields; unknown layouts remain in generic fallback.
+- [x] Expose reviewed Other Activity cards in a dedicated paginated Activity feed with section-scoped title/body/path/raw-date filtering.
 - [x] Add sampled Ads HTML card parsing for both observed repeated-card variants: `div._2lek` action label and `div._3-96._2pio` title; retain raw dates and keep external hrefs out of imported text.
 - [x] Add sampled Apps & Websites HTML card parsing using the observed repeated card + `div._3-96._2pio` title + raw-date structure.
 - [x] Add Marketplace HTML card parsing using the sampled repeated card + `div._3-96._2pio` title + `div._3-96._2let` details + raw date, in addition to the reviewed Marketplace JSON importer.

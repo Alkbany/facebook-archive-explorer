@@ -4,6 +4,11 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Browse Other Activity cards
+- Add a dedicated paginated Other Activity feed to the Activity workspace.
+- Search only reviewed Other Activity importer records by normalized title/body, raw date, or source path; generic fallback records remain in Other Data.
+- Preserve original raw dates without inventing UTC offsets and retain source file/card provenance.
+
 ### Larger HTML files in anonymized structural samples
 - Upgrade diagnostic sample output to schema v3.
 - Summarize a bounded 256 KiB prefix of larger HTML files instead of skipping the entire file; mark these entries as `sampled_prefix`.

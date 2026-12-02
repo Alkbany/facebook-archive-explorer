@@ -15,6 +15,7 @@ import type {
   MessagesImportSectionResult,
   ReactionsImportSectionResult,
   ReactionRecordSummary,
+  OtherActivityRecordSummary,
   ImportAllSupportedDataResult,
   ImportIssueReport,
   ImportCoverageReport,
@@ -270,6 +271,12 @@ function App() {
   const [reactionFilter, setReactionFilter] = useState('');
   const [reactionDateFrom, setReactionDateFrom] = useState('');
   const [reactionDateTo, setReactionDateTo] = useState('');
+  const [otherActivityRecords, setOtherActivityRecords] = useState<OtherActivityRecordSummary[]>([]);
+  const [otherActivityPage, setOtherActivityPage] = useState(1);
+  const [otherActivityTotal, setOtherActivityTotal] = useState(0);
+  const [otherActivityAppliedFilter, setOtherActivityAppliedFilter] = useState('');
+  const [otherActivityFilter, setOtherActivityFilter] = useState('');
+  const [isLoadingOtherActivity, setIsLoadingOtherActivity] = useState(false);
   const [isImportingReactions, setIsImportingReactions] = useState(false);
   const [isImportingPhotos, setIsImportingPhotos] = useState(false);
   const [isImportingMessages, setIsImportingMessages] = useState(false);
@@ -320,6 +327,7 @@ function App() {
   const postsRequestGate = useRef(createRequestGate());
   const commentsRequestGate = useRef(createRequestGate());
   const reactionsRequestGate = useRef(createRequestGate());
+  const otherActivityRequestGate = useRef(createRequestGate());
   const [activeMedia, setActiveMedia] = useState<{ id: number; mediaKind: string; relativePath: string; dataUrl: string | null; streamUrl: string | null; loading: boolean; error: string | null } | null>(null);
   const [isImportingFriends, setIsImportingFriends] = useState(false);
   const [isImportingAll, setIsImportingAll] = useState(false);
@@ -461,6 +469,13 @@ function App() {
     setReactionsImport(null);
     setReactionRecords([]);
     setReactionFilter('');
+    otherActivityRequestGate.current.invalidate();
+    setOtherActivityRecords([]);
+    setOtherActivityPage(1);
+    setOtherActivityTotal(0);
+    setOtherActivityAppliedFilter('');
+    setOtherActivityFilter('');
+    setIsLoadingOtherActivity(false);
     conversationListRequestGate.current.invalidate();
     messageAttachmentRequestGate.current.invalidate();
     setIsLoadingConversations(false);
@@ -622,10 +637,11 @@ function App() {
       setSelectedFolder(report.archiveName);
       if (saved) setAccountName(saved.accountName);
       setInspection(report);
-      const [posts, comments, reactions, foundConversations, media, issues, coverage, albums, friends, files, fallback, events, marketplace, savedItems] = await Promise.all([
+      const [posts, comments, reactions, otherActivity, foundConversations, media, issues, coverage, albums, friends, files, fallback, events, marketplace, savedItems] = await Promise.all([
         window.desktopApi.listPostsForSelectedBackup(1, '', null, null),
         window.desktopApi.listCommentsForSelectedBackup(1, '', null, null),
         window.desktopApi.listReactionsForSelectedBackup(1, '', null, null),
+        window.desktopApi.listOtherActivityForSelectedBackup(1, ''),
         window.desktopApi.listMessagesForSelectedBackup(1, ''),
         window.desktopApi.listMediaForSelectedBackup('all', 1, ''),
         window.desktopApi.listImportIssuesForSelectedBackup(),
@@ -647,6 +663,11 @@ function App() {
       setReactionRecords(reactions.items);
       setReactionPage(reactions.page);
       setReactionTotal(reactions.total);
+      setOtherActivityRecords(otherActivity.items);
+      setOtherActivityPage(otherActivity.page);
+      setOtherActivityTotal(otherActivity.total);
+      setOtherActivityFilter('');
+      setOtherActivityAppliedFilter('');
       setConversations(foundConversations.items);
       setConversationsPage(foundConversations.page);
       setConversationsTotal(foundConversations.total);
@@ -1432,6 +1453,28 @@ function App() {
 
   function applyReactionFilter() { void loadReactionActivity(1, reactionFilter.trim()); }
 
+  async function loadOtherActivity(page = 1, query = otherActivityAppliedFilter) {
+    const requestId = otherActivityRequestGate.current.begin();
+    setIsLoadingOtherActivity(true);
+    try {
+      const result = await window.desktopApi.listOtherActivityForSelectedBackup(page, query);
+      if (!otherActivityRequestGate.current.isCurrent(requestId)) return;
+      setOtherActivityRecords(result.items);
+      setOtherActivityPage(result.page);
+      setOtherActivityTotal(result.total);
+      setOtherActivityAppliedFilter(query);
+    } catch {
+      if (otherActivityRequestGate.current.isCurrent(requestId)) {
+        setError('Other Activity records could not be loaded from the selected backup.');
+      }
+    } finally {
+      if (otherActivityRequestGate.current.isCurrent(requestId)) setIsLoadingOtherActivity(false);
+    }
+  }
+
+  function applyOtherActivityFilter() { void loadOtherActivity(1, otherActivityFilter.trim()); }
+
+
   async function loadMessageAttachments(
     page = 1,
     filter: MessageMediaGalleryFilter = messageAttachmentFilter,
@@ -1641,7 +1684,7 @@ function App() {
           </button>
         )}
         <button type="button" className={activeNavigation === 'photos' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('photos', 'photo-albums-workspace')}><span>▧</span> Photos &amp; videos</button>
-        <button type="button" className={activeNavigation === 'activity' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('activity', 'activity-tools')}><span>◷</span> Activity</button>
+        <button type="button" className={activeNavigation === 'activity' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadOtherActivity(1); navigateToSection('activity', 'activity-tools'); }}><span>◷</span> Activity</button>
         {((inspection?.sectionFileCounts.events ?? 0) > 0 || eventRecords.length > 0) && (
           <button type="button" className={activeNavigation === 'events' ? 'nav-item nav-item-active' : 'nav-item'}
             onClick={() => { void loadEvents(); navigateToSection('events', 'events-workspace'); }}>
@@ -2894,6 +2937,53 @@ function App() {
                   ))}
                 </div>
                 <ActivityFeedPagination page={reactionPage} total={reactionTotal} isLoading={isLoadingReactions} onPageChange={(page) => void loadReactionActivity(page)} />
+              </section>
+            )}
+            {((inspection?.sectionFileCounts.other_activity ?? 0) > 0 || otherActivityTotal > 0 || otherActivityAppliedFilter !== '') && (
+              <section className="conversation-workspace" id="other-activity-workspace">
+                <div className="conversation-workspace-heading">
+                  <div>
+                    <p className="eyebrow">YOUR ACTIVITY</p>
+                    <h3>Other Activity</h3>
+                    <p>Browse the sampled activity-card records in their original export order. Raw dates stay unconverted because the reviewed layout does not supply a reliable timezone.</p>
+                  </div>
+                  <span>{otherActivityTotal.toLocaleString()} records</span>
+                </div>
+                <div className="conversation-message-search-controls">
+                  <input
+                    className="conversation-filter"
+                    value={otherActivityFilter}
+                    maxLength={180}
+                    onChange={(event) => setOtherActivityFilter(event.target.value)}
+                    onKeyDown={(event) => { if (event.key === 'Enter') applyOtherActivityFilter(); }}
+                    placeholder="Filter Other Activity…"
+                  />
+                  <button className="secondary-button" onClick={applyOtherActivityFilter} disabled={isLoadingOtherActivity}>Find</button>
+                  {otherActivityAppliedFilter && (
+                    <button className="text-button" onClick={() => { setOtherActivityFilter(''); void loadOtherActivity(1, ''); }} disabled={isLoadingOtherActivity}>Clear</button>
+                  )}
+                </div>
+                <div className="media-gallery-list">
+                  {otherActivityRecords.length === 0 ? (
+                    <p className="conversation-empty">{otherActivityAppliedFilter ? 'No Other Activity records match this filter.' : 'No reviewed Other Activity cards were imported from this backup.'}</p>
+                  ) : otherActivityRecords.map((record) => (
+                    <article className="media-gallery-item" key={record.id}>
+                      <div className="media-gallery-icon">A</div>
+                      <div className="media-gallery-copy">
+                        <strong>{record.title}</strong>
+                        <span>{record.body ?? 'No additional activity details in the export'}</span>
+                        <small>{formatActivityDate(record.dateRaw, null)} · Card {record.sourceCardIndex + 1}</small>
+                        <small>{record.sourcePath}</small>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+                <ActivityFeedPagination
+                  page={otherActivityPage}
+                  total={otherActivityTotal}
+                  isLoading={isLoadingOtherActivity}
+                  onPageChange={(page) => void loadOtherActivity(page)}
+                />
               </section>
             )}
             {messagesImport && (

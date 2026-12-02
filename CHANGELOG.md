@@ -4,6 +4,15 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Semantic Search query failure reporting
+- Report semantic query-embedding inference failures as an error state instead of leaving the model status stuck at “Loading”.
+- Preserve model-load failure codes and keep the AI Assistant's lexical-evidence fallback independent from semantic retrieval failures.
+- Add synthetic success, query-inference failure, and extractor-loading failure coverage for semantic query embeddings.
+
+### 1.0 AI and Semantic Search scope
+- Promote Semantic Search and the local AI Assistant to required 1.0 capabilities while keeping each runtime opt-in and disabled by default.
+- Update the roadmap and project decisions to prioritize real-model validation, resource usage, Arabic/English quality, evidence grounding, and final UI/UX work before stable release.
+
 ### Browse Other Activity cards
 - Add a dedicated paginated Other Activity feed to the Activity workspace.
 - Search only reviewed Other Activity importer records by normalized title/body, raw date, or source path; generic fallback records remain in Other Data.

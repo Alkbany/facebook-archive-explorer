@@ -78,9 +78,9 @@ function heifImage(width: number, height: number, thumbnailWidth: number, thumbn
     isoBox(type, Buffer.concat([Buffer.alloc(4), payload]));
   const primaryItem = fullBox('pitm', Buffer.from([0, 1]));
   const spatialExtent = (w: number, h: number) => {
-    const payload = Buffer.alloc(12);
-    payload.writeUInt32BE(w, 4);
-    payload.writeUInt32BE(h, 8);
+    const payload = Buffer.alloc(8);
+    payload.writeUInt32BE(w, 0);
+    payload.writeUInt32BE(h, 4);
     return fullBox('ispe', payload);
   };
   const ipco = isoBox('ipco', Buffer.concat([

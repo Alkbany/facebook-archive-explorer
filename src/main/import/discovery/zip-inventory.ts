@@ -10,7 +10,8 @@ import {
   forEachZipEntry,
   getSafeZipEntryPath,
   isZipDirectoryEntry,
-  isZipSymbolicLinkEntry
+  isZipSymbolicLinkEntry,
+  ZipArchiveError
 } from './zip-archive';
 
 const MAX_ENTRIES = 100_000;
@@ -35,6 +36,7 @@ export async function inspectArchiveZip(
     truncated: false
   };
   const noDataSections = new Set<string>();
+  const seenFilePaths = new Set<string>();
   const maxEntries = Number.isSafeInteger(options.maxEntries)
     ? Math.max(1, Math.min(MAX_ENTRIES, options.maxEntries as number))
     : MAX_ENTRIES;
@@ -59,6 +61,10 @@ export async function inspectArchiveZip(
     }
 
     const relativePath = getSafeZipEntryPath(entry);
+    if (seenFilePaths.has(relativePath)) {
+      throw new ZipArchiveError('DUPLICATE_ENTRY_PATH');
+    }
+    seenFilePaths.add(relativePath);
     const fileName = basename(relativePath);
     const sectionKey = getSectionKeyForArchivePath(relativePath);
     const detectedFormat = detectArchiveFileFormat(fileName, relativePath);

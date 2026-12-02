@@ -6,7 +6,8 @@ export type ZipArchiveErrorCode =
   | 'FILE_NOT_FOUND'
   | 'SYMLINK_NOT_ALLOWED'
   | 'NOT_A_FILE'
-  | 'FILE_TOO_LARGE';
+  | 'FILE_TOO_LARGE'
+  | 'DUPLICATE_ENTRY_PATH';
 
 export class ZipArchiveError extends Error {
   constructor(public readonly code: ZipArchiveErrorCode) {

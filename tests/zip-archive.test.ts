@@ -160,6 +160,23 @@ describe('ZIP archive reader and inventory', () => {
     }
   });
 
+  it('rejects duplicate ZIP file paths after separator normalization', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'archive-zip-duplicate-path-'));
+    try {
+      const zipPath = join(root, 'duplicate-paths.zip');
+      await writeFile(zipPath, makeDeflatedZip([
+        { name: 'posts/your_posts.html', content: Buffer.from('<html>first</html>') },
+        { name: 'posts\\\\your_posts.html', content: Buffer.from('<html>second</html>') }
+      ]));
+      await expect(inspectArchiveZip(zipPath, {
+        snapshotId: 'snapshot-zip-duplicate',
+        accountId: 'account-zip-duplicate'
+      })).rejects.toMatchObject({ code: 'DUPLICATE_ENTRY_PATH' });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('rejects traversal paths even when they are inside a ZIP central directory', async () => {
     const root = await mkdtemp(join(tmpdir(), 'archive-zip-path-'));
     try {

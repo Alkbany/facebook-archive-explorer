@@ -4,6 +4,10 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### ZIP archive safety
+- Reject ZIP archives containing duplicate file paths after slash normalization, rather than allowing ambiguous inventory-to-read resolution.
+- Added a regression fixture for slash/backslash aliases.
+
 ### Sensitive global search correctness
 - Exact Search now applies normalized term/phrase filters inside SQLite before the result limit, so matches beyond the former 50,000-row prefilter window are not silently missed. Fuzzy sensitive search remains deliberately bounded to 50,000 candidates.
 - Preserved quoted-phrase matching for opted-in sensitive sections during on-demand global Exact Search; unquoted multi-term searches continue to require every term.

@@ -209,6 +209,27 @@ describe('archive-wide media, search, and comparison', () => {
     expect(searchArchiveRecords(database, baselineId, 'Alexandrea', null, 'fuzzy', 0.95)).toHaveLength(0);
   });
 
+  it('normalizes Arabic text before Exact and Fuzzy Search', () => {
+    const posts = addSource(baselineId, 'posts/arabic-search.html', 'html', 'posts');
+    const title = 'أحمد يحيى في الإسكندرية';
+    const body = 'مُحَمَّد زار المكان القديم';
+    const now = new Date().toISOString();
+    database.prepare(`
+      INSERT INTO records (
+        snapshot_id, source_file_id, source_record_index, section_key, record_type,
+        title, body_text, normalized_text, event_time_raw, sensitivity, search_enabled, payload_json, created_at
+      ) VALUES (?, ?, 0, 'posts', 'post', ?, ?, ?, 'Raw Arabic date', 'personal', 1, '{}', ?)
+    `).run(baselineId, posts, title, body, normalizeSearchText(title + ' ' + body), now);
+
+    expect(searchArchiveRecords(database, baselineId, 'احمد يحيي', 'posts')).toEqual([
+      expect.objectContaining({ title, body, matchType: 'exact' })
+    ]);
+    expect(searchArchiveRecords(database, baselineId, 'احمذ يحيي', 'posts', 'fuzzy', 0.7)).toEqual([
+      expect.objectContaining({ title, body, matchType: 'fuzzy', similarity: expect.any(Number) })
+    ]);
+    expect(searchArchiveRecords(database, baselineId, 'احمذ يحيي', 'posts', 'fuzzy', 0.9)).toHaveLength(0);
+  });
+
   it('paginates large Posts, Comments, and Reactions feeds without fixed record caps', () => {
     const postsSource = addSource(baselineId, 'posts/large-posts.html', 'html', 'posts');
     const commentsSource = addSource(baselineId, 'comments/large-comments.html', 'html', 'comments');

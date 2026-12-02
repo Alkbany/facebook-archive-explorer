@@ -25,6 +25,9 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 - Added a Calls and Messages HTML importer that stores local call details as sensitive records excluded from global FTS5.
 - Integrated the new importers into Import All with bounded file reads, per-file savepoints, source provenance, retry behavior, diagnostics, and generic fallback for unrecognized layouts. Search History stays excluded from global FTS because of its sensitive classification.
 
+### Search quality regression coverage
+- Extended Arabic Exact/Fuzzy Search tests for yaa maqsura, compatibility ligatures, diacritics, and configurable threshold rejection.
+
 ### Privacy and search
 - Calls and Messages records retain their source details for local section browsing but remain excluded from global full-text indexing.
 - Relationship and Pages HTML parsers do not import or fetch external profile/page hrefs.

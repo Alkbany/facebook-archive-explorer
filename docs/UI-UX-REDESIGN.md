@@ -1,0 +1,34 @@
+# UI/UX Redesign
+
+Status: focused-workspace navigation and responsive foundation implemented; final visual acceptance remains a clean-device validation task.
+
+## Product goals
+
+- Keep each destination visually separate so records and controls do not run together.
+- Make the active destination obvious and give each page a clear heading and short explanation.
+- Keep keyboard navigation usable with a visible skip link and focus indicator.
+- Keep global errors and the media viewer visible while a single workspace is focused.
+- Avoid forced horizontal overflow at common Windows window sizes.
+- Preserve the local-first model: no remote fonts, analytics, telemetry, or external assets.
+
+## Implemented
+
+- [x] Named sidebar navigation landmark and current-page state for the active destination.
+- [x] Keyboard-only skip link to workspace content.
+- [x] Destination-specific page title and description.
+- [x] Focused workspace rendering: only the selected workspace is shown, while global errors and media overlays remain available.
+- [x] Files destination loads the selected backup inventory and presents a first-run/loading/retry state.
+- [x] Responsive sidebar layout below 900px and compact spacing below 600px.
+- [x] Visible keyboard focus and reduced-motion support.
+- [x] Separate Activity targets for Posts, Comments, and Reactions; Photos & Videos includes the unified media library.
+
+## Final candidate validation
+
+These are real-device review gates, not code tasks that can be marked passed from hosted CI alone:
+
+- [ ] Review Overview, Search, Conversations, Photos & Videos, Friends, Activity, Files, Groups, Events, Marketplace, and Saved Items with empty and populated data.
+- [ ] Confirm import progress, partial success, unsupported files, errors, and retry states remain visible in the correct workspace.
+- [ ] Verify keyboard order, 100%/125%/150% Windows scaling, small-window navigation, and Arabic RTL content.
+- [ ] Confirm no workspace hides a required import or recovery action.
+
+Do not ask the owner to install intermediate builds. Validate one coherent production-candidate installer, collect the consolidated findings, then fix them before stable 1.0.0.

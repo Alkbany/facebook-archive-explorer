@@ -2193,3 +2193,139 @@ h1 {
   .fallback-record-controls label { min-width: 100%; max-width: none; }
   .fallback-query-actions { width: 100%; }
 }
+
+
+/* Production navigation foundation: clear active state, focus, and one workspace at a time. */
+:root { --workspace-ink:#20283a; --workspace-muted:#687386; --workspace-line:#e4e9f1; --workspace-accent:#6256c9; }
+html, body { min-width:0; }
+body { color:var(--workspace-ink); font-size:14px; }
+button, input, select, textarea { font-family:inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline:3px solid #6256c94a; outline-offset:2px;
+}
+.skip-link {
+  position:fixed; z-index:1000; top:10px; left:10px; transform:translateY(-160%);
+  padding:10px 14px; border-radius:8px; color:#fff; background:#40378f;
+  font-size:13px; font-weight:700; text-decoration:none; box-shadow:0 5px 18px #202b3d30;
+}
+.skip-link:focus { transform:translateY(0); }
+.workspace-nav { display:flex; flex-direction:column; gap:2px; }
+.workspace-nav .nav-label { margin-top:10px; }
+.nav-item { min-height:42px; height:auto; line-height:1.35; transition:color .15s ease, background .15s ease, border-color .15s ease; }
+.nav-item:hover { color:#443b9b; background:#f7f6ff; }
+.nav-item[aria-current="page"] { color:#443b9b; border-color:#e9e7ff; background:#f1f0ff; }
+.nav-item[aria-current="page"] > span { color:#6256c9; }
+.main-content { flex:1 1 0; width:auto; min-width:0; max-width:1680px; padding:clamp(24px, 3vw, 44px) clamp(22px, 3.4vw, 56px) 40px; }
+.topbar { align-items:center; gap:20px; }
+h1 { font-size:clamp(26px, 2.2vw, 34px); line-height:1.18; }
+.page-subtitle { font-size:13px; line-height:1.55; }
+
+/* Shared errors remain visible regardless of the selected destination. */
+.workspace-error {
+  display:block; margin:0 0 18px; padding:12px 15px;
+  border:1px solid #f0d1d1; border-radius:10px; color:#9e4141;
+  background:#fff7f7; font-size:12px; line-height:1.55;
+}
+
+/* Suppress the former all-sections-at-once dashboard. */
+.main-content[data-active-navigation] > :not(.topbar):not(.workspace-error):not(.media-viewer-backdrop) { display:none !important; }
+.main-content[data-active-navigation] > .workspace-error { display:block !important; }
+.main-content[data-active-navigation] > .media-viewer-backdrop { display:flex !important; }
+.main-content[data-active-navigation][data-has-inspection="true"] > .inspection-panel { display:block !important; }
+.main-content[data-active-navigation][data-has-inspection="false"] > #welcome-panel { display:block !important; }
+.main-content[data-active-navigation="overview"][data-has-inspection="true"] > #welcome-panel { display:block !important; }
+.inspection-panel > * { display:none !important; }
+.inspection-panel > .import-progress-panel { display:block !important; }
+
+/* Overview: inventory health and the main import action only. */
+.main-content[data-active-navigation="overview"] > .inspection-panel > .inspection-heading,
+.main-content[data-active-navigation="overview"] > .inspection-panel > .inventory-stats,
+.main-content[data-active-navigation="overview"] > .inspection-panel > .import-all-action,
+.main-content[data-active-navigation="overview"] > .inspection-panel > .diagnostic-sample-panel,
+.main-content[data-active-navigation="overview"] > .inspection-panel > .import-coverage-panel,
+.main-content[data-active-navigation="overview"] > .inspection-panel > .section-counts,
+.main-content[data-active-navigation="overview"] > .saved-backups-panel,
+.main-content[data-active-navigation="overview"] > .page-footer { display:block !important; }
+
+/* Core workspaces inside the shared inspection panel. */
+.main-content[data-active-navigation="friends"] > .inspection-panel > #import-actions,
+.main-content[data-active-navigation="friends"] > .inspection-panel > #friends-directory,
+.main-content[data-active-navigation="files"] > .inspection-panel > #archive-files-workspace,
+.main-content[data-active-navigation="files"] > .inspection-panel > #archive-files-loading,
+.main-content[data-active-navigation="search"] > .inspection-panel > #unified-search-panel,
+.main-content[data-active-navigation="search"] > .inspection-panel > #archive-assistant-panel,
+.main-content[data-active-navigation="conversations"] > .inspection-panel > #conversation-import-action,
+.main-content[data-active-navigation="conversations"] > .inspection-panel > #conversation-explorer,
+.main-content[data-active-navigation="attachments"] > .inspection-panel > #message-attachments-workspace,
+.main-content[data-active-navigation="photos"] > .inspection-panel > #photo-import-action,
+.main-content[data-active-navigation="photos"] > .inspection-panel > #photo-albums-workspace,
+.main-content[data-active-navigation="photos"] > .inspection-panel > #media-gallery-workspace,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #activity-tools,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #posts-explorer,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #comments-import-action,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #comments-import-result,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #comments-explorer,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #reactions-import-action,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #reactions-import-result,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #reactions-explorer,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #other-activity-workspace { display:block !important; }
+.main-content[data-active-navigation="activity"] > .inspection-panel > #comments-import-action,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #reactions-import-action { display:flex !important; }
+.main-content[data-active-navigation="friends"] > .inspection-panel > .friends-import-result,
+.main-content[data-active-navigation="conversations"] > .inspection-panel > .friends-import-result,
+.main-content[data-active-navigation="photos"] > .inspection-panel > .friends-import-result,
+.main-content[data-active-navigation="activity"] > .inspection-panel > .friends-import-result { display:block !important; }
+
+/* Additional workspaces are direct siblings of the inventory panel. */
+.main-content[data-active-navigation="events"] > #events-workspace,
+.main-content[data-active-navigation="marketplace"] > #marketplace-workspace,
+.main-content[data-active-navigation="saved-items"] > #saved-items-workspace,
+.main-content[data-active-navigation="groups"] > #fallback-records-workspace,
+.main-content[data-active-navigation="other"] > #fallback-records-workspace { display:block !important; }
+
+.inspection-panel { min-width:0; }
+.inspection-panel > .conversation-workspace,
+.inspection-panel > .friends-directory-workspace,
+.inspection-panel > .archive-files-panel,
+.inspection-panel > .unified-search-panel,
+.inspection-panel > .archive-assistant-panel,
+.main-content[data-active-navigation] > .events-workspace,
+.main-content[data-active-navigation] > .archive-data-workspace,
+.main-content[data-active-navigation] > .fallback-records-panel { margin-top:16px; }
+.archive-files-empty {
+  display:block; margin:18px 0 0; padding:18px;
+  border:1px dashed #d9dfeb; border-radius:10px; color:#687386;
+  background:#fafbfe; font-size:12px; line-height:1.6;
+}
+
+/* Responsive sidebar avoids forcing a desktop-width renderer on smaller windows. */
+@media (max-width:900px) {
+  .app-shell { display:flex; flex-direction:column; }
+  .sidebar {
+    position:sticky; top:0; z-index:20; width:100%; min-width:0; height:auto; min-height:0;
+    flex:0 0 auto; flex-direction:row; flex-wrap:wrap; align-items:center; gap:3px;
+    padding:12px 18px; overflow:visible; border-right:0; border-bottom:1px solid #e5eaf2;
+    box-shadow:0 5px 18px #202b3d0b;
+  }
+  .brand { flex:0 0 100%; margin:0 0 7px; padding:0 4px 10px; }
+  .workspace-nav { display:contents; }
+  .nav-label { display:none; }
+  .nav-item { width:auto; min-height:36px; flex:0 0 auto; margin:0; padding:7px 9px; font-size:11px; }
+  .nav-item > span { width:17px; flex-basis:17px; font-size:16px; }
+  .sidebar-bottom { display:none; }
+  .main-content { width:100%; max-width:none; padding:26px clamp(16px, 3vw, 28px) 34px; }
+}
+@media (max-width:600px) {
+  .sidebar { padding:10px 12px; }
+  .nav-item { min-height:34px; gap:7px; padding:7px 8px; }
+  .topbar { align-items:flex-start; flex-direction:column; }
+  .welcome-panel { min-height:0; padding:22px; }
+  .welcome-copy { width:100%; max-width:none; }
+  .welcome-art { display:none; }
+  .feature-grid { grid-template-columns:minmax(0, 1fr); }
+  .inventory-stats { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .inspection-panel { padding:17px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }
+}

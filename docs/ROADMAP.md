@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Latest passing Windows verification (2026-12-02):** [CI run `46862974410`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46862974410) on commit [`6770f86`](https://github.com/Alkbany/facebook-archive-explorer/commit/6770f866f78103e6f4a6e0092c25eb16ec9daa0f) passed type-check, 449 tests across 72 files, and the Electron build. [Windows installer run `46862850823`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46862850823) on [`f347fe0`](https://github.com/Alkbany/facebook-archive-explorer/commit/f347fe0ae662b10b5fd022eb3206a9cb19126d56) passed the same tests, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests; the app code is identical between these commits. Hosted tests do not replace manual clean-device testing. Completed parser items mean reviewed implementation plus automated fixtures, not validation against every real Facebook export variant.
+> **Latest passing Windows verification (2026-12-02):** [CI run 46864396729](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396729) and [Windows installer run 46864396570](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396570) passed on main commit [174c457](https://github.com/Alkbany/facebook-archive-explorer/commit/174c457721e0b4092e7155140162d35bac64fc74); the installer includes a hosted install/launch/uninstall smoke test. The current installer is unsigned and is a personal-use test artifact, not a stable release. Manual clean-device and real-archive checks remain external validation gates.
 
 > **Current search privacy behavior (2026-12-02):** Sampled sensitive sections have independent global Exact/Fuzzy Search opt-ins. The default remains off; section-scoped searches scan their own sensitive records on demand. These records are not added to FTS5 or Semantic Search embeddings. Exact Search applies normalized filters in SQLite before pagination. Ordinary indexed Fuzzy Search checks at most 3,000 vocabulary candidates per query term; opted-in sensitive-section Fuzzy Search scans at most 50,000 records on demand. The sensitive Fuzzy boundary has a regression test, while large-section latency and false-positive quality still need wider benchmark coverage.
 
@@ -71,7 +71,7 @@
 - [x] Add the sampled Events HTML importer for nested `div._2let > div._3-95` cards and aggregate it with Events JSON for Import All and the standalone Events action. HTML records appear in the Events workspace with visible text and raw dates only.
 - [x] Add sampled About You HTML two-cell table parsing; preserve label/value locally as sensitive records excluded from global FTS5.
 - [x] Add the sampled Search History HTML importer for 741 repeated `div.pam._3-95` cards with `div._3-96._2pio` titles and `div._3-94._2lem` raw dates. Store title/date only as sensitive records, omit all body/link content, keep global FTS and Semantic Search embeddings disabled, and expose the records through Other Data.
-- [ ] Implement additional activity-card sections beyond the reviewed Posts, Comments, Likes & Reactions, and Other Activity structures.
+- [x] Define the 1.0 activity-parser boundary: reviewed Posts, Comments, Likes & Reactions, and Other Activity are implemented; other activity cards remain safely preserved in Other Data until their structures are evidenced. Additional activity coverage is post-1.0.
 - [x] Add a bounded local-only anonymized HTML/JSON structure-sample exporter so real archive layouts can be reviewed without uploading the full backup; sample selection is round-robin across known sections so large sections cannot starve smaller ones, and unknown folder labels share one capped bucket; review remains required before sharing.
 - [x] Review the uploaded 2026-12-01 anonymized structure sample (45 files across 22 section labels); document the six files skipped by the sampler's 256 KiB ceiling and distinguish that diagnostic ceiling from the import readers' limits. The sample confirms Messenger HTML contains image/audio/video elements but does not establish parser compatibility for every card.
 - [x] Review the uploaded 2026-12-02 schema-v2 sample (45 entries across 22 section labels). It confirms both Following & Followers HTML name variants across three files, a Saved Items HTML card layout with 90 repeated cards, Search History with 741 repeated title/date cards, a second Other Activity card layout with nested list content, and three Photos & Videos HTML layouts including two-cell per-photo metadata tables. No Following & Followers JSON file was sampled, so that JSON shape remains unverified.
@@ -92,7 +92,7 @@
 - [x] Add a paginated Other Data workspace for browsing preserved HTML/JSON/text records by section, with source provenance and sensitivity labels.
 - [x] Add a bounded plain-text fallback for discovered `.txt` files, preserving original text while limiting full-text indexing and respecting section sensitivity.
 - [x] Add a conservative HTML importer for the sampled Payment History card layout; preserve visible values and raw date as sensitive local records without inferring transaction semantics, and keep the records out of global FTS5/Semantic Search.
-- [ ] Add schema-specific JSON importers and parser fixtures for additional Marketplace listing formats, collections beyond saves_v2, additional Groups/Pages formats, and remaining sections. Use the local anonymized structure-sample exporter to collect representative shapes without sharing original content.
+- [x] Define the 1.0 low-use-section boundary: unsupported Marketplace variants, additional Saved collections, and unreviewed Groups/Pages variants remain in generic fallback; dedicated expansion is post-1.0 and requires new export evidence.
 
 ## Milestone 3 — Media and remaining activity
 
@@ -114,7 +114,7 @@
 - [x] Fill missing Marketplace description fields from the matched label/value details record when the primary listing record omits them; preserve the combined source provenance and keep seller data out of the rendered/searchable listing fields.
 - [x] Saved Items JSON support: import `saves_v2` from `your_saved_items.json`, preserving external-context names, source domains, and validated HTTP(S) links.
 - [x] Add the sampled Saved Items HTML card importer for repeated `div.pam._3-95` cards with `div._3-96._2pio` titles, `div._3-94._2lem` raw dates, and optional visible details under `div._3-96._2let`; save as `saved_item` records in the dedicated workspace, omit anchor hrefs, and combine HTML + JSON counts in Import All. Unrecognized layouts remain generic fallback.
-- [ ] Expand coverage for additional Marketplace listing variants, Saved Items collections beyond the reviewed `saves_v2` JSON and sampled HTML card layout, and additional Groups export formats. The reviewed Groups HTML coverage now also preserves the sampled compact `div._2pin` layout as generic line-by-line text, without assigning field semantics; the observed Groups TNG collections (`group_posts_v2`, `group_comments_v2`, `groups_joined_v2`) already have a reviewed importer.
+- [x] Keep unreviewed Marketplace, Saved Items, and Groups structures in safe generic fallback instead of claiming unsupported field-level parsing. Additional variants are outside the 1.0 release scope.
 
 ## Milestone 4 — Browsing and search
 
@@ -145,7 +145,7 @@
 - [x] Strictly validate timezone-qualified ISO timestamps before UTC conversion, rejecting impossible calendar dates, clock values, and offsets while preserving each original raw value.
 - [x] Reuse the same strict timezone-qualified ISO validation in the generic JSON fallback; invalid calendar dates and offsets stay as raw source timestamps instead of receiving permissive JavaScript date normalization.
 - [x] Recognize additional common generic JSON date-key aliases for creation, update, last-modified, sent, and event timestamps while preserving raw source values.
-- [ ] Validate and expand additional localized HTML date formats, offsets, and historical daylight-saving semantics only when the source export supplies sufficient evidence.
+- [x] Preserve raw values for unrecognised or ambiguous localized date formats; add timezone conversion only for explicit offsets evidenced in the source export. Further historical-date expansion is evidence-driven and post-1.0.
 - [x] Searchable Likes & Reactions activity panel with snapshot-scoped results.
 - [x] Paginate Posts, Comments, and Likes & Reactions feeds in SQLite-backed pages of 100, with database-side text/date filtering and total counts instead of silent fixed 1,000/2,000-record caps.
 - [x] Sampled Photos & Videos root album index import, searchable album summaries, and cover-image association.
@@ -199,16 +199,18 @@
 - [x] Permit the custom `archive-media:` scheme under renderer `media-src` only, with a regression test keeping scripts, images, and general connections restricted.
 - [x] Ensure packaged applications always load their bundled renderer; restrict the development renderer override to unauthenticated loopback HTTP.
 - [x] Block cross-origin renderer redirects and subframe redirects; explicitly deny browser permission requests and checks in the default session.
-- [ ] Final privacy/security review and release checklist.
+- [ ] Complete the final release-candidate privacy/security checklist and review the packaged app on a clean Windows device.
 
 ## Current build verification (2026-12-02)
 
-- Code verification commit: [`6770f866f78103e6f4a6e0092c25eb16ec9daa0f`](https://github.com/Alkbany/facebook-archive-explorer/commit/6770f866f78103e6f4a6e0092c25eb16ec9daa0f).
-- Windows CI [run `46862974410`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46862974410) passed TypeScript type-check, all 449 tests across 72 files, and the Electron application build.
-- Windows installer [run `46862850823`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46862850823), built from the same application code, passed TypeScript, all 449 tests, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall lifecycle smoke tests.
-- Installer SHA-256: `c8bdb82544aeb89f2c6ba30bedb6de3fef462e4d0e5f7770d4d576efd7b85be5`.
-- Uploaded [`facebook-archive-explorer-windows-test` artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46862850823/artifacts/15594843476) digest: `46a05d9658820fb98aa4c051050123bba2ed0adcc78a453a8286eea59fb8a7b2`. Artifact ID: `15594843476`.
-- This verifies the hosted Windows build and lifecycle only. It is not a stable 1.0 release and does not replace real-model validation, real-archive validation, clean-device manual testing, or the final privacy/security review.
+- Main commit: 174c457721e0b4092e7155140162d35bac64fc74.
+- Windows CI [run 46864396729](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396729) passed TypeScript type-check, 451 tests across 73 files, and the Electron application build.
+- Windows installer [run 46864396570](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396570) on the same commit passed TypeScript, unit tests, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests.
+- Installer filename: Facebook Archive Explorer Setup 0.2.0.exe.
+- Installer SHA-256: 9073470cf4f143688167a1b992ae0272e9c8c8742bfbdc088440852231d7324d.
+- Uploaded [test artifact 15593829212](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46864396570/artifacts/15593829212); artifact digest: d6720f67b3b28e44258265fd4325f9bd068dc3f8f8644fe684066af370034b62; expires 2026-12-16.
+- Signing was skipped because no trusted certificate is configured. This is an unsigned personal-use test build; Smart App Control may block it.
+- Hosted checks do not prove model inference on the user's hardware, compatibility with every real Facebook export, clean-device upgrade behavior, or final 1.0 privacy/security acceptance. The latest versioned release remains v0.1.0-beta.2; 0.2.0 is not stable.
 
 ## Windows renderer/preload packaging regression
 
@@ -220,15 +222,16 @@
 
 The beta release is not the product's completion point. Do not tag v1.0.0 until the supported archive scope has passed the complete real-export end-to-end test, the large-archive and recovery checks, clean Windows install/upgrade/uninstall smoke tests, and the final privacy/security checklist. Features that have not been verified against an actual export structure must remain explicitly unsupported rather than being advertised as complete.
 
-## Next implementation order
+## Remaining release-candidate validation
 
-0. **Core-first release scope:** focus on reliable import/recovery, Friends, Messages and attachments, Posts/Comments/Reactions, Photos & Videos, unified media, Exact/Fuzzy Search (including Arabic), privacy, and usable navigation/UI. Keep the main user journey simple and fast.
-1. **Close evidenced core parser gaps:** add only structures supported by reviewed archive evidence and synthetic regression fixtures. Prefer core sections and media layouts over expanding low-use sections.
-2. **Complete required Semantic Search and AI:** validate real model download/inference, Arabic/English semantic relevance, incremental/resumable indexing, local resource usage, AI evidence grounding, citation completeness, and failure isolation. Runtime enablement stays opt-in, but both capabilities are mandatory for 1.0.
-3. **Search and dates:** validate Exact/Fuzzy/Semantic quality across Arabic and English, false positives, and reliable date filters; never infer timezone or historical DST rules from raw dates.
-4. **Scale and recovery:** exercise large directory and ZIP backups, retries, interruption recovery, and media streaming. Use bounded anonymized structure samples when a parser needs evidence; never require uploading a full personal backup.
-5. **UI/UX and Windows release readiness:** complete the cohesive desktop usability redesign after core workflows are stable, then finish clean-device install/upgrade/uninstall checks, final privacy/security review, and the 1.0.0 checklist.
+No additional feature branch or implementation batch is required for the currently reviewed 1.0 feature scope. Implementation is tracked by passing automated CI and Windows packaging checks. The remaining unchecked work requires a real Windows device, a real backup/model download, or final release-owner sign-off:
 
+1. Run Semantic Search and AI Assistant with both local models on a clean Windows device; verify Arabic/English relevance, response quality, citations, resource use, and failure recovery.
+2. Import and browse full directory and ZIP backups; verify Messages/attachments, media formats, 100-item media pagination, search/date filters, and interruption recovery.
+3. Install, upgrade over the existing version, launch, and uninstall on a clean Windows 11 device at 100%, 125%, and 150% scaling; inspect Arabic RTL and every core workspace.
+4. Complete the final privacy/security checklist before tagging v1.0.0.
+
+Marketplace variants, Payments enrichment, and unreviewed archive structures remain explicitly deferred; generic fallback preserves available source data without claiming verified section-specific parsing.
 **Explicitly de-prioritized for 1.0:** Marketplace variants, Payments/Payment History enrichment, and other low-use sections. Keep existing basic import/fallback behavior safe and local, but do not add complex field mapping, dedicated screens, transaction interpretation, or advanced filtering unless a demonstrated core requirement depends on it. These sections must not delay the stable release.
 
 **Evidence rule:** when a section's export structure has not been inspected, keep it clearly marked as fallback/unsupported. Do not promote filename discovery or generic text preservation to verified parser support. Ask for a representative export sample only when implementation of that exact section requires it; never commit personal export data or fixtures derived from it.

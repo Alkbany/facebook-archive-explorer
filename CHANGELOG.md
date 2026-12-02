@@ -4,6 +4,13 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Focused workspace navigation and renderer usability
+- Replace the crowded all-sections view with focused workspaces for Overview, Friends, Files, Conversations, Attachments, Photos & Videos, Activity, Events, Marketplace, Saved Items, Search, Groups, and Other Data.
+- Add a named navigation landmark, visible current-workspace state, keyboard skip link, destination-specific headings, and shared error feedback.
+- Load the file inventory when Files is selected and show a first-run/loading/retry state.
+- Add responsive sidebar wrapping and reduced-motion handling for narrower Windows windows.
+- Add regression tests for the sampled Events HTML parser; unrecognised layouts remain on generic fallback.
+
 ### Local model resource lifecycle
 - Dispose the Semantic Search embedding pipeline and AI Assistant text-generation pipeline when their respective settings are turned off.
 - Wait for active indexing, query embedding, or answer generation to finish before releasing a pipeline; retain local model files and persisted semantic vectors for faster re-enablement.

@@ -1661,8 +1661,34 @@ function App() {
     ? (groupsFallbackSection ? [groupsFallbackSection] : [])
     : nonGroupFallbackSections;
 
+  const workspaceHeadings: Record<string, string> = {
+    overview: 'Your archive overview', friends: 'Friends', files: 'Archive files',
+    conversations: 'Conversations', attachments: 'Message attachments',
+    photos: 'Photos & videos', activity: 'Activity history', events: 'Events',
+    marketplace: 'Marketplace', 'saved-items': 'Saved items',
+    search: 'Search your archive', groups: 'Groups', other: 'Other archive data'
+  };
+  const workspaceDescriptions: Record<string, string> = {
+    overview: 'A clear starting point for your local backups and archive tools.',
+    search: 'Find records across the selected backup using exact, fuzzy, or optional semantic search.',
+    files: 'Inspect source files, import status, and preserved archive content.',
+    conversations: 'Browse conversations and their original exported attachments.',
+    photos: 'Browse albums, photos, videos, and other discovered media.',
+    activity: 'Explore posts, comments, reactions, and other activity records.',
+    friends: 'Browse people and relationship records in the selected backup.',
+    attachments: 'Browse media attached to the selected conversation archive.',
+    events: 'Browse event activity preserved in this backup.',
+    marketplace: 'Browse supported Marketplace records from this backup.',
+    'saved-items': 'Browse saved items and their source records.',
+    groups: 'Browse group records preserved from the selected backup.',
+    other: 'Browse additional sections and records preserved from this backup.'
+  };
+  const workspaceHeading = workspaceHeadings[activeNavigation] ?? 'Archive workspace';
+  const workspaceDescription = workspaceDescriptions[activeNavigation] ?? 'Browse the selected Facebook archive on this device.';
+
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#workspace-content">Skip to workspace content</a>
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">FA</div>
@@ -1672,42 +1698,43 @@ function App() {
           </div>
         </div>
 
+        <nav className="workspace-nav" aria-label="Archive workspaces">
         <p className="nav-label">WORKSPACE</p>
-        <button type="button" className={activeNavigation === 'overview' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('overview', 'overview')}><span>⌂</span> Overview</button>
-        <button type="button" className={activeNavigation === 'friends' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('friends', 'friends-directory')}><span>♙</span> Friends</button>
-        <button type="button" className={activeNavigation === 'files' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('files', 'archive-files-workspace')}><span>▦</span> Files</button>
-        <button type="button" className={activeNavigation === 'conversations' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('conversations', 'conversation-explorer')}><span>▤</span> Conversations</button>
+        <button type="button" aria-current={activeNavigation === 'overview' ? 'page' : undefined} className={activeNavigation === 'overview' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('overview', 'overview')}><span>⌂</span> Overview</button>
+        <button type="button" aria-current={activeNavigation === 'friends' ? 'page' : undefined} className={activeNavigation === 'friends' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('friends', 'friends-directory')}><span>♙</span> Friends</button>
+        <button type="button" aria-current={activeNavigation === 'files' ? 'page' : undefined} className={activeNavigation === 'files' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadArchiveFiles('all', 'all', '', 1); navigateToSection('files', 'archive-files-workspace'); }}><span>▦</span> Files</button>
+        <button type="button" aria-current={activeNavigation === 'conversations' ? 'page' : undefined} className={activeNavigation === 'conversations' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('conversations', 'conversation-explorer')}><span>▤</span> Conversations</button>
         {(conversationsTotal > 0 || messagesImport) && (
-          <button type="button" className={activeNavigation === 'attachments' ? 'nav-item nav-item-active' : 'nav-item'}
+          <button type="button" aria-current={activeNavigation === 'attachments' ? 'page' : undefined} className={activeNavigation === 'attachments' ? 'nav-item nav-item-active' : 'nav-item'}
             onClick={() => { void loadMessageAttachments(1); navigateToSection('attachments', 'message-attachments-workspace'); }}>
             <span>▧</span> Message attachments
           </button>
         )}
-        <button type="button" className={activeNavigation === 'photos' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('photos', 'photo-albums-workspace')}><span>▧</span> Photos &amp; videos</button>
-        <button type="button" className={activeNavigation === 'activity' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadOtherActivity(1); navigateToSection('activity', 'activity-tools'); }}><span>◷</span> Activity</button>
+        <button type="button" aria-current={activeNavigation === 'photos' ? 'page' : undefined} className={activeNavigation === 'photos' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('photos', 'photo-albums-workspace')}><span>▧</span> Photos &amp; videos</button>
+        <button type="button" aria-current={activeNavigation === 'activity' ? 'page' : undefined} className={activeNavigation === 'activity' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadOtherActivity(1); navigateToSection('activity', 'activity-tools'); }}><span>◷</span> Activity</button>
         {((inspection?.sectionFileCounts.events ?? 0) > 0 || eventRecords.length > 0) && (
-          <button type="button" className={activeNavigation === 'events' ? 'nav-item nav-item-active' : 'nav-item'}
+          <button type="button" aria-current={activeNavigation === 'events' ? 'page' : undefined} className={activeNavigation === 'events' ? 'nav-item nav-item-active' : 'nav-item'}
             onClick={() => { void loadEvents(); navigateToSection('events', 'events-workspace'); }}>
             <span>◉</span> Events
           </button>
         )}
         {((inspection?.sectionFileCounts.marketplace ?? 0) > 0 || marketplaceListings.length > 0) && (
-          <button type="button" className={activeNavigation === 'marketplace' ? 'nav-item nav-item-active' : 'nav-item'}
+          <button type="button" aria-current={activeNavigation === 'marketplace' ? 'page' : undefined} className={activeNavigation === 'marketplace' ? 'nav-item nav-item-active' : 'nav-item'}
             onClick={() => { void loadMarketplace(); navigateToSection('marketplace', 'marketplace-workspace'); }}>
             <span>◇</span> Marketplace
           </button>
         )}
         {((inspection?.sectionFileCounts.saved_items_and_collections ?? 0) > 0 || savedItems.length > 0) && (
-          <button type="button" className={activeNavigation === 'saved-items' ? 'nav-item nav-item-active' : 'nav-item'}
+          <button type="button" aria-current={activeNavigation === 'saved-items' ? 'page' : undefined} className={activeNavigation === 'saved-items' ? 'nav-item nav-item-active' : 'nav-item'}
             onClick={() => { void loadSavedItems(); navigateToSection('saved-items', 'saved-items-workspace'); }}>
             <span>▣</span> Saved Items
           </button>
         )}
-        <button type="button" className={activeNavigation === 'search' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('search', 'unified-search-panel')}><span>⌕</span> Search</button>
+        <button type="button" aria-current={activeNavigation === 'search' ? 'page' : undefined} className={activeNavigation === 'search' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('search', 'unified-search-panel')}><span>⌕</span> Search</button>
         {groupsFallbackSection && (
           <button
             type="button"
-            className={activeNavigation === 'groups' ? 'nav-item nav-item-active' : 'nav-item'}
+            aria-current={activeNavigation === 'groups' ? 'page' : undefined} className={activeNavigation === 'groups' ? 'nav-item nav-item-active' : 'nav-item'}
             onClick={() => {
               setFallbackQuery('');
               void loadFallbackArchiveRecords('groups', 1, '');
@@ -1718,7 +1745,7 @@ function App() {
         {nonGroupFallbackSections.length > 0 && (
           <button
             type="button"
-            className={activeNavigation === 'other' ? 'nav-item nav-item-active' : 'nav-item'}
+            aria-current={activeNavigation === 'other' ? 'page' : undefined} className={activeNavigation === 'other' ? 'nav-item nav-item-active' : 'nav-item'}
             onClick={() => {
               const firstSection = nonGroupFallbackSections[0];
               if (firstSection) {
@@ -1730,6 +1757,8 @@ function App() {
           ><span>▤</span> Other data</button>
         )}
 
+        </nav>
+
         <div className="sidebar-bottom">
           <div className="local-indicator"><i /> Local workspace</div>
           <p>Your archive is processed on this device.</p>
@@ -1737,15 +1766,17 @@ function App() {
         </div>
       </aside>
 
-      <main className="main-content">
+      <main id="workspace-content" className="main-content" data-active-navigation={activeNavigation} data-has-inspection={inspection ? 'true' : 'false'} data-has-file-inventory={archiveFileDirectory ? 'true' : 'false'}>
         <header className="topbar" id="overview">
           <div>
             <p className="eyebrow">YOUR PERSONAL ARCHIVE</p>
-            <h1>Everything in its place.</h1>
-            <p className="page-subtitle">A clearer way to explore the history you exported.</p>
+            <h1>{workspaceHeading}</h1>
+            <p className="page-subtitle">{workspaceDescription}</p>
           </div>
           <div className="privacy-pill"><i /> On this device</div>
         </header>
+
+        {error && <div className="workspace-error" role="alert">{error}</div>}
 
         <section className="welcome-panel" id="welcome-panel">
           <div className="welcome-copy">
@@ -1781,7 +1812,6 @@ function App() {
                 </div>
               </div>
             )}
-            {error && <p className="error-message">{error}</p>}
             <p className="helper-text">Use the same label for backups from one account, or a different label for another account. Original exports are never moved or modified; ZIP archives are read in place.</p>
           </div>
 
@@ -2100,6 +2130,12 @@ function App() {
                   </div>
                 </div>
               </section>
+            )}
+
+            {!archiveFileDirectory && activeNavigation === 'files' && (
+              <p className="archive-files-empty" id="archive-files-loading">
+                {isLoadingArchiveFiles ? 'Loading the selected backup file inventory…' : 'The file inventory is not loaded yet. Select Files again to retry, or inspect the backup from Overview.'}
+              </p>
             )}
 
             <section className="unified-search-panel" id="unified-search-panel">
@@ -2842,7 +2878,7 @@ function App() {
                 )}
               </section>
             )}
-            <div className="friends-import-action">
+            <div className="friends-import-action" id="comments-import-action">
               <div>
                 <strong>Comments</strong>
                 <span>Import sampled comment/reply activity cards. Keep the original activity wording, group label, comment text, and raw date separately.</span>
@@ -2852,13 +2888,13 @@ function App() {
               </button>
             </div>
             {commentsImport && (
-              <p className="friends-import-result">
+              <p className="friends-import-result" id="comments-import-result">
                 {commentsImport.filesAttempted} files checked · {commentsImport.recordsImported} comment activities imported ·
                 {commentsImport.unsupportedFiles} unsupported · {commentsImport.failedFiles} failed
               </p>
             )}
             {(commentsImport || commentTotal > 0 || commentAppliedFilter !== '' || commentDateFrom !== '' || commentDateTo !== '') && (
-              <section className="conversation-workspace">
+              <section className="conversation-workspace" id="comments-explorer">
                 <div className="conversation-workspace-heading">
                   <div>
                     <p className="eyebrow">YOUR ACTIVITY</p>
@@ -2891,7 +2927,7 @@ function App() {
                 <ActivityFeedPagination page={commentPage} total={commentTotal} isLoading={isLoadingComments} onPageChange={(page) => void loadCommentActivity(page)} />
               </section>
             )}
-            <div className="friends-import-action">
+            <div className="friends-import-action" id="reactions-import-action">
               <div>
                 <strong>Likes &amp; Reactions</strong>
                 <span>Import observed reaction cards while keeping their original descriptions and raw dates.</span>
@@ -2901,13 +2937,13 @@ function App() {
               </button>
             </div>
             {reactionsImport && (
-              <p className="friends-import-result">
+              <p className="friends-import-result" id="reactions-import-result">
                 {reactionsImport.filesAttempted} files checked · {reactionsImport.recordsImported} reactions imported ·
                 {reactionsImport.unsupportedFiles} unsupported · {reactionsImport.failedFiles} failed
               </p>
             )}
             {(reactionsImport || reactionTotal > 0 || reactionAppliedFilter !== '' || reactionDateFrom !== '' || reactionDateTo !== '') && (
-              <section className="conversation-workspace">
+              <section className="conversation-workspace" id="reactions-explorer">
                 <div className="conversation-workspace-heading">
                   <div>
                     <p className="eyebrow">YOUR ACTIVITY</p>
@@ -3213,7 +3249,7 @@ function App() {
                 />
               </section>
             )}
-            <section className="media-gallery-panel">
+            <section className="media-gallery-panel" id="media-gallery-workspace">
               <div className="media-gallery-heading">
                 <div>
                   <p className="eyebrow">MEDIA DISCOVERED IN THIS BACKUP</p>

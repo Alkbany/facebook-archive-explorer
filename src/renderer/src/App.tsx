@@ -2107,7 +2107,7 @@ function App() {
                 <div>
                   <p className="eyebrow">LOCAL SEARCH · FOUR DISTINCT LEVELS</p>
                   <h3>Search this backup</h3>
-                  <p>Use literal search, typo-tolerant matching, or optional local semantic search. The AI Assistant is a separate layer for evidence-based answers.</p>
+                  <p>Use literal search, typo-tolerant matching, or local Semantic Search (opt-in; required for 1.0). The AI Assistant is a separate evidence-based layer.</p>
                 </div>
                 <span>{searchedQuery === null ? 'No search run' : `Page ${searchPage} · ${searchResults.length.toLocaleString()} results`}</span>
               </div>
@@ -2144,7 +2144,7 @@ function App() {
                   />
                   <span>
                     <strong>Enable Semantic Search · download local model</strong>
-                    <small>Local multilingual embeddings. Required for 1.0; enabling downloads the model and indexes eligible existing records and future imports on this device.</small>
+                    <small>Local multilingual embeddings. Required for 1.0; enabling downloads the model and indexes eligible existing records and future imports on this device. Disabling unloads the model from memory; cached files and vectors remain local.</small>
                   </span>
                 </label>
                 <div className="semantic-search-status">
@@ -2250,7 +2250,7 @@ function App() {
                     </select>
                   </label>
                 )}
-                <span className="search-mode-note">Exact and Fuzzy need no AI. Semantic Search uses a separate optional local Embeddings model; AI Assistant is a separate optional LLM layer.</span>
+                <span className="search-mode-note">Exact and Fuzzy need no AI. Semantic Search uses its own local embeddings model and can be disabled when not needed; AI Assistant is a separate local LLM layer.</span>
               </div>
               <div className="search-results-list">
                 {searchResults.map((result) => (
@@ -2317,7 +2317,7 @@ function App() {
                   />
                   <span>
                     <strong>Enable AI Assistant · download local LLM</strong>
-                    <small>Separate from Semantic Search. No archive text is sent to a cloud AI service. The first enable downloads model files to the local app data folder.</small>
+                    <small>Separate from Semantic Search. No archive text is sent to a cloud AI service. The first enable downloads model files to the local app data folder. Disabling releases the model from memory; cached files remain local.</small>
                   </span>
                 </label>
                 {aiAssistantStatus?.phase === 'error' && (

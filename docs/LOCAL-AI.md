@@ -12,13 +12,13 @@ Facebook Archive Explorer must ship two separate local-model capabilities in 1.0
 - Semantic retrieval scans eligible snapshot vectors but retains only the best requested page window in a bounded top-K heap, with stable record-ID tie-breaking; it does not load every embedding into a JavaScript result array.
 - Enabling Semantic Search downloads the model, queues eligible existing records for backfill, and queues future imported records automatically.
 - Work proceeds in small batches. A crash resets unfinished jobs for restart; failed batches can be retried. Embedding failures do not roll back a successful archive import.
-- Disabling Semantic Search prevents new vector retrieval and pauses the queue. Existing vectors remain in the local database until they are rebuilt or removed as part of data lifecycle operations.
+- Disabling Semantic Search prevents new vector retrieval and pauses the queue. The in-memory embedding pipeline is disposed after active indexing/query work finishes. Existing model files remain cached locally, and vectors remain in the local database until they are rebuilt or removed as part of data lifecycle operations.
 
 ## AI Assistant (local LLM)
 
 - Model: `onnx-community/Qwen2.5-0.5B-Instruct`, using Q4 ONNX weights.
 - Runtime: the same Transformers.js package, but a separate model pipeline and separate opt-in setting.
-- Model files are cached in the same app-local `models` directory used by the embedding model; model IDs keep the two model caches distinct.
+- Model files are cached in the same app-local `models` directory used by the embedding model; model IDs keep the two model caches distinct. Disabling the assistant disposes its in-memory text-generation pipeline after active inference finishes; cached model files remain local.
 - The assistant retrieves a bounded set of locally indexed records and passes those excerpts to the local model. When Semantic Search is enabled, lexical BM25 and semantic cosine rankings are combined with reciprocal-rank fusion (RRF); duplicate records receive a combined rank contribution. If semantic retrieval is disabled or fails, the assistant falls back to lexical evidence. It is not an external inference API.
 - Answers are required to cite source IDs such as `[S1]`. Only source IDs that exist in the retrieved evidence are kept, and every sentence or non-heading line must contain at least one valid citation. If any statement is uncited, the complete generated answer and its navigation cards are withheld. The UI shows the source file, section, card position, date, and record id, and can jump to the matching file in Archive Files.
 - If no evidence is found, the UI presents that result rather than asking the model to invent an answer.

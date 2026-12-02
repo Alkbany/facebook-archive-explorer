@@ -4,6 +4,11 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Local model resource lifecycle
+- Dispose the Semantic Search embedding pipeline and AI Assistant text-generation pipeline when their respective settings are turned off.
+- Wait for active indexing, query embedding, or answer generation to finish before releasing a pipeline; retain local model files and persisted semantic vectors for faster re-enablement.
+- Add mocked-runtime tests verifying both pipelines are disposed and status returns to disabled.
+
 ### Semantic Search query failure reporting
 - Report semantic query-embedding inference failures as an error state instead of leaving the model status stuck at “Loading”.
 - Preserve model-load failure codes and keep the AI Assistant's lexical-evidence fallback independent from semantic retrieval failures.

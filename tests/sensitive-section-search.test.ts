@@ -71,4 +71,21 @@ describe('sensitive section search privacy', () => {
     setSensitiveSectionInGlobalSearch(database!, 'profile_information', false);
     expect(searchArchiveRecords(database!, snapshotId, 'contact', null, 'exact')).toEqual([]);
   });
+
+  it('preserves quoted-phrase semantics for opted-in sensitive records', () => {
+    const { snapshotId, recordId } = setup();
+    const now = new Date().toISOString();
+    const sourceId = Number(database!.prepare(
+      "INSERT INTO source_files (snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at) VALUES (?, 'profile_information/extra.html', 'extra.html', 'profile_information', 'html', 'completed', ?)"
+    ).run(snapshotId, now).lastInsertRowid);
+    database!.prepare(
+      "INSERT INTO records (snapshot_id, source_file_id, source_record_index, section_key, record_type, title, body_text, normalized_text, sensitivity, search_enabled, payload_json, created_at) VALUES (?, ?, 0, 'profile_information', 'html_item', 'Contact details', 'Contact was requested; email was sent later', NULL, 'sensitive', 0, '{}', ?)"
+    ).run(snapshotId, sourceId, now);
+    setSensitiveSectionInGlobalSearch(database!, 'profile_information', true);
+
+    expect(searchArchiveRecords(database!, snapshotId, '"contact email"', null, 'exact'))
+      .toEqual([expect.objectContaining({ id: recordId })]);
+    expect(searchArchiveRecords(database!, snapshotId, 'contact email', null, 'exact'))
+      .toHaveLength(2);
+  });
 });

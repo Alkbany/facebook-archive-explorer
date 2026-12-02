@@ -4,6 +4,10 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Sensitive global search correctness
+- Preserved quoted-phrase matching for opted-in sensitive sections during on-demand global Exact Search; unquoted multi-term searches continue to require every term.
+- Added regression coverage proving phrase queries do not match separated words in sensitive records.
+
 ### Date parsing correctness
 - Fixed ISO timestamp parsing for fractional seconds (1–3 digits), which previously failed closed because the decimal-point matcher was over-escaped.
 - Added regression coverage for fractional precision, timezone offsets, and rejection of unsupported four-digit fractions.

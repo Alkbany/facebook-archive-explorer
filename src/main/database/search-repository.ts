@@ -252,7 +252,12 @@ function searchMessagesWithoutGlobalIndex(
 function searchSensitiveSectionsOnDemand(database: DatabaseSync, snapshotId: string, query: string, keys: string[], mode: Exclude<ArchiveSearchMode, 'semantic'>, threshold: number, dateRange: UtcDateRangeBounds, resultLimit: number): SearchHit[] {
   const allowed = [...new Set(keys.filter((key) => key !== 'messages'))];
   if (!allowed.length) return [];
-  const q = normalizeSearchText(query.trim().replace(/^"|"$/gu, ''));
+  const trimmedQuery = query.trim();
+  const quotedPhrase = mode === 'exact' &&
+    trimmedQuery.startsWith('"') && trimmedQuery.endsWith('"') && trimmedQuery.length > 2;
+  const q = normalizeSearchText(
+    quotedPhrase ? trimmedQuery.slice(1, -1) : trimmedQuery.replace(/^"|"$/gu, '')
+  );
   const terms = q.match(/[\p{L}\p{N}_]+/gu)?.slice(0, 12) ?? [];
   if (!terms.length) return [];
   const rows = database.prepare(`
@@ -271,7 +276,7 @@ function searchSensitiveSectionsOnDemand(database: DatabaseSync, snapshotId: str
     const text = normalizeSearchText([row.title ?? '', row.body ?? '', row.normalizedText ?? ''].join(' '));
     let similarity = 1;
     if (mode === 'exact') {
-      if (terms.some((term) => !text.includes(term))) continue;
+      if (quotedPhrase ? !text.includes(q) : terms.some((term) => !text.includes(term))) continue;
     } else {
       const tokens = text.match(/[\p{L}\p{N}_]+/gu) ?? [];
       const scores = terms.map((term) => tokens.length ? Math.max(...tokens.map((token) => tokenSimilarity(term, token))) : 0);

@@ -6,7 +6,8 @@ A local-first Windows desktop application for exploring personal Facebook data e
 >
 > **Packaging note:** the preload bundle is built explicitly as CommonJS at `out/preload/index.cjs` to keep Electron's sandboxed preload compatible with `sandbox: true`. The Windows installer smoke test verifies that `window.desktopApi.onImportProgress` is exposed and that the React root mounts before the build is accepted.
 >
-> **Last verified main CI and Windows installer (2026-12-02):** commit [`5554097`](https://github.com/Alkbany/facebook-archive-explorer/commit/55540974a4860ad0a00b4f729ff690efadde9e55) passed Windows CI: TypeScript, all 429 tests across 71 files, and Electron build ([CI run](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46845412838)). The Windows installer workflow also passed TypeScript, all 429 tests, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests ([installer run](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46845412962)). Uploaded Windows test artifact ZIP SHA-256: `c1082945777cb8b4ebf8834f91d7113bfee0d1bb6dc6567e54fb35217a426c7f`; [artifact ID 15587565265](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46845412962/artifacts/15587565265). These are hosted Windows checks, not manual clean-device testing. Package version `0.2.0` is not yet published as a versioned Release; the latest versioned release remains `v0.1.0-beta.2`. Main includes Events JSON and the sampled nested-card Events HTML importer, which both feed the dedicated Events workspace; the other reviewed importers and local-first browsing, search, media, and backup capabilities are detailed below.
+> **Latest verified main CI and Windows installer (2026-12-02):** commit [`038c9e9`](https://github.com/Alkbany/facebook-archive-explorer/commit/038c9e9e9b078e9b7eed452867b38e91ec00c3a1) passed both Windows workflows: [CI](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46858173950) and [Windows installer](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46858173952). Both completed successfully on the current `main` head. The installer workflow includes packaging and hosted install/launch/uninstall smoke tests; these are hosted checks, not manual clean-device testing. Package version `0.2.0` is not yet published as a versioned Release; the latest versioned release remains `v0.1.0-beta.2`. Parser checkboxes below mean implementation plus automated fixtures for reviewed structures, not universal compatibility with every Facebook export variant.
+
 
 ## Product decisions
 
@@ -100,6 +101,16 @@ The latest main-branch test installer is available from [Actions run #4684541296
 - Exact, Fuzzy, and optional Semantic Search share offset-based result pages of up to 250 records, with previous/next navigation and JSON export of the currently displayed page. Semantic retrieval keeps only the requested top-result window in bounded memory while scanning the selected snapshot. Search remains snapshot-scoped, uses section/date filters, and respects the separate opt-in message index. For the observed Arabic HTML date format, Posts, Comments, Likes & Reactions, and Messages are normalized only when the same export footer explicitly supplies a UTC offset; raw dates are preserved and unsupported/missing-offset dates remain unnormalized. Optional Semantic Search adds local embeddings; a separate local AI Assistant can answer questions using retrieved records and source citations.
 - Snapshot comparison for two backups of the same account, matching section, source-relative path, and original card index and reporting aggregate changes.
 - Verified local application-database export and restore, using SQLite's online backup API, integrity/foreign-key/schema checks, a pre-restore recovery copy, and interrupted-swap recovery. The database backup contains indexes and imported records, not the original Facebook media.
+
+## Delivery priority
+
+The 1.0 release is driven by everyday archive workflows, not by making every Facebook export section equally sophisticated:
+
+1. **Core release scope:** reliable backup discovery/import/recovery; Friends; Messages and local attachments; Posts, Comments, Likes & Reactions; Photos & Videos and the unified media library; Exact/Fuzzy Search (including Arabic normalization); privacy controls; and a clear, usable Windows desktop experience.
+2. **Keep basic and safe:** Marketplace, Payments/Payment History, and other infrequently used sections. Preserve bounded visible data and source provenance where already supported, but do not build complex dedicated workflows, inferred transaction fields, or advanced filters for them before the core is solid. Their unfinished variants are not 1.0 blockers unless a core workflow depends on them.
+3. **Optional after core:** Semantic Search and the local AI Assistant. They remain opt-in and must never block ordinary import, browsing, or search.
+
+Do not spend implementation time polishing low-value section edge cases while a core workflow, import reliability, search correctness, media browsing, or the main UI remains incomplete.
 
 ## Not implemented yet
 

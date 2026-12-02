@@ -81,6 +81,22 @@ describe('sampled personal section HTML parsers', () => {
     }]);
   });
 
+  it('parses sampled Search History cards as title/date only', () => {
+    const parsed = parseAdsOrAppsHtml(`<div class="pam _3-95">
+      <div class="_3-96 _2pio">Synthetic search query</div>
+      <div class="_3-94 _2lem">Raw search date</div>
+      <a href="https://example.invalid/search">External context label</a>
+    </div>`, 'search_history');
+
+    expect(parsed).toMatchObject({ recognized: true, cardsFound: 1, invalidCards: 0 });
+    expect(parsed.records).toEqual([{
+      title: 'Synthetic search query',
+      body: null,
+      dateRaw: 'Raw search date',
+      sourceCardIndex: 0
+    }]);
+  });
+
   it('parses About You as sensitive two-cell table rows', () => {
     const parsed = parseAboutYouHtml(`<table class="uiGrid _51mz"><tbody>
       <tr><td>Contact label</td><td>Private value</td></tr>

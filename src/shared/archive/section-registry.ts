@@ -34,7 +34,7 @@ export const ARCHIVE_SECTIONS: readonly ArchiveSectionDefinition[] = [
   { key: 'posts', title: 'Posts', evidence: 'sampled', sensitivity: 'personal' },
   { key: 'profile_information', title: 'Profile information', evidence: 'sampled', sensitivity: 'sensitive' },
   { key: 'saved_items_and_collections', title: 'Saved items and collections', evidence: 'sampled', sensitivity: 'personal' },
-  { key: 'search_history', title: 'Search history', evidence: 'filename-only', sensitivity: 'sensitive' },
+  { key: 'search_history', title: 'Search history', evidence: 'sampled', sensitivity: 'sensitive' },
   { key: 'security_and_login_information', title: 'Security and login information', evidence: 'sampled', sensitivity: 'sensitive' },
   { key: 'your_places', title: 'Your places', evidence: 'no-data', sensitivity: 'sensitive' }
 ];
@@ -56,6 +56,7 @@ const SECTION_IMPORT_CAPABILITIES: Readonly<Record<string, SectionImportCapabili
   events: 'sampled-json',
   marketplace: 'sampled-html-json',
   saved_items_and_collections: 'sampled-html-json',
+  search_history: 'sampled-html',
   following_and_followers: 'sampled-html-json',
   calls_and_messages: 'sampled-html',
   about_you: 'sampled-html',

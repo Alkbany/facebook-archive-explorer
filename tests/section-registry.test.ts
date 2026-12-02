@@ -44,6 +44,12 @@ describe('archive section catalogue', () => {
     expect(getArchiveImportCapability('unknown-section')).toBe('generic-fallback');
   });
 
+  it('marks sampled Search History as sensitive and gives it a sampled HTML importer', () => {
+    expect(getArchiveSection('search_history')?.evidence).toBe('sampled');
+    expect(getArchiveSection('search_history')?.sensitivity).toBe('sensitive');
+    expect(getArchiveImportCapability('search_history')).toBe('sampled-html');
+  });
+
   it('classifies account security and payment data as sensitive', () => {
     expect(getArchiveSection('security_and_login_information')?.sensitivity).toBe('sensitive');
     expect(getArchiveSection('payment_history')?.sensitivity).toBe('sensitive');

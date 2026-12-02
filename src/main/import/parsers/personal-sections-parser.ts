@@ -17,7 +17,7 @@ function cleanText(value: string, limit: number): string {
 }
 
 /** Parses sampled Ads, Apps & Websites, Marketplace, Groups, and Saved Items cards without reading hrefs. */
-export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_websites' | 'marketplace' | 'groups' | 'saved_items_and_collections'): PersonalHtmlParseResult<PersonalHtmlCardRecord> {
+export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_websites' | 'marketplace' | 'groups' | 'saved_items_and_collections' | 'search_history'): PersonalHtmlParseResult<PersonalHtmlCardRecord> {
   const $ = cheerio.load(html);
   const cards = $('div.pam._3-95');
   const records: PersonalHtmlCardRecord[] = [];
@@ -33,7 +33,7 @@ export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_webs
     bodyCard.find(titleSelector).remove();
     bodyCard.find('div._3-94._2lem').remove();
     bodyCard.find('a').remove();
-    const body = cleanText(bodyCard.text(), 10_000);
+    const body = section === 'search_history' ? '' : cleanText(bodyCard.text(), 10_000);
     records.push({ title, body: body || null, dateRaw: dateRaw || null, sourceCardIndex });
   });
   return { records, recognized: cards.length > 0 && records.length > 0, cardsFound: cards.length, invalidCards };

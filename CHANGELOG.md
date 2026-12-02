@@ -7,6 +7,7 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 ### Additional reviewed HTML importers
 - Added a Groups HTML card importer for the sampled group-title/date cards, alongside the existing Groups TNG JSON importer.
 - Added a complementary Saved Items HTML card importer for the sampled repeated title/date cards, including optional visible details; it writes to the existing Saved Items workspace beside `saves_v2` JSON records and omits external hrefs.
+- Added a Search History HTML importer for the sampled 741 title/date cards; imports title/date only as sensitive non-indexed records visible in Other Data.
 - Added About You table-row import from the sampled two-cell HTML table. Values remain sensitive and excluded from global FTS5.
 - Added Ads card import using the sampled repeated card and action-label/date fields.
 - Added Apps & Websites card import using the sampled title/date fields.
@@ -19,10 +20,10 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 - Added a Following & Followers HTML importer for the sampled relationship-card structure.
 - Added conservative Following & Followers JSON import support for recognized relationship-list filenames and entry shapes.
 - Added a Pages HTML importer that stores one searchable record per sampled page card.
-- Added an Other Activity HTML importer that stores one searchable record per observed activity card.
+- Added an Other Activity HTML importer that stores one searchable record per observed activity card, with regression coverage for the alternate variant containing nested list content; list/input semantics are preserved as visible text only.
 - Extended Import All regression coverage to run the Saved Items HTML and JSON importers together and verify both appear in the Saved Items repository with the correct source provenance.
 - Added a Calls and Messages HTML importer that stores local call details as sensitive records excluded from global FTS5.
-- Integrated the new importers into Import All with bounded file reads, per-file savepoints, source provenance, retry behavior, diagnostics, and generic fallback for unrecognized layouts.
+- Integrated the new importers into Import All with bounded file reads, per-file savepoints, source provenance, retry behavior, diagnostics, and generic fallback for unrecognized layouts. Search History stays excluded from global FTS because of its sensitive classification.
 
 ### Privacy and search
 - Calls and Messages records retain their source details for local section browsing but remain excluded from global full-text indexing.

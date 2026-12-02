@@ -38,6 +38,37 @@ describe('Other Activity HTML parser', () => {
     ]);
   });
 
+  it('handles the alternate sampled card layout with nested list content and linked raw dates', () => {
+    const html = `<div class="pam _3-95">
+      <div class="_3-96 _2pio">Synthetic activity with list title</div>
+      <div class="_3-94 _2lem"><a href="https://example.invalid/date">Raw linked activity date</a></div>
+      <div class="_3-96 _2let"><div><div class="_2pin">
+        <ul class="_2pi3"><li><input type="radio"/>Synthetic option one</li><li><input type="radio"/>Synthetic option two</li></ul>
+      </div></div></div>
+    </div>
+    <div class="pam _3-95">
+      <div class="_3-96 _2pio">Synthetic activity card two</div>
+      <div class="_3-94 _2lem">Second raw date</div>
+      <div class="_3-96 _2let">Second detail body</div>
+    </div>`;
+
+    const parsed = parseOtherActivityHtml(html);
+    expect(parsed).toMatchObject({ recognized: true, cardsFound: 2, invalidCards: 0 });
+    expect(parsed.records[0]).toMatchObject({
+      title: 'Synthetic activity with list title',
+      dateRaw: 'Raw linked activity date',
+      sourceCardIndex: 0
+    });
+    expect(parsed.records[0].body).toContain('Synthetic option one');
+    expect(parsed.records[0].body).toContain('Synthetic option two');
+    expect(parsed.records[1]).toMatchObject({
+      title: 'Synthetic activity card two',
+      dateRaw: 'Second raw date',
+      body: 'Second detail body',
+      sourceCardIndex: 1
+    });
+  });
+
   it('rejects unrelated or ambiguous cards so generic fallback can preserve them', () => {
     const parsed = parseOtherActivityHtml(`<div class="pam _3-95">
       <div class="_3-94 _2lem">Date without a title</div>

@@ -171,7 +171,7 @@ A feature is complete only when its implementation, tests, user-facing behavior,
 
 This section is deliberately a status snapshot, not a promise that every feature has passed real-archive validation.
 
-**Latest automated verification (2026-11-28):** main commit `944e7e19003be272406048b0f0b1fa4c440ae113` passed Windows CI and the Windows installer workflow, including hosted install/launch/uninstall smoke tests. This does not satisfy the separate real Facebook export, large-archive, semantic/LLM quality, or clean-device acceptance requirements for 1.0.0. The current package version is `0.2.0`; the latest published tag remains `v0.1.0-beta.2`.
+**Latest verified automation (2026-12-02):** commit `6f0e269fe31e7fe75927a9767066f5197d9c8c65` passed Windows CI, including type-check, unit tests, and Electron build. The Windows installer workflow for this commit remains in progress; no artifact is available from it yet. Package version `0.2.0` is not yet a versioned Release, and the latest published tag remains `v0.1.0-beta.2`.
 
 - Implemented Exact Search: local SQLite FTS5, quoted phrase matching, Arabic normalization, section filters, metadata lookup for file paths/file names/source dates, and inclusive UTC date-range filters.
 - Implemented Fuzzy Search: typo-tolerant token expansion and edit-distance scoring for insertion, deletion, substitution, and adjacent transposition, with a configurable threshold and the same reliable UTC date-range filter.
@@ -183,6 +183,6 @@ This section is deliberately a status snapshot, not a promise that every feature
 - Added Following and Followers HTML parsing for the sampled relationship-card variants, plus conservative JSON relationship-list parsing. HTML structure is sampled; JSON variants still need real-export validation. Both are integrated into Import All, searchable by display name, and preserve source provenance.
 - Implemented sampled Pages HTML card parsing with one searchable record per recognized page card and source provenance.
 - Implemented privacy-preserving Calls and Messages HTML card parsing for the sampled call-detail structure; records are sensitive and excluded from global FTS5.
-- Implemented Other Activity HTML card parsing for the sampled repeated card structure, with one searchable record per activity card and generic fallback for unrecognized layouts.
+- Implemented Other Activity HTML card parsing for both sampled repeated-card structures, including nested list content preserved as visible body text without assigning input semantics. Search History HTML cards are imported as sensitive title/date-only records into Other Data with global FTS disabled.
 - Implemented media library pagination: 100 items by default, selectable 50/100/250, Grid/List views, and filtering before pagination.
 - Message content is eligible for assistant evidence only when the independent message-search privacy setting is enabled; neither AI feature uploads archive content to an external inference endpoint.

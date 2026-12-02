@@ -4,6 +4,12 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Stream gallery images directly from the backup
+- Added safe local image MIME mappings to the `archive-media` protocol for JPEG, PNG, GIF, WebP, BMP, TIFF, HEIC, HEIF, and AVIF.
+- Changed the media viewer and album cover thumbnails to use local stream URLs instead of copying the original image into a base64 renderer string.
+- Extended the renderer CSP to permit the custom scheme in `img-src` while continuing to block it from script and network connections.
+- Preserved the separate bounded conversation-preview API for inline message attachments.
+
 ### HEIF and AVIF local image previews
 - Added HEIF/HEIC and AVIF MIME mappings to the bounded local message attachment preview path.
 - Added a regression test for local HEIF and AVIF data URLs, closing the gap between archive classification, image dimensions, and preview rendering.

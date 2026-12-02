@@ -1,5 +1,12 @@
 import { extname } from 'node:path';
 
+const IMAGE_MIME_BY_EXTENSION: Record<string, string> = {
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.jfif': 'image/jpeg',
+  '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp',
+  '.bmp': 'image/bmp', '.tif': 'image/tiff', '.tiff': 'image/tiff',
+  '.heic': 'image/heic', '.heif': 'image/heif', '.avif': 'image/avif'
+};
+
 const MIME_BY_EXTENSION: Record<string, { kind: 'audio' | 'video'; mime: string }> = {
   '.m4v': { kind: 'video', mime: 'video/mp4' },
   '.mov': { kind: 'video', mime: 'video/quicktime' },
@@ -20,6 +27,9 @@ const MIME_BY_EXTENSION: Record<string, { kind: 'audio' | 'video'; mime: string 
 /** Selects a safe streaming MIME type using the indexed media kind and file extension. */
 export function getArchiveMediaMimeType(relativePath: string, mediaKind: string): string | null {
   const extension = extname(relativePath).toLowerCase();
+  if (mediaKind === 'image' || mediaKind === 'sticker') {
+    return IMAGE_MIME_BY_EXTENSION[extension] ?? null;
+  }
   if (extension === '.mp4') {
     if (mediaKind === 'audio') return 'audio/mp4';
     if (mediaKind === 'video') return 'video/mp4';

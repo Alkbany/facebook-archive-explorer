@@ -15,8 +15,9 @@ describe('renderer Content Security Policy', () => {
     expect(policy).not.toContain('https:');
   });
 
-  it('allows the custom local archive protocol only for media playback', () => {
+  it('allows the custom local archive protocol for image and media reads only', () => {
+    expect(policy).toContain("img-src 'self' archive-media: data: blob:");
     expect(policy).toContain("media-src 'self' archive-media: data: blob:");
-    expect(policy).not.toMatch(/(?:img-src|script-src|connect-src)[^;]*archive-media:/u);
+    expect(policy).not.toMatch(/(?:script-src|connect-src)[^;]*archive-media:/u);
   });
 });

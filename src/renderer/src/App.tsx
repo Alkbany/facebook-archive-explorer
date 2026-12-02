@@ -336,44 +336,23 @@ function App() {
   }, [isAnyImporting]);
 
   useEffect(() => {
-    let cancelled = false;
     const visibleAlbums = photoAlbums.slice(0, 8);
     const pendingAlbums = visibleAlbums.filter((album) =>
       album.coverAssetId !== null &&
       !photoAlbumCovers[album.id] &&
       !photoAlbumCoverFailures[album.id]
     );
+    if (pendingAlbums.length === 0) return;
 
-    if (pendingAlbums.length > 0) {
-      void Promise.all(pendingAlbums.map(async (album) => {
-        try {
-          return {
-            albumId: album.id,
-            dataUrl: await window.desktopApi.getMessageMediaPreview(album.coverAssetId as number)
-          };
-        } catch {
-          return { albumId: album.id, dataUrl: null };
-        }
-      })).then((results) => {
-        if (cancelled) return;
-        const successful = results.filter((result): result is { albumId: number; dataUrl: string } => result.dataUrl !== null);
-        const failed = results.filter((result) => result.dataUrl === null);
-        if (successful.length > 0) {
-          setPhotoAlbumCovers((current) => ({
-            ...current,
-            ...Object.fromEntries(successful.map((result) => [result.albumId, result.dataUrl]))
-          }));
-        }
-        if (failed.length > 0) {
-          setPhotoAlbumCoverFailures((current) => ({
-            ...current,
-            ...Object.fromEntries(failed.map((result) => [result.albumId, true]))
-          }));
-        }
-      });
-    }
-
-    return () => { cancelled = true; };
+    // Album covers use the same local streaming protocol as the media viewer.
+    // This avoids copying large original images into base64 renderer strings.
+    setPhotoAlbumCovers((current) => ({
+      ...current,
+      ...Object.fromEntries(pendingAlbums.map((album) => [
+        album.id,
+        `archive-media://media/${album.coverAssetId}`
+      ]))
+    }));
   }, [photoAlbums, photoAlbumCovers, photoAlbumCoverFailures]);
 
   useEffect(() => window.desktopApi.onImportProgress(setImportProgress), []);
@@ -1552,15 +1531,18 @@ function App() {
     if (selectedConversationId !== null) void loadConversation(selectedConversationId, 1, '');
   }
 
-  async function openMedia(media: { id: number; mediaKind: string; relativePath: string }) {
-    setActiveMedia({ ...media, dataUrl: null, streamUrl: media.mediaKind === 'video' || media.mediaKind === 'audio' ? `archive-media://media/${media.id}` : null, loading: media.mediaKind !== 'video' && media.mediaKind !== 'audio', error: null });
-    if (media.mediaKind === 'video' || media.mediaKind === 'audio') return;
-    try {
-      const dataUrl = await window.desktopApi.getMessageMediaPreview(media.id);
-      setActiveMedia((current) => current?.id === media.id ? { ...current, dataUrl, loading: false } : current);
-    } catch {
-      setActiveMedia((current) => current?.id === media.id ? { ...current, loading: false, error: 'Preview unavailable. The file may be missing or unsupported.' } : current);
-    }
+  function openMedia(media: { id: number; mediaKind: string; relativePath: string }) {
+    const streamableKinds = new Set(['image', 'sticker', 'video', 'audio']);
+    const streamUrl = streamableKinds.has(media.mediaKind)
+      ? `archive-media://media/${media.id}`
+      : null;
+    setActiveMedia({
+      ...media,
+      dataUrl: null,
+      streamUrl,
+      loading: false,
+      error: streamUrl === null ? 'Preview unavailable. The file type is not supported.' : null
+    });
   }
 
   async function importReactions() {
@@ -2780,7 +2762,19 @@ function App() {
                       {photoAlbums.map((album) => (
                         <article className="media-gallery-item" key={album.id}>
                           {album.coverAssetId !== null && photoAlbumCovers[album.id] ? (
-                            <img className="photo-album-cover" src={photoAlbumCovers[album.id]} alt={album.albumTitle + ' album cover'} />
+                            <img
+                              className="photo-album-cover"
+                              src={photoAlbumCovers[album.id]}
+                              alt={album.albumTitle + ' album cover'}
+                              onError={() => {
+                                setPhotoAlbumCoverFailures((current) => ({ ...current, [album.id]: true }));
+                                setPhotoAlbumCovers((current) => {
+                                  const remaining = { ...current };
+                                  delete remaining[album.id];
+                                  return remaining;
+                                });
+                              }}
+                            />
                           ) : (
                             <div className="media-gallery-icon">▧</div>
                           )}
@@ -3934,9 +3928,17 @@ function App() {
                 {activeMedia.error && <p className="media-viewer-error">{activeMedia.error}</p>}
                 {activeMedia.streamUrl && activeMedia.mediaKind === 'video' && <video src={activeMedia.streamUrl} controls autoPlay />}
                 {activeMedia.streamUrl && activeMedia.mediaKind === 'audio' && <audio src={activeMedia.streamUrl} controls autoPlay />}
-                {activeMedia.dataUrl && (activeMedia.mediaKind === 'image' || activeMedia.mediaKind === 'sticker') && <img src={activeMedia.dataUrl} alt="Selected archive attachment" />}
+                {activeMedia.streamUrl && (activeMedia.mediaKind === 'image' || activeMedia.mediaKind === 'sticker') && (
+                  <img
+                    src={activeMedia.streamUrl}
+                    alt="Selected archive attachment"
+                    onError={() => setActiveMedia((current) => current?.id === activeMedia.id
+                      ? { ...current, error: 'Image preview unavailable. The file may be missing or unsupported.' }
+                      : current)}
+                  />
+                )}
               </div>
-              <footer>Streamed locally from the selected backup; seeking uses byte-range requests. Images use bounded local previews.</footer>
+              <footer>Images, audio, and video are read locally from the selected backup; video and audio seeking uses byte-range requests.</footer>
             </section>
           </div>
         )}

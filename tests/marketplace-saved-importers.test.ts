@@ -10,6 +10,7 @@ import { listMarketplaceListings } from '../src/main/database/marketplace-reposi
 import { listSavedItems } from '../src/main/database/saved-items-repository';
 import { importMarketplaceJsonSection } from '../src/main/import/pipeline/marketplace-json-importer';
 import { importSavedItemsJsonSection } from '../src/main/import/pipeline/saved-items-json-importer';
+import { importSavedItemsHtmlSection } from '../src/main/import/pipeline/personal-sections-html-importer';
 
 const migrationFiles = [
   '001_initial_schema.sql',
@@ -65,6 +66,23 @@ describe('Marketplace and Saved Items JSON importers', () => {
       INSERT INTO source_files (
         snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at
       ) VALUES (?, ?, ?, ?, 'json', 'discovered', ?)
+    `).run(snapshotId, relativePath, fileName, section, now).lastInsertRowid);
+  }
+
+  async function addHtmlFile(
+    section: 'saved_items_and_collections',
+    relativePath: string,
+    fileName: string,
+    html: string
+  ): Promise<number> {
+    const absolute = join(root, relativePath);
+    await mkdir(join(absolute, '..'), { recursive: true });
+    await writeFile(absolute, html, 'utf8');
+    const now = new Date().toISOString();
+    return Number(database.prepare(`
+      INSERT INTO source_files (
+        snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at
+      ) VALUES (?, ?, ?, ?, 'html', 'discovered', ?)
     `).run(snapshotId, relativePath, fileName, section, now).lastInsertRowid);
   }
 
@@ -216,6 +234,29 @@ describe('Marketplace and Saved Items JSON importers', () => {
       { name: 'Unsafe link', url: null, source: null },
       { name: 'Credential-bearing link', url: null, source: null }
     ]);
+  });
+
+  it('imports sampled Saved Items HTML through the dedicated section importer', async () => {
+    await addHtmlFile('saved_items_and_collections',
+      'your_facebook_activity/saved_items_and_collections/saved_items.html',
+      'saved_items.html',
+      `<div class="pam _3-95">
+        <div class="_3-96 _2pio">Synthetic saved HTML item</div>
+        <div class="_3-94 _2lem">Raw saved date</div>
+        <div class="_3-96 _2let">Visible saved details</div>
+        <a href="https://example.invalid/private">Do not retain this link</a>
+      </div>`);
+
+    const result = await importSavedItemsHtmlSection(database, snapshotId, root);
+    expect(result).toMatchObject({ filesAttempted: 1, recordsImported: 1, unsupportedFiles: 0, failedFiles: 0 });
+    expect(listSavedItems(database, snapshotId)).toMatchObject([{
+      title: 'Synthetic saved HTML item',
+      description: 'Visible saved details',
+      savedDateRaw: 'Raw saved date',
+      sourcePath: 'your_facebook_activity/saved_items_and_collections/saved_items.html'
+    }]);
+    expect(database.prepare("SELECT status, parser_key FROM source_files WHERE file_name = 'saved_items.html'").get())
+      .toMatchObject({ status: 'completed', parser_key: 'saved_items_and_collections_html' });
   });
 
   it('filters credential-bearing URLs from previously stored Saved Items payloads', async () => {

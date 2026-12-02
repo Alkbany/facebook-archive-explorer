@@ -28,6 +28,7 @@ import { importAllSupportedData, importPhotosAndVideosSection } from '../import/
 import { importEventsJsonSection } from '../import/pipeline/events-json-importer';
 import { importMarketplaceJsonSection } from '../import/pipeline/marketplace-json-importer';
 import { importSavedItemsJsonSection } from '../import/pipeline/saved-items-json-importer';
+import { importSavedItemsHtmlSection } from '../import/pipeline/personal-sections-html-importer';
 import { listMarketplaceListings } from '../database/marketplace-repository';
 import { listSavedItems } from '../database/saved-items-repository';
 import { importPostsSection } from '../import/pipeline/posts-importer';
@@ -915,11 +916,19 @@ export function registerIpcHandlers(
     }
     const snapshotId = selectedSnapshotId;
     const archiveRoot = selectedBackupDirectory;
-    return runExclusiveImport('Saved Items', () =>
-      importSavedItemsJsonSection(database, snapshotId, archiveRoot, (progress: ImportProgressEvent) => {
+    return runExclusiveImport('Saved Items', async () => {
+      const onProgress = (progress: ImportProgressEvent) => {
         if (!event.sender.isDestroyed()) event.sender.send(IPC_CHANNELS.importProgress, progress);
-      })
-    );
+      };
+      const json = await importSavedItemsJsonSection(database, snapshotId, archiveRoot, onProgress);
+      const html = await importSavedItemsHtmlSection(database, snapshotId, archiveRoot, onProgress);
+      return {
+        filesAttempted: json.filesAttempted + html.filesAttempted,
+        recordsImported: json.recordsImported + html.recordsImported,
+        unsupportedFiles: json.unsupportedFiles + html.unsupportedFiles,
+        failedFiles: json.failedFiles + html.failedFiles
+      };
+    });
   });
 
   ipcMain.handle(IPC_CHANNELS.listPostsForSelectedBackup, (_event, requestedPage: unknown = 1, query: unknown = '', dateFrom: unknown = null, dateTo: unknown = null) => {

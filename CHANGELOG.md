@@ -4,6 +4,10 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Import action consistency
+- Fixed the standalone Saved Items action to import both the reviewed `saves_v2` JSON collection and sampled HTML cards, matching Import All without running unrelated personal-section importers.
+- Combined file/record/error totals and forwarded progress from both importers; added a synthetic regression test for the dedicated HTML import path.
+
 ### Additional reviewed HTML importers
 - Added a Groups HTML card importer for the sampled group-title/date cards, alongside the existing Groups TNG JSON importer.
 - Added a complementary Saved Items HTML card importer for the sampled repeated title/date cards, including optional visible details; it writes to the existing Saved Items workspace beside `saves_v2` JSON records and omits external hrefs.

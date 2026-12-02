@@ -104,6 +104,12 @@ async function importSection(
   return summary;
 }
 
+export async function importSavedItemsHtmlSection(
+  database: DatabaseSync, snapshotId: string, archiveRoot: string, onProgress?: ImportProgressReporter
+): Promise<JsonImportSectionResult> {
+  return importSection(database, snapshotId, archiveRoot, 'saved_items_and_collections', onProgress);
+}
+
 export async function importPersonalHtmlSections(
   database: DatabaseSync, snapshotId: string, archiveRoot: string, onProgress?: ImportProgressReporter,
   afterSectionImport?: () => Promise<void>

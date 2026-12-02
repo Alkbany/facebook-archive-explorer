@@ -276,7 +276,7 @@ export interface ImportIssueReport {
 
 
 
-export type ImportProgressSectionKey = 'friends' | 'messages' | 'posts' | 'comments' | 'likes_and_reactions' | 'photos_and_videos' | 'groups' | 'events' | 'marketplace' | 'saved_items_and_collections' | 'about_you' | 'profile_information' | 'ads' | 'apps_and_websites' | 'search_history' | 'html_fallback' | 'text_fallback' | 'json';
+export type ImportProgressSectionKey = 'friends' | 'messages' | 'posts' | 'comments' | 'likes_and_reactions' | 'photos_and_videos' | 'groups' | 'events' | 'marketplace' | 'saved_items_and_collections' | 'about_you' | 'profile_information' | 'ads' | 'apps_and_websites' | 'search_history' | 'payment_history' | 'html_fallback' | 'text_fallback' | 'json';
 
 export interface ImportProgressEvent {
   sectionKey: ImportProgressSectionKey;

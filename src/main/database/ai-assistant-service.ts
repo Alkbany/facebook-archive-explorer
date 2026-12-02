@@ -118,6 +118,7 @@ interface TextGenerator {
     messages: ChatMessage[],
     options: { max_new_tokens: number; do_sample: false }
   ): Promise<TextGenerationOutput[]>;
+  dispose?: () => Promise<void> | void;
 }
 
 type TextGeneratorLoader = (modelCacheDirectory: string) => Promise<TextGenerator>;
@@ -152,6 +153,21 @@ const runtimeState: {
 };
 
 let generatorPromise: Promise<TextGenerator> | null = null;
+let activeGenerations = 0;
+const generationDrainWaiters: Array<() => void> = [];
+let assistantDisposalPromise: Promise<void> | null = null;
+
+function waitForAssistantGenerations(): Promise<void> {
+  if (activeGenerations === 0) return Promise.resolve();
+  return new Promise((resolve) => generationDrainWaiters.push(resolve));
+}
+
+function finishAssistantGeneration(): void {
+  activeGenerations -= 1;
+  if (activeGenerations === 0) {
+    generationDrainWaiters.splice(0).forEach((resolve) => resolve());
+  }
+}
 
 function updateProgress(progress: unknown): void {
   if (typeof progress !== 'object' || progress === null) return;
@@ -325,6 +341,29 @@ export async function prepareAiAssistant(
   return getAiAssistantStatus(database);
 }
 
+export async function disposeAiAssistantModel(database: DatabaseSync): Promise<void> {
+  if (getAiAssistantStatus(database).enabled) return;
+  if (assistantDisposalPromise) return assistantDisposalPromise;
+
+  assistantDisposalPromise = (async () => {
+    const pendingGenerator = generatorPromise;
+    const generator = pendingGenerator ? await pendingGenerator.catch(() => null) : null;
+    await waitForAssistantGenerations();
+    generatorPromise = null;
+    try {
+      await generator?.dispose?.();
+    } finally {
+      runtimeState.phase = 'disabled';
+      runtimeState.progressPercent = null;
+      runtimeState.lastErrorCode = null;
+    }
+  })().finally(() => {
+    assistantDisposalPromise = null;
+  });
+
+  return assistantDisposalPromise;
+}
+
 export async function askLocalArchiveAssistant(
   database: DatabaseSync,
   snapshotId: string,
@@ -435,7 +474,13 @@ export async function askLocalArchiveAssistant(
     };
   }
 
+  if (!getAiAssistantStatus(database).enabled) {
+    throw new Error('The AI Assistant was disabled before inference could start.');
+  }
   const generator = await loadGenerator(modelCacheDirectory);
+  if (!getAiAssistantStatus(database).enabled) {
+    throw new Error('The AI Assistant was disabled before inference could start.');
+  }
   runtimeState.phase = 'ready';
   const messages: ChatMessage[] = [
     { role: 'system', content: makeSystemPrompt(comparisonReport !== null) },
@@ -472,12 +517,15 @@ export async function askLocalArchiveAssistant(
   ];
 
   let generated: TextGenerationOutput[];
+  activeGenerations += 1;
   try {
     generated = await generator(messages, { max_new_tokens: 420, do_sample: false });
   } catch {
     runtimeState.phase = 'error';
     runtimeState.lastErrorCode = 'AI_ASSISTANT_INFERENCE_FAILED';
     throw new Error('The local assistant model failed while generating an answer.');
+  } finally {
+    finishAssistantGeneration();
   }
   const rawAnswer = extractGeneratedText(generated[0]);
   if (!rawAnswer) {

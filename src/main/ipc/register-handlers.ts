@@ -46,8 +46,8 @@ import { indexDiscoveredImageDimensions, indexDiscoveredMediaAssets, indexDiscov
 import { searchArchiveRecords } from '../database/search-repository';
 import { MAX_ARCHIVE_SEARCH_OFFSET } from '../../shared/archive/search';
 import { getArchiveSearchSettings, setAiAssistantEnabled, setIncludeMessagesInGlobalSearch, setSensitiveSectionInGlobalSearch, setSemanticSearchEnabled } from '../database/search-settings-repository';
-import { createSemanticQueryEmbedding, getSemanticSearchStatus, processSemanticIndexQueue, retryFailedSemanticJobs, searchSemanticArchiveRecords } from '../database/semantic-search-service';
-import { askLocalArchiveAssistant, getAiAssistantStatus, prepareAiAssistant } from '../database/ai-assistant-service';
+import { createSemanticQueryEmbedding, disposeSemanticModel, getSemanticSearchStatus, processSemanticIndexQueue, retryFailedSemanticJobs, searchSemanticArchiveRecords } from '../database/semantic-search-service';
+import { askLocalArchiveAssistant, disposeAiAssistantModel, getAiAssistantStatus, prepareAiAssistant } from '../database/ai-assistant-service';
 import { compareArchiveSnapshots, listArchiveComparisonChanges } from '../database/comparison-repository';
 import { exportDatabaseBackup, restoreDatabaseBackup, validateDatabaseBackup } from '../database/backup';
 import { listImportIssues } from '../database/import-issues-repository';
@@ -537,6 +537,8 @@ export function registerIpcHandlers(
     setSemanticSearchEnabled(database, enabled);
     if (enabled) {
       void processSemanticIndexQueue(database, getSemanticModelCacheDirectory()).catch(() => undefined);
+    } else {
+      await disposeSemanticModel(database);
     }
     return getSemanticSearchStatus(database);
   });
@@ -550,11 +552,13 @@ export function registerIpcHandlers(
 
   ipcMain.handle(IPC_CHANNELS.getAiAssistantStatus, () => getAiAssistantStatus(database));
 
-  ipcMain.handle(IPC_CHANNELS.setAiAssistantEnabled, (_event, enabled: unknown) => {
+  ipcMain.handle(IPC_CHANNELS.setAiAssistantEnabled, async (_event, enabled: unknown) => {
     if (typeof enabled !== 'boolean') throw new Error('Invalid AI Assistant setting.');
     setAiAssistantEnabled(database, enabled);
     if (enabled) {
       void prepareAiAssistant(database, getAiAssistantModelCacheDirectory()).catch(() => undefined);
+    } else {
+      await disposeAiAssistantModel(database);
     }
     return getAiAssistantStatus(database);
   });

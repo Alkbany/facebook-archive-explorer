@@ -20,6 +20,7 @@ interface FeatureExtractor {
     texts: string[],
     options: { pooling: 'mean'; normalize: true }
   ): Promise<EmbeddingTensor>;
+  dispose?: () => Promise<void> | void;
 }
 
 interface TransformersEnvironment {
@@ -60,6 +61,21 @@ const runtimeState: RuntimeState = {
 
 let extractorPromise: Promise<FeatureExtractor> | null = null;
 const activeIndexers = new WeakMap<DatabaseSync, Promise<void>>();
+let activeQueryEmbeddings = 0;
+const queryDrainWaiters: Array<() => void> = [];
+let semanticDisposalPromise: Promise<void> | null = null;
+
+function waitForSemanticQueries(): Promise<void> {
+  if (activeQueryEmbeddings === 0) return Promise.resolve();
+  return new Promise((resolve) => queryDrainWaiters.push(resolve));
+}
+
+function finishSemanticQuery(): void {
+  activeQueryEmbeddings -= 1;
+  if (activeQueryEmbeddings === 0) {
+    queryDrainWaiters.splice(0).forEach((resolve) => resolve());
+  }
+}
 
 function recordRuntimeProgress(progress: unknown): void {
   if (typeof progress !== 'object' || progress === null) return;
@@ -346,6 +362,31 @@ export async function processSemanticIndexQueue(
   }
 }
 
+export async function disposeSemanticModel(database: DatabaseSync): Promise<void> {
+  if (semanticDisposalPromise) return semanticDisposalPromise;
+
+  semanticDisposalPromise = (async () => {
+    const activeIndexer = activeIndexers.get(database);
+    if (activeIndexer) await activeIndexer.catch(() => undefined);
+    await waitForSemanticQueries();
+
+    const pendingExtractor = extractorPromise;
+    extractorPromise = null;
+    try {
+      const extractor = pendingExtractor ? await pendingExtractor.catch(() => null) : null;
+      await extractor?.dispose?.();
+    } finally {
+      runtimeState.phase = 'disabled';
+      runtimeState.progressPercent = null;
+      runtimeState.lastErrorCode = null;
+    }
+  })().finally(() => {
+    semanticDisposalPromise = null;
+  });
+
+  return semanticDisposalPromise;
+}
+
 export function retryFailedSemanticJobs(database: DatabaseSync): number {
   const result = database.prepare(`
     UPDATE semantic_index_jobs
@@ -421,6 +462,7 @@ export async function createSemanticQueryEmbedding(
     throw new Error('Semantic search query must be between 1 and 2,000 characters.');
   }
 
+  activeQueryEmbeddings += 1;
   runtimeState.phase = 'loading';
   runtimeState.progressPercent = null;
   runtimeState.lastErrorCode = null;
@@ -441,6 +483,8 @@ export async function createSemanticQueryEmbedding(
       runtimeState.lastErrorCode = 'SEMANTIC_QUERY_EMBEDDING_FAILED';
     }
     throw error;
+  } finally {
+    finishSemanticQuery();
   }
 }
 

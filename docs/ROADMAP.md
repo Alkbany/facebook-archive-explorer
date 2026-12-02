@@ -98,7 +98,7 @@
 - [x] Classify `.mp4` files under Messenger `audio` path segments as audio for both directory and ZIP inventories, while keeping MP4 files in other folders classified as video.
 - [x] Serve path-classified MP4 voice clips with the audio MIME type while retaining video MIME for ordinary MP4 videos; cover both cases with regression tests.
 - [x] Parse sampled album captions, photo dates, and comment authors/text/dates.
-- [x] Read image dimensions from PNG, JPEG, GIF, and WebP headers using bounded 256 KiB prefix reads in batches of 50 when the media gallery opens; large image files are not loaded in full.
+- [x] Read image dimensions from PNG, JPEG, GIF, WebP, Windows BMP, classic TIFF, and BigTIFF headers using bounded 256 KiB prefix reads in batches of 50 when the media gallery opens; reject malformed/absurd dimensions and never decode full image pixels.
 - [x] Persist image/video metadata scan attempts in SQLite so invalid or unsupported files do not block later batches across application restarts.
 - [x] Read MP4/MOV/M4V duration from bounded 2 MiB prefixes and suffixes (up to 10 unscanned videos per gallery opening); this handles fast-start and common end-positioned `moov` metadata without loading whole videos.
 - [x] Paginate the unified media gallery in SQLite (target: 100 distinct files by default, with selectable 50/100/250 page sizes and Grid/List views), with media-kind filtering and literal file-name/archive-path search performed in the database rather than loading a fixed first 1,000 results into React.

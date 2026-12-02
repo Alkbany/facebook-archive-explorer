@@ -4,6 +4,11 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Bounded image metadata
+- Extended dimension extraction to Windows BMP, classic TIFF, and BigTIFF in addition to PNG, JPEG, GIF, and WebP.
+- Support little- and big-endian TIFF metadata and top-down BMP headers without decoding pixels or loading the complete source image.
+- Bound all reads to the existing 256 KiB prefix and reject malformed offsets, zero values, and unreasonable dimensions; added synthetic format/endian regression fixtures.
+
 ### Events HTML import
 - Added the reviewed nested-card Events HTML importer and combined it with Events JSON in Import All and the standalone Events action.
 - Preserve visible card text and raw dates without inventing event IDs, RSVP status, locations, or UTC timestamps. Records appear in the existing Events workspace.

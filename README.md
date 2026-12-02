@@ -16,7 +16,7 @@ A local-first Windows desktop application for exploring personal Facebook data e
 - SQLite with FTS5 for local metadata and search.
 - Multiple Facebook accounts and multiple independent backups per account.
 - Original export files are read-only inputs. Media remains in its original location.
-- Optional local AI is configurable and disabled by default.
+- Semantic Search and the local AI Assistant are required 1.0 capabilities. They are independently user-enabled and disabled by default for privacy/resource control.
 - No project server, cloud API, analytics, telemetry, remote crash reporting, CDN assets, or automatic external URL fetching.
 
 ## Repository safety
@@ -108,7 +108,7 @@ The 1.0 release is driven by everyday archive workflows, not by making every Fac
 
 1. **Core release scope:** reliable backup discovery/import/recovery; Friends; Messages and local attachments; Posts, Comments, Likes & Reactions; Photos & Videos and the unified media library; Exact/Fuzzy Search (including Arabic normalization); privacy controls; and a clear, usable Windows desktop experience.
 2. **Keep basic and safe:** Marketplace, Payments/Payment History, and other infrequently used sections. Preserve bounded visible data and source provenance where already supported, but do not build complex dedicated workflows, inferred transaction fields, or advanced filters for them before the core is solid. Their unfinished variants are not 1.0 blockers unless a core workflow depends on them.
-3. **Optional after core:** Semantic Search and the local AI Assistant. They remain opt-in and must never block ordinary import, browsing, or search.
+3. **Required 1.0 capability gate:** Semantic Search and the local AI Assistant must both ship in 1.0 with working local model download/inference, Arabic/English quality validation, resource controls, and grounded source citations. They remain independently opt-in at runtime and must never block ordinary import, browsing, or Exact/Fuzzy Search.
 
 Do not spend implementation time polishing low-value section edge cases while a core workflow, import reliability, search correctness, media browsing, or the main UI remains incomplete.
 
@@ -122,7 +122,7 @@ The following work is still required for a complete 1.0 release. A discovered fi
 - Broader Photos & Videos coverage for album layouts and media metadata not currently recognized. The 2026-12-02 sample's compact photo-card variant and its ordered two-cell metadata rows are now supported; other unobserved album layouts remain evidence-gated. Image dimensions and local media gallery streaming cover PNG/JPEG/GIF/WebP/BMP/classic TIFF/BigTIFF/HEIC/HEIF/AVIF; HEIF dimensions use the primary item's associated spatial-extent property rather than a thumbnail's dimensions. Video duration is read from bounded MP4/MOV/M4V/3GP/3GPP, AVI, WebM, and Matroska headers (2 MiB prefix, plus a 2 MiB suffix for ISO-BMFF files).
 - Broader localized date coverage beyond the observed Arabic 12-hour HTML format with explicit export-footer UTC offsets; other locales, DST interpretation, and unsupported date formats still require evidence. Original date strings are always retained.
 - Durable checkpoints within a single large source file. Current recovery is atomic per file; pause/resume takes effect after the active file transaction finishes.
-- Four distinct search levels now have implementation foundations: Exact Search, Fuzzy Search, optional local Semantic Search (multilingual embeddings), and a separate optional local AI Assistant (LLM). Real-model inference, relevance, and complete real-export validation remain beta acceptance work; see [approved project decisions](docs/PROJECT-DECISIONS.md).
+- Four distinct search levels have implementation foundations: Exact Search, Fuzzy Search, local Semantic Search (multilingual embeddings), and a separate local AI Assistant (LLM). Semantic Search and AI are required 1.0 capabilities, not post-core extras; real-model inference, relevance, and complete real-export validation remain release gates. Runtime enablement remains opt-in; see [approved project decisions](docs/PROJECT-DECISIONS.md).
 - Full large-archive performance benchmarks and end-to-end validation against a complete real Facebook export. The synthetic 50,000-record benchmark covers Exact/Fuzzy retrieval only; it does not replace real directory/ZIP import, media, or full-backup measurements.
 - Manual install, launch, upgrade, and uninstall checks on a clean Windows device remain outstanding. The hosted Windows CI installer test already passes install, launch, and uninstall, but does not replace manual clean-device validation. The final privacy/security review and release checklist also remain outstanding.
 - UI/UX redesign and usability polish remain deferred until core feature coverage is complete (see deferred UI-only PR #42).

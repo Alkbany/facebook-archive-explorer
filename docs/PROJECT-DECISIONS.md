@@ -35,9 +35,9 @@ A section is not complete merely because its files are discovered or preserved b
 
 The archive may expose many Facebook sections, but they are not equal release priorities:
 
-- **Core 1.0 workflows:** backup discovery/import/recovery; Friends; Messages and attachments; Posts, Comments, Likes & Reactions; Photos & Videos and unified media; Exact/Fuzzy Search with Arabic normalization; privacy controls; and a cohesive, usable Windows desktop UI.
+- **Core 1.0 workflows:** backup discovery/import/recovery; Friends; Messages and attachments; Posts, Comments, Likes & Reactions; Photos & Videos and unified media; Exact/Fuzzy Search with Arabic normalization; Semantic Search; local AI Assistant with evidence citations; privacy controls; and a cohesive, usable Windows desktop UI.
 - **Basic coverage only before 1.0:** Marketplace, Payments/Payment History, and other low-use sections. Keep existing safe, local, bounded import/fallback behavior where available, but do not expand complex field mapping, inferred transaction semantics, dedicated advanced workflows, or specialized filters ahead of the core.
-- **Optional capabilities:** Semantic Search and the local AI Assistant remain opt-in and must not block ordinary import, browsing, or Exact/Fuzzy Search.
+- **Required 1.0 capabilities with opt-in runtime:** Semantic Search and the local AI Assistant must both be implemented, integrated, tested, and usable in 1.0. They remain independently disabled by default and download/load models only after explicit user enablement. Their failures must never block ordinary import, browsing, or Exact/Fuzzy Search.
 
 A low-priority section's unreviewed variants are not a 1.0 blocker unless they affect a core workflow. This prioritization changes implementation order, not the requirement to label unsupported formats honestly.
 
@@ -85,7 +85,7 @@ Search is a core product feature and has four distinct levels. These levels solv
 
 Example: a query such as `Alexandrea` can suggest or find `Alexandria`.
 
-### Level 3 — Semantic Search (optional local embeddings)
+### Level 3 — Semantic Search (required 1.0 capability; opt-in local embeddings)
 
 - Search by meaning and context, including natural-language queries whose wording differs from the archived text.
 - Use a multilingual embedding model that runs locally. The embedding model is distinct from an LLM.
@@ -95,17 +95,17 @@ Example: a query such as `Alexandrea` can suggest or find `Alexandria`.
 - Persist checkpoints so indexing can resume after the app closes or an error occurs.
 - If embedding generation fails, preserve successfully imported archive records and the other search levels. Semantic indexing errors must not turn an otherwise successful source-file import into an archive-import failure.
 - Track the embedding model/version. When it changes, support a controlled rebuild of the semantic index.
-- Semantic indexing is disabled by default and consumes no model resources until enabled. Model files may be downloaded only after the user enables the feature; after installation, embedding generation and search run locally.
+- Semantic indexing is disabled by default for privacy and resource control, but the capability is required in 1.0. It consumes no model resources until enabled. Model files may be downloaded only after the user enables the feature; after installation, embedding generation and search run locally.
 - Do not send archive content to an external embedding service.
 
-### Level 4 — AI Assistant (optional LLM)
+### Level 4 — AI Assistant (required 1.0 capability; opt-in local LLM)
 
 - Accept multi-part natural-language questions and tasks over the local archive.
 - Retrieve relevant records, apply appropriate filters, and assemble evidence-grounded summaries or answers.
 - Support tasks such as summarizing a topic over a date range, identifying conversation participants, finding when a subject was discussed, and comparing relevant archive records or snapshots.
 - Every substantive answer must include navigable references to the source records/files and their account/snapshot context.
 - The assistant must say when evidence is incomplete or unavailable; it must not invent conversations, people, dates, or facts.
-- The LLM is a separate component from the embedding model. AI Assistant is optional and disabled by default. Local model execution is the default; archive content must not be transmitted to an external AI provider automatically.
+- The LLM is a separate component from the embedding model. AI Assistant is required in 1.0 but independently disabled by default for privacy and resource control. Local model execution is mandatory; archive content must not be transmitted to an external AI provider automatically.
 - If a model is unavailable or disabled, Exact, Fuzzy, and any enabled Semantic Search must continue to function independently.
 
 ### Unified search experience
@@ -147,10 +147,10 @@ Example: a query such as `Alexandrea` can suggest or find `Alexandria`.
 - Filtering and search must happen before pagination. Do not use a fixed first-N query limit that silently hides the rest of the library.
 - Keep media linked to its local original source and supported archive context. Do not copy media bytes unnecessarily.
 
-## 9. Optional AI configuration
+## 9. Local AI configuration (required 1.0 capability; opt-in runtime)
 
-- AI features are optional and must not be required for core archive browsing, import, Exact Search, or Fuzzy Search.
-- Semantic Search and AI Assistant can be independently enabled/disabled.
+- Semantic Search and AI Assistant are required 1.0 product capabilities, but must not be required for core archive browsing, import, Exact Search, or Fuzzy Search to function.
+- Semantic Search and AI Assistant can be independently enabled/disabled at runtime; both must be fully implemented and validated before 1.0.
 - Provide clear model state, configuration, local resource controls, and recovery/re-index actions.
 - Do not download large model files without the user's explicit enablement.
 - No automatic cloud processing, analytics, telemetry, remote crash reporting, or archive uploads.

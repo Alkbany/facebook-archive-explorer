@@ -158,25 +158,25 @@
 - [x] Detailed diff browsing with before/after values, filters, pagination, and CSV/JSON export.
 - [x] Open saved-item and event source links only on explicit user action through validated main-process HTTP/HTTPS handling; keep arbitrary renderer navigation and new windows blocked.
 
-## Milestone 5 — Optional local AI
+## Milestone 5 — Required 1.0 Semantic Search and local AI
 
 - [x] **Semantic Search foundation:** local multilingual `Xenova/multilingual-e5-small` feature-extraction runtime, persisted 384-dimensional vectors, and a separate semantic retrieval mode.
 - [x] Generate embeddings incrementally between Import All sections and after individual section imports, in bounded batches that do not fail the archive import.
 - [x] Backfill eligible existing records when Semantic Search is enabled later; no archive re-import is required.
 - [x] Persist model-versioned jobs and vectors in SQLite; reset interrupted processing jobs on restart and allow failed jobs to be retried.
 - [x] Show model download/loading/indexing state and progress; Semantic Search is disabled by default and starts downloading only after explicit enablement.
-- [ ] Validate actual model download, inference, Arabic/English semantic relevance, storage usage, and performance on a clean Windows device with a representative archive.
+- [ ] **1.0 release gate:** validate actual model download and inference, Arabic/English semantic relevance, storage usage, and bounded performance on a clean Windows device with a representative archive.
 - [x] **AI Assistant foundation:** separate opt-in local Qwen2.5-0.5B-Instruct runtime, independent from Semantic Search.
 - [x] Retrieve local archive evidence, answer through a bounded local conversation context, and validate citation IDs before exposing navigable source cards.
 - [x] Exclude sensitive message content unless the independent message-search setting is enabled; no archive text is sent to a cloud inference provider.
-- [ ] Validate real model inference, Arabic response quality, citation completeness, and grounding against adversarial/instruction-like text inside archived content. The small model may be less reliable than larger local models.
+- [ ] **1.0 release gate:** validate real model inference, Arabic response quality, citation completeness, and grounding against adversarial/instruction-like text inside archived content. The small model may be less reliable than larger local models.
 - [x] Combine bounded lexical BM25 and optional semantic retrieval rankings with reciprocal-rank fusion, deduplicating records and assigning citation IDs only after final ranking.
 - [x] Add question-focused AI Assistant comparison across two saved backups of the same account, with separate evidence retrieval and snapshot-labelled source citations. A synthetic integration test verifies retrieval, labels, prompt scope, and citation provenance; the complete diff remains in the dedicated archive comparison view.
 - [x] Require every generated sentence or non-heading line to include at least one valid retrieved citation; withhold the complete answer when coverage is incomplete.
 - [x] Add regression coverage that instruction-like text in archived bodies, record titles, source paths, and comparison backup names remains inside JSON-encoded untrusted data and is not promoted into system instructions. Real-model resistance still requires adversarial inference testing.
-- [x] Keep Exact and Fuzzy Search independent of the AI Assistant enable/disable setting; model loading and inference remain optional paths.
+- [x] Keep Exact and Fuzzy Search independent of the AI Assistant enable/disable setting; model loading and inference are isolated runtime paths, while the AI capability itself remains required for 1.0.
 - [x] Add automated fault-injection coverage proving assistant model-load and inference failures leave archive evidence browsing, Exact Search, and Fuzzy Search usable.
-- [ ] Validate the same failure paths manually on a clean Windows device with the packaged application.
+- [ ] **1.0 release gate:** validate the same failure paths manually on a clean Windows device with the packaged application.
 
 
 

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { openAppDatabase } from '../src/main/database/connection';
 import { getOrCreateAccount } from '../src/main/database/archive-repository';
 import { searchArchiveRecords } from '../src/main/database/search-repository';
+import { normalizeSearchText } from '../src/shared/text/normalize';
 
 const migrationFiles = [
   { version: 1, name: 'initial_schema', file: '001_initial_schema.sql' },
@@ -20,7 +21,8 @@ const migrations = migrationFiles.map(({ version, name, file }) => ({
 }));
 
 const SYNTHETIC_RECORD_COUNT = 50_000;
-const EXPECTED_MATCHES = SYNTHETIC_RECORD_COUNT / 10;
+const EXPECTED_ENGLISH_MATCHES = SYNTHETIC_RECORD_COUNT / 10;
+const EXPECTED_ARABIC_MATCHES = SYNTHETIC_RECORD_COUNT / 20;
 const PAGE_LIMIT = 250;
 
 function tokenFor(index: number): string {
@@ -74,12 +76,17 @@ describe('large synthetic archive search benchmark', () => {
     try {
       for (let index = 0; index < SYNTHETIC_RECORD_COUNT; index += 1) {
         const uniqueToken = tokenFor(index);
-        const hasTargetTerm = index % 10 === 0;
+        const hasEnglishTarget = index % 10 === 0;
+        const hasArabicTarget = index % 20 === 0;
         const title = `Synthetic archive entry ${index}`;
-        const body = hasTargetTerm
-          ? `Alexandria archive phrase ${uniqueToken}`
+        const targetPhrases = [
+          ...(hasEnglishTarget ? ['Alexandria'] : []),
+          ...(hasArabicTarget ? ['الإِسْكَنْدَرِيَّة'] : [])
+        ];
+        const body = targetPhrases.length > 0
+          ? targetPhrases.join(' ') + ` archive phrase ${uniqueToken}`
           : `Local archive phrase ${uniqueToken}`;
-        const normalized = (title + ' ' + body).toLocaleLowerCase();
+        const normalized = normalizeSearchText(title + ' ' + body);
         insertRecord.run(
           snapshotId, sourceFileId, index, title, body, normalized, now
         );
@@ -134,14 +141,46 @@ describe('large synthetic archive search benchmark', () => {
     expect(new Set([...fuzzyResults, ...fuzzySecondPage].map((result) => result.id)).size)
       .toBe(PAGE_LIMIT * 2);
 
+    const arabicExactStart = performance.now();
+    const arabicExactResults = searchArchiveRecords(
+      database, snapshotId, 'الإسكندرية', 'posts', 'exact'
+    );
+    const arabicExactElapsedMs = performance.now() - arabicExactStart;
+    expect(arabicExactResults).toHaveLength(PAGE_LIMIT);
+    expect(arabicExactResults.every((result) =>
+      result.matchType === 'exact' && (result.body ?? '').includes('الإِسْكَنْدَرِيَّة')
+    )).toBe(true);
+    const arabicExactSecondPage = searchArchiveRecords(
+      database, snapshotId, 'الإسكندرية', 'posts', 'exact', 0.8, null, null, PAGE_LIMIT
+    );
+    expect(arabicExactSecondPage).toHaveLength(PAGE_LIMIT);
+    expect(new Set([...arabicExactResults, ...arabicExactSecondPage].map((result) => result.id)).size)
+      .toBe(PAGE_LIMIT * 2);
+    expect(searchArchiveRecords(database, snapshotId, 'الاسكندر', 'posts', 'exact')).toEqual([]);
+
+    const arabicFuzzyStart = performance.now();
+    const arabicFuzzyResults = searchArchiveRecords(
+      database, snapshotId, 'الاسكندريه', 'posts', 'fuzzy', 0.8
+    );
+    const arabicFuzzyElapsedMs = performance.now() - arabicFuzzyStart;
+    expect(arabicFuzzyResults).toHaveLength(PAGE_LIMIT);
+    expect(arabicFuzzyResults.every((result) =>
+      result.matchType === 'fuzzy' &&
+      result.similarity >= 0.8 &&
+      (result.body ?? '').includes('الإِسْكَنْدَرِيَّة')
+    )).toBe(true);
+
     console.info(
       '[synthetic-search-benchmark]',
       JSON.stringify({
         indexedRecords: indexedCount.count,
-        expectedMatchingRecords: EXPECTED_MATCHES,
+        expectedEnglishMatchingRecords: EXPECTED_ENGLISH_MATCHES,
+        expectedArabicMatchingRecords: EXPECTED_ARABIC_MATCHES,
         returnedPerMode: PAGE_LIMIT,
         exactSearchMs: Number(exactElapsedMs.toFixed(2)),
-        fuzzySearchMs: Number(fuzzyElapsedMs.toFixed(2))
+        fuzzySearchMs: Number(fuzzyElapsedMs.toFixed(2)),
+        arabicExactSearchMs: Number(arabicExactElapsedMs.toFixed(2)),
+        arabicFuzzySearchMs: Number(arabicFuzzyElapsedMs.toFixed(2))
       })
     );
   }, 15_000);

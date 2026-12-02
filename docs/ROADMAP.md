@@ -182,7 +182,7 @@
 - [x] Configure pull-request validation to build and upload a Windows NSIS test installer before beta changes can be merged.
 - [x] Verify SQLite database backup/restore and interrupted-import recovery tests on Windows CI.
 - [x] Export and restore the local application database with integrity checks and a pre-restore recovery point.
-- [x] Add a repeatable 50,000-record synthetic SQLite/FTS benchmark for Exact and Fuzzy Search; report observed timings without hardware-independent pass/fail speed thresholds.
+- [x] Add a repeatable 50,000-record synthetic SQLite/FTS benchmark for Arabic and English Exact/Fuzzy Search, including diacritic/Alif normalization and one-character typo queries; report observed timings without hardware-independent pass/fail speed thresholds. This synthetic benchmark does not replace validation against a real full backup.
 - [ ] Benchmark full real directory and ZIP backups, including import, media indexing/streaming, search, and recovery; complete an end-to-end pass with a real Facebook Backup. Synthetic search benchmarks and unit/build checks do not replace this validation.
 - [x] Add Windows CI lifecycle smoke coverage for silent install, application process startup, and uninstall of the generated NSIS installer.
 - [x] Pass the hosted Windows lifecycle smoke test after verifying the application process tree exits and NSIS completes file cleanup (latest main build: [Windows installer workflow run `46180382074`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382074), including install, launch, uninstall, and cleanup).

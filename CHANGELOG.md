@@ -4,6 +4,10 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### HEIF and AVIF local image previews
+- Added HEIF/HEIC and AVIF MIME mappings to the bounded local message attachment preview path.
+- Added a regression test for local HEIF and AVIF data URLs, closing the gap between archive classification, image dimensions, and preview rendering.
+
 ### HEIF, HEIC, and AVIF image dimensions
 - Added bounded ISO-BMFF image metadata parsing for HEIF/HEIC and AVIF.
 - Resolve width and height from the `ispe` property associated with the `pitm` primary item through `ipma`; thumbnail or auxiliary-image dimensions are not used as a fallback.

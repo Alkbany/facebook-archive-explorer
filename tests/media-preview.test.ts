@@ -48,6 +48,26 @@ describe('message media previews', () => {
     await expect(getMessageMediaPreview(database, snapshotId, videoId)).resolves.toMatch(/^data:video\/mp4;base64,/u);
     await expect(getMessageMediaPreview(database, snapshotId, audioId)).resolves.toMatch(/^data:audio\/mpeg;base64,/u);
   });
+  it('returns local preview data URLs for HEIF and AVIF images', async () => {
+    const directory = join(root, 'messages/inbox/thread-1/photos');
+    const insert = database.prepare('INSERT INTO media_assets (snapshot_id, relative_path, media_kind, created_at) VALUES (?, ?, ?, ?)');
+    const now = new Date().toISOString();
+
+    const heifPath = 'messages/inbox/thread-1/photos/photo.heif';
+    await writeFile(join(directory, 'photo.heif'), Buffer.from('heif fixture'));
+    const heifId = Number(insert.run(snapshotId, heifPath, 'image', now).lastInsertRowid);
+    await expect(getMessageMediaPreview(database, snapshotId, heifId)).resolves.toBe(
+      'data:image/heif;base64,aGVpZiBmaXh0dXJl'
+    );
+
+    const avifPath = 'messages/inbox/thread-1/photos/photo.avif';
+    await writeFile(join(directory, 'photo.avif'), Buffer.from('avif fixture'));
+    const avifId = Number(insert.run(snapshotId, avifPath, 'image', now).lastInsertRowid);
+    await expect(getMessageMediaPreview(database, snapshotId, avifId)).resolves.toBe(
+      'data:image/avif;base64,YXZpZiBmaXh0dXJl'
+    );
+  });
+
   it('rejects media IDs from another backup', async () => {
     await expect(getMessageMediaPreview(database, 'different-snapshot', imageId)).rejects.toThrow('does not belong');
   });

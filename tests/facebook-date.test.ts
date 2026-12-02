@@ -20,6 +20,14 @@ describe('facebookDateToUtc', () => {
     expect(facebookDateToUtc('2020-01-02T03:04+0230')).toBe('2020-01-02T00:34:00.000Z');
   });
 
+  it('parses ISO fractional seconds without accepting excess precision', () => {
+    expect(facebookDateToUtc('2020-01-02T03:04:05.1Z')).toBe('2020-01-02T03:04:05.100Z');
+    expect(facebookDateToUtc('2020-01-02T03:04:05.12+02:00')).toBe('2020-01-02T01:04:05.120Z');
+    expect(facebookDateToUtc('2020-01-02T03:04:05.123Z')).toBe('2020-01-02T03:04:05.123Z');
+    expect(facebookDateToUtc('2020-01-02T03:04:05.1234Z')).toBeNull();
+  });
+
+
   it('rejects ISO values that would otherwise roll into another calendar date', () => {
     expect(facebookDateToUtc('2020-02-30T03:04:05Z')).toBeNull();
     expect(facebookDateToUtc('2021-04-31T03:04:05+02:00')).toBeNull();

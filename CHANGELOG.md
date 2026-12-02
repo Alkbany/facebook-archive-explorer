@@ -4,6 +4,10 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Date parsing correctness
+- Fixed ISO timestamp parsing for fractional seconds (1–3 digits), which previously failed closed because the decimal-point matcher was over-escaped.
+- Added regression coverage for fractional precision, timezone offsets, and rejection of unsupported four-digit fractions.
+
 ### Section-scoped search
 - Added Arabic-normalized filtering for preserved HTML/JSON/text records in Other Data, including sensitive sections. Normalization runs only during the selected-section query; sensitive records remain outside global FTS5 and Semantic Search.
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Latest passing Windows integration baseline (2026-12-02):** commit [`03aea13`](https://github.com/Alkbany/facebook-archive-explorer/commit/03aea13b97bec9ef3e70324dc2626102886e0e76) passed Windows CI, all 405 tests across 69 files, Electron build, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests ([CI run #1171](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46812425482), [installer run #728](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46812425454)). Installer SHA-256: `85420770a9348524a6a9b02fb4cb9c6bfe6e484bf430864243a8f782f716c39b`; artifact ZIP SHA-256: `80d7ec68e1a35ff1650041cb46dbb680e56cda413ee7172a7fca22cbc2ef9e74`; artifact expires 2026-12-16. Later commits are under validation until their own workflows pass. Completed parser items mean reviewed implementation plus automated fixtures, not validation against every real Facebook export variant.
+> **Latest passing Windows integration baseline (2026-12-02):** commit [`a3ba756`](https://github.com/Alkbany/facebook-archive-explorer/commit/a3ba756a89216b3a7899f18f3a557b0ae5d1871e) passed Windows CI and installer workflows: TypeScript checks, all 406 tests across 69 files, Electron build, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests ([CI run](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46813941049), [Windows installer run](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46813940912)). Installer SHA-256: `554c9cb81dc45d6cc7ddff30f192c9f8184a7543dd3d76551b1303d1fee8bd61`; artifact ZIP SHA-256: `c01d750656b9febe7358e797f1de7bdffed40a34de05983d95a9fd103d4e2d1d`; artifact ID `15572401405`. Completed parser items mean reviewed implementation plus automated fixtures, not validation against every real Facebook export variant.
 
 > **Current search privacy behavior (2026-12-02):** Sampled sensitive sections have independent global Exact/Fuzzy Search opt-ins. The default remains off; section-scoped searches scan their own sensitive records on demand. These records are not added to FTS5 or Semantic Search embeddings. Each request scans at most 50,000 candidate records; large-section performance still needs benchmark coverage.
 
@@ -196,11 +196,11 @@
 
 ## Current build verification (2026-12-02)
 
-- Main commit: [`ec60ad252eaf1b06f8d62978213513e6b97c3825`](https://github.com/Alkbany/facebook-archive-explorer/commit/ec60ad252eaf1b06f8d62978213513e6b97c3825).
-- Windows CI [run `46811812430`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46811812430) passed TypeScript type-check, all 405 tests across 69 files, and the Electron application build.
-- Windows installer [run `46811812426`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46811812426) passed TypeScript type-check, all 405 tests across 69 files, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall lifecycle smoke tests.
-- Installer SHA-256: `453f867b131db3803636e685a72981a464ae3f7ea33930cace4df98553f0070a`.
-- Uploaded [`facebook-archive-explorer-windows-test` artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46811812426/artifacts/15571991487) ZIP SHA-256: `f1792b8097c5345a14e0dc37b5fea25ce87dd55cf5fdb48f4e359bea71268bf8`. It expires 2026-12-16.
+- Main commit: [`a3ba756a89216b3a7899f18f3a557b0ae5d1871e`](https://github.com/Alkbany/facebook-archive-explorer/commit/a3ba756a89216b3a7899f18f3a557b0ae5d1871e).
+- Windows CI [run `46813941049`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46813941049) passed TypeScript type-check, all 406 tests across 69 files, and the Electron application build.
+- Windows installer [run `46813940912`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46813940912) passed TypeScript type-check, all 406 tests, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall lifecycle smoke tests.
+- Installer SHA-256: `554c9cb81dc45d6cc7ddff30f192c9f8184a7543dd3d76551b1303d1fee8bd61`.
+- Uploaded [`facebook-archive-explorer-windows-test` artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46813940912/artifacts/15572401405) ZIP SHA-256: `c01d750656b9febe7358e797f1de7bdffed40a34de05983d95a9fd103d4e2d1d`. Artifact ID: `15572401405`.
 - This verifies the hosted Windows build and lifecycle only. It is not a stable 1.0 release and does not replace real-archive validation, clean-device manual testing, or the final privacy/security review.
 
 ## Windows renderer/preload packaging regression

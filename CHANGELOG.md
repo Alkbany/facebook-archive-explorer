@@ -9,6 +9,7 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 - Verified commit `03aea13` on Windows CI and installer workflows: type-check, 405 tests across 69 files, Electron build, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke test all passed.
 
 ### Search privacy and archive browsing
+- Arabic-normalized section-scoped filtering now applies to preserved HTML/JSON/text fallback records, including sensitive sections, without adding their content to the global FTS5 index.
 - Added independent opt-in controls for sampled sensitive sections in unified Exact/Fuzzy Search. Opt-ins default off; selected records are scanned on demand from local SQLite and are not copied into FTS5 or Semantic Search embeddings. Other Data section-scoped browsing remains separate.
 - Added section-first cards with per-section record counts and sensitive labels in Other Data, while keeping Groups in its dedicated workspace.
 - Increased Vitest test and hook timeouts to 15 seconds to avoid false failures on slower Windows hosted runners during filesystem-heavy backup and media-indexing tests.

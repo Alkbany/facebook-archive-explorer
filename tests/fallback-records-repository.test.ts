@@ -29,6 +29,7 @@ describe('fallback archive records repository', () => {
     insertRecord.run(snapshotId, groupSource, 0, 'groups', 'json_item', 'Chess Club', 'Weekly games 100% guaranteed', 'Raw date', 'personal', 1, '{}', now);
     insertRecord.run(snapshotId, groupSource, 1, 'groups', 'html_item', 'Book_Club', 'Reading group', null, 'personal', 1, '{}', now);
     insertRecord.run(snapshotId, securitySource, 0, 'security_and_login_information', 'html_item', 'Login record', 'Private session', null, 'sensitive', 0, '{}', now);
+    insertRecord.run(snapshotId, groupSource, 2, 'groups', 'json_item', 'إِدَارَة المجموعة', 'أحداث المجموعة', null, 'personal', 1, '{}', now);
   });
 
   afterEach(() => database.close());
@@ -67,6 +68,20 @@ describe('fallback archive records repository', () => {
     expect(listFallbackArchiveRecords(database, snapshotId, 'security_and_login_information', 1, 'Private'))
       .toMatchObject({ total: 1, records: [{ title: 'Login record', sensitivity: 'sensitive' }] });
     expect(database.prepare('SELECT COUNT(*) AS count FROM record_search').get()).toMatchObject({ count: 2 });
+  });
+
+  it('normalizes Arabic alef variants and diacritics in section-scoped search', () => {
+    expect(listFallbackArchiveRecords(database, snapshotId, 'groups', 1, 'ادارة'))
+      .toMatchObject({ total: 1, records: [{ title: 'إِدَارَة المجموعة' }] });
+    expect(listFallbackArchiveRecords(database, snapshotId, 'groups', 1, 'أحداث'))
+      .toMatchObject({ total: 1, records: [{ title: 'إِدَارَة المجموعة', body: 'أحداث المجموعة' }] });
+    expect(listFallbackArchiveRecords(database, snapshotId, 'groups', 1, '\u064E\u0650'))
+      .toMatchObject({ total: 0, records: [] });
+    // The sensitive section is normalized only during this scoped query;
+    // the global FTS index remains unchanged.
+    expect(listFallbackArchiveRecords(database, snapshotId, 'security_and_login_information', 1, 'PRIVATE'))
+      .toMatchObject({ total: 1, records: [{ title: 'Login record', sensitivity: 'sensitive' }] });
+    expect(database.prepare('SELECT COUNT(*) AS count FROM record_search').get()).toMatchObject({ count: 3 });
   });
 
   it('rejects invalid section keys and page numbers', () => {

@@ -21,7 +21,7 @@ import {
 } from '../database/archive-repository';
 import { inspectArchiveDirectory } from '../import/discovery/inventory';
 import { inspectArchiveZip } from '../import/discovery/zip-inventory';
-import { readArchiveUtf8File } from '../import/discovery/read-archive-file';
+import { readArchiveBinaryPrefix, readArchiveUtf8File } from '../import/discovery/read-archive-file';
 import { createDiagnosticSample } from '../import/diagnostic-sample';
 import { importFriendsSection } from '../import/pipeline/friends-importer';
 import { importAllSupportedData, importPhotosAndVideosSection } from '../import/pipeline/import-all';
@@ -231,10 +231,13 @@ export function registerIpcHandlers(
       detectedFormat: 'html' | 'json';
       fileSizeBytes: number | null;
     }>;
-    const sample = await createDiagnosticSample(rows, (relativePath, maxBytes) =>
-      readArchiveUtf8File(archiveRoot, relativePath, maxBytes),
-      candidateCount
-    );
+    const sample = await createDiagnosticSample(rows, async (relativePath, maxBytes, format) => {
+      if (format === 'html') {
+        // HTML structure can be summarized safely from a bounded prefix.
+        return (await readArchiveBinaryPrefix(archiveRoot, relativePath, maxBytes)).toString('utf8');
+      }
+      return readArchiveUtf8File(archiveRoot, relativePath, maxBytes);
+    }, candidateCount);
     await writeFile(selection.filePath, JSON.stringify(sample, null, 2), 'utf8');
     return {
       status: 'saved' as const,

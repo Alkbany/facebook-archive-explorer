@@ -9,7 +9,7 @@ export interface DiagnosticSampleSourceFile {
 }
 
 export interface DiagnosticSampleReport {
-  schemaVersion: 2;
+  schemaVersion: 3;
   generatedAt: string;
   privacy: {
     localOnly: true;
@@ -34,13 +34,14 @@ export interface DiagnosticSampleReport {
     section: string;
     format: 'html' | 'json';
     sizeBytes: number | null;
-    status: 'sampled' | 'too_large' | 'read_failed' | 'invalid_json';
+    status: 'sampled' | 'sampled_prefix' | 'too_large' | 'read_failed' | 'invalid_json';
     structure?: unknown;
   }>;
   omitted: {
     candidatesBeyondIndexLimit: number;
     filesBeyondSampleLimit: number;
     oversizedFiles: number;
+    prefixSampledFiles: number;
     unreadableFiles: number;
   };
 }
@@ -216,7 +217,7 @@ function summarizeHtml(source: string): {
 /** Builds a bounded structural report without copying original text or media content. */
 export async function createDiagnosticSample(
   sourceFiles: readonly DiagnosticSampleSourceFile[],
-  readText: (relativePath: string, maxBytes: number) => Promise<string>,
+  readText: (relativePath: string, maxBytes: number, format: 'html' | 'json') => Promise<string>,
   totalCandidateCount = sourceFiles.length
 ): Promise<DiagnosticSampleReport> {
   const candidates = sourceFiles.slice(0, MAX_CANDIDATES);
@@ -238,6 +239,7 @@ export async function createDiagnosticSample(
 
   const files: DiagnosticSampleReport['files'] = [];
   let oversizedFiles = 0;
+  let prefixSampledFiles = 0;
   let unreadableFiles = 0;
   for (const file of selected) {
     const base = {
@@ -245,13 +247,16 @@ export async function createDiagnosticSample(
       format: file.detectedFormat,
       sizeBytes: file.fileSizeBytes
     } as const;
-    if (file.fileSizeBytes !== null && file.fileSizeBytes > MAX_BYTES_PER_FILE) {
+    const exceedsPrefixLimit = file.fileSizeBytes !== null && file.fileSizeBytes > MAX_BYTES_PER_FILE;
+    // JSON.parse requires a complete document, so large JSON files remain
+    // explicitly skipped rather than presenting a truncated prefix as valid.
+    if (exceedsPrefixLimit && file.detectedFormat === 'json') {
       oversizedFiles += 1;
       files.push({ ...base, status: 'too_large' });
       continue;
     }
     try {
-      const source = await readText(file.relativePath, MAX_BYTES_PER_FILE);
+      const source = await readText(file.relativePath, MAX_BYTES_PER_FILE, file.detectedFormat);
       if (file.detectedFormat === 'json') {
         try {
           files.push({ ...base, status: 'sampled', structure: sanitizeJson(JSON.parse(source) as unknown) });
@@ -259,7 +264,12 @@ export async function createDiagnosticSample(
           files.push({ ...base, status: 'invalid_json' });
         }
       } else {
-        files.push({ ...base, status: 'sampled', structure: summarizeHtml(source) });
+        if (exceedsPrefixLimit) prefixSampledFiles += 1;
+        files.push({
+          ...base,
+          status: exceedsPrefixLimit ? 'sampled_prefix' : 'sampled',
+          structure: summarizeHtml(source)
+        });
       }
     } catch {
       unreadableFiles += 1;
@@ -268,7 +278,7 @@ export async function createDiagnosticSample(
   }
 
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     generatedAt: new Date().toISOString(),
     privacy: {
       localOnly: true,
@@ -294,6 +304,7 @@ export async function createDiagnosticSample(
       candidatesBeyondIndexLimit: Math.max(0, totalCandidateCount - MAX_CANDIDATES),
       filesBeyondSampleLimit,
       oversizedFiles,
+      prefixSampledFiles,
       unreadableFiles
     }
   };

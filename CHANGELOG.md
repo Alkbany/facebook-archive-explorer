@@ -4,6 +4,12 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Larger HTML files in anonymized structural samples
+- Upgrade diagnostic sample output to schema v3.
+- Summarize a bounded 256 KiB prefix of larger HTML files instead of skipping the entire file; mark these entries as `sampled_prefix`.
+- Keep oversized JSON marked `too_large` because partial JSON cannot be safely parsed as a complete document.
+- Continue excluding original text, href values, and media bytes from the diagnostic output.
+
 ### Strict timestamps in generic JSON fallback
 - Reuse the shared calendar-validating Facebook timestamp converter instead of permissive JavaScript date parsing for timezone-qualified ISO strings.
 - Keep malformed dates, invalid clock values/offsets, localized strings, and timezone-free timestamps in their original raw field without assigning UTC.

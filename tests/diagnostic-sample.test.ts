@@ -64,7 +64,7 @@ describe('anonymized diagnostic sample', () => {
       tables: Array<{ rowCount: number; headerCellCount: number; dataCellCount: number; rowShapes: Array<{ shape: string; count: number }> }>;
     };
     const serialized = JSON.stringify(report);
-    expect(report.schemaVersion).toBe(2);
+    expect(report.schemaVersion).toBe(3);
     expect(structure.nodeContexts.some((item) => item.path.includes('section.page-section') && item.path.includes('div.page-card'))).toBe(true);
     expect(structure.textLengthBuckets['17-64']).toBeGreaterThan(0);
     expect(structure.linkKinds).toMatchObject({ external: 1, relative: 1 });
@@ -143,13 +143,35 @@ describe('anonymized diagnostic sample', () => {
     expect(report.omitted.filesBeyondSampleLimit).toBe(5);
   });
 
-  it('does not read files above the per-file limit', async () => {
+  it('summarizes the bounded HTML prefix of files larger than the per-file limit', async () => {
+    let called = false;
+    const html = '<div class="large-activity-card"><span>Private text is never exported</span></div>';
+    const report = await createDiagnosticSample([
+      { relativePath: 'large/posts.html', sectionKey: 'posts', detectedFormat: 'html', fileSizeBytes: 2 * 1024 * 1024 }
+    ], async (_path, maxBytes, format) => {
+      called = true;
+      expect(maxBytes).toBe(256 * 1024);
+      expect(format).toBe('html');
+      return html;
+    });
+
+    expect(called).toBe(true);
+    expect(report.files[0].status).toBe('sampled_prefix');
+    expect(report.files[0].structure).toMatchObject({
+      classTokens: expect.arrayContaining(['large-activity-card'])
+    });
+    expect(report.omitted.prefixSampledFiles).toBe(1);
+    expect(JSON.stringify(report)).not.toContain('Private text');
+  });
+
+  it('does not parse or read oversized JSON files as if a prefix were a full document', async () => {
     let called = false;
     const report = await createDiagnosticSample([
-      { relativePath: 'large.json', sectionKey: 'large', detectedFormat: 'json', fileSizeBytes: 300 * 1024 }
+      { relativePath: 'large/data.json', sectionKey: 'posts', detectedFormat: 'json', fileSizeBytes: 300 * 1024 }
     ], async () => { called = true; return '{}'; });
     expect(called).toBe(false);
     expect(report.files[0].status).toBe('too_large');
     expect(report.omitted.oversizedFiles).toBe(1);
+    expect(report.omitted.prefixSampledFiles).toBe(0);
   });
 });

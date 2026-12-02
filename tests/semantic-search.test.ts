@@ -178,25 +178,49 @@ describe('local semantic search indexing', () => {
       .toThrow(/offset/i);
   });
 
-  it('keeps sensitive message embeddings out unless global message search is opted in', () => {
+  it('keeps sensitive message and Search History embeddings out unless message search is opted in', () => {
     const messageId = addMessage(0);
+    const now = new Date().toISOString();
+    const searchHistorySourceId = Number(database.prepare(`
+      INSERT INTO source_files (
+        snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at
+      ) VALUES (?, 'search_history/history.html', 'history.html', 'search_history', 'html', 'completed', ?)
+    `).run(snapshotId, now).lastInsertRowid);
+    const searchHistoryId = Number(database.prepare(`
+      INSERT INTO records (
+        snapshot_id, source_file_id, source_record_index, section_key, record_type,
+        title, body_text, normalized_text, event_time_raw, sensitivity, search_enabled, payload_json, created_at
+      ) VALUES (?, ?, 0, 'search_history', 'html_item', 'Private search phrase', NULL, NULL,
+        'Raw search date', 'sensitive', 0, '{}', ?)
+    `).run(snapshotId, searchHistorySourceId, now).lastInsertRowid);
+
     setSemanticSearchEnabled(database, true);
-    expect(database.prepare(
-      'SELECT COUNT(*) AS count FROM semantic_index_jobs WHERE record_id = ?'
-    ).get(messageId)).toMatchObject({ count: 0 });
+    for (const recordId of [messageId, searchHistoryId]) {
+      expect(database.prepare(
+        'SELECT COUNT(*) AS count FROM semantic_index_jobs WHERE record_id = ?'
+      ).get(recordId)).toMatchObject({ count: 0 });
+      expect(database.prepare(
+        'SELECT COUNT(*) AS count FROM semantic_embeddings WHERE record_id = ?'
+      ).get(recordId)).toMatchObject({ count: 0 });
+    }
 
     setIncludeMessagesInGlobalSearch(database, true);
     expect(database.prepare(
       'SELECT status FROM semantic_index_jobs WHERE record_id = ?'
     ).get(messageId)).toMatchObject({ status: 'pending' });
-
-    setIncludeMessagesInGlobalSearch(database, false);
     expect(database.prepare(
       'SELECT COUNT(*) AS count FROM semantic_index_jobs WHERE record_id = ?'
-    ).get(messageId)).toMatchObject({ count: 0 });
-    expect(database.prepare(
-      'SELECT COUNT(*) AS count FROM semantic_embeddings WHERE record_id = ?'
-    ).get(messageId)).toMatchObject({ count: 0 });
+    ).get(searchHistoryId)).toMatchObject({ count: 0 });
+
+    setIncludeMessagesInGlobalSearch(database, false);
+    for (const recordId of [messageId, searchHistoryId]) {
+      expect(database.prepare(
+        'SELECT COUNT(*) AS count FROM semantic_index_jobs WHERE record_id = ?'
+      ).get(recordId)).toMatchObject({ count: 0 });
+      expect(database.prepare(
+        'SELECT COUNT(*) AS count FROM semantic_embeddings WHERE record_id = ?'
+      ).get(recordId)).toMatchObject({ count: 0 });
+    }
   });
 
   it('ranks stored semantic vectors and keeps source provenance', () => {

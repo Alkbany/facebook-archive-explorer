@@ -114,5 +114,10 @@ describe('sensitive section search privacy', () => {
     setSensitiveSectionInGlobalSearch(database!, 'profile_information', true);
     expect(searchArchiveRecords(database!, snapshotId, 'needle', null, 'exact'))
       .toEqual([expect.objectContaining({ title: 'Tail marker', body: 'needle' })]);
+
+    // Sensitive Fuzzy Search intentionally scans only the first 50,000 rows
+    // in stable source order; it must not imply a complete scan of this section.
+    expect(searchArchiveRecords(database!, snapshotId, 'needle', null, 'fuzzy', 0.8))
+      .toEqual([]);
   }, 15_000);
 });

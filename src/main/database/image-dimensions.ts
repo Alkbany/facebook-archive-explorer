@@ -140,6 +140,167 @@ function readTiffDimensions(buffer: Buffer): ImageDimensions | null {
   return null;
 }
 
+
+interface IsoImageBox {
+  type: string;
+  payloadStart: number;
+  end: number;
+}
+
+/** Reads a complete ISO-BMFF box without following offsets outside the prefix. */
+function readIsoImageBox(buffer: Buffer, offset: number, parentEnd: number): IsoImageBox | null {
+  if (offset < 0 || offset + 8 > parentEnd || offset + 8 > buffer.length) return null;
+  const size32 = buffer.readUInt32BE(offset);
+  const type = buffer.toString('ascii', offset + 4, offset + 8);
+  let headerSize = 8;
+  let size: bigint;
+  if (size32 === 1) {
+    if (offset + 16 > parentEnd || offset + 16 > buffer.length) return null;
+    size = buffer.readBigUInt64BE(offset + 8);
+    headerSize = 16;
+  } else if (size32 === 0) {
+    return null;
+  } else {
+    size = BigInt(size32);
+  }
+  if (size < BigInt(headerSize) || size > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+  const end = offset + Number(size);
+  if (!Number.isSafeInteger(end) || end > parentEnd || end > buffer.length) return null;
+  return { type, payloadStart: offset + headerSize, end };
+}
+
+function readHeifFileType(buffer: Buffer): boolean {
+  const box = readIsoImageBox(buffer, 0, buffer.length);
+  if (!box || box.type !== 'ftyp' || box.end - box.payloadStart < 8) return false;
+  const payload = box.payloadStart;
+  const brands = [buffer.toString('ascii', payload, payload + 4)];
+  for (let offset = payload + 8; offset + 4 <= box.end; offset += 4) {
+    brands.push(buffer.toString('ascii', offset, offset + 4));
+  }
+  return brands.some((brand) =>
+    ['mif1', 'mif2', 'msf1', 'heic', 'heix', 'hevc', 'hevx', 'avif', 'avis'].includes(brand)
+  );
+}
+
+function readHeifPrimaryItemId(buffer: Buffer, pitm: IsoImageBox): number | null {
+  if (pitm.payloadStart + 6 > pitm.end) return null;
+  const version = buffer[pitm.payloadStart];
+  if (version === 0) return buffer.readUInt16BE(pitm.payloadStart + 4);
+  if (version === 1 && pitm.payloadStart + 8 <= pitm.end) {
+    return buffer.readUInt32BE(pitm.payloadStart + 4);
+  }
+  return null;
+}
+
+function readHeifPropertyTypes(
+  buffer: Buffer,
+  ipco: IsoImageBox
+): Array<{ type: string; dimensions: ImageDimensions | null }> | null {
+  const properties: Array<{ type: string; dimensions: ImageDimensions | null }> = [];
+  let offset = ipco.payloadStart;
+  while (offset < ipco.end) {
+    const property = readIsoImageBox(buffer, offset, ipco.end);
+    if (!property || property.end <= offset) return null;
+    let size: ImageDimensions | null = null;
+    if (property.type === 'ispe' && property.end - property.payloadStart >= 12) {
+      size = dimensions(
+        buffer.readUInt32BE(property.payloadStart + 4),
+        buffer.readUInt32BE(property.payloadStart + 8)
+      );
+    }
+    properties.push({ type: property.type, dimensions: size });
+    offset = property.end;
+  }
+  return properties;
+}
+
+/** Finds the ispe property associated with the pitm primary image item. */
+function readHeifPrimaryItemDimensions(
+  buffer: Buffer,
+  ipma: IsoImageBox,
+  primaryItemId: number,
+  properties: Array<{ type: string; dimensions: ImageDimensions | null }>
+): ImageDimensions | null {
+  if (ipma.payloadStart + 8 > ipma.end) return null;
+  const version = buffer[ipma.payloadStart];
+  const flags = (buffer[ipma.payloadStart + 1] << 16) |
+    (buffer[ipma.payloadStart + 2] << 8) | buffer[ipma.payloadStart + 3];
+  if (version > 1) return null;
+  const entryCount = buffer.readUInt32BE(ipma.payloadStart + 4);
+  let offset = ipma.payloadStart + 8;
+  let primaryDimensions: ImageDimensions | null = null;
+
+  for (let entry = 0; entry < entryCount; entry += 1) {
+    const itemIdSize = version < 1 ? 2 : 4;
+    if (offset + itemIdSize + 1 > ipma.end) return null;
+    const itemId = version < 1 ? buffer.readUInt16BE(offset) : buffer.readUInt32BE(offset);
+    offset += itemIdSize;
+    const associationCount = buffer[offset];
+    offset += 1;
+    const wideAssociations = (flags & 1) !== 0;
+    const associationSize = wideAssociations ? 2 : 1;
+    if (offset + associationCount * associationSize > ipma.end) return null;
+
+    for (let association = 0; association < associationCount; association += 1) {
+      const raw = wideAssociations ? buffer.readUInt16BE(offset) : buffer[offset];
+      offset += associationSize;
+      const propertyIndex = wideAssociations ? raw & 0x7fff : raw & 0x7f;
+      if (itemId !== primaryItemId || propertyIndex === 0) continue;
+      const property = properties[propertyIndex - 1];
+      if (!property) return null;
+      if (property.type !== 'ispe' || !property.dimensions) continue;
+      if (primaryDimensions) return null;
+      primaryDimensions = property.dimensions;
+    }
+  }
+  return primaryDimensions;
+}
+
+/**
+ * Reads HEIF/HEIC/AVIF dimensions from the primary item's associated ispe
+ * property. Thumbnail or auxiliary ispe dimensions are never substituted.
+ */
+function readHeifDimensions(buffer: Buffer): ImageDimensions | null {
+  if (!readHeifFileType(buffer)) return null;
+  let offset = 0;
+  let meta: IsoImageBox | null = null;
+  while (offset < buffer.length) {
+    const box = readIsoImageBox(buffer, offset, buffer.length);
+    if (!box || box.end <= offset) break;
+    if (box.type === 'meta') {
+      meta = box;
+      break;
+    }
+    offset = box.end;
+  }
+  if (!meta || meta.payloadStart + 4 > meta.end) return null;
+
+  let primaryItemId: number | null = null;
+  let ipco: IsoImageBox | null = null;
+  let ipma: IsoImageBox | null = null;
+  offset = meta.payloadStart + 4;
+  while (offset < meta.end) {
+    const child = readIsoImageBox(buffer, offset, meta.end);
+    if (!child || child.end <= offset) return null;
+    if (child.type === 'pitm') primaryItemId = readHeifPrimaryItemId(buffer, child);
+    if (child.type === 'iprp') {
+      let propertyOffset = child.payloadStart;
+      while (propertyOffset < child.end) {
+        const propertyBox = readIsoImageBox(buffer, propertyOffset, child.end);
+        if (!propertyBox || propertyBox.end <= propertyOffset) return null;
+        if (propertyBox.type === 'ipco') ipco = propertyBox;
+        if (propertyBox.type === 'ipma') ipma = propertyBox;
+        propertyOffset = propertyBox.end;
+      }
+    }
+    offset = child.end;
+  }
+  if (primaryItemId === null || !ipco || !ipma) return null;
+  const properties = readHeifPropertyTypes(buffer, ipco);
+  if (!properties) return null;
+  return readHeifPrimaryItemDimensions(buffer, ipma, primaryItemId, properties);
+}
+
 function readBmpDimensions(buffer: Buffer): ImageDimensions | null {
   if (buffer.length < 26 || buffer.toString('ascii', 0, 2) !== 'BM') return null;
   const dibHeaderSize = buffer.readUInt32LE(14);
@@ -206,5 +367,5 @@ export function readImageDimensions(buffer: Buffer): ImageDimensions | null {
     }
   }
 
-  return readBmpDimensions(buffer) ?? readTiffDimensions(buffer);
+  return readBmpDimensions(buffer) ?? readTiffDimensions(buffer) ?? readHeifDimensions(buffer);
 }

@@ -65,6 +65,47 @@ function bmp(width: number, signedHeight: number): Buffer {
   return buffer;
 }
 
+
+function isoBox(type: string, payload: Buffer): Buffer {
+  const header = Buffer.alloc(8);
+  header.writeUInt32BE(payload.length + header.length, 0);
+  header.write(type, 4, 4, 'ascii');
+  return Buffer.concat([header, payload]);
+}
+
+function heifImage(width: number, height: number, thumbnailWidth: number, thumbnailHeight: number, brand = 'mif1'): Buffer {
+  const fullBox = (type: string, payload: Buffer) =>
+    isoBox(type, Buffer.concat([Buffer.alloc(4), payload]));
+  const primaryItem = fullBox('pitm', Buffer.from([0, 1]));
+  const spatialExtent = (w: number, h: number) => {
+    const payload = Buffer.alloc(12);
+    payload.writeUInt32BE(w, 4);
+    payload.writeUInt32BE(h, 8);
+    return fullBox('ispe', payload);
+  };
+  const ipco = isoBox('ipco', Buffer.concat([
+    spatialExtent(thumbnailWidth, thumbnailHeight),
+    spatialExtent(width, height)
+  ]));
+  const ipmaPayload = Buffer.alloc(16);
+  ipmaPayload.writeUInt32BE(2, 4);
+  ipmaPayload.writeUInt16BE(1, 8);
+  ipmaPayload[10] = 1;
+  ipmaPayload[11] = 2;
+  ipmaPayload.writeUInt16BE(2, 12);
+  ipmaPayload[14] = 1;
+  ipmaPayload[15] = 1;
+  const ipma = fullBox('ipma', ipmaPayload);
+  const iprp = isoBox('iprp', Buffer.concat([ipco, ipma]));
+  const meta = fullBox('meta', Buffer.concat([primaryItem, iprp]));
+  const ftypPayload = Buffer.concat([
+    Buffer.from(brand, 'ascii'),
+    Buffer.alloc(4),
+    Buffer.from(brand === 'avif' ? 'avif' : 'mif1', 'ascii')
+  ]);
+  return Buffer.concat([isoBox('ftyp', ftypPayload), meta]);
+}
+
 describe('bounded image dimension header reader', () => {
   it('reads PNG dimensions', () => {
     const data = Buffer.alloc(24);
@@ -100,6 +141,22 @@ describe('bounded image dimension header reader', () => {
   it('reads BigTIFF LONG8 dimensions in little- and big-endian byte order', () => {
     expect(readImageDimensions(bigTiff(12000, 9000, true))).toEqual({ width: 12000, height: 9000 });
     expect(readImageDimensions(bigTiff(10000, 7500, false))).toEqual({ width: 10000, height: 7500 });
+  });
+
+  it('reads HEIF/HEIC/AVIF dimensions from the primary item, not its thumbnail', () => {
+    expect(readImageDimensions(heifImage(4032, 3024, 160, 120, 'mif1')))
+      .toEqual({ width: 4032, height: 3024 });
+    expect(readImageDimensions(heifImage(1920, 1080, 320, 180, 'avif')))
+      .toEqual({ width: 1920, height: 1080 });
+  });
+
+  it('rejects HEIF files with no primary-item spatial extent association', () => {
+    const data = heifImage(4032, 3024, 160, 120);
+    const ipmaTypeOffset = data.indexOf('ipma');
+    expect(ipmaTypeOffset).toBeGreaterThan(0);
+    data[ipmaTypeOffset + 15] = 9;
+    expect(readImageDimensions(data)).toBeNull();
+    expect(readImageDimensions(Buffer.from('ftypheic without boxes'))).toBeNull();
   });
 
   it('rejects malformed TIFF/BMP headers and unreasonable dimensions', () => {

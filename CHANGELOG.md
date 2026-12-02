@@ -4,6 +4,11 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### HEIF, HEIC, and AVIF image dimensions
+- Added bounded ISO-BMFF image metadata parsing for HEIF/HEIC and AVIF.
+- Resolve width and height from the `ispe` property associated with the `pitm` primary item through `ipma`; thumbnail or auxiliary-image dimensions are not used as a fallback.
+- Added AVIF/HEIF extension classification and synthetic tests for primary-item selection and malformed associations.
+
 ### Expanded video duration metadata
 - Added bounded duration readers for AVI RIFF/AVIH and WebM/Matroska EBML Segment Info headers.
 - Extended the existing ISO-BMFF duration indexer to 3GP/3GPP files as well as MP4/MOV/M4V.

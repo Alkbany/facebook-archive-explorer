@@ -2,7 +2,7 @@ import { extname } from 'node:path';
 import type { DetectedArchiveFormat } from '../../../shared/archive/inspection';
 
 const IMAGE_EXTENSIONS = new Set([
-  '.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.heic', '.tif', '.tiff', '.jfif'
+  '.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.heic', '.heif', '.avif', '.tif', '.tiff', '.jfif'
 ]);
 const VIDEO_EXTENSIONS = new Set([
   '.mp4', '.mov', '.m4v', '.webm', '.avi', '.mkv', '.3gp', '.3gpp'

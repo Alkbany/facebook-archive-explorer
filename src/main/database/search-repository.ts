@@ -262,7 +262,7 @@ function searchSensitiveSectionsOnDemand(database: DatabaseSync, snapshotId: str
   if (!terms.length) return [];
   const normalizedRecordText = "archive_normalize_search_text(COALESCE(r.title, '') || ' ' || COALESCE(r.body_text, '') || ' ' || COALESCE(r.normalized_text, ''))";
   const exactNeedles = mode === 'exact' ? (quotedPhrase ? [q] : terms) : [];
-  const exactSqlFilter = exactNeedles.map(() => `AND instr(${normalizedRecordText}, ?) > 0`).join('\\n      ');
+  const exactSqlFilter = exactNeedles.map(() => `AND instr(${normalizedRecordText}, ?) > 0`).join('\n      ');
   const candidateLimit = mode === 'exact' ? resultLimit : 50_000;
   const rows = database.prepare(`
     SELECT r.id AS id, r.section_key AS sectionKey, r.record_type AS recordType,

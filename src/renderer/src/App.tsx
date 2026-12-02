@@ -1701,16 +1701,16 @@ function App() {
         <nav className="workspace-nav" aria-label="Archive workspaces">
         <p className="nav-label">WORKSPACE</p>
         <button type="button" aria-current={activeNavigation === 'overview' ? 'page' : undefined} className={activeNavigation === 'overview' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('overview', 'overview')}><span>⌂</span> Overview</button>
-        <button type="button" aria-current={activeNavigation === 'friends' ? 'page' : undefined} className={activeNavigation === 'friends' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('friends', 'friends-directory')}><span>♙</span> Friends</button>
-        <button type="button" aria-current={activeNavigation === 'files' ? 'page' : undefined} className={activeNavigation === 'files' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadArchiveFiles('all', 'all', '', 1); navigateToSection('files', 'archive-files-workspace'); }}><span>▦</span> Files</button>
-        <button type="button" aria-current={activeNavigation === 'conversations' ? 'page' : undefined} className={activeNavigation === 'conversations' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('conversations', 'conversation-explorer')}><span>▤</span> Conversations</button>
+        <button type="button" aria-current={activeNavigation === 'friends' ? 'page' : undefined} className={activeNavigation === 'friends' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('friends', 'import-actions')}><span>♙</span> Friends</button>
+        <button type="button" aria-current={activeNavigation === 'files' ? 'page' : undefined} className={activeNavigation === 'files' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadArchiveFiles('all', 'all', '', 1); navigateToSection('files', 'workspace-content'); }}><span>▦</span> Files</button>
+        <button type="button" aria-current={activeNavigation === 'conversations' ? 'page' : undefined} className={activeNavigation === 'conversations' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('conversations', 'conversation-import-action')}><span>▤</span> Conversations</button>
         {(conversationsTotal > 0 || messagesImport) && (
           <button type="button" aria-current={activeNavigation === 'attachments' ? 'page' : undefined} className={activeNavigation === 'attachments' ? 'nav-item nav-item-active' : 'nav-item'}
             onClick={() => { void loadMessageAttachments(1); navigateToSection('attachments', 'message-attachments-workspace'); }}>
             <span>▧</span> Message attachments
           </button>
         )}
-        <button type="button" aria-current={activeNavigation === 'photos' ? 'page' : undefined} className={activeNavigation === 'photos' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('photos', 'photo-albums-workspace')}><span>▧</span> Photos &amp; videos</button>
+        <button type="button" aria-current={activeNavigation === 'photos' ? 'page' : undefined} className={activeNavigation === 'photos' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('photos', 'photo-import-action')}><span>▧</span> Photos &amp; videos</button>
         <button type="button" aria-current={activeNavigation === 'activity' ? 'page' : undefined} className={activeNavigation === 'activity' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadOtherActivity(1); navigateToSection('activity', 'activity-tools'); }}><span>◷</span> Activity</button>
         {((inspection?.sectionFileCounts.events ?? 0) > 0 || eventRecords.length > 0) && (
           <button type="button" aria-current={activeNavigation === 'events' ? 'page' : undefined} className={activeNavigation === 'events' ? 'nav-item nav-item-active' : 'nav-item'}
@@ -2646,7 +2646,7 @@ function App() {
               </button>
             </div>
             {postsImport && (
-              <p className="friends-import-result">
+              <p className="friends-import-result" id="posts-import-result">
                 {postsImport.filesAttempted} files checked · {postsImport.recordsImported} posts imported ·
                 {postsImport.mediaReferences} media references · {postsImport.unsupportedFiles} unsupported · {postsImport.failedFiles} failed
               </p>

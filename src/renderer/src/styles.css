@@ -2329,3 +2329,20 @@ h1 { font-size:clamp(26px, 2.2vw, 34px); line-height:1.18; }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }
 }
+
+
+/* Keep import action rows horizontal after inactive workspace panels are hidden. */
+.main-content[data-active-navigation="overview"] > .inspection-panel > .import-all-action,
+.main-content[data-active-navigation="friends"] > .inspection-panel > #import-actions,
+.main-content[data-active-navigation="conversations"] > .inspection-panel > #conversation-import-action,
+.main-content[data-active-navigation="photos"] > .inspection-panel > #photo-import-action,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #activity-tools,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #comments-import-action,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #reactions-import-action {
+  display: flex !important;
+}
+.main-content[data-active-navigation="activity"] > .inspection-panel > #posts-import-result,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #comments-import-result,
+.main-content[data-active-navigation="activity"] > .inspection-panel > #reactions-import-result {
+  display: block !important;
+}

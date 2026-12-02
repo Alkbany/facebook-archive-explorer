@@ -18,7 +18,7 @@ Facebook Archive Explorer must ship two separate local-model capabilities in 1.0
 
 - Model: `onnx-community/Qwen2.5-0.5B-Instruct`, using Q4 ONNX weights.
 - Runtime: the same Transformers.js package, but a separate model pipeline and separate opt-in setting.
-- Model files are cached in the app's local user-data directory under `models/assistant`.
+- Model files are cached in the same app-local `models` directory used by the embedding model; model IDs keep the two model caches distinct.
 - The assistant retrieves a bounded set of locally indexed records and passes those excerpts to the local model. When Semantic Search is enabled, lexical BM25 and semantic cosine rankings are combined with reciprocal-rank fusion (RRF); duplicate records receive a combined rank contribution. If semantic retrieval is disabled or fails, the assistant falls back to lexical evidence. It is not an external inference API.
 - Answers are required to cite source IDs such as `[S1]`. Only source IDs that exist in the retrieved evidence are kept, and every sentence or non-heading line must contain at least one valid citation. If any statement is uncited, the complete generated answer and its navigation cards are withheld. The UI shows the source file, section, card position, date, and record id, and can jump to the matching file in Archive Files.
 - If no evidence is found, the UI presents that result rather than asking the model to invent an answer.

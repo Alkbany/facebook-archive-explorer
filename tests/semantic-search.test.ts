@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openAppDatabase } from '../src/main/database/connection';
 import { getOrCreateAccount } from '../src/main/database/archive-repository';
 import { getArchiveSearchSettings, setIncludeMessagesInGlobalSearch, setSemanticSearchEnabled } from '../src/main/database/search-settings-repository';
-import { getSemanticSearchStatus, searchSemanticArchiveRecords } from '../src/main/database/semantic-search-service';
+import { createSemanticQueryEmbedding, getSemanticSearchStatus, searchSemanticArchiveRecords } from '../src/main/database/semantic-search-service';
 
 const migrationFiles = [
   '001_initial_schema.sql',
@@ -221,6 +221,42 @@ describe('local semantic search indexing', () => {
         'SELECT COUNT(*) AS count FROM semantic_embeddings WHERE record_id = ?'
       ).get(recordId)).toMatchObject({ count: 0 });
     }
+  });
+
+  it('reports query embedding inference failures instead of leaving Semantic Search stuck in loading', async () => {
+    setSemanticSearchEnabled(database, true);
+
+    await expect(createSemanticQueryEmbedding(
+      'A natural-language query',
+      '/unused-model-cache',
+      async () => async () => {
+        throw new Error('Synthetic query inference failure');
+      }
+    )).rejects.toThrow('Synthetic query inference failure');
+
+    expect(getSemanticSearchStatus(database)).toMatchObject({
+      enabled: true,
+      phase: 'error',
+      lastErrorCode: 'SEMANTIC_QUERY_EMBEDDING_FAILED'
+    });
+  });
+
+  it('preserves model download/load failure codes for semantic query embeddings', async () => {
+    setSemanticSearchEnabled(database, true);
+
+    await expect(createSemanticQueryEmbedding(
+      'A natural-language query',
+      '/unused-model-cache',
+      async () => {
+        throw new Error('Synthetic model load failure');
+      }
+    )).rejects.toThrow('Synthetic model load failure');
+
+    expect(getSemanticSearchStatus(database)).toMatchObject({
+      enabled: true,
+      phase: 'error',
+      lastErrorCode: 'SEMANTIC_QUERY_EMBEDDING_FAILED'
+    });
   });
 
   it('ranks stored semantic vectors and keeps source provenance', () => {

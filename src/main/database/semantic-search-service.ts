@@ -414,19 +414,34 @@ export function getSemanticSearchStatus(database: DatabaseSync): SemanticSearchS
 
 export async function createSemanticQueryEmbedding(
   query: string,
-  modelCacheDirectory: string
+  modelCacheDirectory: string,
+  loadExtractor: (cacheDirectory: string) => Promise<FeatureExtractor> = getFeatureExtractor
 ): Promise<Float32Array> {
   if (typeof query !== 'string' || !query.trim() || query.length > 2_000) {
     throw new Error('Semantic search query must be between 1 and 2,000 characters.');
   }
+
   runtimeState.phase = 'loading';
-  const extractor = await getFeatureExtractor(modelCacheDirectory);
-  const [vector] = await embedTexts(extractor, ['query: ' + query.trim().slice(0, 2_000)]);
-  if (!vector || vector.length !== EMBEDDING_DIMENSIONS) {
-    throw new Error('The semantic query model returned an invalid vector.');
+  runtimeState.progressPercent = null;
+  runtimeState.lastErrorCode = null;
+  try {
+    const extractor = await loadExtractor(modelCacheDirectory);
+    const [vector] = await embedTexts(extractor, ['query: ' + query.trim().slice(0, 2_000)]);
+    if (!vector || vector.length !== EMBEDDING_DIMENSIONS) {
+      throw new Error('The semantic query model returned an invalid vector.');
+    }
+    runtimeState.phase = 'ready';
+    runtimeState.progressPercent = 100;
+    runtimeState.lastErrorCode = null;
+    return vector;
+  } catch (error) {
+    runtimeState.phase = 'error';
+    runtimeState.progressPercent = null;
+    if (runtimeState.lastErrorCode !== 'SEMANTIC_MODEL_LOAD_FAILED') {
+      runtimeState.lastErrorCode = 'SEMANTIC_QUERY_EMBEDDING_FAILED';
+    }
+    throw error;
   }
-  runtimeState.phase = 'ready';
-  return vector;
 }
 
 export function searchSemanticArchiveRecords(

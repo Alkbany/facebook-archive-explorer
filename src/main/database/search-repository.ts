@@ -253,7 +253,7 @@ function searchSensitiveSectionsOnDemand(database: DatabaseSync, snapshotId: str
   const allowed = [...new Set(keys.filter((key) => key !== 'messages'))];
   if (!allowed.length) return [];
   const q = normalizeSearchText(query.trim().replace(/^"|"$/gu, ''));
-  const terms = q.match(/[\\p{L}\\p{N}_]+/gu)?.slice(0, 12) ?? [];
+  const terms = q.match(/[\p{L}\p{N}_]+/gu)?.slice(0, 12) ?? [];
   if (!terms.length) return [];
   const rows = database.prepare(`
     SELECT r.id AS id, r.section_key AS sectionKey, r.record_type AS recordType,
@@ -265,8 +265,7 @@ function searchSensitiveSectionsOnDemand(database: DatabaseSync, snapshotId: str
       AND r.section_key IN (${allowed.map(() => '?').join(',')})
       AND (? IS NULL OR r.event_time_utc >= ?) AND (? IS NULL OR r.event_time_utc < ?)
     ORDER BY s.relative_path COLLATE NOCASE, r.source_record_index LIMIT 50000
-  `).all(snapshotId, ...allowed, dateRange.fromInclusive, dateRange.fromInclusive, dateRange.toExclusive, dateRange.toExclusive)
-    as Array<Omit<SearchHit, 'matchType' | 'similarity'> & { normalizedText: string | null }>;
+  `).all(snapshotId, ...allowed, dateRange.fromInclusive, dateRange.fromInclusive, dateRange.toExclusive, dateRange.toExclusive) as Array<Omit<SearchHit, 'matchType' | 'similarity'> & { normalizedText: string | null }>
   const hits: SearchHit[] = [];
   for (const row of rows) {
     const text = normalizeSearchText([row.title ?? '', row.body ?? '', row.normalizedText ?? ''].join(' '));
@@ -274,7 +273,7 @@ function searchSensitiveSectionsOnDemand(database: DatabaseSync, snapshotId: str
     if (mode === 'exact') {
       if (terms.some((term) => !text.includes(term))) continue;
     } else {
-      const tokens = text.match(/[\\p{L}\\p{N}_]+/gu) ?? [];
+      const tokens = text.match(/[\p{L}\p{N}_]+/gu) ?? [];
       const scores = terms.map((term) => tokens.length ? Math.max(...tokens.map((token) => tokenSimilarity(term, token))) : 0);
       if (scores.some((score) => score < threshold)) continue;
       similarity = scores.reduce((sum, score) => sum + score, 0) / scores.length;

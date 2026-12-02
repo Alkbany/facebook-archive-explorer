@@ -2,6 +2,9 @@ name: Local model smoke
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/run-local-model-smoke.once'
 
 permissions:
   contents: read

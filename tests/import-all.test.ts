@@ -651,12 +651,12 @@ describe('Import all supported data', () => {
     expect(records).toEqual([
       { sectionKey: 'about_you', title: 'Synthetic private label', body: 'Synthetic private value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
       { sectionKey: 'about_you', title: 'Another private label', body: 'Another private value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
-      { sectionKey: 'profile_information', title: 'Synthetic profile label', body: 'Synthetic profile value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
-      { sectionKey: 'profile_information', title: 'Another profile label', body: 'Another value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
       { sectionKey: 'ads', title: 'Synthetic ad preference', body: 'Ad detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
       { sectionKey: 'apps_and_websites', title: 'Synthetic connected app', body: 'App detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
       { sectionKey: 'groups', title: 'Synthetic joined group', body: null, sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
       { sectionKey: 'marketplace', title: 'Synthetic marketplace listing', body: 'Listing detail', sensitivity: 'personal', searchEnabled: 1, normalizedText: expect.any(String) },
+      { sectionKey: 'profile_information', title: 'Synthetic profile label', body: 'Synthetic profile value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
+      { sectionKey: 'profile_information', title: 'Another profile label', body: 'Another profile value', sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null },
       { sectionKey: 'search_history', title: 'Synthetic private search query', body: null, sensitivity: 'sensitive', searchEnabled: 0, normalizedText: null }
     ]);
     expect(searchArchiveRecords(database, snapshotId, 'Synthetic private label', 'about_you', 'exact')).toEqual([]);

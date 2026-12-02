@@ -21,7 +21,7 @@ function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
     width: 1440,
     height: 920,
-    minWidth: 1080,
+    minWidth: 900,
     minHeight: 700,
     show: false,
     backgroundColor: '#f4f6fa',

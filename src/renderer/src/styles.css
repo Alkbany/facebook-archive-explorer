@@ -2271,9 +2271,6 @@ h1 { font-size:clamp(26px, 2.2vw, 34px); line-height:1.18; }
 .main-content[data-active-navigation="activity"] > .inspection-panel > #other-activity-workspace { display:block !important; }
 .main-content[data-active-navigation="activity"] > .inspection-panel > #comments-import-action,
 .main-content[data-active-navigation="activity"] > .inspection-panel > #reactions-import-action { display:flex !important; }
-.main-content[data-active-navigation="friends"] > .inspection-panel > .friends-import-result,
-.main-content[data-active-navigation="conversations"] > .inspection-panel > .friends-import-result,
-.main-content[data-active-navigation="photos"] > .inspection-panel > .friends-import-result,
 .main-content[data-active-navigation="activity"] > .inspection-panel > .friends-import-result { display:block !important; }
 
 /* Additional workspaces are direct siblings of the inventory panel. */

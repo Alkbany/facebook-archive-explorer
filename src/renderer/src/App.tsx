@@ -1274,7 +1274,7 @@ function App() {
       photos: 'photo-import-action',
       activity: 'activity-tools',
       search: 'unified-search-panel',
-      files: 'archive-files-workspace',
+      files: 'workspace-content',
       events: 'events-workspace',
       marketplace: 'marketplace-workspace',
       'saved-items': 'saved-items-workspace',

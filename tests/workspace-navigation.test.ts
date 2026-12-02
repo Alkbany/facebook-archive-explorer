@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 describe('focused workspace navigation', () => {
   const app = readFileSync(join(process.cwd(), 'src/renderer/src/App.tsx'), 'utf8');
   const styles = readFileSync(join(process.cwd(), 'src/renderer/src/styles.css'), 'utf8');
+  const mainProcess = readFileSync(join(process.cwd(), 'src/main/index.ts'), 'utf8');
 
   it('uses a named navigation landmark and marks the active destination', () => {
     expect(app).toContain('<nav className="workspace-nav" aria-label="Archive workspaces">');
@@ -21,11 +22,18 @@ describe('focused workspace navigation', () => {
     expect(app).toContain("navigateToSection('activity', 'activity-tools')");
   });
 
+  it('allows the Electron window to reach the responsive navigation breakpoint', () => {
+    expect(mainProcess).toContain('minWidth: 900,');
+  });
+
   it('keeps import action rows horizontal and result status scoped to Activity', () => {
     for (const target of ['#import-actions', '#conversation-import-action', '#photo-import-action', '#activity-tools', '#comments-import-action', '#reactions-import-action']) {
       expect(styles).toContain(target);
     }
     expect(styles).toContain('display: flex !important;');
+    expect(styles).not.toContain('data-active-navigation="friends"] > .inspection-panel > .friends-import-result');
+    expect(styles).not.toContain('data-active-navigation="conversations"] > .inspection-panel > .friends-import-result');
+    expect(styles).not.toContain('data-active-navigation="photos"] > .inspection-panel > .friends-import-result');
     for (const id of ['posts-import-result', 'comments-import-result', 'reactions-import-result']) {
       expect(app).toContain(`id="${id}"`);
       expect(styles).toContain(`#${id}`);

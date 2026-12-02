@@ -53,5 +53,7 @@ describe('archive section catalogue', () => {
   it('classifies account security and payment data as sensitive', () => {
     expect(getArchiveSection('security_and_login_information')?.sensitivity).toBe('sensitive');
     expect(getArchiveSection('payment_history')?.sensitivity).toBe('sensitive');
+    expect(getArchiveSection('payment_history')?.evidence).toBe('sampled');
+    expect(getArchiveImportCapability('payment_history')).toBe('sampled-html');
   });
 });

@@ -74,7 +74,7 @@ describe('Marketplace and Saved Items JSON importers', () => {
   }
 
   async function addHtmlFile(
-    section: 'marketplace' | 'saved_items_and_collections' | 'groups',
+    section: 'marketplace' | 'saved_items_and_collections' | 'groups' | 'payment_history',
     relativePath: string,
     fileName: string,
     html: string
@@ -209,6 +209,61 @@ describe('Marketplace and Saved Items JSON importers', () => {
       listingDateRaw: 'Raw marketplace date',
       sources: [{ sourcePath: 'your_facebook_activity/facebook_marketplace/marketplace.html' }]
     }]);
+  });
+
+  it('imports sampled Payment History cards as sensitive raw HTML records only', async () => {
+    await addHtmlFile(
+      'payment_history',
+      'your_facebook_activity/payment_history/payment_history.html',
+      'payment_history.html',
+      '<div class="pam _3-95">' +
+        '<div class="_3-96 _2pio">Visible payment history label</div>' +
+        '<div class="_3-94 _2lem">Raw payment date as exported</div>' +
+        '<div class="_3-96 _2let">Visible payment detail text</div>' +
+        '<a href="https://example.invalid/payment-private">Do not retain this link</a>' +
+      '</div>'
+    );
+
+    const imported = await importPersonalHtmlSections(database, snapshotId, root);
+    expect(imported.paymentHistory).toMatchObject({
+      filesAttempted: 1,
+      recordsImported: 1,
+      unsupportedFiles: 0,
+      failedFiles: 0
+    });
+
+    const record = database.prepare(
+      "SELECT title, body_text AS body, event_time_raw AS rawDate, sensitivity, search_enabled, normalized_text AS normalizedText, payload_json AS payload " +
+      "FROM records WHERE snapshot_id = ? AND section_key = 'payment_history'"
+    ).get(snapshotId) as {
+      title: string;
+      body: string | null;
+      rawDate: string | null;
+      sensitivity: string;
+      search_enabled: number;
+      normalizedText: string | null;
+      payload: string;
+    };
+    expect(record).toMatchObject({
+      title: 'Visible payment history label',
+      body: 'Visible payment detail text',
+      rawDate: 'Raw payment date as exported',
+      sensitivity: 'sensitive',
+      search_enabled: 0,
+      normalizedText: null
+    });
+    expect(record.payload).not.toContain('example.invalid');
+    expect(record.payload).toContain('pam _3-95');
+    expect(database.prepare(
+      "SELECT parser_key, status FROM source_files WHERE snapshot_id = ? AND file_name = 'payment_history.html'"
+    ).get(snapshotId)).toMatchObject({
+      parser_key: 'payment_history_html',
+      status: 'completed'
+    });
+    expect(database.prepare(
+      "SELECT COUNT(*) AS count FROM record_search WHERE CAST(record_id AS INTEGER) = " +
+      "(SELECT id FROM records WHERE snapshot_id = ? AND section_key = 'payment_history')"
+    ).get(snapshotId)).toMatchObject({ count: 0 });
   });
 
   it('preserves the sampled Groups _2pin layout as generic text without inventing field labels', async () => {

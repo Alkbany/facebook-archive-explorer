@@ -90,6 +90,7 @@
 - [x] Add a dedicated Groups workspace for the three reviewed TNG activity collections, with group/author fields shown only where present in the observed source objects. Keep it isolated from the generic Other Data section selector.
 - [x] Add a paginated Other Data workspace for browsing preserved HTML/JSON/text records by section, with source provenance and sensitivity labels.
 - [x] Add a bounded plain-text fallback for discovered `.txt` files, preserving original text while limiting full-text indexing and respecting section sensitivity.
+- [x] Add a conservative HTML importer for the sampled Payment History card layout; preserve visible values and raw date as sensitive local records without inferring transaction semantics, and keep the records out of global FTS5/Semantic Search.
 - [ ] Add schema-specific JSON importers and parser fixtures for additional Marketplace listing formats, collections beyond saves_v2, additional Groups/Pages formats, and remaining sections. Use the local anonymized structure-sample exporter to collect representative shapes without sharing original content.
 
 ## Milestone 3 — Media and remaining activity

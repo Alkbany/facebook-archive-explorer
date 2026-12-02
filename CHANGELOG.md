@@ -4,6 +4,13 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Conservative Payment History HTML import
+- Added the sampled generic Payment History card importer for visible title/details and raw date only.
+- Persist records as sensitive, with no normalized search text and no global FTS5/Semantic Search indexing.
+- Keep payment and transaction meanings unclassified because the anonymized structure sample contains no source values; external href values are not retained.
+
+
+
 ### Additional Groups HTML layout
 - Added support for the sampled compact `div._2pin` Groups export layout.
 - Preserve each visible line as a generic searchable `Group export text` record and keep the observed layout class in provenance.

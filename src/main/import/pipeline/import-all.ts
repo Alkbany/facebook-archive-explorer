@@ -236,7 +236,7 @@ export async function importAllSupportedData(
     const json = await importJsonFilesSection(database, snapshotId, archiveRoot, onProgress);
     await afterSectionImport?.();
 
-    const sections = { friends, messages, posts, comments, reactions, photosAndVideos, groups, events, marketplace, savedItems, followingFollowers, aboutYou: personalSections.aboutYou, profileInformation: personalSections.profileInformation, ads: personalSections.ads, appsAndWebsites: personalSections.appsAndWebsites, searchHistory: personalSections.searchHistory, pages, callsAndMessages, otherActivity, htmlFallback, textFallback, json };
+    const sections = { friends, messages, posts, comments, reactions, photosAndVideos, groups, events, marketplace, savedItems, followingFollowers, aboutYou: personalSections.aboutYou, profileInformation: personalSections.profileInformation, ads: personalSections.ads, appsAndWebsites: personalSections.appsAndWebsites, searchHistory: personalSections.searchHistory, paymentHistory: personalSections.paymentHistory, pages, callsAndMessages, otherActivity, htmlFallback, textFallback, json };
     const totals = Object.values(sections).reduce<ImportAllSupportedDataResult['totals']>((result, section) => {
       const mediaReferences = 'mediaReferences' in section ? section.mediaReferences : 0;
       return {

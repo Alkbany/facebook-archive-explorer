@@ -18,8 +18,8 @@ function cleanText(value: string, limit: number): string {
   return value.replace(/\u00a0/gu, ' ').replace(/\s+/gu, ' ').trim().slice(0, limit);
 }
 
-/** Parses sampled Ads, Apps & Websites, Marketplace, Groups, and Saved Items cards without reading hrefs. */
-export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_websites' | 'marketplace' | 'groups' | 'saved_items_and_collections' | 'search_history'): PersonalHtmlParseResult<PersonalHtmlCardRecord> {
+/** Parses reviewed HTML card layouts while excluding anchor URLs from preserved text. Payment History keeps only visible card values and does not infer transaction semantics. */
+export function parseAdsOrAppsHtml(html: string, section: 'ads' | 'apps_and_websites' | 'marketplace' | 'groups' | 'saved_items_and_collections' | 'search_history' | 'payment_history'): PersonalHtmlParseResult<PersonalHtmlCardRecord> {
   const $ = cheerio.load(html);
   const cards = $('div.pam._3-95');
   const records: PersonalHtmlCardRecord[] = [];

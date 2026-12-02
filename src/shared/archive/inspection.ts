@@ -352,6 +352,7 @@ export interface ImportAllSupportedDataResult {
     savedItems: JsonImportSectionResult;
     profileInformation: JsonImportSectionResult;
     searchHistory: JsonImportSectionResult;
+    paymentHistory: JsonImportSectionResult;
     followingFollowers: JsonImportSectionResult;
     aboutYou: JsonImportSectionResult;
     ads: JsonImportSectionResult;

@@ -11,7 +11,7 @@ import { parseAboutYouHtml, parseAdsOrAppsHtml, parseProfileInformationHtml, typ
 
 interface SourceFile { id: number; relative_path: string; file_size_bytes: number | null; }
 const MAX_HTML_FILE_BYTES = 20 * 1024 * 1024;
-type PersonalSectionKey = 'about_you' | 'profile_information' | 'ads' | 'apps_and_websites' | 'marketplace' | 'groups' | 'saved_items_and_collections' | 'search_history';
+type PersonalSectionKey = 'about_you' | 'profile_information' | 'ads' | 'apps_and_websites' | 'marketplace' | 'groups' | 'saved_items_and_collections' | 'search_history' | 'payment_history';
 const emptyResult = (): JsonImportSectionResult => ({ filesAttempted: 0, recordsImported: 0, unsupportedFiles: 0, failedFiles: 0 });
 
 async function importSection(
@@ -121,7 +121,7 @@ export async function importSavedItemsHtmlSection(
 export async function importPersonalHtmlSections(
   database: DatabaseSync, snapshotId: string, archiveRoot: string, onProgress?: ImportProgressReporter,
   afterSectionImport?: () => Promise<void>
-): Promise<{ aboutYou: JsonImportSectionResult; profileInformation: JsonImportSectionResult; ads: JsonImportSectionResult; appsAndWebsites: JsonImportSectionResult; marketplace: JsonImportSectionResult; groups: JsonImportSectionResult; savedItems: JsonImportSectionResult; searchHistory: JsonImportSectionResult }> {
+): Promise<{ aboutYou: JsonImportSectionResult; profileInformation: JsonImportSectionResult; ads: JsonImportSectionResult; appsAndWebsites: JsonImportSectionResult; marketplace: JsonImportSectionResult; groups: JsonImportSectionResult; savedItems: JsonImportSectionResult; searchHistory: JsonImportSectionResult; paymentHistory: JsonImportSectionResult }> {
   const aboutYou = await importSection(database, snapshotId, archiveRoot, 'about_you', onProgress);
   await afterSectionImport?.();
   const profileInformation = await importSection(database, snapshotId, archiveRoot, 'profile_information', onProgress);
@@ -138,5 +138,7 @@ export async function importPersonalHtmlSections(
   await afterSectionImport?.();
   const searchHistory = await importSection(database, snapshotId, archiveRoot, 'search_history', onProgress);
   await afterSectionImport?.();
-  return { aboutYou, profileInformation, ads, appsAndWebsites, marketplace, groups, savedItems, searchHistory };
+  const paymentHistory = await importSection(database, snapshotId, archiveRoot, 'payment_history', onProgress);
+  await afterSectionImport?.();
+  return { aboutYou, profileInformation, ads, appsAndWebsites, marketplace, groups, savedItems, searchHistory, paymentHistory };
 }

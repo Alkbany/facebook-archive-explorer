@@ -223,6 +223,30 @@ describe('local semantic search indexing', () => {
     }
   });
 
+  it('embeds semantic queries with the multilingual E5 query prefix', async () => {
+    setSemanticSearchEnabled(database, true);
+    let receivedTexts: string[] = [];
+    const expected = new Float32Array(384);
+    expected[0] = 1;
+
+    const vector = await createSemanticQueryEmbedding(
+      '  Find similar conversations  ',
+      '/unused-model-cache',
+      async () => async (texts) => {
+        receivedTexts = texts;
+        return { dims: [texts.length, 384], data: expected };
+      }
+    );
+
+    expect(receivedTexts).toEqual(['query: Find similar conversations']);
+    expect(vector).toEqual(expected);
+    expect(getSemanticSearchStatus(database)).toMatchObject({
+      enabled: true,
+      phase: 'ready',
+      lastErrorCode: null
+    });
+  });
+
   it('reports query embedding inference failures instead of leaving Semantic Search stuck in loading', async () => {
     setSemanticSearchEnabled(database, true);
 
@@ -241,7 +265,7 @@ describe('local semantic search indexing', () => {
     });
   });
 
-  it('preserves model download/load failure codes for semantic query embeddings', async () => {
+  it('reports extractor loading failures for semantic query embeddings', async () => {
     setSemanticSearchEnabled(database, true);
 
     await expect(createSemanticQueryEmbedding(

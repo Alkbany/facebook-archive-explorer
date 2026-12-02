@@ -142,6 +142,12 @@ async function embedTexts(
     throw new Error('The semantic embedding model returned an unexpected vector shape.');
   }
 
+  for (let index = 0; index < output.data.length; index += 1) {
+    if (!Number.isFinite(output.data[index])) {
+      throw new Error('The semantic embedding model returned non-finite vector values.');
+    }
+  }
+
   const vectors: Float32Array[] = [];
   for (let index = 0; index < texts.length; index += 1) {
     const start = index * EMBEDDING_DIMENSIONS;
@@ -505,6 +511,14 @@ export function searchSemanticArchiveRecords(
   if (queryVector.length !== EMBEDDING_DIMENSIONS) {
     throw new Error('The semantic query vector has an unexpected dimension.');
   }
+  for (const value of queryVector) {
+    if (!Number.isFinite(value)) {
+      throw new Error('The semantic query vector contains non-finite values.');
+    }
+  }
+  if (!Number.isFinite(minimumSimilarity) || minimumSimilarity < -1 || minimumSimilarity > 1) {
+    throw new Error('Semantic similarity threshold must be between -1 and 1.');
+  }
   const dateRange = getUtcDateRangeBounds(dateFrom, dateTo);
   const semanticEnabled = database.prepare(
     "SELECT setting_value AS value FROM app_settings WHERE setting_key = 'semantic_search_enabled'"
@@ -597,7 +611,14 @@ export function searchSemanticArchiveRecords(
     for (let index = 0; index < dimensions; index += 1) {
       similarity += view.getFloat32(index * 4, true) * queryVector[index];
     }
-    if (similarity < minimumSimilarity) continue;
+    // A valid cosine score must be finite and stay within its mathematical range.
+    // Corrupt/non-finite persisted embeddings are ignored instead of entering the top-K heap.
+    if (
+      !Number.isFinite(similarity) ||
+      similarity < -1.0001 ||
+      similarity > 1.0001 ||
+      similarity < minimumSimilarity
+    ) continue;
 
     const candidate: ArchiveSearchResult = {
       id: Number(raw.id),

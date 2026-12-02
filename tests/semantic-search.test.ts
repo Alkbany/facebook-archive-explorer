@@ -247,6 +247,24 @@ describe('local semantic search indexing', () => {
     });
   });
 
+  it('rejects non-finite values returned by the embedding model', async () => {
+    setSemanticSearchEnabled(database, true);
+    const invalid = new Float32Array(384);
+    invalid[17] = Number.NaN;
+
+    await expect(createSemanticQueryEmbedding(
+      'A natural-language query',
+      '/unused-model-cache',
+      async () => async (texts) => ({ dims: [texts.length, 384], data: invalid })
+    )).rejects.toThrow(/non-finite/);
+
+    expect(getSemanticSearchStatus(database)).toMatchObject({
+      enabled: true,
+      phase: 'error',
+      lastErrorCode: 'SEMANTIC_QUERY_EMBEDDING_FAILED'
+    });
+  });
+
   it('reports query embedding inference failures instead of leaving Semantic Search stuck in loading', async () => {
     setSemanticSearchEnabled(database, true);
 
@@ -281,6 +299,34 @@ describe('local semantic search indexing', () => {
       phase: 'error',
       lastErrorCode: 'SEMANTIC_QUERY_EMBEDDING_FAILED'
     });
+  });
+
+  it('rejects non-finite query vectors and skips corrupted persisted embeddings', () => {
+    const corruptedId = addPost(0, 'Corrupted embedding', 'Synthetic invalid vector row');
+    const relevantId = addPost(1, 'Valid embedding', 'Synthetic valid vector row');
+    setSemanticSearchEnabled(database, true);
+    const now = new Date().toISOString();
+    const valid = new Float32Array(384);
+    valid[0] = 1;
+    const corrupted = new Float32Array(384);
+    corrupted[0] = Number.POSITIVE_INFINITY;
+    const insert = database.prepare(`
+      INSERT INTO semantic_embeddings (
+        record_id, snapshot_id, model_id, model_version, dimensions, embedding, created_at
+      ) VALUES (?, ?, 'Xenova/multilingual-e5-small', 'multilingual-e5-small-v1', 384, ?, ?)
+    `);
+    insert.run(corruptedId, snapshotId, Buffer.from(corrupted.buffer), now);
+    insert.run(relevantId, snapshotId, Buffer.from(valid.buffer), now);
+
+    const query = new Float32Array(384);
+    query[0] = 1;
+    expect(searchSemanticArchiveRecords(database, snapshotId, query).map((item) => item.id))
+      .toEqual([relevantId]);
+
+    const invalidQuery = new Float32Array(query);
+    invalidQuery[12] = Number.NaN;
+    expect(() => searchSemanticArchiveRecords(database, snapshotId, invalidQuery))
+      .toThrow(/non-finite/);
   });
 
   it('ranks stored semantic vectors and keeps source provenance', () => {

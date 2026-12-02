@@ -4,6 +4,13 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Semantic ranking integrity
+
+- Reject embedding model batches containing non-finite values before storing vectors.
+- Validate query vectors and similarity thresholds, and ignore corrupted persisted embeddings that produce invalid cosine scores.
+- Add regression tests for invalid model output, invalid query vectors, and corrupted stored vectors.
+
+
 ### Incomplete archive inventory remains visible
 
 - Persist the inventory truncation flag, skipped symbolic-link count, and unreadable-directory count with each backup snapshot.

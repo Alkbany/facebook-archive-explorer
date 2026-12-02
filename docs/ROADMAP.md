@@ -133,6 +133,7 @@
 - [x] Message global-search privacy control: an independent opt-in setting, off by default, with a separate local FTS5 index; disabling it clears message text from that index. Direct conversation search remains available through a short-lived in-memory FTS5 index scoped to one conversation; it is emptied after each query and does not populate the global index.
 - [x] Unified Search UI exposes Exact, Fuzzy, and Semantic Search distinctly, with source file/card provenance, match labels, and 250-result offset pagination for large result sets.
 - [x] Bound Semantic Search result ranking to the requested page window with deterministic record-ID tie-breaking, avoiding repeated sorted-array insertion for large indexed snapshots.
+- [x] Reject non-finite embedding model output before saving vectors; validate query vectors and cosine score bounds, and skip corrupted stored embeddings rather than letting invalid scores enter Semantic Search rankings.
 - [x] Apply inclusive UTC calendar-date filters in Exact, Fuzzy, and Semantic Search; exclude records without a reliable normalized `event_time_utc` while a date filter is active.
 - [x] Add database-level Arabic Fuzzy Search regression coverage for alef/diacritic normalization, a one-character typo, and a stricter threshold that rejects the same near-match.
 - [x] Extend end-to-end Exact/Fuzzy Search regression coverage to Arabic yaa maqsura normalization, compatibility ligatures, Arabic diacritics, and a stricter typo threshold.

@@ -4,6 +4,11 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Search privacy and archive browsing
+- Added independent opt-in controls for sampled sensitive sections in unified Exact/Fuzzy Search. Opt-ins default off; selected records are scanned on demand from local SQLite and are not copied into FTS5 or Semantic Search embeddings. Other Data section-scoped browsing remains separate.
+- Added section-first cards with per-section record counts and sensitive labels in Other Data, while keeping Groups in its dedicated workspace.
+- Increased Vitest test and hook timeouts to 15 seconds to avoid false failures on slower Windows hosted runners during filesystem-heavy backup and media-indexing tests.
+
 ### Sensitive section search controls
 - Added independent opt-in switches for sampled sensitive sections in global Exact/Fuzzy Search; all remain off by default.
 - Opted-in sensitive records are scanned on demand from local SQLite instead of being copied into FTS5 or Semantic Search embeddings. Section-scoped searches remain available without global opt-in.

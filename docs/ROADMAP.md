@@ -131,6 +131,8 @@
 - [x] Add database-level Arabic Fuzzy Search regression coverage for alef/diacritic normalization, a one-character typo, and a stricter threshold that rejects the same near-match.
 - [x] Extend end-to-end Exact/Fuzzy Search regression coverage to Arabic yaa maqsura normalization, compatibility ligatures, Arabic diacritics, and a stricter typo threshold.
 - [ ] Broader Search quality and performance validation against large, complete Arabic/English Facebook exports, including false-positive analysis and date-format edge cases.
+- [x] Add per-section opt-in controls for sampled sensitive sections in unified Exact/Fuzzy Search, off by default; scan opted-in records on demand without FTS5 or semantic indexing. Keep section-scoped Other Data search independent.
+- [x] Add section-first Other Data navigation cards with record counts and sensitive-section indicators; retain the dedicated Groups workspace.
 - [x] Store normalized UTC event timestamps for unambiguous Unix seconds/milliseconds and timezone-qualified ISO values in Posts, Comments, Likes & Reactions, and reviewed Groups activity imports; retain raw source values unchanged.
 - [x] Add date-range controls to Posts, Comments, and Likes & Reactions using stored normalized UTC timestamps. Records with only raw/localized date strings are excluded while a date range is active rather than assigned a guessed timezone.
 - [x] Normalize the observed Arabic D/M/YYYY 12-hour HTML dates in Posts, Comments, Likes & Reactions, and Messages only when the same file's Facebook footer explicitly supplies a valid UTC offset; preserve raw dates and leave unsupported/missing-offset values unnormalized.
@@ -193,10 +195,10 @@
 
 ## Current build verification (2026-12-02)
 
-- Main commit: [`e47f0b95e13b47b4e2fc37cf41ef053f68071ee2`](https://github.com/Alkbany/facebook-archive-explorer/commit/e47f0b95e13b47b4e2fc37cf41ef053f68071ee2).
+- Main commit: [`0ed434cbd8d28cf1ade00be78c4cb8830639158d`](https://github.com/Alkbany/facebook-archive-explorer/commit/0ed434cbd8d28cf1ade00be78c4cb8830639158d).
 - Package version in `package.json`: `0.2.0`; no `v0.2.0-beta.1` tag or corresponding versioned Release has been published yet.
-- [CI run `46806861121`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46806861121): passed type-check, all 402 tests across 68 files, and Electron build.
-- [Windows installer run `46806861178`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46806861178): passed type-check, unit tests, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke test.
+- Previous verified baseline: [CI run `46806861121`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46806861121) and [Windows installer run `46806861178`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46806861178) passed type-check, all 402 tests, Electron build, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke test.
+- Current changes after that baseline add sensitive-section global-search opt-ins and section-first Other Data navigation. On commit `0ed434c`, TypeScript type-check passed and the Windows installer workflow's 405 tests passed; the parallel CI run hit two 5-second timeouts in existing filesystem-heavy tests. Test and hook timeouts have now been raised to 15 seconds; this updated run must pass before the current build is considered verified.
 - The resulting [`facebook-archive-explorer-windows-test` artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46806861178/artifacts/15568114393) is temporary (14-day retention; expires 2026-12-16). SHA-256: `2786ba6e739cf87785046235f51219e1f5270f8a15fe53b89bfdba9a73dd51e6`. It is a fresh test build, not a stable 1.0 release and not a substitute for real-archive validation.
 
 ## Windows renderer/preload packaging regression

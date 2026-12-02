@@ -89,6 +89,55 @@ describe('bounded video duration indexing', () => {
     await expect(indexDiscoveredImageDimensions(database, snapshotId, root)).resolves.toBe(0);
   });
 
+  it('indexes ISO-BMFF 3GP files and WebM/Matroska/AVI headers in bounded batches', async () => {
+    const now = new Date().toISOString();
+    const entries = [
+      { path: 'clips/voice-video.3gp', data: Buffer.concat([atom('ftyp', Buffer.from('3gp60000')), atom('moov', movieHeader(1000, 25000))]), duration: 25000 },
+      { path: 'clips/clip.webm', data: (() => {
+        const element = (id: number[], payload: Buffer) => Buffer.concat([Buffer.from(id), Buffer.from([0x80 | payload.length]), payload]);
+        const header = element([0x1a,0x45,0xdf,0xa3], element([0x42,0x82], Buffer.from('webm')));
+        const scale = element([0x2a,0xd7,0xb1], Buffer.from([0x0f,0x42,0x40]));
+        const duration = Buffer.alloc(8);
+        duration.writeDoubleBE(15000, 0);
+        const info = element([0x15,0x49,0xa9,0x66], Buffer.concat([scale, element([0x44,0x89], duration)]));
+        return Buffer.concat([header, Buffer.from([0x18,0x53,0x80,0x67,0xff]), info]);
+      })(), duration: 15000 },
+      { path: 'clips/clip.mkv', data: (() => {
+        const element = (id: number[], payload: Buffer) => Buffer.concat([Buffer.from(id), Buffer.from([0x80 | payload.length]), payload]);
+        const header = element([0x1a,0x45,0xdf,0xa3], element([0x42,0x82], Buffer.from('matroska')));
+        const duration = Buffer.alloc(8);
+        duration.writeDoubleBE(22500, 0);
+        const info = element([0x15,0x49,0xa9,0x66], element([0x44,0x89], duration));
+        return Buffer.concat([header, Buffer.from([0x18,0x53,0x80,0x67,0xff]), info]);
+      })(), duration: 22500 },
+      { path: 'clips/clip.avi', data: (() => {
+        const header = Buffer.alloc(40);
+        header.writeUInt32LE(20000, 0);
+        header.writeUInt32LE(500, 16);
+        const chunk = Buffer.concat([Buffer.from('avih'), Buffer.from([40,0,0,0]), header]);
+        const list = Buffer.concat([Buffer.from('LIST'), Buffer.from([chunk.length + 4,0,0,0]), Buffer.from('hdrl'), chunk]);
+        const payload = Buffer.concat([Buffer.from('AVI '), list]);
+        const riff = Buffer.alloc(8);
+        riff.write('RIFF', 0, 4, 'ascii');
+        riff.writeUInt32LE(payload.length, 4);
+        return Buffer.concat([riff, payload]);
+      })(), duration: 10000 }
+    ];
+    for (const entry of entries) {
+      await writeFile(join(root, entry.path), entry.data);
+      database.prepare(
+        "INSERT INTO media_assets (snapshot_id, relative_path, media_kind, file_size_bytes, created_at) VALUES (?, ?, 'video', ?, ?)"
+      ).run(snapshotId, entry.path, entry.data.length, now);
+    }
+    await expect(indexDiscoveredVideoDurations(database, snapshotId, root)).resolves.toBe(4);
+    for (const entry of entries) {
+      const row = database.prepare(
+        'SELECT duration_ms AS durationMs, metadata_scan_attempted AS attempted FROM media_assets WHERE snapshot_id = ? AND relative_path = ?'
+      ).get(snapshotId, entry.path) as { durationMs: number | null; attempted: number };
+      expect(row).toEqual({ durationMs: entry.duration, attempted: 1 });
+    }
+  });
+
   it('finds duration metadata at the end of a non-fast-start MP4 without reading the full file', async () => {
     const relativePath = 'your_facebook_activity/posts/media/your_posts/late-moov.mp4';
     const videoPath = join(root, relativePath);

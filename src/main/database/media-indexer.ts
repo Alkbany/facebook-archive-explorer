@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { readArchiveBinaryPrefix, readArchiveBinarySuffix } from '../import/discovery/read-archive-file';
 import { readImageDimensions } from './image-dimensions';
-import { readMp4DurationMs, readMp4DurationMsFromTail } from './video-duration';
+import { readMp4DurationMsFromTail, readVideoDurationMs } from './video-duration';
 
 /** Indexes discovered image, video, and audio paths without opening or copying media bytes. */
 export function indexDiscoveredMediaAssets(database: DatabaseSync, snapshotId: string): number {
@@ -67,10 +67,10 @@ export async function indexDiscoveredImageDimensions(
 }
 
 /**
- * Reads up to 10 previously unscanned MP4/MOV/M4V assets per gallery open.
- * A 2 MiB prefix handles fast-start files; a 2 MiB suffix handles common
- * files with moov at the end. Attempt state is persisted in SQLite so one
- * batch is processed only once, including across application restarts.
+ * Reads up to 10 previously unscanned supported video assets per gallery
+ * open. A 2 MiB prefix handles AVI, WebM/Matroska, and fast-start ISO-BMFF;
+ * a 2 MiB suffix also handles ISO-BMFF files with moov at the end. Attempt
+ * state is persisted so one batch is processed only once across restarts.
  */
 export async function indexDiscoveredVideoDurations(
   database: DatabaseSync,
@@ -86,6 +86,11 @@ export async function indexDiscoveredVideoDurations(
         lower(relative_path) LIKE '%.mp4'
         OR lower(relative_path) LIKE '%.mov'
         OR lower(relative_path) LIKE '%.m4v'
+        OR lower(relative_path) LIKE '%.3gp'
+        OR lower(relative_path) LIKE '%.3gpp'
+        OR lower(relative_path) LIKE '%.avi'
+        OR lower(relative_path) LIKE '%.webm'
+        OR lower(relative_path) LIKE '%.mkv'
       )
     ORDER BY relative_path COLLATE NOCASE
     LIMIT 10
@@ -102,8 +107,8 @@ export async function indexDiscoveredVideoDurations(
     let durationMs: number | null = null;
     try {
       const prefix = await readArchiveBinaryPrefix(archiveRoot, item.relativePath, 2 * 1024 * 1024);
-      durationMs = readMp4DurationMs(prefix);
-      if (durationMs === null) {
+      durationMs = readVideoDurationMs(prefix);
+      if (durationMs === null && /\.(?:mp4|mov|m4v|3gp|3gpp)$/iu.test(item.relativePath)) {
         const suffix = await readArchiveBinarySuffix(archiveRoot, item.relativePath, 2 * 1024 * 1024);
         durationMs = readMp4DurationMsFromTail(suffix);
       }

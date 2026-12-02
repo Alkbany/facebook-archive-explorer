@@ -4,6 +4,11 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Expanded video duration metadata
+- Added bounded duration readers for AVI RIFF/AVIH and WebM/Matroska EBML Segment Info headers.
+- Extended the existing ISO-BMFF duration indexer to 3GP/3GPP files as well as MP4/MOV/M4V.
+- Keep the per-gallery scan batch limited to 10 videos and 2 MiB prefixes/suffixes; unsupported or incomplete files remain unknown.
+
 ### Photos & Videos album details
 - Added the compact album photo-card variant found in the 2026-12-02 schema-v2 sample, including its shorter comment container class.
 - Preserve each observed two-cell table row as an ordered pair of raw values, store it locally, and show it in the album detail workspace without guessing labels or semantics.

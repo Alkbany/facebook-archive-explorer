@@ -70,6 +70,40 @@ describe('bounded MP4/MOV duration reader', () => {
     expect(readMp4DurationMsFromTail(Buffer.from('random bytes with a moov signature but no valid atom'))).toBeNull();
   });
 
+  it('reads WebM and Matroska duration from Segment Info', async () => {
+    function ebmlElement(id: number[], payload: Buffer): Buffer {
+      if (payload.length >= 127) throw new Error('Synthetic EBML test payload too large.');
+      return Buffer.concat([Buffer.from(id), Buffer.from([0x80 | payload.length]), payload]);
+    }
+    const header = ebmlElement([0x1a,0x45,0xdf,0xa3], ebmlElement([0x42,0x82], Buffer.from('webm')));
+    const scale = ebmlElement([0x2a,0xd7,0xb1], Buffer.from([0x0f,0x42,0x40]));
+    const duration = Buffer.alloc(8);
+    duration.writeDoubleBE(12345.5, 0);
+    const info = ebmlElement([0x15,0x49,0xa9,0x66], Buffer.concat([scale, ebmlElement([0x44,0x89], duration)]));
+    const segment = Buffer.concat([Buffer.from([0x18,0x53,0x80,0x67,0xff]), info]);
+    const { readWebmDurationMs } = await import('../src/main/database/video-duration');
+    expect(readWebmDurationMs(Buffer.concat([header, segment]))).toBe(12346);
+
+    const matroskaHeader = ebmlElement([0x1a,0x45,0xdf,0xa3], ebmlElement([0x42,0x82], Buffer.from('matroska')));
+    expect(readWebmDurationMs(Buffer.concat([matroskaHeader, segment]))).toBe(12346);
+  });
+
+  it('reads AVI duration from the bounded hdrl/avih chunk', async () => {
+    const avih = Buffer.alloc(40);
+    avih.writeUInt32LE(40000, 0);
+    avih.writeUInt32LE(250, 16);
+    const avihChunk = Buffer.concat([Buffer.from('avih'), Buffer.from([40,0,0,0]), avih]);
+    const hdrlPayload = Buffer.concat([Buffer.from('hdrl'), avihChunk]);
+    const listChunk = Buffer.concat([Buffer.from('LIST'), Buffer.from([hdrlPayload.length,0,0,0]), hdrlPayload]);
+    const riffPayload = Buffer.concat([Buffer.from('AVI '), listChunk]);
+    const riff = Buffer.alloc(8);
+    riff.write('RIFF', 0, 4, 'ascii');
+    riff.writeUInt32LE(riffPayload.length, 4);
+    const { readAviDurationMs } = await import('../src/main/database/video-duration');
+    expect(readAviDurationMs(Buffer.concat([riff, riffPayload]))).toBe(10000);
+    expect(readAviDurationMs(Buffer.from('RIFF\0\0\0\0AVI '))).toBeNull();
+  });
+
   it('returns null for malformed, incomplete, unsupported, or unknown duration headers', () => {
     expect(readMp4DurationMs(Buffer.from('not an mp4'))).toBeNull();
     expect(readMp4DurationMs(atom('moov', Buffer.from('short')))).toBeNull();

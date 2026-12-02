@@ -26,7 +26,7 @@ Directory and ZIP discovery use the same path classifier. In addition to the cur
 - The central directory is read incrementally; entry contents are not decompressed during inventory.
 - Entries are normalized to safe archive-relative paths. Absolute paths, parent traversal, encrypted entries, and symbolic-link entries are rejected or skipped.
 - The inventory remains bounded by the same 100,000-entry safety cap and delivers discovered metadata in batches.
-- Text entries are read on demand with a strict byte limit. Gallery images and album covers remain in the ZIP and stream through the local media protocol with MIME validation; inline conversation attachment previews remain separately bounded. Audio/video entries also stream through the local media protocol with byte-range support; deflated entries are decompressed as a stream when seeking.
+- Text entries are read on demand with a strict byte limit. Gallery images and album covers remain in the ZIP and stream through the local media protocol with MIME validation; inline conversation image/sticker thumbnails are streamed through the local media protocol rather than copied into renderer base64 strings. Audio/video entries also stream through the local media protocol with byte-range support; deflated entries are decompressed as a stream when seeking.
 
 ## Current discovery behavior
 

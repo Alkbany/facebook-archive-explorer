@@ -41,4 +41,4 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 ### Quality and documentation
 - Added synthetic parser fixtures, section-registry coverage, and Import All integration tests for the new importers.
 - Updated the README, architecture, data model, import-pipeline guide, project decisions, and roadmap alongside the implementation.
-- CI and the Windows installer workflow are required to pass before this unreleased batch is considered merged and verified.
+- Windows CI passed type-check, 401 tests across 68 files, and Electron build; the Windows installer workflow also passed NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests for commit `2e6b8c7`.

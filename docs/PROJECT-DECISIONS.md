@@ -171,7 +171,7 @@ A feature is complete only when its implementation, tests, user-facing behavior,
 
 This section is deliberately a status snapshot, not a promise that every feature has passed real-archive validation.
 
-**Latest verified automation (2026-12-02):** commit `6f0e269fe31e7fe75927a9767066f5197d9c8c65` passed Windows CI, including type-check, unit tests, and Electron build. The Windows installer workflow for this commit remains in progress; no artifact is available from it yet. Package version `0.2.0` is not yet a versioned Release, and the latest published tag remains `v0.1.0-beta.2`.
+**Latest verified automation (2026-12-02):** commit `2e6b8c74ba26d523d6fc3651ab814529fef470df` passed Windows CI (type-check, 401 tests across 68 files, and Electron build) and the Windows installer workflow (NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke test). The temporary test artifact expires 2026-12-16; SHA-256 `4716b7665deb0a25870b7a41232d2477c9714b04082966c51ce7f177a2d8a9aa`. Package version `0.2.0` is not yet a versioned Release, and the latest published tag remains `v0.1.0-beta.2`.
 
 - Implemented Exact Search: local SQLite FTS5, quoted phrase matching, Arabic normalization, section filters, metadata lookup for file paths/file names/source dates, and inclusive UTC date-range filters.
 - Implemented Fuzzy Search: typo-tolerant token expansion and edit-distance scoring for insertion, deletion, substitution, and adjacent transposition, with a configurable threshold and the same reliable UTC date-range filter. Regression tests exercise Arabic alef/diacritics/yaa-maqsura normalization, compatibility ligatures, one-character fuzzy matches, and threshold-based false-positive rejection.

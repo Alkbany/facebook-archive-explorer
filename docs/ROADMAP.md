@@ -1,6 +1,6 @@
 # Roadmap
 
-> **Current integration baseline (2026-11-28):** `main` is at [`944e7e1`](https://github.com/Alkbany/facebook-archive-explorer/commit/944e7e19003be272406048b0f0b1fa4c440ae113). The Windows CI and installer workflows passed for this exact commit; the installer run also completed packaged-output verification and hosted install/launch/uninstall smoke tests. The current package version is `0.2.0`; it is not yet a versioned GitHub Release. The latest published Release remains `v0.1.0-beta.2` (2026-11-24). Download the fresh main test artifact from [Actions run #46180382074](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382074); it expires 2026-12-12. Completed parser items mean reviewed implementation plus automated fixtures, not validation against every real Facebook export variant.
+> **Current integration baseline (2026-12-02):** `main` is at [`2e6b8c7`](https://github.com/Alkbany/facebook-archive-explorer/commit/2e6b8c74ba26d523d6fc3651ab814529fef470df). Windows CI passed type-check, all 401 tests across 68 files, and the Electron build ([run #1159](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46805967586)). The Windows installer workflow passed NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests ([run #716](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46805967558)). The main test artifact expires 2026-12-16; SHA-256: `4716b7665deb0a25870b7a41232d2477c9714b04082966c51ce7f177a2d8a9aa`. Package version `0.2.0` is not yet a versioned GitHub Release; the latest published Release remains `v0.1.0-beta.2`. Completed parser items mean reviewed implementation plus automated fixtures, not validation against every real Facebook export variant.
 
 > **Versioning:** `v0.1.0-beta.1` and `v0.1.0-beta.2` are candidates for the same `0.1.0` milestone. The next feature milestone begins at `v0.2.0-beta.1`; later feature milestones advance the minor number. `.beta.n` counts repeated candidates for one target version. `v1.0.0` remains gated on the stable-release checklist.
 
@@ -189,13 +189,13 @@
 - [x] Block cross-origin renderer redirects and subframe redirects; explicitly deny browser permission requests and checks in the default session.
 - [ ] Final privacy/security review and release checklist.
 
-## Current build verification (2026-11-28)
+## Current build verification (2026-12-02)
 
-- Main commit: [`944e7e19003be272406048b0f0b1fa4c440ae113`](https://github.com/Alkbany/facebook-archive-explorer/commit/944e7e19003be272406048b0f0b1fa4c440ae113).
+- Main commit: [`2e6b8c74ba26d523d6fc3651ab814529fef470df`](https://github.com/Alkbany/facebook-archive-explorer/commit/2e6b8c74ba26d523d6fc3651ab814529fef470df).
 - Package version in `package.json`: `0.2.0`; no `v0.2.0-beta.1` tag or corresponding versioned Release has been published yet.
-- [CI run `46180382080`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382080): passed type-check, unit tests, and Electron build.
-- [Windows installer run `46180382074`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46180382074): passed type-check, unit tests, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke test.
-- The resulting `facebook-archive-explorer-windows-test` Actions artifact is temporary (14-day retention; expires 2026-12-12). It is a fresh test build, not a stable 1.0 release and not a substitute for real-archive validation.
+- [CI run `46805967586`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46805967586): passed type-check, all 401 tests across 68 files, and Electron build.
+- [Windows installer run `46805967558`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46805967558): passed type-check, unit tests, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke test.
+- The resulting [`facebook-archive-explorer-windows-test` artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46805967558/artifacts/15568941088) is temporary (14-day retention; expires 2026-12-16). SHA-256: `4716b7665deb0a25870b7a41232d2477c9714b04082966c51ce7f177a2d8a9aa`. It is a fresh test build, not a stable 1.0 release and not a substitute for real-archive validation.
 
 ## Windows renderer/preload packaging regression
 

@@ -3733,10 +3733,31 @@ function App() {
                 <h3>{isGroupsWorkspace ? 'Groups' : 'Other data'}</h3>
                 <p>{isGroupsWorkspace
                   ? 'Browse posts, comments, and group membership activity from the three reviewed Accounts Center JSON exports. Other Groups export formats remain preserved separately until their structures are verified.'
-                  : 'Browse text preserved from HTML, JSON, and TXT files that do not yet have a dedicated section parser. Search is scoped to the selected section; original source files remain unchanged.'}</p>
+                  : 'Browse imported records grouped by Facebook archive section. Choose a section below to keep its records separate; use the section filter to find specific titles, text, or source files.'}</p>
               </div>
               <span>{visibleFallbackSections.reduce((total, section) => total + section.recordCount, 0).toLocaleString()} records</span>
             </div>
+            {!isGroupsWorkspace && (
+              <div className="fallback-section-grid" aria-label="Archive data sections">
+                {visibleFallbackSections.map((section) => (
+                  <button
+                    type="button"
+                    className={`fallback-section-tile ${fallbackSectionKey === section.sectionKey ? 'active' : ''} ${section.sensitivity === 'sensitive' ? 'sensitive' : ''}`}
+                    key={section.sectionKey}
+                    onClick={() => {
+                      setFallbackQuery('');
+                      void loadFallbackArchiveRecords(section.sectionKey, 1, '');
+                    }}
+                    disabled={isLoadingFallbackRecords}
+                    aria-pressed={fallbackSectionKey === section.sectionKey}
+                  >
+                    <span>{SECTION_TITLES.get(section.sectionKey) ?? section.sectionKey.replaceAll('_', ' ')}</span>
+                    <strong>{section.recordCount.toLocaleString()}</strong>
+                    {section.sensitivity === 'sensitive' && <small>Sensitive</small>}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="fallback-record-controls">
               <label>
                 <span>Archive section</span>

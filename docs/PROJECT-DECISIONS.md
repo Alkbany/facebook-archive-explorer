@@ -185,7 +185,7 @@ This section is deliberately a status snapshot, not a promise that every feature
 **Latest verified automation (2 December 2026):**
 
 - Verified code commit: `0275855350ba7e5cc1254e1250a5d68bb1437f6d`. Windows installer [run 46877715115](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46877715115) passed TypeScript, 460 tests across 75 files, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall.
-- The [test artifact]( https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46877715115/artifacts/15601492016 ) expires 16 December 2026. Installer SHA-256: `493828ef376e549c3ca2f51d61c319dd40530208cda1d33c4ae212358a61588a`; artifact digest: `dff49dd8d4f713713c213c9f1925d5c838c1cb280967ba028cf5c4c17f390f16`.
+- The [test artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46877715115/artifacts/15601492016) expires 16 December 2026. Installer SHA-256: `493828ef376e549c3ca2f51d61c319dd40530208cda1d33c4ae212358a61588a`; artifact digest: `dff49dd8d4f713713c213c9f1925d5c838c1cb280967ba028cf5c4c17f390f16`.
 - Real model smoke [run 46869770348](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) passed hosted Windows loading and inference for multilingual E5 and Qwen. This verifies model/runtime compatibility, not search relevance, answer quality, citation entailment, or owner-device performance.
 - The installer is unsigned because no trusted Authenticode certificate is configured. The latest published release remains `v0.1.0-beta.2`; package version `0.2.0` is not stable 1.0.
 - Full real-archive validation and clean owner-device acceptance remain release gates.

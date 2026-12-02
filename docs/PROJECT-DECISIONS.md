@@ -184,8 +184,8 @@ This section is deliberately a status snapshot, not a promise that every feature
 
 **Latest verified automation (2 December 2026):**
 
-- Current main head: `7761b386a293a5c068a85c6d0c298026b5e2c7d1`. CI [run 46873185188](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46873185188) passed TypeScript, 458 tests across 75 files, and the Electron build.
-- Latest hosted Windows installer validation: [run 46872991134](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46872991134), package version `0.2.0`; NSIS packaging, packaged-output checks, and install/launch/uninstall passed. The [test artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46872991134/artifacts/15598922683) expires 16 December 2026. Installer SHA-256: `07ebe1c1e4a3d6f42e99beb585e8402388610133bf1c6f7044b686bf3b91adcc`.
+- Verified code commit: `0275855350ba7e5cc1254e1250a5d68bb1437f6d`. Windows installer [run 46877715115](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46877715115) passed TypeScript, 460 tests across 75 files, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall.
+- The [test artifact]( https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46877715115/artifacts/15601492016 ) expires 16 December 2026. Installer SHA-256: `493828ef376e549c3ca2f51d61c319dd40530208cda1d33c4ae212358a61588a`; artifact digest: `dff49dd8d4f713713c213c9f1925d5c838c1cb280967ba028cf5c4c17f390f16`.
 - Real model smoke [run 46869770348](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) passed hosted Windows loading and inference for multilingual E5 and Qwen. This verifies model/runtime compatibility, not search relevance, answer quality, citation entailment, or owner-device performance.
 - The installer is unsigned because no trusted Authenticode certificate is configured. The latest published release remains `v0.1.0-beta.2`; package version `0.2.0` is not stable 1.0.
 - Full real-archive validation and clean owner-device acceptance remain release gates.

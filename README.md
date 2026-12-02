@@ -2,16 +2,10 @@
 
 A local-first **Windows desktop application** for exploring personal Facebook data exports. It reads extracted export folders and ZIP backups in place, imports reviewed data into a local SQLite database, and provides browsing, search, media playback, backup comparison, and optional local AI.
 
-> **Project status — 2 December 2026**
->
-> The application package is **0.2.0** and is still an early-access development build. It is **not** the stable 1.0 release.
->
-> - **Latest main CI:** [run 46873185188](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46873185188) passed on main commit [`7761b38`](https://github.com/Alkbany/facebook-archive-explorer/commit/7761b386a293a5c068a85c6d0c298026b5e2c7d1): TypeScript checks, **458 tests across 75 files**, and the Electron build.
-> - **Latest Windows installer validation:** [run 46872991134](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46872991134) passed NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests. Download the [test artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46872991134/artifacts/15598922683) (expires **16 December 2026**).
-> - **Installer SHA-256:** `07ebe1c1e4a3d6f42e99beb585e8402388610133bf1c6f7044b686bf3b91adcc`. Uploaded artifact digest: `ae83e089d85693a0abf57de579821510e8347362c78ab16614971d7ac67d0439`.
+> **Latest verified Windows build (2 December 2026):** Code commit [`0275855`](https://github.com/Alkbany/facebook-archive-explorer/commit/0275855350ba7e5cc1254e1250a5d68bb1437f6d), package version `0.2.0`. [Windows installer run 46877715115](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46877715115) passed TypeScript, **460 tests across 75 files**, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests. Download [test artifact 15601492016](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46877715115/artifacts/15601492016) (expires **16 December 2026**).
+> - **Installer SHA-256:** `493828ef376e549c3ca2f51d61c319dd40530208cda1d33c4ae212358a61588a`. Uploaded artifact digest: `dff49dd8d4f713713c213c9f1925d5c838c1cb280967ba028cf5c4c17f390f16`.
 > - **Local model smoke test:** [run 46869770348](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) loaded both production model IDs on hosted Windows, verified Arabic/English embeddings and non-empty Arabic generation, and disposed both pipelines.
->
-> Hosted checks do not replace testing with a complete personal Facebook export or on the owner's Windows device. The latest published release is [v0.1.0-beta.2](https://github.com/Alkbany/facebook-archive-explorer/releases/tag/v0.1.0-beta.2).
+> - Hosted checks do not replace a complete real Facebook export or owner-device validation. The latest published release remains [v0.1.0-beta.2](https://github.com/Alkbany/facebook-archive-explorer/releases/tag/v0.1.0-beta.2); package version `0.2.0` is not stable 1.0.
 
 ## What it does
 

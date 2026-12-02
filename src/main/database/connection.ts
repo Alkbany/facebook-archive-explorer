@@ -64,10 +64,7 @@ export function openAppDatabase(
     applyMigrations(database, migrations);
     // Used only by section-scoped fallback browsing. Sensitive records are
     // normalized transiently at query time and never copied into FTS5.
-    database.function('archive_normalize_search_text', { deterministic: true }, (...values) => {
-      const value = values[0];
-      return typeof value === 'string' ? normalizeSearchText(value) : '';
-    });
+    database.function('archive_normalize_search_text', { deterministic: true }, (value) => typeof value === 'string' ? normalizeSearchText(value) : '');
     return database;
   } catch (error) {
     database.close();

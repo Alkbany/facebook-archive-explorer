@@ -36,7 +36,7 @@ describe('fallback archive records repository', () => {
 
   it('lists fallback sections and sensitivity without adding sensitive records to search', () => {
     expect(listFallbackRecordSections(database, snapshotId)).toEqual([
-      { sectionKey: 'groups', recordCount: 2, sensitivity: 'personal' },
+      { sectionKey: 'groups', recordCount: 3, sensitivity: 'personal' },
       { sectionKey: 'security_and_login_information', recordCount: 1, sensitivity: 'sensitive' }
     ]);
     expect(database.prepare('SELECT COUNT(*) AS count FROM record_search').get()).toMatchObject({ count: 2 });
@@ -44,10 +44,11 @@ describe('fallback archive records repository', () => {
 
   it('paginates within a selected section and returns source provenance', () => {
     expect(listFallbackArchiveRecords(database, snapshotId, 'groups', 1)).toMatchObject({
-      total: 2, page: 1, pageSize: 40,
+      total: 3, page: 1, pageSize: 40,
       records: [
         { sectionKey: 'groups', title: 'Chess Club', sourcePath: 'groups/groups.json', sourceRecordIndex: 0, payloadPreview: '{}', payloadTruncated: false },
-        { sectionKey: 'groups', title: 'Book_Club', sourcePath: 'groups/groups.json', sourceRecordIndex: 1, payloadPreview: '{}', payloadTruncated: false }
+        { sectionKey: 'groups', title: 'Book_Club', sourcePath: 'groups/groups.json', sourceRecordIndex: 1, payloadPreview: '{}', payloadTruncated: false },
+        { sectionKey: 'groups', title: 'إِدَارَة المجموعة', sourcePath: 'groups/groups.json', sourceRecordIndex: 2, payloadPreview: '{}', payloadTruncated: false }
       ]
     });
     expect(listFallbackArchiveRecords(database, snapshotId, 'security_and_login_information', 1).records[0])
@@ -58,7 +59,7 @@ describe('fallback archive records repository', () => {
     expect(listFallbackArchiveRecords(database, snapshotId, 'groups', 1, 'Weekly'))
       .toMatchObject({ total: 1, records: [{ title: 'Chess Club', body: 'Weekly games 100% guaranteed' }] });
     expect(listFallbackArchiveRecords(database, snapshotId, 'groups', 1, 'groups.json'))
-      .toMatchObject({ total: 2 });
+      .toMatchObject({ total: 3 });
     expect(listFallbackArchiveRecords(database, snapshotId, 'groups', 1, '%'))
       .toMatchObject({ total: 1, records: [{ title: 'Chess Club' }] });
     expect(listFallbackArchiveRecords(database, snapshotId, 'groups', 1, '_'))

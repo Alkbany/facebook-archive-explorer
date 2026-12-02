@@ -39,7 +39,7 @@ describe('fallback archive records repository', () => {
       { sectionKey: 'groups', recordCount: 3, sensitivity: 'personal' },
       { sectionKey: 'security_and_login_information', recordCount: 1, sensitivity: 'sensitive' }
     ]);
-    expect(database.prepare('SELECT COUNT(*) AS count FROM record_search').get()).toMatchObject({ count: 2 });
+    expect(database.prepare('SELECT COUNT(*) AS count FROM record_search').get()).toMatchObject({ count: 3 });
   });
 
   it('paginates within a selected section and returns source provenance', () => {

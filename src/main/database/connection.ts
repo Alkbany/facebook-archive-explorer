@@ -1,7 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { normalizeSearchText } from '../../shared/text/normalize';
 
 export interface SqlMigration {
   version: number;
@@ -62,9 +61,6 @@ export function openAppDatabase(
     }
 
     applyMigrations(database, migrations);
-    // Used only by section-scoped fallback browsing. Sensitive records are
-    // normalized transiently at query time and never copied into FTS5.
-    database.function('archive_normalize_search_text', { deterministic: true }, (value) => typeof value === 'string' ? normalizeSearchText(value) : '');
     return database;
   } catch (error) {
     database.close();

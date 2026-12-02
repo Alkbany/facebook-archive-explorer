@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { openAppDatabase } from '../src/main/database/connection';
 import { getOrCreateAccount } from '../src/main/database/archive-repository';
 import { searchArchiveRecords } from '../src/main/database/search-repository';
+import { listFallbackArchiveRecords } from '../src/main/database/fallback-records-repository';
 import { getArchiveSearchSettings, setSensitiveSectionInGlobalSearch } from '../src/main/database/search-settings-repository';
 
 const migrations = [
@@ -49,14 +50,13 @@ describe('sensitive section search privacy', () => {
     expect(() => setSensitiveSectionInGlobalSearch(database!, 'profile_information', 'true' as unknown as boolean)).toThrow(/boolean/i);
   });
 
-  it('allows section-only exact/fuzzy scans without adding sensitive text to FTS', () => {
+  it('keeps sensitive records searchable inside Other Data without adding them to unified search or FTS', () => {
     const { snapshotId, recordId } = setup();
-    expect(searchArchiveRecords(database!, snapshotId, 'contact', 'profile_information', 'exact')).toEqual([
-      expect.objectContaining({ id: recordId, sectionKey: 'profile_information', matchType: 'exact' })
-    ]);
-    expect(searchArchiveRecords(database!, snapshotId, 'contcat', 'profile_information', 'fuzzy', 0.8)).toEqual([
-      expect.objectContaining({ id: recordId, matchType: 'fuzzy' })
-    ]);
+    expect(searchArchiveRecords(database!, snapshotId, 'contact', 'profile_information', 'exact')).toEqual([]);
+    expect(listFallbackArchiveRecords(database!, snapshotId, 'profile_information', 1, 'contact')).toMatchObject({
+      total: 1,
+      records: [expect.objectContaining({ id: recordId, sectionKey: 'profile_information', title: 'Contact email' })]
+    });
     expect(database!.prepare('SELECT COUNT(*) AS count FROM record_search WHERE CAST(record_id AS INTEGER) = ?').get(recordId)).toMatchObject({ count: 0 });
   });
 

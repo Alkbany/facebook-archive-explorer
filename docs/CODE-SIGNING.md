@@ -4,12 +4,12 @@
 
 The application is built with Electron and packaged by electron-builder as a per-user NSIS installer. The Windows build includes the main application executable, Electron runtime DLLs, helper binaries, an installer, and an uninstaller.
 
-No trusted Windows signing certificate is configured for this repository. The latest verified installer was produced by [Windows installer run 46877715115](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46877715115) on 2 December 2026. The workflow passed TypeScript, 460 tests across 75 files, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests. Authenticode signing was skipped because no trusted certificate was available.
+No trusted Windows signing certificate is configured for this repository. The latest verified installer was produced by [Windows installer run 46989555265](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46989555265) on 3 December 2026. The workflow passed TypeScript, 462 tests across 75 files, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests. Authenticode signing was skipped because no trusted certificate was available.
 
 - Installer: `Facebook Archive Explorer Setup 0.2.0.exe`
-- Installer SHA-256: `493828ef376e549c3ca2f51d61c319dd40530208cda1d33c4ae212358a61588a`
-- [Test artifact 15601492016](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46877715115/artifacts/15601492016) — expires 16 December 2026.
-- Uploaded artifact SHA-256 digest: `dff49dd8d4f713713c213c9f1925d5c838c1cb280967ba028cf5c4c17f390f16`.
+- Installer SHA-256: `900063a70378e6c5f603f2873ab6da43a388e6f5373a60c0f480e66875735139`
+- [Test artifact 15662398907](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46989555265/artifacts/15662398907) — expires 16 December 2026.
+- Uploaded artifact SHA-256 digest: `bd7c054ae52db0e41861cddb264fe55e87ca47e864f3ccc0dd94423f27423ace`.
 
 This is an unsigned personal-use test installer. Smart App Control may block an unsigned app that Microsoft does not yet recognise. A successful CI build does not mean Windows will trust the installer on every device.
 

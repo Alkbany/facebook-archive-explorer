@@ -367,6 +367,11 @@ function App() {
   useEffect(() => window.desktopApi.onImportProgress(setImportProgress), []);
 
   useEffect(() => {
+    if (!inspection) return;
+    document.getElementById('backup-inventory-panel')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+  }, [inspection]);
+
+  useEffect(() => {
     if (!semanticSearchStatus?.enabled) return;
     const refresh = () => {
       void window.desktopApi.getSemanticSearchStatus()
@@ -418,6 +423,7 @@ function App() {
     setIsLoadingComments(false);
     setIsLoadingReactions(false);
     setIsChoosingFolder(true);
+    setActiveNavigation('overview');
     setError(null);
     setInspection(null);
     setImportIssueReport(null);
@@ -522,10 +528,10 @@ function App() {
       const selection = await window.desktopApi.selectBackupDirectory(accountName);
       if (selection.status === 'cancelled') return;
 
-      setSelectedFolder(selection.folderName);
       setAccountName(selection.accountName);
       const report = await window.desktopApi.inspectSelectedBackup();
       setInspection(report);
+      setSelectedFolder(selection.folderName);
       const [media, issues, coverage, backups, files] = await Promise.all([
         window.desktopApi.listMediaForSelectedBackup('all', 1, ''),
         window.desktopApi.listImportIssuesForSelectedBackup(),
@@ -554,6 +560,7 @@ function App() {
     conversationRequestGate.current.invalidate();
     setIsLoadingConversation(false);
     setIsChoosingFolder(true);
+    setActiveNavigation('overview');
     setError(null);
     setInspection(null);
     setImportIssueReport(null);
@@ -1833,7 +1840,7 @@ function App() {
         </section>
 
         {inspection && (
-          <section className="inspection-panel">
+          <section className="inspection-panel" id="backup-inventory-panel">
             <div className="inspection-heading">
               <div>
                 <p className="eyebrow">FIRST LOOK</p>

@@ -98,6 +98,64 @@ describe('local SQLite storage', () => {
     expect(finalCount.count).toBe(11);
   });
 
+  it('migrates version-10 sensitive messages and linked images into all-record indexes', () => {
+    const legacyDatabase = openAppDatabase(':memory:', migrations.slice(0, 10));
+    try {
+      const timestamp = new Date().toISOString();
+      legacyDatabase.prepare(
+        'INSERT INTO accounts (id, display_name, created_at, updated_at) VALUES (?, ?, ?, ?)'
+      ).run('v10-account', 'Version 10 account', timestamp, timestamp);
+      legacyDatabase.prepare(`
+        INSERT INTO archive_snapshots (
+          id, account_id, display_name, source_kind, source_path, status, created_at, updated_at
+        ) VALUES ('v10-snapshot', 'v10-account', 'Legacy export', 'directory', '/tmp/v10-export', 'completed', ?, ?)
+      `).run(timestamp, timestamp);
+      const sourceId = Number(legacyDatabase.prepare(`
+        INSERT INTO source_files (
+          snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at
+        ) VALUES ('v10-snapshot', 'messages/inbox/thread/thread.html', 'thread.html', 'messages', 'html', 'completed', ?)
+      `).run(timestamp).lastInsertRowid);
+      const recordId = Number(legacyDatabase.prepare(`
+        INSERT INTO records (
+          snapshot_id, source_file_id, source_record_index, section_key, record_type,
+          title, body_text, normalized_text, sensitivity, search_enabled, created_at
+        ) VALUES ('v10-snapshot', ?, 0, 'messages', 'message', 'Private sender',
+          'migration needle phrase', 'migration needle phrase', 'sensitive', 0, ?)
+      `).run(sourceId, timestamp).lastInsertRowid);
+      const mediaId = Number(legacyDatabase.prepare(`
+        INSERT INTO media_assets (
+          snapshot_id, source_file_id, relative_path, media_kind, created_at
+        ) VALUES ('v10-snapshot', ?, 'messages/inbox/thread/photos/shared.jpg', 'image', ?)
+      `).run(sourceId, timestamp).lastInsertRowid);
+      legacyDatabase.prepare(
+        'INSERT INTO record_media (record_id, media_asset_id, display_order, role) VALUES (?, ?, 0, ?)'
+      ).run(recordId, mediaId, 'photo');
+      legacyDatabase.prepare(
+        "UPDATE app_settings SET setting_value = 'true' WHERE setting_key IN ('semantic_search_enabled', 'visual_search_enabled')"
+      ).run();
+
+      applyMigrations(legacyDatabase, [migrations[10]]);
+
+      expect(legacyDatabase.prepare(
+        "SELECT COUNT(*) AS count FROM record_search WHERE record_search MATCH 'needle' AND CAST(record_id AS INTEGER) = ?"
+      ).get(recordId)).toMatchObject({ count: 1 });
+      expect(legacyDatabase.prepare(
+        "SELECT COUNT(*) AS count FROM message_search WHERE message_search MATCH 'needle' AND CAST(record_id AS INTEGER) = ?"
+      ).get(recordId)).toMatchObject({ count: 1 });
+      expect(legacyDatabase.prepare(
+        'SELECT COUNT(*) AS count FROM semantic_index_jobs WHERE record_id = ? AND status = ?'
+      ).get(recordId, 'pending')).toMatchObject({ count: 1 });
+      expect(legacyDatabase.prepare(
+        'SELECT COUNT(*) AS count FROM media_visual_index_jobs WHERE media_asset_id = ? AND status = ?'
+      ).get(mediaId, 'pending')).toMatchObject({ count: 1 });
+      expect(legacyDatabase.prepare(
+        'SELECT COUNT(*) AS count FROM record_media WHERE record_id = ? AND media_asset_id = ?'
+      ).get(recordId, mediaId)).toMatchObject({ count: 1 });
+    } finally {
+      legacyDatabase.close();
+    }
+  });
+
   it('backfills only verified Unix timestamps for records imported by older versions', () => {
     const legacyDatabase = openAppDatabase(':memory:', migrations.slice(0, 2));
     try {

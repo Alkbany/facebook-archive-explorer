@@ -67,7 +67,7 @@ Search is a core product feature and has five distinct levels. These levels solv
 ### Level 1 — Exact Search (no AI)
 
 - Reliable literal/text search for words and exact phrases.
-- Search eligible names, record titles and bodies, post/comment text, and supported metadata.
+- Search all imported record titles, bodies, normalized text, and supported metadata, including messages and records classified sensitive. Contact fields intentionally kept outside record title/body remain excluded.
 - Search file names and archive paths where appropriate.
 - Support section, account/snapshot, and UTC date-range filters where the underlying date is reliable. Exclude records with missing or ambiguous `event_time_utc` values while a date filter is active; never guess a timezone.
 - For legacy HTML exports, a localized date may be normalized only when the same source file contains an explicit UTC offset in its Facebook export footer and the date matches a reviewed locale format. The original date text must remain unchanged. Unsupported formats, missing/conflicting offsets, and ambiguous dates must keep `event_time_utc` null; do not infer historical daylight-saving rules from the computer's current timezone.
@@ -89,8 +89,8 @@ Example: a query such as `Alexandrea` can suggest or find `Alexandria`.
 
 - Search by meaning and context, including natural-language queries whose wording differs from the archived text.
 - Use a multilingual embedding model that runs locally. The embedding model is distinct from an LLM.
-- When Semantic Search is enabled, generate and persist embeddings incrementally during the import pipeline as eligible records are saved; do not require a separate full archive re-import or an all-at-once post-import pass.
-- If the user enables Semantic Search after records have already been imported, backfill the semantic index for existing eligible records without re-importing the original archive.
+- When Semantic Search is enabled, generate and persist embeddings incrementally during the import pipeline for all imported records as they are saved; do not require a separate full archive re-import or an all-at-once post-import pass.
+- If the user enables Semantic Search after records have already been imported, backfill the semantic index for all existing records without re-importing the original archive.
 - Process embeddings in bounded batches and expose index/model progress and failure state.
 - Persist checkpoints so indexing can resume after the app closes or an error occurs.
 - If embedding generation fails, preserve successfully imported archive records and the other search levels. Semantic indexing errors must not turn an otherwise successful source-file import into an archive-import failure.
@@ -98,14 +98,14 @@ Example: a query such as `Alexandrea` can suggest or find `Alexandria`.
 - Semantic indexing is disabled by default for privacy and resource control, but the capability is required in 1.0. It consumes no model resources until enabled. Model files may be downloaded only after the user enables the feature; after installation, embedding generation and search run locally.
 - Do not send archive content to an external embedding service.
 
-### Level 4 — Visual AI Search (planned 1.0 capability; opt-in local image analysis)
+### Level 4 — Visual AI Search (implemented opt-in local image analysis; validation remains open)
 
 - Find photos by natural-language descriptions of their visual contents, not by filename alone.
 - Generate short image captions locally and embed those captions with the existing multilingual E5 model so Arabic or English queries can match them.
 - Persist a separate model-versioned caption/index job per eligible image; indexing must use bounded batches, resume after interruption, and expose progress and failure state.
 - Read image bytes from the selected directory or ZIP only. Original files remain read-only and are not copied into the app database.
 - Keep Visual AI Search disabled by default. Download its image-caption model only after explicit opt-in; keep the caption model and E5 inference local.
-- Exclude images linked to sensitive message records unless the owner explicitly enables the separate message-search preference. Switching that preference off must remove message-linked visual captions and vectors.
+- Include all discovered still-image assets, including message-linked attachments, whenever Visual AI Search is enabled. The legacy message-search preference does not gate visual indexing.
 - Search match scores are ranking signals, not guarantees. Caption-based retrieval may miss small/background objects, multiple objects, or relationships not mentioned in the generated caption. Validate recall and false positives against representative real photo libraries before 1.0 acceptance.
 - The first implementation covers supported still-image formats; video-frame understanding is a separate capability and must not be claimed until implemented and tested.
 
@@ -126,25 +126,23 @@ Example: a query such as `Alexandrea` can suggest or find `Alexandria`.
 - Keep section and snapshot filters consistent across levels wherever technically applicable.
 - Search exports must retain source provenance and match type/rank where available.
 
-## 6. Message-search privacy
+## 6. Message-search compatibility and local data protection
 
-- Message content remains excluded from global search by default.
-- Provide a separate, explicit user-controlled setting for including message content in global search.
-- When enabled, messages may be indexed locally and may appear in global Exact, Fuzzy, Semantic, and Visual AI Search according to the selected search level. Message-linked visual media must obey the same explicit opt-in boundary.
-- The message-search setting is independent of the general Semantic Search and AI Assistant settings.
-- Keep the Messages workspace usable for direct conversation browsing and section-scoped filtering without enabling global message search.
-- Provide all-word text search inside the selected conversation through a bounded local SQL query; this does not persist message text in either global FTS index and remains available when the global message-search preference is off.
-- Never include sensitive message content in the global indexes unless the user has explicitly enabled the message-search setting.
-- Explain the privacy impact clearly in the setting before the user enables it.
+- The earlier message-search opt-in policy was superseded by the explicit all-record local indexing decision implemented in migration 011.
+- All imported message text is eligible for global Exact/Fuzzy Search and, when enabled, Semantic Search. Message-linked still images are eligible for Visual AI Search when that feature is enabled.
+- The legacy message-search preference remains pinned on for compatibility with older settings and database versions; it cannot suppress indexing.
+- Message content remains classified as sensitive for display, diagnostics, and security review. Never write message text, sensitive labels/values, or Search History content into logs or diagnostic exports.
+- Conversation-scoped all-word search continues to use a short-lived in-memory FTS5 index for the selected conversation.
+- Clearly document that local search can surface sensitive imported content; users must protect the Windows account and local SQLite database.
 
 ## 7. Import and indexing behavior
 
 - Import supported sections sequentially and safely, with per-file progress, diagnostics, retries, and durable checkpoints.
 - Keep per-file database writes atomic; a failed retry must not erase the last successful imported records.
-- Build the standard full-text search index as eligible records are imported.
+- Build the unified standard full-text search index for every imported record, regardless of sensitivity metadata.
 - Build fuzzy-search support from eligible normalized searchable text without requiring a cloud service or LLM.
 - If Semantic Search is enabled, generate embeddings during import in bounded batches. Also backfill older imported records when enabled later.
-- Indexing must obey each record's sensitivity and the message-search setting.
+- Indexing must preserve sensitivity classification but not use it as an inclusion gate; the legacy message-search setting cannot suppress global indexing.
 - Search-index/embedding failures must be reported separately and recoverably, without discarding imported records or preventing non-AI search.
 - The app must not fetch external URLs from the archive or transmit archive contents as part of import.
 - External references may open in the operating system's default browser only after an explicit user action. Normalize Events and Saved Items URLs with the shared validator both at import time and when reading persisted records; allow only well-formed HTTP/HTTPS URLs up to 4,096 characters and reject embedded credentials. Validate again in the main-process IPC method; never enable arbitrary renderer navigation or automatic URL fetching.

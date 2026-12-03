@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const SEMANTIC_MODEL_ID = 'Xenova/multilingual-e5-small';
-const AI_ASSISTANT_MODEL_ID = 'onnx-community/Qwen2.5-0.5B-Instruct';
+const AI_ASSISTANT_MODEL_ID = 'onnx-community/Qwen2.5-1.5B-Instruct';
 const EMBEDDING_DIMENSIONS = 384;
 const cacheDirectory = resolve(
   process.env.MODEL_CACHE_DIR || join(homedir(), '.cache', 'facebook-archive-explorer', 'models')

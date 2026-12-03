@@ -9,6 +9,7 @@ export interface ArchiveAssistantCitation {
   sectionKey: string;
   recordType: string;
   sourcePath: string;
+  sourceFileId?: number;
   sourceCardIndex: number;
   dateRaw: string | null;
   title: string | null;

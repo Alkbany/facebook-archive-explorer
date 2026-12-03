@@ -6,7 +6,7 @@ import { openAppDatabase } from '../src/main/database/connection';
 import { getOrCreateAccount } from '../src/main/database/archive-repository';
 import { searchArchiveRecords } from '../src/main/database/search-repository';
 import { listFallbackArchiveRecords } from '../src/main/database/fallback-records-repository';
-import { getArchiveSearchSettings, setSensitiveSectionInGlobalSearch } from '../src/main/database/search-settings-repository';
+import { getArchiveSearchSettings, setIncludeMessagesInGlobalSearch, setSensitiveSectionInGlobalSearch } from '../src/main/database/search-settings-repository';
 
 const migrations = [
   { version: 1, name: 'initial_schema', file: '001_initial_schema.sql' },
@@ -55,6 +55,20 @@ describe('sensitive section search privacy', () => {
     expect(getArchiveSearchSettings(database!).includedSensitiveSectionsInGlobalSearch).toEqual([]);
     expect(() => setSensitiveSectionInGlobalSearch(database!, 'posts', true)).toThrow(/sensitive section/i);
     expect(() => setSensitiveSectionInGlobalSearch(database!, 'profile_information', 'true' as unknown as boolean)).toThrow(/boolean/i);
+  });
+
+  it('pins the legacy message-search preference on without removing all-record indexing', () => {
+    const { snapshotId, recordId } = setup();
+    const settings = setIncludeMessagesInGlobalSearch(database!, false);
+    expect(settings.includeMessagesInGlobalSearch).toBe(true);
+    expect(database!.prepare(
+      "SELECT setting_value AS value FROM app_settings WHERE setting_key = 'include_messages_in_global_search'"
+    ).get()).toMatchObject({ value: 'true' });
+    expect(searchArchiveRecords(database!, snapshotId, 'contact', null, 'exact'))
+      .toEqual([expect.objectContaining({ id: recordId })]);
+    expect(database!.prepare(
+      'SELECT COUNT(*) AS count FROM record_search WHERE CAST(record_id AS INTEGER) = ?'
+    ).get(recordId)).toMatchObject({ count: 1 });
   });
 
   it('includes sensitive records in unified search and FTS by default', () => {

@@ -34,10 +34,6 @@ export function setSensitiveSectionInGlobalSearch(database: DatabaseSync, sectio
 }
 
 export function getArchiveSearchSettings(database: DatabaseSync): ArchiveSearchSettings {
-  const row = database.prepare(
-    'SELECT setting_value AS value FROM app_settings WHERE setting_key = ?'
-  ).get(MESSAGE_SEARCH_SETTING) as { value: string } | undefined;
-
   const semantic = database.prepare(
     'SELECT setting_value AS value FROM app_settings WHERE setting_key = ?'
   ).get('semantic_search_enabled') as { value: string } | undefined;

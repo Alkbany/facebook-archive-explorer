@@ -31,9 +31,9 @@ The search system has five complementary capabilities:
 | Visual AI Search | Finds images from locally generated captions and natural-language queries |
 | AI Assistant | Answers questions using retrieved archive records and navigable source citations |
 
-**Semantic Search, Visual AI Search, and the AI Assistant are planned 1.0 capabilities.** Each is independently enabled by the user and disabled by default. Visual AI Search currently uses a local image-captioning model and the multilingual E5 text-embedding model to match Arabic or English queries against generated image captions. Its implementation and real-archive quality are still being validated; image captions can miss small or background objects, and videos are not indexed by this first implementation. Model files are downloaded only after the corresponding feature is explicitly enabled. Archive content stays on the device.
+**Semantic Search, Visual AI Search, and the AI Assistant are implemented local-first capabilities, each independently enabled by the user and disabled by default.** Visual AI Search uses a local image-captioning model and the multilingual E5 text-embedding model to match Arabic or English queries against generated image captions. Real-archive quality and owner-device resource use still require validation; captions can miss small or background objects, and videos are not indexed by this first implementation. Model files are downloaded only after the corresponding feature is explicitly enabled. Archive content stays on the device.
 
-Message content and image attachments linked to sensitive conversations are excluded from global search and Visual AI Search by default. The owner can explicitly enable the separate message-text search preference in the application; disabling it removes message-linked visual captions and vectors from the visual index.
+Migration 011 makes all imported record text eligible for local Exact/Fuzzy search, including messages and sensitive-classified sections. Semantic Search indexes all records when enabled, and Visual AI indexes all still images—including message attachments—when enabled. The legacy message-search preference remains for compatibility and cannot suppress these indexes. This means local search can surface sensitive archive text; protect the Windows account and local database accordingly.
 
 See [Local AI](docs/LOCAL-AI.md) for model IDs, resource behavior, privacy boundaries, and known limitations.
 
@@ -43,7 +43,7 @@ See [Local AI](docs/LOCAL-AI.md) for model IDs, resource behavior, privacy bound
 - Import, database storage, indexing, search, and media browsing happen locally.
 - There is no project server, analytics, telemetry, remote crash reporting, CDN asset dependency, or automatic fetching of URLs found inside an export.
 - External links are opened only after an explicit user action and URL validation.
-- Sensitive records are excluded from global indexes by default; message indexing requires explicit opt-in.
+- All imported record text is eligible for local global indexing after migration 011, including sensitive-classified records and messages. Semantic and Visual AI indexing are separate optional local features.
 - Never commit personal exports, extracted HTML/JSON, media, databases, indexes, caches, model files, credentials, or secrets to this repository.
 
 Read [Privacy and Security](docs/PRIVACY-AND-SECURITY.md) and [SECURITY.md](SECURITY.md) before contributing.

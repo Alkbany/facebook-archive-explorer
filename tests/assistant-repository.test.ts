@@ -388,7 +388,7 @@ describe('archive assistant evidence retrieval', () => {
           [],
           null
         );
-        process.stdout.write(`Validated production assistant response: ${JSON.stringify(response)}\\n`);
+        process.stdout.write(`Validated production assistant response: ${JSON.stringify(response)}\n`);
 
         expect(response.evidenceCount).toBeGreaterThan(0);
         expect(response.retrievalScope).toMatchObject({ snapshotId, sectionKey: 'posts', year: null });
@@ -398,10 +398,10 @@ describe('archive assistant evidence retrieval', () => {
           sectionKey: 'posts',
           sourcePath: 'posts/your_posts.html'
         }));
-        expect(response.answer).toMatch(/\\[S1\\]/u);
+        expect(response.answer).toMatch(/\[S1\]/u);
         expect(response.answer).toMatch(/Atlas/iu);
         expect(response.answer).toMatch(/photo|picture|image|family/iu);
-        process.stdout.write(`Real local AI Assistant synthetic-archive answer: ${response.answer}\\n`);
+        process.stdout.write(`Real local AI Assistant synthetic-archive answer: ${response.answer}\n`);
       } finally {
         setAiAssistantEnabled(database, false);
         await disposeAiAssistantModel(database);

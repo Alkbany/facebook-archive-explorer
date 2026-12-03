@@ -367,7 +367,7 @@ describe('archive assistant evidence retrieval', () => {
         2025
       );
       setAiAssistantEnabled(database, true);
-      let disposeDiagnosticGenerator: (() => Promise<void> | void | undefined) | null = null;
+      const diagnosticCleanup: { dispose?: () => Promise<void> | void } = {};
 
       try {
         const loadDiagnosticGenerator = async (cacheDirectory: string) => {
@@ -392,7 +392,7 @@ describe('archive assistant evidence retrieval', () => {
             },
             { dispose: () => callable.dispose?.() }
           );
-          disposeDiagnosticGenerator = wrapped.dispose;
+          diagnosticCleanup.dispose = wrapped.dispose;
           return wrapped;
         };
         const response = await askLocalArchiveAssistant(
@@ -421,7 +421,7 @@ describe('archive assistant evidence retrieval', () => {
         process.stdout.write(`Real local AI Assistant synthetic-archive answer: ${response.answer}\n`);
       } finally {
         setAiAssistantEnabled(database, false);
-        await disposeDiagnosticGenerator?.();
+        await diagnosticCleanup.dispose?.();
         await disposeAiAssistantModel(database);
       }
     },

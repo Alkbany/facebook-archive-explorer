@@ -62,6 +62,18 @@ h1 { margin: 0 0 7px; color: var(--ink); font-size: 28px; font-weight: 750; lett
   border: 1px solid #e4eee9; border-radius: 20px; background: #fff; color: #668274; font-size: 10px; font-weight: 700;
 }
 
+.welcome-panel-compact {
+  min-height:0; padding:15px 20px; border-color:#dfe6ef; background:#fff; box-shadow:none;
+}
+.welcome-panel-compact .welcome-copy { width:100%; max-width:none; }
+.welcome-panel-compact .panel-kicker,
+.welcome-panel-compact .welcome-copy h2,
+.welcome-panel-compact .welcome-copy > p:not(.panel-kicker):not(.helper-text):not(.error-message),
+.welcome-panel-compact .account-field,
+.welcome-panel-compact .primary-button,
+.welcome-panel-compact .helper-text,
+.welcome-panel-compact .welcome-art { display:none; }
+.welcome-panel-compact .selected-folder { max-width:100%; margin-top:0; }
 .welcome-panel {
   min-height: 292px; position: relative; display: flex; overflow: hidden; padding: 34px 39px;
   border: 1px solid #ebe9fb; border-radius: 17px;

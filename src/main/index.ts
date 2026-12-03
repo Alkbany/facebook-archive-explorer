@@ -1,5 +1,6 @@
 import { app, BrowserWindow, protocol, session } from 'electron';
 import { join } from 'node:path';
+import { writeFile } from 'node:fs/promises';
 import type { DatabaseSync } from 'node:sqlite';
 import { openAppDatabase } from './database/connection';
 import { DATABASE_MIGRATIONS } from './database/migrations';
@@ -16,6 +17,10 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'archive-media', privileges: { s
 let mainWindow: BrowserWindow | null = null;
 let database: DatabaseSync | null = null;
 const smokeTestMode = process.argv.includes('--smoke-test');
+const captureUiArgument = process.argv.find((argument) => argument.startsWith('--capture-ui='));
+const captureUiPath = captureUiArgument?.slice('--capture-ui='.length);
+const captureConversationPreview = process.argv.includes('--capture-conversation-preview');
+const rendererCheckMode = smokeTestMode || Boolean(captureUiPath);
 
 function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
@@ -42,7 +47,7 @@ function createMainWindow(): BrowserWindow {
   // process survives startup. The smoke-test flag is used only by the hosted
   // installer test and never changes normal application behavior.
   window.webContents.once('did-finish-load', () => {
-    if (!smokeTestMode) return;
+    if (!rendererCheckMode) return;
     void window.webContents.executeJavaScript(
       `(async () => {
         const deadline = Date.now() + 10000;
@@ -100,6 +105,137 @@ function createMainWindow(): BrowserWindow {
       if (!result?.ok) {
         console.error('Renderer/Overview smoke test failed: ' + (result?.reason || 'unknown renderer failure'));
         app.exit(1);
+        return;
+      }
+      if (captureUiPath) {
+        void (async () => {
+          try {
+            if (captureConversationPreview) {
+              const previewReady = await window.webContents.executeJavaScript(`
+                (() => {
+                  const workspace = document.querySelector('#workspace-content');
+                  if (!workspace) return false;
+                  const panel = document.createElement('section');
+                  panel.className = 'inspection-panel';
+                  panel.id = 'ui-screenshot-preview-panel';
+                  panel.innerHTML = \`
+                    <section class="conversation-workspace" id="conversation-explorer">
+                      <div class="conversation-workspace-heading">
+                        <div>
+                          <p class="eyebrow">UI VISUAL PREVIEW · SAMPLE DATA</p>
+                          <h3>Conversation explorer</h3>
+                          <p>Illustrative content to review layout only. No personal archive data is loaded.</p>
+                        </div>
+                        <span>3 conversations</span>
+                      </div>
+                      <div class="conversation-browser">
+                        <aside class="conversation-list-panel">
+                          <div class="conversation-list-search">
+                            <label class="conversation-search"><span>⌕</span><input aria-label="Find a conversation" placeholder="Find a person or conversation…" /></label>
+                            <button class="secondary-button">Find</button>
+                          </div>
+                          <div class="conversation-list">
+                            <button class="conversation-list-item selected">
+                              <span class="conversation-avatar">M</span>
+                              <span class="conversation-list-copy">
+                                <strong>Mona Hassan</strong>
+                                <span class="conversation-list-meta"><span>148 messages</span><span>Individual</span></span>
+                              </span>
+                            </button>
+                            <button class="conversation-list-item">
+                              <span class="conversation-avatar">F</span>
+                              <span class="conversation-list-copy">
+                                <strong>Family group</strong>
+                                <span class="conversation-list-meta"><span>326 messages</span><span>Group</span></span>
+                              </span>
+                            </button>
+                            <button class="conversation-list-item">
+                              <span class="conversation-avatar">W</span>
+                              <span class="conversation-list-copy">
+                                <strong>Work colleagues</strong>
+                                <span class="conversation-list-meta"><span>82 messages</span><span>Group</span></span>
+                              </span>
+                            </button>
+                          </div>
+                          <div class="conversation-list-pagination">
+                            <span>Showing 1–3 of 3 conversations</span>
+                            <div><button class="secondary-button">Previous</button><button class="secondary-button">Next</button></div>
+                          </div>
+                        </aside>
+                        <div class="conversation-detail-panel">
+                          <div class="conversation-detail-heading">
+                            <div>
+                              <strong>Mona Hassan</strong>
+                              <span>148 imported records · Showing 1–4 · Original order preserved</span>
+                            </div>
+                            <span class="conversation-type-pill">Individual</span>
+                          </div>
+                          <div class="conversation-message-search">
+                            <div class="conversation-message-search-controls">
+                              <input aria-label="Search messages" placeholder="Search message text in this conversation…" />
+                              <button class="secondary-button">Find</button>
+                            </div>
+                            <small>Search is limited to the selected conversation.</small>
+                          </div>
+                          <div class="message-timeline">
+                            <article class="message-card message-sender-0">
+                              <div class="message-card-meta">
+                                <div class="message-sender-identity"><span class="message-sender-avatar">M</span><strong>Mona Hassan</strong></div>
+                                <time class="message-time">Today · 10:24 AM</time>
+                              </div>
+                              <p class="message-body">Did you get the documents I sent yesterday? I added the notes to the shared folder.</p>
+                            </article>
+                            <article class="message-card message-sender-1">
+                              <div class="message-card-meta">
+                                <div class="message-sender-identity"><span class="message-sender-avatar">A</span><strong>You</strong></div>
+                                <time class="message-time">Today · 10:28 AM</time>
+                              </div>
+                              <p class="message-body">Yes, everything is clear now. I’ll review the last section and get back to you.</p>
+                            </article>
+                            <article class="message-card message-sender-0">
+                              <div class="message-card-meta">
+                                <div class="message-sender-identity"><span class="message-sender-avatar">M</span><strong>Mona Hassan</strong></div>
+                                <time class="message-time">Today · 10:31 AM</time>
+                              </div>
+                              <p class="message-body">Perfect. I also attached the reference image here.</p>
+                              <div class="message-attachments"><div class="message-attachment"><div class="media-open-button">▧ Open image</div></div></div>
+                              <div class="message-reactions">👍  ❤️  2 reactions</div>
+                            </article>
+                            <article class="message-card message-sender-1">
+                              <div class="message-card-meta">
+                                <div class="message-sender-identity"><span class="message-sender-avatar">A</span><strong>You</strong></div>
+                                <time class="message-time">Today · 10:34 AM</time>
+                              </div>
+                              <p class="message-body">Received, thank you.</p>
+                            </article>
+                          </div>
+                          <div class="conversation-pagination">
+                            <button class="secondary-button">Previous</button><span>Page 1 of 12</span><button class="secondary-button">Next</button>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                  \`;
+                  workspace.appendChild(panel);
+                  workspace.setAttribute('data-active-navigation', 'conversations');
+                  workspace.setAttribute('data-has-inspection', 'true');
+                  return true;
+                })()
+              `);
+              if (!previewReady) throw new Error('Conversation preview could not be mounted.');
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, 900));
+            const screenshot = await window.webContents.capturePage();
+            if (screenshot.isEmpty()) throw new Error('Electron returned an empty UI screenshot.');
+            await writeFile(captureUiPath, screenshot.toPNG());
+            console.log('UI screenshot saved: ' + captureUiPath);
+            app.exit(0);
+          } catch (error) {
+            console.error('UI screenshot capture failed.', error);
+            app.exit(1);
+          }
+        })();
         return;
       }
       app.exit(0);

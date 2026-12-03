@@ -420,6 +420,7 @@ function App() {
     setIsChoosingFolder(true);
     setActiveNavigation('overview');
     setError(null);
+    setSelectedFolder(null);
     setInspection(null);
     setImportIssueReport(null);
     setImportCoverage(null);
@@ -523,10 +524,10 @@ function App() {
       const selection = await window.desktopApi.selectBackupDirectory(accountName);
       if (selection.status === 'cancelled') return;
 
-      setSelectedFolder(selection.folderName);
       setAccountName(selection.accountName);
       const report = await window.desktopApi.inspectSelectedBackup();
       setInspection(report);
+      setSelectedFolder(selection.folderName);
       const [media, issues, coverage, backups, files] = await Promise.all([
         window.desktopApi.listMediaForSelectedBackup('all', 1, ''),
         window.desktopApi.listImportIssuesForSelectedBackup(),
@@ -1804,6 +1805,20 @@ function App() {
               <span className="button-icon">＋</span>
               {isChoosingFolder ? 'Inspecting backup…' : 'Choose backup folder or ZIP'}
             </button>
+
+            {isChoosingFolder && (
+              <div className="archive-inspection-progress" role="status" aria-live="polite">
+                <span className="archive-inspection-spinner" aria-hidden="true" />
+                <div>
+                  <strong>{inspection ? 'Preparing the backup workspace…' : 'Building the backup inventory…'}</strong>
+                  <span>
+                    {inspection
+                      ? 'The file inventory is ready. Loading the local media, issue, and file summaries.'
+                      : 'Reading ZIP directory entries, validating paths, and saving the file list. The ZIP is read in place and is not extracted.'}
+                  </span>
+                </div>
+              </div>
+            )}
 
             {selectedFolder && (
               <div className="selected-folder" role="status" aria-live="polite">

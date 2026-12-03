@@ -2,116 +2,116 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-describe('focused workspace navigation', () => {
+describe('rebuilt archive workspace experience', () => {
   const app = readFileSync(join(process.cwd(), 'src/renderer/src/App.tsx'), 'utf8');
   const styles = readFileSync(join(process.cwd(), 'src/renderer/src/styles.css'), 'utf8');
+  const shell = readFileSync(join(process.cwd(), 'src/renderer/src/theme.css'), 'utf8');
   const mainProcess = readFileSync(join(process.cwd(), 'src/main/index.ts'), 'utf8');
 
-  it('uses a named navigation landmark and marks the active destination', () => {
+  it('uses a compact product navigation rather than a long list of archive subsections', () => {
     expect(app).toContain('<nav className="workspace-nav" aria-label="Archive workspaces">');
-    for (const key of ['overview', 'friends', 'files', 'conversations', 'attachments', 'photos', 'activity', 'events', 'marketplace', 'saved-items', 'search', 'groups', 'other']) {
-      expect(app).toContain(`aria-current={activeNavigation === '${key}' ? 'page' : undefined}`);
+    for (const label of ['Home', 'Messages', 'Media library', 'People', 'Activity', 'Search &amp; AI', 'Archive files']) {
+      expect(app).toContain(label);
     }
+    expect(app).toContain("aria-current={activeNavigation === 'conversations' ? 'page' : undefined}");
+    expect(app).toContain("aria-current={activeNavigation === 'photos' ? 'page' : undefined}");
+    expect(shell).toContain('.sidebar {');
+    expect(shell).toContain('.workspace-nav {');
+    expect(shell).toContain('.nav-item[aria-current="page"]');
   });
 
-  it('targets stable locations when a workspace has not been imported yet', () => {
-    expect(app).toContain("navigateToSection('friends', 'import-actions')");
-    expect(app).toContain("navigateToSection('files', 'workspace-content')");
-    expect(app).toContain("navigateToSection('conversations', 'conversation-import-action')");
-    expect(app).toContain("navigateToSection('photos', 'photo-import-action')");
-    expect(app).toContain("navigateToSection('activity', 'activity-tools')");
+  it('keeps each archive workspace independent without scroll-to-hidden-element navigation', () => {
+    expect(app).toContain('function navigateToSection(section: string, _targetId: string)');
+    expect(app).not.toContain("target?.scrollIntoView({ behavior: 'smooth', block: 'start' })");
+    expect(shell).toContain('.main-content[data-active-navigation="conversations"]');
+    expect(shell).toContain('.main-content[data-active-navigation="photos"]');
+    expect(shell).toContain('.main-content[data-active-navigation="friends"]');
+    expect(shell).toContain('.main-content[data-active-navigation="files"]');
+    expect(shell).toContain('.main-content[data-active-navigation="search"]');
   });
 
-  it('allows the Electron window to reach the responsive navigation breakpoint', () => {
-    expect(mainProcess).toContain('minWidth: 900,');
-  });
-
-  it('keeps import action rows horizontal and result status scoped to Activity', () => {
-    for (const target of ['#import-actions', '#conversation-import-action', '#photo-import-action', '#activity-tools', '#comments-import-action', '#reactions-import-action']) {
-      expect(styles).toContain(target);
-    }
-    expect(styles).toContain('display: flex !important;');
-    expect(styles).not.toContain('data-active-navigation="friends"] > .inspection-panel > .friends-import-result');
-    expect(styles).not.toContain('data-active-navigation="conversations"] > .inspection-panel > .friends-import-result');
-    expect(styles).not.toContain('data-active-navigation="photos"] > .inspection-panel > .friends-import-result');
-    for (const id of ['posts-import-result', 'comments-import-result', 'reactions-import-result']) {
-      expect(app).toContain(`id="${id}"`);
-      expect(styles).toContain(`#${id}`);
-    }
-  });
-  it('does not announce a saved inventory until inspection has completed', () => {
-    const selection = app.indexOf("const report = await window.desktopApi.inspectSelectedBackup();");
-    const selected = app.indexOf("setSelectedFolder(selection.folderName);", selection);
+  it('keeps backup selection and inspection as the only path to a loaded archive workspace', () => {
+    const selection = app.indexOf('const selection = await window.desktopApi.selectBackupDirectory(accountName);');
+    const inspection = app.indexOf('const report = await window.desktopApi.inspectSelectedBackup();', selection);
+    const selected = app.indexOf('setSelectedFolder(selection.folderName);', inspection);
     expect(selection).toBeGreaterThan(-1);
-    expect(selected).toBeGreaterThan(selection);
-    expect(app).toContain("setSelectedFolder(null);");
-  });
-
-  it('shows a visible, honest progress state while inspecting a selected backup', () => {
+    expect(inspection).toBeGreaterThan(selection);
+    expect(selected).toBeGreaterThan(inspection);
+    expect(app).toContain('Open backup folder or ZIP');
+    expect(app).toContain('Switch backup');
+    expect(app).toContain('ZIP archives are read in place; original files are not modified.');
     expect(app).toContain('className="archive-inspection-progress"');
-    expect(app).toContain('Preparing the backup inventory…');
-    expect(app).toContain('ZIP archives are read in place; nothing is extracted or changed in the original backup.');
-    expect(styles).toContain('.archive-inspection-progress {');
-    expect(styles).toContain('@keyframes archive-inspection-spin');
-    expect(app).not.toContain("document.getElementById('backup-inventory-panel')?.scrollIntoView");
   });
 
-  it('keeps the completed archive summary at the top of Overview', () => {
-    expect(app).toContain('className={inspection ? "welcome-panel welcome-panel-compact" : "welcome-panel"}');
+  it('retains the reviewed import action and progress flow in the home workspace', () => {
     expect(app).toContain('<section className="inspection-panel" id="backup-inventory-panel">');
     expect(app).toContain('Import All Supported Data');
-    expect(styles).toContain('.welcome-panel-compact {');
-    expect(styles).toContain('.main-content[data-active-navigation][data-has-inspection="true"] > .inspection-panel { display:block !important; }');
-    expect(styles).toContain(':not(.media-viewer-backdrop):not(.inspection-panel) { display:none !important; }');
-    expect(styles).toContain('.main-content[data-active-navigation="overview"] > .inspection-panel > .inspection-heading { display:flex !important; }');
-    expect(styles).toContain('.main-content[data-active-navigation="overview"] > .inspection-panel > .inventory-stats { display:grid !important; }');
-    expect(styles).toContain('.main-content[data-active-navigation="overview"] > .inspection-panel > .import-all-action { display:flex !important; }');
-    expect(styles).toContain('.main-content[data-active-navigation="overview"] > .page-footer { display:flex !important; }');
+    expect(app).toContain('Pause import');
+    expect(app).toContain('Resume import');
+    expect(app).toContain('className="import-progress-track"');
+    expect(shell).toContain('.main-content[data-active-navigation="overview"] #backup-inventory-panel');
+    expect(shell).toContain('.main-content[data-active-navigation="overview"] .saved-backups-panel');
   });
 
-  it('keeps conversations separated into a searchable directory and readable message timeline', () => {
+  it('opens the Messages workspace automatically after the existing message importer succeeds', () => {
+    const start = app.indexOf('async function importMessages()');
+    const end = app.indexOf('const selectedConversation', start);
+    const importer = app.slice(start, end);
+    expect(importer).toContain('window.desktopApi.importMessagesForSelectedBackup()');
+    expect(importer).toContain("window.desktopApi.listMessagesForSelectedBackup(1, '')");
+    expect(importer).toContain("setActiveNavigation('conversations')");
+    expect(importer).toContain("loadConversation(foundConversations.items[0].sourceFileId, 1, '')");
+  });
+
+  it('builds the conversation workspace as a real three-pane Messenger layout', () => {
     expect(app).toContain('className="conversation-browser"');
-    expect(app).toContain('className="conversation-list-meta"');
-    expect(app).toContain('title={conversation.relativePath}');
-    expect(app).toContain('message-sender-');
-    expect(app).toContain('message-sender-identity');
-    expect(app).toContain('className="message-time"');
+    expect(app).toContain('className="conversation-list-panel"');
+    expect(app).toContain('className="conversation-detail-panel"');
+    expect(app).toContain('className="conversation-context-panel"');
+    expect(app).toContain('className="conversation-context-stats"');
+    expect(app).toContain('className="conversation-participant"');
+    expect(app).toContain('className="conversation-context-media"');
+    expect(app).toContain('className="message-timeline"');
     expect(app).toContain('className="message-body"');
-    expect(styles).toContain('.conversation-browser {');
-    expect(styles).toContain('grid-template-columns:minmax(270px,320px) minmax(0,1fr);');
-    expect(styles).toContain('.message-card .message-body { color:#344057; font-size:13px;');
-    expect(styles).toContain('.message-sender-4 { --message-accent:#a36a9e; }');
+    expect(app).toContain('getMessagesForSelectedConversation');
+    expect(styles).toContain('grid-template-columns: 270px minmax(0,1fr) 245px;');
   });
 
-  it('keeps preserved archive records grouped by section with expandable source details', () => {
-    expect(app).toContain('className="fallback-section-grid"');
-    expect(app).toContain('className="fallback-record-list"');
-    expect(app).toContain('className="fallback-record-body"');
-    expect(app).toContain('className="fallback-record-payload"');
-    expect(app).toContain('className="fallback-record-meta"');
-    expect(styles).toContain('.fallback-record-list {');
-    expect(styles).toContain('grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));');
-    expect(styles).toContain('.fallback-record-body[open] summary');
-    expect(styles).toContain('.fallback-record-meta span');
+  it('uses the full archive media inventory as one library with real local previews', () => {
+    expect(app).toContain('window.desktopApi.listMediaForSelectedBackup');
+    expect(app).toContain('getArchiveMediaUrl(media.id)');
+    expect(app).toContain('className="media-gallery-thumbnail"');
+    expect(app).toContain('className="media-gallery-file-preview"');
+    expect(app).toContain('className="media-gallery-grid"');
+    expect(app).toContain("loadMediaGallery('all', 1, '')");
+    expect(styles).toContain('.media-gallery-thumbnail img');
+    expect(styles).toContain('#media-gallery-workspace .media-gallery-grid');
   });
 
-  it('renders activity records and Friends as readable, separated data cards', () => {
-    for (const workspace of ['posts-explorer', 'comments-explorer', 'reactions-explorer', 'other-activity-workspace']) {
-      expect(app).toContain(`id="${workspace}"`);
-      expect(styles).toContain(`#${workspace} .media-gallery-list`);
-      expect(styles).toContain(`#${workspace} .media-gallery-copy strong`);
+  it('keeps People, Activity, Files and unverified fallback data as distinct data workspaces', () => {
+    for (const id of ['friends-directory', 'posts-explorer', 'comments-explorer', 'reactions-explorer',
+      'other-activity-workspace', 'archive-files-workspace', 'fallback-records-workspace']) {
+      expect(app).toContain('id="' + id + '"');
     }
-    expect(app).toContain('id="friends-directory"');
-    expect(styles).toContain('.friends-directory-row {');
-    expect(styles).toContain('.friends-directory-copy small { color:#7b879a; font-size:10px;');
+    expect(app).toContain('className="fallback-record-payload"');
+    expect(app).toContain('className="import-coverage-panel"');
+    expect(app).toContain('className="import-issues-panel"');
   });
 
-  it('mounts the application inside a renderer error boundary with a visible recovery action', () => {
+  it('keeps the Electron minimum width aligned with the desktop layout and exposes a mobile fallback', () => {
+    expect(mainProcess).toContain('minWidth: 900,');
+    expect(styles).toContain('@media (max-width: 900px)');
+    expect(styles).toContain('min-width: 900px');
+    expect(shell).toContain('@media (max-width: 900px)');
+  });
+
+  it('keeps renderer recovery and keyboard navigation available', () => {
     const entry = readFileSync(join(process.cwd(), 'src/renderer/src/main.tsx'), 'utf8');
+    expect(app).toContain('className="skip-link"');
+    expect(styles).toContain('.skip-link:focus');
     expect(entry).toContain('class RendererErrorBoundary extends React.Component');
     expect(entry).toContain('The archive view could not be displayed');
     expect(entry).toContain('Reload application');
     expect(entry).toContain('<RendererErrorBoundary>');
   });
-
 });

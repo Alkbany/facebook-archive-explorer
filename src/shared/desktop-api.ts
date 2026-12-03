@@ -1,4 +1,4 @@
-import type { MessageConversationListPage, MessageConversationPage, MessageMediaGalleryPage, MessageMediaGalleryFilter } from './archive/messages';
+import type { MessageConversationListPage, MessageConversationPage, MessageConversationSummary, MessageMediaGalleryPage, MessageMediaGalleryFilter } from './archive/messages';
 import type { ArchiveMediaGalleryFilter, ArchiveMediaGalleryPage } from './archive/media';
 import type { ArchiveSearchMode, ArchiveSearchResult, ArchiveSearchSettings, SearchExportResult, SemanticSearchStatus } from './archive/search';
 import type { VisualSearchStatus } from './archive/visual-search';
@@ -104,6 +104,7 @@ export const IPC_CHANNELS = {
   listMessagesForSelectedBackup: 'archive:list-messages',
   listMessageMediaForSelectedBackup: 'archive:list-message-media',
   getMessagesForSelectedConversation: 'archive:get-conversation-messages',
+  getMessageConversationSummary: 'archive:get-conversation-summary',
   getMessageMediaPreview: 'archive:get-message-media-preview',
   listMediaForSelectedBackup: 'archive:list-media',
   getArchiveSearchSettings: 'archive:get-search-settings',
@@ -166,6 +167,7 @@ export interface DesktopApi {
   listMessagesForSelectedBackup(page?: number, searchQuery?: string): Promise<MessageConversationListPage>;
   listMessageMediaForSelectedBackup(page?: number, filter?: MessageMediaGalleryFilter, query?: string): Promise<MessageMediaGalleryPage>;
   getMessagesForSelectedConversation(sourceFileId: number, page?: number, searchQuery?: string, anchorRecordId?: number): Promise<MessageConversationPage>;
+  getMessageConversationSummary(sourceFileId: number): Promise<MessageConversationSummary | null>;
   getMessageMediaPreview(mediaAssetId: number): Promise<string>;
   listMediaForSelectedBackup(filter: ArchiveMediaGalleryFilter, page: number, query: string, pageSize?: number): Promise<ArchiveMediaGalleryPage>;
   getArchiveSearchSettings(): Promise<ArchiveSearchSettings>;

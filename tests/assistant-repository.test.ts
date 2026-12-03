@@ -371,34 +371,14 @@ describe('archive assistant evidence retrieval', () => {
         2025
       );
       setAiAssistantEnabled(database, true);
-      const diagnosticCleanup: { dispose?: () => Promise<void> | void } = {};
-
       try {
-        const loadDiagnosticGenerator = async (cacheDirectory: string) => {
-          const { env, pipeline } = await import('@huggingface/transformers');
-          env.cacheDir = cacheDirectory;
-          env.allowRemoteModels = true;
-          env.allowLocalModels = true;
-          env.useBrowserCache = false;
-          const loaded = await pipeline('text-generation', AI_ASSISTANT_MODEL_ID, { dtype: 'q4' });
-          const callable = loaded as unknown as {
-            (messages: Array<{ role: string; content: string }>, options: { max_new_tokens: number; do_sample: false }): Promise<unknown>;
-            dispose?: () => Promise<void> | void;
-          };
-          const wrapped = Object.assign(
-            async (
-              messages: Array<{ role: string; content: string }>,
-              options: { max_new_tokens: number; do_sample: false }
-            ) => {
-              const raw = await callable(messages, options);
-              process.stdout.write(`Raw production-prompt Qwen output: ${JSON.stringify(raw)}\n`);
-              return raw as never;
-            },
-            { dispose: () => callable.dispose?.() }
-          );
-          diagnosticCleanup.dispose = wrapped.dispose;
-          return wrapped;
-        };
+        const prepared = await prepareAiAssistant(database, modelCacheDirectory as string);
+        expect(prepared.phase).toBe('ready');
+        expect(['dml', 'cpu']).toContain(prepared.executionDevice);
+        process.stdout.write(`AI Assistant execution provider: ${JSON.stringify({
+          device: prepared.executionDevice,
+          fallbackReason: prepared.deviceFallbackReasonCode
+        })}\\n`);
         const response = await askLocalArchiveAssistant(
           database,
           snapshotId,
@@ -406,10 +386,9 @@ describe('archive assistant evidence retrieval', () => {
           modelCacheDirectory as string,
           'posts',
           [],
-          null,
-          loadDiagnosticGenerator
+          null
         );
-        process.stdout.write(`Validated production assistant response: ${JSON.stringify(response)}\n`);
+        process.stdout.write(`Validated production assistant response: ${JSON.stringify(response)}\\n`);
 
         expect(response.evidenceCount).toBeGreaterThan(0);
         expect(response.retrievalScope).toMatchObject({ snapshotId, sectionKey: 'posts', year: null });
@@ -419,13 +398,12 @@ describe('archive assistant evidence retrieval', () => {
           sectionKey: 'posts',
           sourcePath: 'posts/your_posts.html'
         }));
-        expect(response.answer).toMatch(/\[S1\]/u);
+        expect(response.answer).toMatch(/\\[S1\\]/u);
         expect(response.answer).toMatch(/Atlas/iu);
         expect(response.answer).toMatch(/photo|picture|image|family/iu);
-        process.stdout.write(`Real local AI Assistant synthetic-archive answer: ${response.answer}\n`);
+        process.stdout.write(`Real local AI Assistant synthetic-archive answer: ${response.answer}\\n`);
       } finally {
         setAiAssistantEnabled(database, false);
-        await diagnosticCleanup.dispose?.();
         await disposeAiAssistantModel(database);
       }
     },

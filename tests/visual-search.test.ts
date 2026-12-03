@@ -187,7 +187,8 @@ describe('local visual search index', () => {
           archiveRoot as string,
           modelCacheDirectory as string
         );
-        expect(getVisualSearchStatus(database, snapshotId)).toMatchObject({
+        const visualStatus = getVisualSearchStatus(database, snapshotId);
+        expect(visualStatus).toMatchObject({
           enabled: true,
           total: 1,
           phase: 'ready',
@@ -196,6 +197,11 @@ describe('local visual search index', () => {
           processing: 0,
           failed: 0
         });
+        expect(['dml', 'cpu']).toContain(visualStatus.executionDevice);
+        process.stdout.write(`Visual caption execution provider: ${JSON.stringify({
+          device: visualStatus.executionDevice,
+          fallbackReason: visualStatus.deviceFallbackReasonCode
+        })}\n`);
 
         const stored = database.prepare(
           'SELECT caption FROM media_visual_embeddings WHERE media_asset_id = ?'
@@ -206,6 +212,8 @@ describe('local visual search index', () => {
           'كلب يلعب في العشب',
           modelCacheDirectory as string
         );
+        const semanticStatus = getSemanticSearchStatus(database);
+        process.stdout.write(`Visual AI caption embedding provider: ${semanticStatus.executionDevice ?? 'not reported'}\n`);
         const results = searchVisualMedia(database, snapshotId, queryVector, null, 0.25);
         process.stdout.write(
           `Real Visual AI Arabic-query result: ${JSON.stringify(results.map((item) => ({

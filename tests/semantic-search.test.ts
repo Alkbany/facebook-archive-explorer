@@ -235,7 +235,8 @@ describe('local semantic search indexing', () => {
 
       try {
         await processSemanticIndexQueue(database, modelCacheDirectory as string);
-        expect(getSemanticSearchStatus(database)).toMatchObject({
+        const indexStatus = getSemanticSearchStatus(database);
+        expect(indexStatus).toMatchObject({
           enabled: true,
           total: 3,
           completed: 3,
@@ -243,11 +244,18 @@ describe('local semantic search indexing', () => {
           processing: 0,
           failed: 0
         });
+        expect(['dml', 'cpu']).toContain(indexStatus.executionDevice);
+        process.stdout.write(`Semantic Search execution provider: ${JSON.stringify({
+          device: indexStatus.executionDevice,
+          fallbackReason: indexStatus.deviceFallbackReasonCode
+        })}\n`);
 
         const queryVector = await createSemanticQueryEmbedding(
           'تنظيم وأرشفة صور العائلة في مكتبة صور شخصية',
           modelCacheDirectory as string
         );
+        const queryStatus = getSemanticSearchStatus(database);
+        process.stdout.write(`Semantic query execution provider: ${queryStatus.executionDevice ?? 'not reported'}\n`);
         const results = searchSemanticArchiveRecords(database, snapshotId, queryVector, null, 0);
         process.stdout.write(
           `Real E5 Arabic-to-English semantic ranking: ${JSON.stringify(results.slice(0, 3).map((item) => ({

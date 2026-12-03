@@ -369,14 +369,17 @@ function App() {
 
   useEffect(() => {
     if (pendingMessageAnchorId === null) return;
-    const anchor = document.getElementById(`message-record-${pendingMessageAnchorId}`);
-    if (!anchor) return;
+    if (activeNavigation !== 'conversations') {
+      navigateToSection('conversations', 'conversation-explorer');
+      return;
+    }
+    const anchorId = `message-record-${pendingMessageAnchorId}`;
+    if (!document.getElementById(anchorId)) return;
     setPendingMessageAnchorId(null);
-    navigateToSection('conversations', 'conversation-explorer');
     window.requestAnimationFrame(() => {
-      document.getElementById(`message-record-${pendingMessageAnchorId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById(anchorId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
-  }, [conversationMessages, pendingMessageAnchorId]);
+  }, [activeNavigation, conversationMessages, pendingMessageAnchorId]);
 
 
   useEffect(() => {

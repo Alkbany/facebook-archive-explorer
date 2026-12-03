@@ -180,7 +180,7 @@
 - [ ] Pass current Windows type-check, unit-test, and Electron-build CI for the Visual AI implementation. Previous green CI predates this feature.
 - [ ] Run the manual Windows Visual AI model smoke workflow and verify the Q8 caption model recognizes the public corgi fixture; confirm pipeline disposal.
 - [ ] Validate Arabic/English Visual AI query relevance, recall, false positives, background/small-object misses, large-library latency, and owner-laptop resource use against a representative real photo archive. Caption matching is not a guarantee that every object in every image is found.
-- [x] **AI Assistant foundation:** separate opt-in local Qwen2.5-0.5B-Instruct runtime, independent from Semantic Search.
+- [x] **AI Assistant foundation:** separate opt-in local Qwen2.5-Instruct runtime, independent from Semantic Search. Current candidate is Qwen2.5-1.5B-Instruct Q4 after 0.5B failed strict citation validation in the product-level synthetic test; the new candidate remains unverified until its own hosted test passes.
 - [x] Retrieve local archive evidence, answer through a bounded local conversation context, and validate citation IDs before exposing navigable source cards.
 - [x] Retrieve evidence from all imported record types, including sensitive-classified messages, under the all-record local search policy; no archive text is sent to a cloud inference provider.
 - [x] Verify production Qwen model loading and Arabic generation on hosted Windows (`46869770348`). Arabic answer quality, citation entailment/completeness, and adversarial real-archive grounding remain external validation gates.

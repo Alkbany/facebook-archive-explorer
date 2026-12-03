@@ -10,7 +10,8 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 - Increase message readability and establish a clear two-pane conversation layout with a scrollable conversation directory and a separate message timeline.
 - Group preserved fallback records in responsive section-based cards. Keep extracted text and original JSON/HTML/text payloads behind explicit expanders and expose date, source path, and source item as separate metadata chips.
 - Improve Archive Files row density, typography, source-path readability, and status hierarchy.
-- Add source-level regression checks for the message directory/timeline, expandable fallback content, responsive layout, and file browser styling.
+- Present Posts, Comments, Reactions, and Other Activity in separate responsive record cards with readable body text and source metadata; raise the Friends directory row, filter, and status hierarchy.
+- Add source-level regression checks for the message directory/timeline, expandable fallback content, responsive layout, file browser styling, Activity records, and Friends rows.
 - The work is the first UI/UX pass, not the final full-workspace redesign or 1.0 acceptance.
 - Package version 0.2.4 is a personal-use test build, not a stable release.
 

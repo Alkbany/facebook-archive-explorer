@@ -167,7 +167,7 @@ function searchFtsTable(
     INNER JOIN source_files AS source ON source.id = records.source_file_id
       AND source.snapshot_id = records.snapshot_id
     WHERE ${table} MATCH ? AND records.snapshot_id = ?
-      AND ${table === 'message_search' ? '1 = 1' : 'records.search_enabled = 1'}
+      AND 1 = 1
       AND (? IS NULL OR records.section_key = ?)
       AND (? IS NULL OR records.event_time_utc >= ?)
       AND (? IS NULL OR records.event_time_utc < ?)
@@ -319,9 +319,7 @@ function searchArchiveMetadata(
     INNER JOIN source_files AS source ON source.id = records.source_file_id
       AND source.snapshot_id = records.snapshot_id
     WHERE records.snapshot_id = ?
-      AND (records.search_enabled = 1
-        OR (? = 1 AND records.section_key = 'messages' AND records.sensitivity = 'sensitive')
-        OR (? = 'messages' AND records.section_key = 'messages' AND records.sensitivity = 'sensitive'))
+      AND 1 = 1
       AND (? IS NULL OR records.section_key = ?)
       AND (? IS NULL OR records.event_time_utc >= ?)
       AND (? IS NULL OR records.event_time_utc < ?)
@@ -374,12 +372,9 @@ export function searchArchiveRecords(
   }
 
   const dateRange = getUtcDateRangeBounds(dateFrom, dateTo);
-  const sensitiveSetting = database.prepare('SELECT setting_value AS value FROM app_settings WHERE setting_key = ?').get(SENSITIVE_SECTION_SEARCH_SETTING) as { value: string } | undefined;
-  let optedInSensitive: string[] = [];
-  try { const parsed: unknown = JSON.parse(sensitiveSetting?.value ?? '[]'); if (Array.isArray(parsed)) optedInSensitive = parsed.filter((key): key is string => typeof key === 'string' && getArchiveSection(key)?.sensitivity === 'sensitive' && !['messages', 'friends', 'photos_and_videos'].includes(key)); } catch { optedInSensitive = []; }
-  const messageSearchEnabled = (database.prepare(
-    'SELECT setting_value AS value FROM app_settings WHERE setting_key = ?'
-  ).get(MESSAGE_SEARCH_SETTING) as { value: string } | undefined)?.value === 'true';
+  // Global search now includes every imported record; legacy opt-in values are ignored.
+  const optedInSensitive: string[] = [];
+  const messageSearchEnabled = true;
 
   if (sectionKey === 'messages' && !messageSearchEnabled) {
     if (mode !== 'exact') {

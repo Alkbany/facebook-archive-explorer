@@ -34,6 +34,45 @@ describe('current renderer screenshot capture', () => {
     expect(renderer).toContain('if (anchorRecordId !== undefined) setPendingMessageAnchorId(null);');
   });
 
+  it('returns to the existing search page without clearing its state', () => {
+    const renderer = readFileSync(join(process.cwd(), 'src/renderer/src/App.tsx'), 'utf8');
+    for (const state of [
+      'const [searchQuery, setSearchQuery]',
+      'const [searchSection, setSearchSection]',
+      'const [searchResults, setSearchResults]',
+      'const [searchPage, setSearchPage]',
+      'const [searchMode, setSearchMode]',
+      'const [searchThreshold, setSearchThreshold]',
+      'const [searchDateFrom, setSearchDateFrom]',
+      'const [searchDateTo, setSearchDateTo]',
+      'const [searchedQuery, setSearchedQuery]',
+      'const [searchedSection, setSearchedSection]',
+      'const [searchedMode, setSearchedMode]',
+      'const [searchedThreshold, setSearchedThreshold]',
+      'const [searchedDateFrom, setSearchedDateFrom]',
+      'const [searchedDateTo, setSearchedDateTo]'
+    ]) {
+      expect(renderer).toContain(state);
+    }
+
+    const backStart = renderer.indexOf('{openedFromSearch && <button');
+    const backEnd = renderer.indexOf('</button>}', backStart);
+    expect(backStart).toBeGreaterThanOrEqual(0);
+    expect(backEnd).toBeGreaterThan(backStart);
+    const backAction = renderer.slice(backStart, backEnd);
+    expect(backAction).toContain('setOpenedFromSearch(false)');
+    expect(backAction).toContain("navigateToSection('search', 'unified-search-panel')");
+    expect(backAction).not.toMatch(/set(?:Search|Searched)(?:Query|Section|Results|Page|Mode|Threshold|DateFrom|DateTo)/u);
+
+    const openStart = renderer.indexOf('async function openArchiveMessage');
+    const openEnd = renderer.indexOf('async function openAssistantSource', openStart);
+    const openAction = renderer.slice(openStart, openEnd);
+    expect(openAction).toContain('setOpenedFromSearch(true)');
+    expect(openAction).toContain('setPendingMessageAnchorId(recordId)');
+    expect(openAction).toContain('loadConversation(sourceFileId, 1, \'\', recordId)');
+    expect(openAction).not.toMatch(/set(?:Search|Searched)(?:Query|Section|Results|Page|Mode|Threshold|DateFrom|DateTo)/u);
+  });
+
   it('publishes both screenshot files as a separate short-lived CI artifact', () => {
     expect(workflow).toContain('overview-current.png');
     expect(workflow).toContain('conversations-layout-preview.png');

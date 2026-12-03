@@ -3343,7 +3343,9 @@ function App() {
                             <div className="conversation-context-media">
                               {conversationMessages.flatMap((message) => message.media.map((media) => ({ ...media, sender: message.sender }))).slice(0, 8).map((media) => (
                                 <button type="button" className="conversation-context-media-item" key={media.id} onClick={() => void openMedia({ id: media.id, mediaKind: media.mediaKind, relativePath: media.relativePath })} title={media.relativePath}>
-                                  {media.previewUrl ? <img src={media.previewUrl} alt="" loading="lazy" /> : <span aria-hidden="true">{media.mediaKind === 'video' ? '▶' : media.mediaKind === 'audio' ? '♫' : '▧'}</span>}
+                                  {media.mediaKind === 'image' || media.mediaKind === 'sticker'
+                                    ? <img src={getArchiveMediaUrl(media.id)} alt="" loading="lazy" />
+                                    : <span aria-hidden="true">{media.mediaKind === 'video' ? '▶' : media.mediaKind === 'audio' ? '♫' : '▧'}</span>}
                                 </button>
                               ))}
                               {conversationMessages.every((message) => message.media.length === 0) && <p>No attachments in the currently loaded messages.</p>}

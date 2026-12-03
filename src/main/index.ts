@@ -63,19 +63,27 @@ function createMainWindow(): BrowserWindow {
             const initialOverviewVisible = getComputedStyle(welcomePanel).display !== 'none';
             const previousNavigation = workspace.getAttribute('data-active-navigation');
             const previousInspection = workspace.getAttribute('data-has-inspection');
-            const probe = document.createElement('section');
-            probe.className = 'inspection-panel';
-            probe.innerHTML = '<div class="inspection-heading"></div><div class="inventory-stats"></div><div class="import-all-action"></div>';
+            const existingInspectionPanel = workspace.querySelector('#backup-inventory-panel');
+            const probe = existingInspectionPanel ?? document.createElement('section');
+            const createdProbe = existingInspectionPanel === null;
+            if (createdProbe) {
+              probe.id = 'backup-inventory-panel';
+              probe.className = 'inspection-panel';
+              probe.innerHTML = '<div class="inspection-heading"></div><div class="inventory-stats"></div><div class="import-all-action"></div>';
+            }
 
             workspace.setAttribute('data-active-navigation', 'overview');
             workspace.setAttribute('data-has-inspection', 'true');
-            workspace.appendChild(probe);
+            if (createdProbe) workspace.appendChild(probe);
 
             const inspectionPanelVisible = getComputedStyle(probe).display !== 'none';
-            const headingLayout = getComputedStyle(probe.querySelector('.inspection-heading')).display;
-            const inventoryStatsLayout = getComputedStyle(probe.querySelector('.inventory-stats')).display;
-            const importActionLayout = getComputedStyle(probe.querySelector('.import-all-action')).display;
-            probe.remove();
+            const headingElement = probe.querySelector('.inspection-heading');
+            const inventoryStatsElement = probe.querySelector('.inventory-stats');
+            const importActionElement = probe.querySelector('.import-all-action');
+            const headingLayout = headingElement ? getComputedStyle(headingElement).display : 'missing';
+            const inventoryStatsLayout = inventoryStatsElement ? getComputedStyle(inventoryStatsElement).display : 'missing';
+            const importActionLayout = importActionElement ? getComputedStyle(importActionElement).display : 'missing';
+            if (createdProbe) probe.remove();
 
             if (previousNavigation === null) workspace.removeAttribute('data-active-navigation');
             else workspace.setAttribute('data-active-navigation', previousNavigation);
@@ -214,6 +222,35 @@ function createMainWindow(): BrowserWindow {
                             <button class="secondary-button">Previous</button><span>Page 1 of 12</span><button class="secondary-button">Next</button>
                           </div>
                         </div>
+                        <aside class="conversation-context-panel">
+                          <div class="conversation-context-heading"><span class="context-kicker">CONVERSATION</span><h4>Details</h4></div>
+                          <div class="conversation-context-profile">
+                            <div class="conversation-context-avatar">M</div>
+                            <strong>Mona Hassan</strong>
+                            <span>Individual conversation</span>
+                          </div>
+                          <div class="conversation-context-stats">
+                            <div><strong>148</strong><span>Messages</span></div>
+                            <div><strong>2</strong><span>People</span></div>
+                          </div>
+                          <div class="conversation-context-section">
+                            <div class="conversation-context-section-heading"><strong>Participants</strong><span>2</span></div>
+                            <div class="conversation-participant"><span>M</span><strong>Mona Hassan</strong></div>
+                            <div class="conversation-participant"><span>A</span><strong>You</strong></div>
+                          </div>
+                          <div class="conversation-context-section">
+                            <div class="conversation-context-section-heading"><strong>Shared in this page</strong><span>1</span></div>
+                            <div class="conversation-context-media">
+                              <button class="conversation-context-media-item" aria-label="Sample image attachment">▧</button>
+                              <button class="conversation-context-media-item" aria-label="Sample video attachment">▶</button>
+                              <button class="conversation-context-media-item" aria-label="Sample audio attachment">♫</button>
+                            </div>
+                            <button class="context-link-button">Open full media library</button>
+                          </div>
+                          <div class="conversation-context-source">
+                            <span>ARCHIVE SOURCE</span><p>messages/inbox/mona_hassan/message_1.html</p>
+                          </div>
+                        </aside>
                       </div>
                     </section>
                   \`;

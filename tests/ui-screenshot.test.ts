@@ -33,7 +33,7 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
   });
 
   it('shows genuine media asset previews and conversation media shortcuts', () => {
-    expect(app).toContain('getArchiveMediaUrl(media.id)');
+    expect((app.match(/getArchiveMediaUrl\(media\.id\)/gu) ?? [])).toHaveLength(2);
     expect(app).toContain('className="conversation-context-media-item"');
     expect(app).toContain('className="media-gallery-thumbnail"');
     expect(app).toContain('window.desktopApi.listMediaForSelectedBackup');
@@ -44,6 +44,18 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
     expect(main).toContain('--capture-other-data-preview');
     expect(main).toContain('UI VISUAL PREVIEW · SAMPLE DATA');
     expect(main).toContain('No personal archive data is loaded.');
+  });
+
+  it('checks Overview layout inside the inventory container targeted by workspace CSS', () => {
+    expect(main).toContain("workspace.querySelector('#backup-inventory-panel')");
+    expect(main).toContain("probe.id = 'backup-inventory-panel'");
+    expect(main).toContain("const createdProbe = existingInspectionPanel === null");
+  });
+
+  it('uses a complete three-pane conversation fixture for screenshot review', () => {
+    expect(main).toContain('<aside class="conversation-context-panel">');
+    expect(main).toContain('<strong>Participants</strong>');
+    expect(main).toContain('<strong>Shared in this page</strong>');
   });
 
   it('captures only after the real preload bridge and renderer have mounted', () => {

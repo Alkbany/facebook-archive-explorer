@@ -245,3 +245,21 @@
   .conversation-detail-panel .message-timeline { min-height: 320px; }
   .archive-assistant-compose { grid-template-columns: minmax(0,1fr); }
 }
+
+/* Focus inventory and backup panels only in the workspaces where they belong. */
+#backup-inventory-panel > * { display: none; }
+.main-content[data-active-navigation="overview"] #backup-inventory-panel > .inspection-heading { display: flex; }
+.main-content[data-active-navigation="overview"] #backup-inventory-panel > .inventory-stats { display: grid; }
+.main-content[data-active-navigation="overview"] #backup-inventory-panel > .import-all-action { display: flex; }
+.main-content[data-active-navigation="overview"] #backup-inventory-panel > .import-progress-panel { display: block; }
+.main-content[data-active-navigation="files"] #backup-inventory-panel > .import-coverage-panel { display: block; }
+.main-content[data-active-navigation="files"] #backup-inventory-panel > .diagnostic-sample-panel { display: block; }
+.main-content[data-active-navigation="files"] #backup-inventory-panel > .import-progress-panel { display: block; }
+.main-content > .saved-backups-panel { display: none; }
+.main-content[data-active-navigation="overview"] > .saved-backups-panel { display: block; }
+.main-content[data-active-navigation="files"] > .saved-backups-panel { display: contents; }
+.main-content[data-active-navigation="files"] .saved-backups-heading,
+.main-content[data-active-navigation="files"] .saved-backups-list,
+.main-content[data-active-navigation="files"] .database-safety-tools,
+.main-content[data-active-navigation="files"] .backup-compare-controls { display: none; }
+.main-content[data-active-navigation="files"] .import-issues-panel { display: block; }

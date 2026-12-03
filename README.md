@@ -2,7 +2,7 @@
 
 A local-first **Windows desktop application** for exploring personal Facebook data exports. It reads extracted export folders and ZIP backups in place, imports reviewed data into a local SQLite database, and provides browsing, search, media playback, backup comparison, and optional local AI.
 
-> **Current Windows test candidate:** Package version `0.2.4` contains the Overview layout correction and the first structured UI pass for conversations, preserved archive records, Archive Files, Activity feeds, and the Friends directory. It is not a stable 1.0 release. The latest artifact link will be added only after CI, Windows packaging, and the rendered workspace smoke checks pass.
+> **Current UI rebuild candidate:** The Renderer is being rebuilt around independent desktop workspaces, with a Messenger-style three-pane Conversations view and one archive-wide Media Library. This is an in-progress test candidate, not a stable 1.0 release. Only use the latest Windows test artifact after the matching CI and installer runs have passed.
 > - Windows automation checks installation, startup, preload/renderer loading, and computed Overview layout. It does not substitute for the complete real-archive, every-workspace, and owner-device acceptance listed in [docs/ROADMAP.md](docs/ROADMAP.md).
 > - The latest published versioned release remains [v0.1.0-beta.2](https://github.com/Alkbany/facebook-archive-explorer/releases/tag/v0.1.0-beta.2).
 
@@ -13,9 +13,9 @@ A local-first **Windows desktop application** for exploring personal Facebook da
 - Reads a selected directory backup or ZIP backup without extracting or modifying the original export.
 - Imports reviewed Friends, Messages, Posts, Comments, Likes & Reactions, Photos & Videos, Groups, Events, Marketplace, Saved Items, and other sampled sections.
 - Preserves unsupported files in a bounded, local fallback browser instead of pretending their contents were fully understood.
-- Provides dedicated workspaces for conversations, friends, activity, albums/media, files, groups, events, saved items, and other imported data.
-- Keeps conversations in a searchable directory beside a separate participant-labelled message timeline; preserves unsupported archive entries in section-based cards with expandable source payloads.
-- Streams local images, audio, and video from directory and ZIP backups; the unified media library paginates results (100 items per page by default).
+- Provides distinct Home, Messages, Media Library, People, Activity, Search & AI, Archive Files, and archive-section workspaces.
+- Messages use a conversation directory, chronological timeline, and participant/media details pane. Unsupported archive entries remain grouped by section with expandable source payloads.
+- Streams local images, audio, and video from directory and ZIP backups; one unified media library includes full-backup assets and message attachments, paginated locally (100 items per page by default).
 - Compares two snapshots belonging to the same account and exports comparison results as CSV or JSON.
 - Exports and restores the app's local SQLite database with integrity checks and a recovery copy.
 

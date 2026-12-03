@@ -331,3 +331,14 @@ See **Current build verification** above for the latest verified code commit, CI
 - [ ] Confirm DirectML initialization and actual adapter selection on the owner's Windows laptop; the hosted Windows probe fell back to CPU for E5, Qwen, and Visual AI.
 - [ ] Record measured RAM, dedicated/shared GPU memory, GPU engine use, indexing throughput, and assistant latency on the owner's hardware.
 - [ ] Complete visual acceptance across every workspace, with imported data, Arabic/English mixed-direction messages, and Windows 100%/125%/150% display scaling.
+
+## Full desktop UI/UX rebuild (3 December 2026)
+
+- Replaced the legacy long sidebar with a compact product navigation: Home, Messages, Media Library, People, Activity, Search & AI and Archive Files, plus archive-specific sections when present.
+- Reworked Home into a backup-opening and active-backup overview, keeping import progress and the reviewed Import All action without showing the entire inventory report as the first thing users see.
+- Rebuilt Messages into a three-pane layout: conversation directory, chronological message timeline and conversation context (participants, counts and media found in the loaded message page).
+- Consolidated message-linked media into the full-archive Media Library using the existing listMediaForSelectedBackup query, avoiding a duplicate primary Message Attachments gallery.
+- Added actual locally served image/sticker thumbnails; video and audio assets retain their real type and open in the existing local viewer.
+- Replaced the previous accumulated CSS layers with a new component system and desktop shell stylesheet. The data/API/import/search implementation remains in place.
+- [ ] Confirm current CI and Windows installer pass after the UI replacement.
+- [ ] Review screenshots, every workspace, Arabic RTL/mixed direction, real archive content and Windows display scaling before treating this as accepted UI.

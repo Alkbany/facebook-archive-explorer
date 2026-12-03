@@ -228,3 +228,8 @@ The desktop shell uses a named sidebar navigation landmark, an accessible skip l
 - [x] Reviewed ZIP path normalization and rejection of absolute, drive-qualified, parent-traversal, duplicate-normalized, and symbolic-link paths, plus bounded reads.
 - [x] Reviewed structure-only anonymized diagnostics and integrity-checked local database backup/restore recovery. Relevant automated regression tests pass in the Windows CI suite.
 - [ ] Clean-device and full real-archive validation remain required before stable 1.0.0.
+
+
+## Desktop UI/UX rebuild decision (3 December 2026)
+
+The previous page composition and accumulated CSS overrides are rejected as a product experience. The Renderer is being reorganized around independent workspaces with a compact navigation rail and persistent header. Messages is a messenger-style three-pane workspace. Message-linked media is not a separate top-level gallery; it is included in the single full-backup Media Library. Existing local data services, SQLite/IPC boundaries, source provenance, pagination, read-only backup access and model features must be reused rather than reimplemented in the UI. No sample identity, profile photo, message or archive count may be presented as real data.

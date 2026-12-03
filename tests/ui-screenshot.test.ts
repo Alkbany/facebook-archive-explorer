@@ -36,7 +36,6 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
     expect(app).toContain('getArchiveMediaUrl(media.id)');
     expect(app).toContain('className="conversation-context-media-item"');
     expect(app).toContain('className="media-gallery-thumbnail"');
-    expect(app).toContain('window.desktopApi.getMessageMediaPreview');
     expect(app).toContain('window.desktopApi.listMediaForSelectedBackup');
   });
 

@@ -44,16 +44,61 @@ function createMainWindow(): BrowserWindow {
   window.webContents.once('did-finish-load', () => {
     if (!smokeTestMode) return;
     void window.webContents.executeJavaScript(
-      "(async () => { const deadline = Date.now() + 10000; while (Date.now() < deadline) { const bridgeReady = Boolean(window.desktopApi && typeof window.desktopApi.onImportProgress === 'function'); const rendererReady = Boolean(document.querySelector('#root')?.childElementCount > 0); if (bridgeReady && rendererReady) return true; await new Promise(resolve => setTimeout(resolve, 100)); } return false; })()"
-    ).then((ready) => {
-      if (!ready) {
-        console.error('Renderer/preload smoke test failed: desktopApi bridge or React root is unavailable.');
+      `(async () => {
+        const deadline = Date.now() + 10000;
+        while (Date.now() < deadline) {
+          const bridgeReady = Boolean(window.desktopApi && typeof window.desktopApi.onImportProgress === 'function');
+          const rendererReady = Boolean(document.querySelector('#root')?.childElementCount > 0);
+          if (bridgeReady && rendererReady) {
+            const workspace = document.querySelector('#workspace-content');
+            const welcomePanel = document.querySelector('#welcome-panel');
+            if (!workspace || !welcomePanel) return { ok: false, reason: 'The Overview workspace did not mount.' };
+
+            const initialOverviewVisible = getComputedStyle(welcomePanel).display !== 'none';
+            const previousNavigation = workspace.getAttribute('data-active-navigation');
+            const previousInspection = workspace.getAttribute('data-has-inspection');
+            const probe = document.createElement('section');
+            probe.className = 'inspection-panel';
+            probe.innerHTML = '<div class="inspection-heading"></div><div class="inventory-stats"></div><div class="import-all-action"></div>';
+
+            workspace.setAttribute('data-active-navigation', 'overview');
+            workspace.setAttribute('data-has-inspection', 'true');
+            workspace.appendChild(probe);
+
+            const inspectionPanelVisible = getComputedStyle(probe).display !== 'none';
+            const inventoryStatsVisible = getComputedStyle(probe.querySelector('.inventory-stats')).display !== 'none';
+            const importActionVisible = getComputedStyle(probe.querySelector('.import-all-action')).display !== 'none';
+            probe.remove();
+
+            if (previousNavigation === null) workspace.removeAttribute('data-active-navigation');
+            else workspace.setAttribute('data-active-navigation', previousNavigation);
+            if (previousInspection === null) workspace.removeAttribute('data-has-inspection');
+            else workspace.setAttribute('data-has-inspection', previousInspection);
+
+            const ok = initialOverviewVisible && inspectionPanelVisible && inventoryStatsVisible && importActionVisible;
+            return {
+              ok,
+              reason: ok ? '' : 'Overview visibility check failed: ' + JSON.stringify({
+                initialOverviewVisible,
+                inspectionPanelVisible,
+                inventoryStatsVisible,
+                importActionVisible
+              })
+            };
+          }
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        return { ok: false, reason: 'The desktopApi bridge or React root did not become ready.' };
+      })()`
+    ).then((result) => {
+      if (!result?.ok) {
+        console.error('Renderer/Overview smoke test failed: ' + (result?.reason || 'unknown renderer failure'));
         app.exit(1);
         return;
       }
       app.exit(0);
     }).catch((error: unknown) => {
-      console.error('Renderer/preload smoke test failed.', error);
+      console.error('Renderer/Overview smoke test failed.', error);
       app.exit(1);
     });
   });

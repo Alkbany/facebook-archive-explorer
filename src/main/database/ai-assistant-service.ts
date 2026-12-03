@@ -56,6 +56,7 @@ export function mergeArchiveAssistantEvidence(
         sectionKey: result.sectionKey,
         recordType: result.recordType,
         sourcePath: result.sourcePath,
+        sourceFileId: result.sourceFileId,
         sourceCardIndex: result.sourceCardIndex,
         dateRaw: result.dateRaw,
         title: result.title,

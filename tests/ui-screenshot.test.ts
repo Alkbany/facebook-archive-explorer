@@ -17,13 +17,17 @@ describe('current renderer screenshot capture', () => {
 
   it('clearly labels illustrative conversation content as sample data', () => {
     expect(main).toContain('--capture-conversation-preview');
+    expect(main).toContain('--capture-other-data-preview');
     expect(main).toContain('UI VISUAL PREVIEW · SAMPLE DATA');
     expect(main).toContain('No personal archive data is loaded.');
+    expect(main).toContain('fallback-records-panel');
+    expect(main).toContain('fallback-record-body');
   });
 
   it('publishes both screenshot files as a separate short-lived CI artifact', () => {
     expect(workflow).toContain('overview-current.png');
     expect(workflow).toContain('conversations-layout-preview.png');
+    expect(workflow).toContain('other-data-layout-preview.png');
     expect(workflow).toContain('name: facebook-archive-explorer-current-ui');
     expect(workflow).toContain('retention-days: 7');
   });

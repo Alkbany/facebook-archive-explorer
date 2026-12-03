@@ -212,7 +212,7 @@ describe('local visual search index', () => {
             caption: item.body,
             similarity: item.similarity,
             sourcePath: item.sourcePath
-          })))}\\n`
+          })))}\n`
         );
 
         expect(results[0]).toMatchObject({

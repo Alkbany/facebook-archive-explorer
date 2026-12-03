@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'tests/assistant-repository.test.ts'
+      - 'scripts/smoke-test-visual-model.mjs'
   workflow_dispatch:
 
 permissions:

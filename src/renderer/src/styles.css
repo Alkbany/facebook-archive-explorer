@@ -2263,15 +2263,15 @@ h1 { font-size:clamp(26px, 2.2vw, 34px); line-height:1.18; }
 .inspection-panel > * { display:none !important; }
 .inspection-panel > .import-progress-panel { display:block !important; }
 
-/* Overview: inventory health and the main import action only. */
-.main-content[data-active-navigation="overview"] > .inspection-panel > .inspection-heading,
-.main-content[data-active-navigation="overview"] > .inspection-panel > .inventory-stats,
-.main-content[data-active-navigation="overview"] > .inspection-panel > .import-all-action,
+/* Overview: restore each component's intended layout primitive after the panel reset. */
+.main-content[data-active-navigation="overview"] > .inspection-panel > .inspection-heading { display:flex !important; }
+.main-content[data-active-navigation="overview"] > .inspection-panel > .inventory-stats { display:grid !important; }
+.main-content[data-active-navigation="overview"] > .inspection-panel > .import-all-action { display:flex !important; }
 .main-content[data-active-navigation="overview"] > .inspection-panel > .diagnostic-sample-panel,
 .main-content[data-active-navigation="overview"] > .inspection-panel > .import-coverage-panel,
 .main-content[data-active-navigation="overview"] > .inspection-panel > .section-counts,
-.main-content[data-active-navigation="overview"] > .saved-backups-panel,
-.main-content[data-active-navigation="overview"] > .page-footer { display:block !important; }
+.main-content[data-active-navigation="overview"] > .saved-backups-panel { display:block !important; }
+.main-content[data-active-navigation="overview"] > .page-footer { display:flex !important; }
 
 /* Core workspaces inside the shared inspection panel. */
 .main-content[data-active-navigation="friends"] > .inspection-panel > #import-actions,

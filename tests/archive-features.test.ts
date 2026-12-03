@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openAppDatabase } from '../src/main/database/connection';
 import { getOrCreateAccount, listArchiveSnapshots } from '../src/main/database/archive-repository';
 import { indexDiscoveredMediaAssets } from '../src/main/database/media-indexer';
-import { getMessageConversation, listArchiveMediaGallery } from '../src/main/database/messages-repository';
+import { getMessageConversation, getMessageConversationSummary, listArchiveMediaGallery } from '../src/main/database/messages-repository';
 import { searchArchiveRecords } from '../src/main/database/search-repository';
 import { listPostRecords, listCommentActivities, listReactionRecords, listOtherActivityRecords } from '../src/main/database/activity-repository';
 import { normalizeSearchText } from '../src/shared/text/normalize';
@@ -159,6 +159,7 @@ describe('archive-wide media, search, and comparison', () => {
       Array.from({ length: 23 }, (_, index) => index + 100)
     );
     expect(getMessageConversation(database, baselineId, sourceId, 999).page).toBe(3);
+    expect(getMessageConversationSummary(database, baselineId, sourceId)).toMatchObject({ sourceFileId: sourceId, messageCount: 123, participants: expect.arrayContaining(['Sender 0', 'Sender 122']) });
     const anchor = first.records[0].id;
     const anchoredFirst = getMessageConversation(database, baselineId, sourceId, 1, '', anchor);
     expect(anchoredFirst.page).toBe(1);

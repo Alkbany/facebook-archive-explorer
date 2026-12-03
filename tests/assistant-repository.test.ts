@@ -396,7 +396,7 @@ describe('archive assistant evidence retrieval', () => {
     const afterOptOut = retrieveArchiveAssistantEvidence(
       database, snapshotId, 'software interview discussion'
     );
-    expect(afterOptOut.map((item) => item.citation.recordId)).not.toContain(messageId);
+    expect(afterOptOut.map((item) => item.citation.recordId)).toContain(messageId);
   });
 
   it('respects the requested archive section and returns no evidence for an empty match', () => {

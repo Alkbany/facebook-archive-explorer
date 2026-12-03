@@ -3082,6 +3082,7 @@ function App() {
                         {conversations.map((conversation) => (
                           <button
                             className={conversation.sourceFileId === selectedConversationId ? 'conversation-list-item selected' : 'conversation-list-item'}
+                            title={conversation.relativePath}
                             key={conversation.sourceFileId}
                             onClick={() => {
                               setSelectedConversationSummary(conversation);
@@ -3094,8 +3095,10 @@ function App() {
                             <span className="conversation-avatar">{(conversation.participants[0] ?? 'M').slice(0, 1).toLocaleUpperCase()}</span>
                             <span className="conversation-list-copy">
                               <strong>{conversation.participants.join(' · ') || 'Conversation'}</strong>
-                              <small>{conversation.conversationType.replaceAll('_', ' ')} · {conversation.messageCount.toLocaleString()} messages</small>
-                              <small className="conversation-path">{conversation.relativePath.split('/').slice(2, -1).join('/')}</small>
+                              <span className="conversation-list-meta">
+                                <span>{conversation.messageCount.toLocaleString()} messages</span>
+                                <span>{conversation.conversationType.replaceAll('_', ' ')}</span>
+                              </span>
                             </span>
                           </button>
                         ))}
@@ -3138,35 +3141,51 @@ function App() {
                             <div className="conversation-empty">Loading conversation…</div>
                           ) : (
                             <div className="message-timeline">
-                              {conversationMessages.map((message) => (
-                                <article className={message.recordType === 'call_event' ? 'message-card call-event' : 'message-card'} key={message.id}>
-                                  <div className="message-card-meta">
-                                    <strong dir="auto">{message.sender || 'Unknown sender'}</strong>
-                                    <span>{message.timestampRaw || 'Date not provided'}</span>
-                                  </div>
-                                  {message.body && <p className="message-body" dir="auto">{message.body}</p>}
-                                  {message.media.length > 0 && (
-                                    <div className="message-attachments">
-                                      {message.media.map((media) => (
-                                        <div className="message-attachment" key={media.id} title={media.relativePath}>
-                                          {media.previewUrl ? (
-                                            <button className="media-preview-trigger" onClick={() => void openMedia(media)} aria-label="Open image preview">
-                                              <img src={media.previewUrl} alt={media.mediaKind === 'sticker' ? 'Message sticker' : 'Message attachment'} loading="lazy" />
-                                            </button>
-                                          ) : (
-                                            <button className="media-open-button" onClick={() => void openMedia(media)}>
-                                              {media.mediaKind === 'video' ? '▶' : media.mediaKind === 'audio' ? '♫' : '▧'} Open {media.mediaKind}
-                                            </button>
-                                          )}
-                                        </div>
-                                      ))}
+                              {conversationMessages.map((message) => {
+                                const participantIndex = message.sender
+                                  ? selectedConversation.participants.indexOf(message.sender)
+                                  : -1;
+                                const senderTone = participantIndex < 0 ? 0 : participantIndex % 5;
+                                return (
+                                  <article
+                                    className={`message-card message-sender-${senderTone}${message.recordType === 'call_event' ? ' call-event' : ''}`}
+                                    key={message.id}
+                                    data-record-type={message.recordType}
+                                  >
+                                    <div className="message-card-meta">
+                                      <div className="message-sender-identity">
+                                        <span className="message-sender-avatar" aria-hidden="true">
+                                          {(message.sender || '?').slice(0, 1).toLocaleUpperCase()}
+                                        </span>
+                                        <strong dir="auto">{message.sender || 'Unknown sender'}</strong>
+                                      </div>
+                                      <time className="message-time">{message.timestampRaw || 'Date not provided'}</time>
+                                      {message.recordType === 'call_event' && <span className="message-kind-pill">Call event</span>}
                                     </div>
-                                  )}
-                                  {message.reactions.length > 0 && (
-                                    <div className="message-reactions">{message.reactions.join(' · ')}</div>
-                                  )}
-                                </article>
-                              ))}
+                                    {message.body && <p className="message-body" dir="auto">{message.body}</p>}
+                                    {message.media.length > 0 && (
+                                      <div className="message-attachments" aria-label="Message attachments">
+                                        {message.media.map((media) => (
+                                          <div className="message-attachment" key={media.id} title={media.relativePath}>
+                                            {media.previewUrl ? (
+                                              <button className="media-preview-trigger" onClick={() => void openMedia(media)} aria-label="Open image preview">
+                                                <img src={media.previewUrl} alt={media.mediaKind === 'sticker' ? 'Message sticker' : 'Message attachment'} loading="lazy" />
+                                              </button>
+                                            ) : (
+                                              <button className="media-open-button" onClick={() => void openMedia(media)}>
+                                                {media.mediaKind === 'video' ? '▶' : media.mediaKind === 'audio' ? '♫' : '▧'} Open {media.mediaKind}
+                                              </button>
+                                            )}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    )}
+                                    {message.reactions.length > 0 && (
+                                      <div className="message-reactions" aria-label="Message reactions">{message.reactions.join(' · ')}</div>
+                                    )}
+                                  </article>
+                                );
+                              })}
                               {conversationMessages.length === 0 && <div className="conversation-empty">No messages to display.</div>}
                             </div>
                           )}
@@ -3974,19 +3993,28 @@ function App() {
                           {groupMetadata.authorName && <span>Author: {groupMetadata.authorName}</span>}
                         </div>
                       )}
-                      {record.body && <p>{record.body}</p>}
+                      {record.body && (
+                        <details className="fallback-record-body">
+                          <summary>Read extracted text</summary>
+                          <p>{record.body}</p>
+                        </details>
+                      )}
                       <details className="fallback-record-payload">
                         <summary>
                           {record.recordType === 'json_item'
-                            ? 'View original JSON fields'
+                            ? 'Inspect original JSON fields'
                             : record.recordType === 'text_item'
-                              ? 'View preserved text'
-                              : 'View extracted HTML item data'}
+                              ? 'Inspect preserved text'
+                              : 'Inspect extracted HTML item data'}
                         </summary>
                         <pre>{formatFallbackPayload(record.payloadPreview, record.recordType)}</pre>
                         {record.payloadTruncated && <small>Preview limited to the first 20,000 characters. The complete stored record remains in the local database.</small>}
                       </details>
-                      <small>{record.dateRaw ?? 'Date not provided'} · {record.sourcePath} · Item {record.sourceRecordIndex + 1}</small>
+                      <div className="fallback-record-meta">
+                        <span>{record.dateRaw ?? 'Date not provided'}</span>
+                        <span title={record.sourcePath}>Source: {record.sourcePath}</span>
+                        <span>Item {record.sourceRecordIndex + 1}</span>
+                      </div>
                     </article>
                   );
                 })}

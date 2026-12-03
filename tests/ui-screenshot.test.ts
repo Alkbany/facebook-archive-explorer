@@ -33,7 +33,7 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
   });
 
   it('shows genuine media asset previews and conversation media shortcuts', () => {
-    expect((app.match(/getArchiveMediaUrl\(media\.id\)/gu) ?? [])).toHaveLength(2);
+    expect(app).toMatch(/className="conversation-context-media-item"[\s\S]*?media\.mediaKind === 'image' \|\| media\.mediaKind === 'sticker'[\s\S]*?getArchiveMediaUrl\(media\.id\)/u);
     expect(app).toContain('className="conversation-context-media-item"');
     expect(app).toContain('className="media-gallery-thumbnail"');
     expect(app).toContain('window.desktopApi.listMediaForSelectedBackup');

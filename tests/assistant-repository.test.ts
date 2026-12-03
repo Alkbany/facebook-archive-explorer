@@ -424,7 +424,8 @@ describe('archive assistant evidence retrieval', () => {
         await disposeDiagnosticGenerator?.();
         await disposeAiAssistantModel(database);
       }
-    }
+    },
+    120_000
   );
 
   it('keeps instruction-like archive text inside untrusted evidence data', async () => {

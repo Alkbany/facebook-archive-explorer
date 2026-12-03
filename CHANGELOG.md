@@ -2,7 +2,15 @@
 
 Notable user-facing changes for Facebook Archive Explorer. The implementation plan and completion checklist live in [docs/ROADMAP.md](docs/ROADMAP.md). Earlier beta release notes are available in the [GitHub Releases](https://github.com/Alkbany/facebook-archive-explorer/releases) page.
 
-## Unreleased — 0.2.0
+## Unreleased — 0.2.1
+
+### Honest ZIP inventory progress and distinguishable test build
+- Replace the premature selected-backup success state with a visible indeterminate progress panel while discovery and local inventory setup are running.
+- Show the success state only after the archive inspection result has returned.
+- Clear a previously selected backup before starting another inspection.
+- Reveal the inventory and its Import All action after discovery completes; keep the welcome/status panel visible so navigation does not land on an empty screen.
+- Bump the package version to 0.2.1 so the corrected personal-use build is distinguishable from the earlier 0.2.0 installer.
+
 
 ### Prevent a blank Overview after selecting a backup
 - Keep the selected-backup status visible while ZIP/directory inventory inspection runs and distinguish a selected source from a completed inventory.

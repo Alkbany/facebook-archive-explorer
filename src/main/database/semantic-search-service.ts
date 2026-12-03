@@ -557,7 +557,7 @@ export function searchSemanticArchiveRecords(
   const statement = database.prepare(`
     SELECT records.id AS id, records.section_key AS sectionKey,
       records.record_type AS recordType, source.relative_path AS sourcePath,
-      records.source_record_index AS sourceCardIndex, records.title AS title,
+      source.id AS sourceFileId, records.source_record_index AS sourceCardIndex, records.title AS title,
       records.body_text AS body, records.event_time_raw AS dateRaw,
       embeddings.embedding AS embedding, embeddings.dimensions AS dimensions
     FROM semantic_embeddings AS embeddings
@@ -639,6 +639,7 @@ export function searchSemanticArchiveRecords(
       sectionKey: String(raw.sectionKey),
       recordType: String(raw.recordType),
       sourcePath: String(raw.sourcePath),
+      sourceFileId: Number(raw.sourceFileId),
       sourceCardIndex: Number(raw.sourceCardIndex),
       title: typeof raw.title === 'string' ? raw.title : null,
       body: typeof raw.body === 'string' ? raw.body : null,

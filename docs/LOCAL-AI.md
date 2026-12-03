@@ -45,8 +45,8 @@ Facebook Archive Explorer's local AI scope includes three independent capabiliti
 
 - All imported record text, including sensitive-classified messages, is eligible for local global Exact/Fuzzy Search. Semantic Search indexes all records when enabled; Visual AI indexes all still images when enabled.
 - The legacy **Include message text in global search** setting remains for compatibility and does not control FTS5, Semantic Search, AI Assistant evidence, or Visual AI indexing.
-- Turning the setting off clears message text from the separate global FTS index, removes message embeddings/jobs, and deletes message-linked visual captions, vectors, and jobs.
-- When it is off, the Messages section remains available for direct exact on-demand search without creating a persistent message index.
+- The legacy setting is pinned to **on** by the compatibility API. Calling the old setter with `false` does not disable indexing or erase data; Migration 011 makes all imported records searchable regardless of sensitivity and legacy preferences.
+- Semantic Search and Visual AI remain independently opt-in. Disabling either pauses its indexing/retrieval path; existing local embeddings, captions, and model cache are retained.
 
 ## Network and data handling
 

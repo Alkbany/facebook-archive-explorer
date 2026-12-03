@@ -24,6 +24,15 @@ describe('current renderer screenshot capture', () => {
     expect(main).toContain('fallback-record-body');
   });
 
+  it('waits for the anchored message to render before scrolling to it', () => {
+    const renderer = readFileSync(join(process.cwd(), 'src/renderer/src/App.tsx'), 'utf8');
+    expect(renderer).toContain('const [pendingMessageAnchorId, setPendingMessageAnchorId]');
+    expect(renderer).toContain('if (pendingMessageAnchorId === null) return;');
+    expect(renderer).toContain('message-record-\u0024{pendingMessageAnchorId}');
+    expect(renderer).toContain('setPendingMessageAnchorId(recordId);');
+    expect(renderer).toContain('if (anchorRecordId !== undefined) setPendingMessageAnchorId(null);');
+  });
+
   it('publishes both screenshot files as a separate short-lived CI artifact', () => {
     expect(workflow).toContain('overview-current.png');
     expect(workflow).toContain('conversations-layout-preview.png');

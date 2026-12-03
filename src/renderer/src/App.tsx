@@ -997,15 +997,7 @@ function App() {
 
   async function openArchiveMessage(sourceFileId: number, recordId: number, snapshotId?: string) {
     if (snapshotId && snapshotId !== inspection?.snapshotId) await openSavedBackup(snapshotId);
-    let conversation = conversations.find((item) => item.sourceFileId === sourceFileId)
-      ?? (selectedConversationSummary?.sourceFileId === sourceFileId ? selectedConversationSummary : null);
-    if (!conversation) {
-      const directory = await window.desktopApi.listMessagesForSelectedBackup(1, '');
-      setConversations(directory.items);
-      setConversationsPage(directory.page);
-      setConversationsTotal(directory.total);
-      conversation = directory.items.find((item) => item.sourceFileId === sourceFileId) ?? null;
-    }
+    const conversation = await window.desktopApi.getMessageConversationSummary(sourceFileId);
     if (!conversation) {
       setError('The original conversation for this message could not be found in the selected backup.');
       return;

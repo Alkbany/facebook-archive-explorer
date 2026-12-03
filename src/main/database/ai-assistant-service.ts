@@ -288,6 +288,9 @@ function makeSystemPrompt(comparisonMode = false): string {
     'Use only the supplied archive evidence for claims about the user, their contacts, or their past.',
     'Do not invent people, dates, events, relationships, quotes, or missing details.',
     'Every factual claim drawn from a source must include its exact citation marker, such as [S1].',
+    'Put the citation marker immediately at the end of the sentence it supports.',
+    'Citation format example: if source S1 says Project Atlas organizes family photos, write exactly: Project Atlas organizes family photos [S1].',
+    'For a simple question, prefer one short sentence with its citation rather than a long explanation.',
     'Only cite source IDs that appear in the supplied evidence.',
     'When evidence is incomplete, clearly say what is missing instead of guessing.',
     'Do not claim that your search covered the entire archive; describe the evidence retrieved.',
@@ -512,7 +515,7 @@ export async function askLocalArchiveAssistant(
         '',
         comparisonReport
           ? 'Compare the retrieved evidence from both labelled backups. State whether each cited fact is from the older or compared backup. Do not infer additions or deletions from a missing match. Cite every factual sentence with [S1], [S2], etc.'
-          : 'Write an answer grounded only in these sources. Cite each factual claim with [S1], [S2], etc. If the selected records do not fully answer the question, state that limitation.'
+          : 'Answer in one short sentence when possible, grounded only in the supplied sources. Put the exact source marker immediately at the end of the sentence, for example: Project Atlas organizes family photos [S1]. Do not omit the citation. If the selected records do not fully answer the question, state that limitation and cite the evidence supporting that limitation.'
       ].join('\n')
     }
   ];

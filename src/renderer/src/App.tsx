@@ -3995,7 +3995,9 @@ function App() {
                       )}
                       {record.body && (
                         <details className="fallback-record-body">
-                          <summary>Read extracted text</summary>
+                          <summary>
+                            {record.body.length > 180 ? record.body.slice(0, 180) + '…' : record.body}
+                          </summary>
                           <p>{record.body}</p>
                         </details>
                       )}

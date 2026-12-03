@@ -205,97 +205,6 @@ function searchFtsTable(
   return hits;
 }
 
-function searchMessagesWithoutGlobalIndex(
-  database: DatabaseSync,
-  snapshotId: string,
-  query: string,
-  dateRange: UtcDateRangeBounds,
-  resultLimit = ARCHIVE_SEARCH_PAGE_SIZE
-): SearchHit[] {
-  const trimmed = query.trim();
-  const normalized = trimmed.startsWith('"') && trimmed.endsWith('"')
-    ? normalizeSearchText(trimmed.slice(1, -1))
-    : normalizeSearchText(trimmed);
-  const terms = trimmed.startsWith('"') && trimmed.endsWith('"')
-    ? [normalized]
-    : normalized.match(/[\p{L}\p{N}_]+/gu)?.slice(0, 12) ?? [];
-  if (terms.length === 0) return [];
-
-  const clauses = terms.map(() => 'instr(COALESCE(records.normalized_text, \'\'), ?) > 0').join(' AND ');
-  const rows = database.prepare(`
-    SELECT records.id AS id, records.section_key AS sectionKey,
-      records.record_type AS recordType, source.relative_path AS sourcePath,
-      records.source_record_index AS sourceCardIndex, records.title AS title,
-      records.body_text AS body, records.event_time_raw AS dateRaw,
-      0.0 AS relevance
-    FROM records
-    INNER JOIN source_files AS source ON source.id = records.source_file_id
-      AND source.snapshot_id = records.snapshot_id
-    WHERE records.snapshot_id = ? AND records.section_key = 'messages'
-      AND records.sensitivity = 'sensitive' AND ${clauses}
-      AND (? IS NULL OR records.event_time_utc >= ?)
-      AND (? IS NULL OR records.event_time_utc < ?)
-    ORDER BY source.relative_path COLLATE NOCASE, records.source_record_index ASC
-    LIMIT ?
-  `).all(
-    snapshotId, ...terms,
-    dateRange.fromInclusive, dateRange.fromInclusive,
-    dateRange.toExclusive, dateRange.toExclusive, resultLimit
-  ) as Array<Omit<SearchHit, 'matchType' | 'similarity'>>;
-
-  return rows.map((row) => ({ ...row, matchType: 'exact', similarity: 1 }));
-}
-
-
-function searchSensitiveSectionsOnDemand(database: DatabaseSync, snapshotId: string, query: string, keys: string[], mode: Exclude<ArchiveSearchMode, 'semantic' | 'visual'>, threshold: number, dateRange: UtcDateRangeBounds, resultLimit: number): SearchHit[] {
-  const allowed = [...new Set(keys.filter((key) => key !== 'messages'))];
-  if (!allowed.length) return [];
-  const trimmedQuery = query.trim();
-  const quotedPhrase = mode === 'exact' &&
-    trimmedQuery.startsWith('"') && trimmedQuery.endsWith('"') && trimmedQuery.length > 2;
-  const q = normalizeSearchText(
-    quotedPhrase ? trimmedQuery.slice(1, -1) : trimmedQuery.replace(/^"|"$/gu, '')
-  );
-  const terms = q.match(/[\p{L}\p{N}_]+/gu)?.slice(0, 12) ?? [];
-  if (!terms.length) return [];
-  const normalizedRecordText = "archive_normalize_search_text(COALESCE(r.title, '') || ' ' || COALESCE(r.body_text, '') || ' ' || COALESCE(r.normalized_text, ''))";
-  const exactNeedles = mode === 'exact' ? (quotedPhrase ? [q] : terms) : [];
-  const exactSqlFilter = exactNeedles.map(() => `AND instr(${normalizedRecordText}, ?) > 0`).join('\n      ');
-  const candidateLimit = mode === 'exact' ? resultLimit : 50_000;
-  const rows = database.prepare(`
-    SELECT r.id AS id, r.section_key AS sectionKey, r.record_type AS recordType,
-      s.relative_path AS sourcePath, r.source_record_index AS sourceCardIndex,
-      r.title AS title, r.body_text AS body, r.normalized_text AS normalizedText,
-      r.event_time_raw AS dateRaw, 10.0 AS relevance
-    FROM records r JOIN source_files s ON s.id = r.source_file_id AND s.snapshot_id = r.snapshot_id
-    WHERE r.snapshot_id = ? AND r.sensitivity = 'sensitive' AND r.search_enabled = 0
-      AND r.section_key IN (${allowed.map(() => '?').join(',')})
-      ${exactSqlFilter}
-      AND (? IS NULL OR r.event_time_utc >= ?) AND (? IS NULL OR r.event_time_utc < ?)
-    ORDER BY s.relative_path COLLATE NOCASE, r.source_record_index LIMIT ?
-  `).all(
-    snapshotId, ...allowed, ...exactNeedles,
-    dateRange.fromInclusive, dateRange.fromInclusive,
-    dateRange.toExclusive, dateRange.toExclusive, candidateLimit
-  ) as Array<Omit<SearchHit, 'matchType' | 'similarity'> & { normalizedText: string | null }>
-  const hits: SearchHit[] = [];
-  for (const row of rows) {
-    const text = normalizeSearchText([row.title ?? '', row.body ?? '', row.normalizedText ?? ''].join(' '));
-    let similarity = 1;
-    if (mode === 'exact') {
-      if (quotedPhrase ? !text.includes(q) : terms.some((term) => !text.includes(term))) continue;
-    } else {
-      const tokens = text.match(/[\p{L}\p{N}_]+/gu) ?? [];
-      const scores = terms.map((term) => tokens.length ? Math.max(...tokens.map((token) => tokenSimilarity(term, token))) : 0);
-      if (scores.some((score) => score < threshold)) continue;
-      similarity = scores.reduce((sum, score) => sum + score, 0) / scores.length;
-    }
-    const { normalizedText: _normalizedText, ...hit } = row;
-    hits.push({ ...hit, matchType: mode === 'fuzzy' && similarity < 1 ? 'fuzzy' : 'exact', similarity });
-  }
-  return hits.slice(0, resultLimit);
-}
-
 function searchArchiveMetadata(
   database: DatabaseSync,
   snapshotId: string,
@@ -369,42 +278,12 @@ export function searchArchiveRecords(
   }
 
   const dateRange = getUtcDateRangeBounds(dateFrom, dateTo);
-  // Global search now includes every imported record; legacy opt-in values are ignored.
-  const optedInSensitive: string[] = [];
-  const messageSearchEnabled = true;
-
-  if (sectionKey === 'messages' && !messageSearchEnabled) {
-    if (mode !== 'exact') {
-      throw new Error('Fuzzy Search in Messages requires explicit global message-search indexing.');
-    }
-    // Section-scoped inspection remains available without placing message
-    // text in a persistent global-search index. In this privacy mode, it is
-    // an exact, on-demand scan rather than Fuzzy Search over a stored vocab.
-    const messages = searchMessagesWithoutGlobalIndex(database, snapshotId, query, dateRange, resultLimit);
-    if (mode === 'exact') {
-      messages.push(...searchArchiveMetadata(database, snapshotId, query, 'messages', true, dateRange, resultLimit));
-    }
-    const scoped = new Map<number, SearchHit>();
-    for (const result of messages) scoped.set(result.id, result);
-    return [...scoped.values()]
-      .sort((left, right) => right.similarity - left.similarity || left.relevance - right.relevance || left.sourcePath.localeCompare(right.sourcePath))
-      .slice(offset, resultLimit);
-  }
-
+  // Migration 011 places every record, including messages, in one unified FTS index.
   const results = searchFtsTable(
     database, snapshotId, query, sectionKey, mode, similarityThreshold,
     'record_search', 'record_search_vocab', dateRange, resultLimit
   );
 
-  if ((sectionKey === null || sectionKey === 'messages') && messageSearchEnabled) {
-    const messages = searchFtsTable(
-      database, snapshotId, query, 'messages', mode, similarityThreshold,
-      'message_search', 'message_search_vocab', dateRange, resultLimit
-    );
-    results.push(...messages);
-  }
-
-  if (sectionKey === null && optedInSensitive.length) results.push(...searchSensitiveSectionsOnDemand(database, snapshotId, query, optedInSensitive, mode, similarityThreshold, dateRange, resultLimit));
   if (mode === 'exact') results.push(...searchArchiveMetadata(database, snapshotId, query, sectionKey, dateRange, resultLimit));
 
   const unique = new Map<number, SearchHit>();

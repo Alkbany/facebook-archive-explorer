@@ -358,6 +358,7 @@ describe('archive assistant evidence retrieval', () => {
     async () => {
       const modelCacheDirectory = process.env.MODEL_CACHE_DIR;
       expect(modelCacheDirectory, 'MODEL_CACHE_DIR must point to the isolated workflow cache').toBeTruthy();
+      expect(AI_ASSISTANT_MODEL_ID).toBe('onnx-community/Qwen2.5-1.5B-Instruct');
 
       const recordId = addPost(
         0,

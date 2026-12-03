@@ -263,6 +263,8 @@ describe('local semantic search indexing', () => {
           title: 'Project Atlas photo archive',
           sectionKey: 'posts',
           sourcePath: 'posts/posts.html',
+          sourceFileId: postSourceId,
+          sourceCardIndex: 0,
           matchType: 'semantic'
         });
         expect(results[0].similarity).toBeGreaterThan(0.35);

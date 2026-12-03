@@ -2,6 +2,15 @@
 
 Notable user-facing changes for Facebook Archive Explorer. The implementation plan and completion checklist live in [docs/ROADMAP.md](docs/ROADMAP.md). Earlier beta release notes are available in the [GitHub Releases](https://github.com/Alkbany/facebook-archive-explorer/releases) page.
 
+## Unreleased — 0.2.3
+
+### Fix Overview metric-card layout and start final UI/UX pass
+- Preserve the Overview's intended CSS layout primitives after the workspace visibility reset: the inventory metrics render as a responsive grid, the inventory heading remains flex-aligned, the Import All action remains horizontal, and the footer retains its flex layout.
+- Add regression assertions for the display modes so the visibility rules cannot silently collapse these components into block layout again.
+- Extend the installed Windows renderer smoke check to assert computed Overview display modes (flex/grid), not only element visibility.
+- The broader workspace visual redesign remains open: information hierarchy, typography, density, file browsing organization, consistent spacing, and end-to-end usability must be reviewed before stable 1.0.
+- Package version 0.2.3 is a personal-use test build, not a stable release.
+
 ## Unreleased — 0.2.2
 
 ### Fix hidden Overview inventory panel

@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openAppDatabase } from '../src/main/database/connection';
 import { getOrCreateAccount } from '../src/main/database/archive-repository';
 import { getArchiveSearchSettings, setIncludeMessagesInGlobalSearch, setVisualSearchEnabled } from '../src/main/database/search-settings-repository';
-import { getVisualSearchStatus, searchVisualMedia, VISUAL_CAPTION_MODEL_ID, VISUAL_CAPTION_MODEL_VERSION } from '../src/main/database/visual-search-service';
+import { disposeVisualCaptioner, getVisualSearchStatus, processVisualIndexQueue, searchVisualMedia, VISUAL_CAPTION_MODEL_ID, VISUAL_CAPTION_MODEL_VERSION } from '../src/main/database/visual-search-service';
+import { createSemanticQueryEmbedding, disposeSemanticModel } from '../src/main/database/semantic-search-service';
 
 const migrationFiles = [
   '001_initial_schema.sql', '002_account_names.sql', '003_backfill_verified_event_times.sql',
@@ -168,6 +169,69 @@ describe('local visual search index', () => {
       'SELECT COUNT(*) AS total FROM media_visual_index_jobs WHERE media_asset_id = ?'
     ).get(photo)).toMatchObject({ total: 1 });
   });
+
+  it.skipIf(process.env.RUN_REAL_VISUAL_SEARCH_SMOKE !== '1')(
+    'indexes a synthetic photo with the real caption and E5 models and retrieves it from an Arabic query',
+    async () => {
+      const archiveRoot = process.env.VISUAL_AI_FIXTURE_ROOT;
+      const modelCacheDirectory = process.env.MODEL_CACHE_DIR;
+      expect(archiveRoot, 'VISUAL_AI_FIXTURE_ROOT must contain the downloaded public image fixture').toBeTruthy();
+      expect(modelCacheDirectory, 'MODEL_CACHE_DIR must point to the isolated workflow cache').toBeTruthy();
+
+      const assetId = addImage('photos/corgi.jpg');
+      setVisualSearchEnabled(database, true);
+      try {
+        await processVisualIndexQueue(
+          database,
+          snapshotId,
+          archiveRoot as string,
+          modelCacheDirectory as string
+        );
+        expect(getVisualSearchStatus(database, snapshotId)).toMatchObject({
+          enabled: true,
+          total: 1,
+          completed: 1,
+          pending: 0,
+          processing: 0,
+          failed: 0
+        });
+
+        const stored = database.prepare(
+          'SELECT caption FROM media_visual_embeddings WHERE media_asset_id = ?'
+        ).get(assetId) as { caption: string } | undefined;
+        expect(stored?.caption).toMatch(/dog|corgi|puppy/iu);
+
+        const queryVector = await createSemanticQueryEmbedding(
+          'كلب يلعب في العشب',
+          modelCacheDirectory as string
+        );
+        const results = searchVisualMedia(database, snapshotId, queryVector, null, 0.25);
+        process.stdout.write(
+          `Real Visual AI Arabic-query result: ${JSON.stringify(results.map((item) => ({
+            title: item.title,
+            caption: item.body,
+            similarity: item.similarity,
+            sourcePath: item.sourcePath
+          })))}\\n`
+        );
+
+        expect(results[0]).toMatchObject({
+          id: assetId,
+          mediaAssetId: assetId,
+          title: 'corgi.jpg',
+          sourcePath: 'photos/corgi.jpg',
+          matchType: 'visual'
+        });
+        expect(results[0].body).toMatch(/dog|corgi|puppy/iu);
+        expect(results[0].similarity).toBeGreaterThan(0.25);
+      } finally {
+        setVisualSearchEnabled(database, false);
+        await disposeVisualCaptioner(database);
+        await disposeSemanticModel(database);
+      }
+    },
+    180_000
+  );
 
   it('rejects Visual Search when it has not been enabled and validates query dimensions', () => {
     const query = new Float32Array(384);

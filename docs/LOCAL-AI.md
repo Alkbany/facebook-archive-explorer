@@ -10,7 +10,7 @@ Facebook Archive Explorer's local AI scope includes three independent capabiliti
 - Query input uses the model's `query:` prefix. Archived records use `passage:`.
 - Vectors and model-versioned jobs are stored in the local SQLite database. The model files are cached under the Electron app's local user-data directory in `models`.
 - Semantic retrieval scans eligible snapshot vectors but retains only the best requested page window in a bounded top-K heap, with stable record-ID tie-breaking; it does not load every embedding into a JavaScript result array. Model outputs containing NaN or Infinity are rejected before persistence; malformed stored vectors that produce non-finite or out-of-range cosine scores are ignored during retrieval.
-- Enabling Semantic Search downloads the model, queues eligible existing records for backfill, and queues future imported records automatically.
+- Enabling Semantic Search downloads the model, queues all existing records for backfill, and queues future imported records automatically.
 - Work proceeds in small batches. A crash resets unfinished jobs for restart; failed batches can be retried. Embedding failures do not roll back a successful archive import.
 - Disabling Semantic Search prevents new vector retrieval and pauses the queue. The in-memory embedding pipeline is disposed after active indexing/query work finishes. Existing model files remain cached locally, and vectors remain in the local database until they are rebuilt or removed as part of data lifecycle operations.
 
@@ -23,8 +23,8 @@ Facebook Archive Explorer's local AI scope includes three independent capabiliti
 - Only supported image files are processed in this first implementation (JPEG, PNG, WebP, BMP, and GIF; bounded to 20 MiB per file and 40 megapixels). Images remain in the original folder or ZIP; the visual index stores only the generated caption and embedding. Videos are not indexed by this first implementation.
 - The model repository lists Q8 encoder and decoder ONNX files of approximately 87.5 MB and 156 MB respectively; additional configuration/tokenizer files are also required. Model files are cached in the same app-local `models` directory.
 - Visual Search reuses the E5 embedding pipeline and cache but has its own enable/disable setting. It can load E5 for visual queries even when the separate Semantic Search record-indexing setting is off.
-- Message attachments, including assets linked to sensitive message records, are excluded unless the separate **Include message text in global search** preference is enabled. Turning that preference off removes their visual captions, vectors, and pending jobs from the index.
-- Disabling Visual AI Search pauses indexing and search and disposes its image-caption pipeline after active work finishes. The model cache and already generated non-message captions/vectors remain local for a later opt-in.
+- All discovered still-image assets are eligible for Visual AI indexing, including attachments linked to sensitive message records. The legacy **Include message text in global search** preference no longer gates visual indexing.
+- Disabling Visual AI Search pauses indexing and search and disposes its image-caption pipeline after active work finishes. The model cache and all generated captions/vectors remain local for a later opt-in.
 
 **Known retrieval limitation:** this is caption-based visual search, not a full object detector or a direct CLIP-style image/text embedding index. It searches what the caption model manages to describe. It may miss a dog in the background, a small object, multiple objects, or a relationship the caption does not mention; a query about something merely associated with dogs may not match unless that association is reflected in the caption. Search scores are ranking signals, not guarantees that every matching image was found. Real-archive recall and false-positive testing remains required.
 
@@ -43,8 +43,8 @@ Facebook Archive Explorer's local AI scope includes three independent capabiliti
 
 ## Message privacy
 
-- Message text and image attachments linked to sensitive message records remain excluded from global search and Visual AI Search by default.
-- The separate **Include message text in global search** setting is an explicit opt-in. It controls the local message FTS index, Semantic Search and AI Assistant evidence, and whether message-linked image attachments may enter Visual AI Search.
+- All imported record text, including sensitive-classified messages, is eligible for local global Exact/Fuzzy Search. Semantic Search indexes all records when enabled; Visual AI indexes all still images when enabled.
+- The legacy **Include message text in global search** setting remains for compatibility and does not control FTS5, Semantic Search, AI Assistant evidence, or Visual AI indexing.
 - Turning the setting off clears message text from the separate global FTS index, removes message embeddings/jobs, and deletes message-linked visual captions, vectors, and jobs.
 - When it is off, the Messages section remains available for direct exact on-demand search without creating a persistent message index.
 

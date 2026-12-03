@@ -321,6 +321,7 @@ function App() {
   const conversationListRequestGate = useRef(createRequestGate());
   const [conversationSearchInput, setConversationSearchInput] = useState('');
   const [conversationSearch, setConversationSearch] = useState('');
+  const [openedFromSearch, setOpenedFromSearch] = useState(false);
   const [isLoadingConversation, setIsLoadingConversation] = useState(false);
   const conversationRequestGate = useRef(createRequestGate());
   const postsRequestGate = useRef(createRequestGate());
@@ -994,14 +995,43 @@ function App() {
     }
   }
 
-  async function openAssistantSource(source: ArchiveAssistantAnswer['citations'][number]) {
-    if (source.snapshotId && source.snapshotId !== inspection?.snapshotId) {
-      await openSavedBackup(source.snapshotId);
+  async function openArchiveMessage(sourceFileId: number, recordId: number, snapshotId?: string) {
+    if (snapshotId && snapshotId !== inspection?.snapshotId) await openSavedBackup(snapshotId);
+    let conversation = conversations.find((item) => item.sourceFileId === sourceFileId)
+      ?? (selectedConversationSummary?.sourceFileId === sourceFileId ? selectedConversationSummary : null);
+    if (!conversation) {
+      const directory = await window.desktopApi.listMessagesForSelectedBackup(1, '');
+      setConversations(directory.items);
+      setConversationsPage(directory.page);
+      setConversationsTotal(directory.total);
+      conversation = directory.items.find((item) => item.sourceFileId === sourceFileId) ?? null;
     }
-    await loadArchiveFiles('all', 'all', source.sourcePath, 1);
+    if (!conversation) {
+      setError('The original conversation for this message could not be found in the selected backup.');
+      return;
+    }
+    setSelectedConversationSummary(conversation);
+    setConversationSearchInput('');
+    setConversationSearch('');
+    setOpenedFromSearch(true);
+    setActiveNavigation('conversations');
+    await loadConversation(sourceFileId, 1, '', recordId);
     window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => navigateToSection('files', 'archive-files-workspace'));
+      window.requestAnimationFrame(() => {
+        navigateToSection('conversations', 'conversation-explorer');
+        document.getElementById(`message-record-${recordId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
     });
+  }
+
+  async function openAssistantSource(source: ArchiveAssistantAnswer['citations'][number]) {
+    if (source.sectionKey === 'messages' && source.sourceFileId !== undefined) {
+      await openArchiveMessage(source.sourceFileId, source.recordId, source.snapshotId);
+      return;
+    }
+    if (source.snapshotId && source.snapshotId !== inspection?.snapshotId) await openSavedBackup(source.snapshotId);
+    await loadArchiveFiles('all', 'all', source.sourcePath, 1);
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => navigateToSection('files', 'archive-files-workspace')));
   }
 
   async function exportArchiveSearch() {
@@ -1547,12 +1577,12 @@ function App() {
     void loadConversationDirectory(1, query);
   }
 
-  async function loadConversation(sourceFileId: number, page = 1, searchQuery = conversationSearch) {
+  async function loadConversation(sourceFileId: number, page = 1, searchQuery = conversationSearch, anchorRecordId?: number) {
     const requestId = conversationRequestGate.current.begin();
     setSelectedConversationId(sourceFileId);
     setIsLoadingConversation(true);
     try {
-      const result = await window.desktopApi.getMessagesForSelectedConversation(sourceFileId, page, searchQuery);
+      const result = await window.desktopApi.getMessagesForSelectedConversation(sourceFileId, page, searchQuery, anchorRecordId);
       const withPreviews = result.records.map((message) => ({
         ...message,
         media: message.media.map((media) => (
@@ -2341,6 +2371,10 @@ function App() {
                     {result.title && <strong>{result.title}</strong>}
                     {result.body && <p>{result.body}</p>}
                     <small>{result.dateRaw ?? 'Date not provided'} · {result.sourcePath} · card {result.sourceCardIndex + 1}</small>
+                    <button type="button" className="secondary-button" onClick={() => {
+                      if (result.sectionKey === 'messages' && result.sourceFileId !== undefined) void openArchiveMessage(result.sourceFileId, result.id);
+                      else { void loadArchiveFiles('all', 'all', result.sourcePath, 1); window.requestAnimationFrame(() => window.requestAnimationFrame(() => navigateToSection('files', 'archive-files-workspace'))); }
+                    }}>Open original record</button>
                   </article>
                 ))}
                 {searchResults.length === 0 && searchQuery.trim() && !isSearching && (
@@ -3145,6 +3179,7 @@ function App() {
                                 : conversationTotal.toLocaleString() + ' imported records'} · Showing {conversationTotal === 0 ? 0 : ((conversationPage - 1) * conversationPageSize + 1).toLocaleString()}–{Math.min(conversationPage * conversationPageSize, conversationTotal).toLocaleString()} · Original order preserved</span>
                             </div>
                             <span className="conversation-type-pill">{selectedConversation.conversationType.replaceAll('_', ' ')}</span>
+                            {openedFromSearch && <button type="button" className="secondary-button" onClick={() => { setOpenedFromSearch(false); navigateToSection('search', 'unified-search-panel'); }}>Back to search results</button>}
                           </div>
                           <div className="conversation-message-search">
                             <div className="conversation-message-search-controls">
@@ -3170,6 +3205,7 @@ function App() {
                                 const senderTone = participantIndex < 0 ? 0 : participantIndex % 5;
                                 return (
                                   <article
+                                    id={`message-record-${message.id}`}
                                     className={`message-card message-sender-${senderTone}${message.recordType === 'call_event' ? ' call-event' : ''}`}
                                     key={message.id}
                                     data-record-type={message.recordType}

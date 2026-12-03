@@ -39,4 +39,15 @@ describe('focused workspace navigation', () => {
       expect(styles).toContain(`#${id}`);
     }
   });
+  it('shows the inventory immediately after a backup is inspected', () => {
+    expect(app).toContain("setActiveNavigation('overview');");
+    expect(app).toContain("document.getElementById('backup-inventory-panel')?.scrollIntoView");
+    expect(app).toContain('<section className="inspection-panel" id="backup-inventory-panel">');
+    expect(cssVisibilityRule()).toBe(true);
+  });
+
+  function cssVisibilityRule() {
+    return styles.includes('.main-content[data-active-navigation="overview"][data-has-inspection="true"] > #welcome-panel { display:none !important; }');
+  }
+
 });

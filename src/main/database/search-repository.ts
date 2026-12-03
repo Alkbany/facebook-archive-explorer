@@ -5,7 +5,6 @@ import { normalizeSearchText } from '../../shared/text/normalize';
 import { getUtcDateRangeBounds, type UtcDateRangeBounds } from '../../shared/text/utc-date-range';
 
 const MAX_QUERY_LENGTH = 180;
-const MAX_FUZZY_CANDIDATES = 3_000;
 const MAX_EXPANDED_TERMS = 12;
 
 interface FuzzyTermCandidate {
@@ -81,7 +80,7 @@ function fuzzyCandidatePatterns(term: string): string[] {
 
 function findFuzzyTermCandidates(
   database: DatabaseSync,
-  vocabularyTable: 'record_search_vocab' | 'message_search_vocab',
+  vocabularyTable: 'record_search_vocab',
   term: string,
   threshold: number
 ): FuzzyTermCandidate[] {
@@ -132,7 +131,7 @@ function searchFtsTable(
   sectionKey: string | null,
   mode: ArchiveSearchMode,
   threshold: number,
-  table: 'record_search' | 'message_search',
+  table: 'record_search',
   vocabulary: 'record_search_vocab' | 'message_search_vocab',
   dateRange: UtcDateRangeBounds,
   resultLimit = ARCHIVE_SEARCH_PAGE_SIZE
@@ -247,7 +246,7 @@ function searchArchiveMetadata(
   return rows.map((row) => ({ ...row, matchType: 'exact', similarity: 1 }));
 }
 
-/** Local Exact/Fuzzy search. Sensitive messages use a separate, explicit opt-in FTS index. */
+/** Local Exact/Fuzzy search across every imported record, including sensitive messages. */
 export function searchArchiveRecords(
   database: DatabaseSync,
   snapshotId: string,

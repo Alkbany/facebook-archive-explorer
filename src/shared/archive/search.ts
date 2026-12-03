@@ -9,6 +9,7 @@ export interface ArchiveSearchResult {
   sectionKey: string;
   recordType: string;
   sourcePath: string;
+  sourceFileId: number;
   sourceCardIndex: number;
   title: string | null;
   body: string | null;

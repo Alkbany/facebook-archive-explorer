@@ -303,7 +303,6 @@ function searchArchiveMetadata(
   snapshotId: string,
   query: string,
   sectionKey: string | null,
-  includeMessages: boolean,
   dateRange: UtcDateRangeBounds,
   resultLimit = ARCHIVE_SEARCH_PAGE_SIZE
 ): SearchHit[] {
@@ -332,7 +331,7 @@ function searchArchiveMetadata(
     ORDER BY source.relative_path COLLATE NOCASE, records.source_record_index ASC
     LIMIT ?
   `).all(
-    snapshotId, includeMessages ? 1 : 0, sectionKey, sectionKey, sectionKey,
+    snapshotId, sectionKey, sectionKey,
     dateRange.fromInclusive, dateRange.fromInclusive,
     dateRange.toExclusive, dateRange.toExclusive,
     rawNeedle, rawNeedle, rawNeedle, rawNeedle, resultLimit
@@ -408,7 +407,7 @@ export function searchArchiveRecords(
   }
 
   if (sectionKey === null && optedInSensitive.length) results.push(...searchSensitiveSectionsOnDemand(database, snapshotId, query, optedInSensitive, mode, similarityThreshold, dateRange, resultLimit));
-  if (mode === 'exact') results.push(...searchArchiveMetadata(database, snapshotId, query, sectionKey, messageSearchEnabled, dateRange, resultLimit));
+  if (mode === 'exact') results.push(...searchArchiveMetadata(database, snapshotId, query, sectionKey, dateRange, resultLimit));
 
   const unique = new Map<number, SearchHit>();
   for (const result of results) {

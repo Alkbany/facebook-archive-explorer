@@ -286,3 +286,10 @@ Signing is optional for personal use; a trusted Authenticode certificate and sig
 - [x] Route AI Assistant message citations through the same exact-record conversation navigation; non-message citations continue to open their source file.
 - [x] Add a Back to search results action. Conversation navigation does not clear the mounted search query, mode, filters, result list, or page; returning switches back to the existing search workspace.
 - [ ] Verify deep links with long conversations, paginated history, duplicate message text, attachments, and Arabic RTL layouts. Automated coverage now checks exact-record page calculation, direct conversation lookup, workspace activation before DOM anchor lookup, and failure cleanup; real-archive and manual RTL checks remain.
+
+
+## Synthetic local AI inference check (3 December 2026)
+
+- [x] Extend the manual Windows local-model smoke script to run the production Qwen2.5-0.5B-Instruct model against a small in-memory synthetic archive excerpt.
+- [x] Assert that the generated Arabic answer identifies the known synthetic project and includes the exact valid citation marker `[S1]`; no Facebook export or user data is read.
+- [ ] Run the updated real-model smoke workflow on hosted Windows and record the actual generated answer. A source change and ordinary CI pass do not count as a successful model inference test.

@@ -155,6 +155,14 @@ describe('archive-wide media, search, and comparison', () => {
       Array.from({ length: 23 }, (_, index) => index + 100)
     );
     expect(getMessageConversation(database, baselineId, sourceId, 999).page).toBe(3);
+    const anchor = first.records[0].id;
+    const anchoredFirst = getMessageConversation(database, baselineId, sourceId, 1, '', anchor);
+    expect(anchoredFirst.page).toBe(1);
+    expect(anchoredFirst.records.some((message) => message.id === anchor)).toBe(true);
+    const anchoredMiddle = getMessageConversation(database, baselineId, sourceId, 1, '', second.records[17].id);
+    expect(anchoredMiddle.page).toBe(2);
+    expect(anchoredMiddle.records[17].id).toBe(second.records[17].id);
+    expect(() => getMessageConversation(database, baselineId, sourceId, 1, '', 999999)).toThrow(/belong/i);
     expect(new Set([...first.records, ...second.records, ...last.records].map((message) => message.id)).size).toBe(123);
     expect(() => getMessageConversation(database, baselineId, sourceId, 0)).toThrow(/page/i);
   });

@@ -285,4 +285,4 @@ Signing is optional for personal use; a trusted Authenticode certificate and sig
 - [x] Add an Open original record action to global search results; message results open the owning conversation at the exact record and scroll that record into view.
 - [x] Route AI Assistant message citations through the same exact-record conversation navigation; non-message citations continue to open their source file.
 - [x] Add a Back to search results action. Conversation navigation does not clear the mounted search query, mode, filters, result list, or page; returning switches back to the existing search workspace.
-- [ ] Verify deep links with long conversations, paginated history, duplicate message text, attachments, and Arabic RTL layouts. Automated anchor-pagination coverage is added; real-archive and manual RTL checks remain.
+- [ ] Verify deep links with long conversations, paginated history, duplicate message text, attachments, and Arabic RTL layouts. Automated coverage now checks exact-record page calculation, direct conversation lookup, and DOM-ready anchor scrolling with failure cleanup; real-archive and manual RTL checks remain.

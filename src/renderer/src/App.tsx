@@ -189,10 +189,6 @@ function App() {
   const [searchDateTo, setSearchDateTo] = useState('');
   const [searchedDateFrom, setSearchedDateFrom] = useState('');
   const [searchedDateTo, setSearchedDateTo] = useState('');
-  const [includeMessagesInGlobalSearch, setIncludeMessagesInGlobalSearch] = useState(false);
-  const [includedSensitiveSectionsInGlobalSearch, setIncludedSensitiveSectionsInGlobalSearch] = useState<string[]>([]);
-  const [updatingSensitiveSectionKey, setUpdatingSensitiveSectionKey] = useState<string | null>(null);
-  const [isUpdatingMessageSearch, setIsUpdatingMessageSearch] = useState(false);
   const [semanticSearchStatus, setSemanticSearchStatus] = useState<SemanticSearchStatus | null>(null);
   const [isUpdatingSemanticSearch, setIsUpdatingSemanticSearch] = useState(false);
   const [visualSearchStatus, setVisualSearchStatus] = useState<VisualSearchStatus | null>(null);
@@ -412,7 +408,7 @@ function App() {
       .catch(() => setError('Could not load saved backups from the local database.'));
 
     void window.desktopApi.getArchiveSearchSettings()
-      .then((settings) => { setIncludeMessagesInGlobalSearch(settings.includeMessagesInGlobalSearch); setIncludedSensitiveSectionsInGlobalSearch(settings.includedSensitiveSectionsInGlobalSearch); })
+      .then(() => {})
       .catch(() => setError('Could not load local search privacy settings.'));
     void window.desktopApi.getSemanticSearchStatus()
       .then(setSemanticSearchStatus)
@@ -848,7 +844,7 @@ function App() {
     setSearchedQuery(null);
     setError(null);
     try {
-      const effectiveMode = searchSection === 'messages' && !includeMessagesInGlobalSearch ? 'exact' : searchMode;
+      const effectiveMode = searchMode;
       const visualMode = effectiveMode === 'visual';
       const results = await window.desktopApi.searchRecordsForSelectedBackup(
         query, section, effectiveMode, searchThreshold,
@@ -868,35 +864,6 @@ function App() {
     } finally {
       setIsSearching(false);
     }
-  }
-
-  async function updateMessageSearchSetting(enabled: boolean) {
-    setIsUpdatingMessageSearch(true);
-    setError(null);
-    try {
-      const settings = await window.desktopApi.setIncludeMessagesInGlobalSearch(enabled);
-      setIncludeMessagesInGlobalSearch(settings.includeMessagesInGlobalSearch);
-      if (!enabled && searchMode === 'semantic') setSearchMode('exact');
-      if (!settings.includeMessagesInGlobalSearch && searchSection === 'messages' && searchMode === 'fuzzy') setSearchMode('exact');
-      setSearchResults([]);
-      setSearchedQuery(null);
-      setSearchExportStatus('');
-    } catch {
-      setError('The message-search privacy setting could not be updated.');
-    } finally {
-      setIsUpdatingMessageSearch(false);
-    }
-  }
-
-  async function updateSensitiveSectionSearchSetting(sectionKey: string, enabled: boolean) {
-    setUpdatingSensitiveSectionKey(sectionKey);
-    setError(null);
-    try {
-      const settings = await window.desktopApi.setSensitiveSectionInGlobalSearch(sectionKey, enabled);
-      setIncludedSensitiveSectionsInGlobalSearch(settings.includedSensitiveSectionsInGlobalSearch);
-      setSearchResults([]); setSearchedQuery(null); setSearchExportStatus('');
-    } catch { setError('The sensitive-section search setting could not be updated.'); }
-    finally { setUpdatingSensitiveSectionKey(null); }
   }
 
   async function updateSemanticSearchSetting(enabled: boolean) {
@@ -2282,7 +2249,7 @@ function App() {
                   maxLength={180} placeholder="Search names, posts, comments, or reactions…" aria-label="Search archive text" />
                 <select value={searchSection} onChange={(event) => {
                   setSearchSection(event.target.value);
-                  if (event.target.value === 'messages' && !includeMessagesInGlobalSearch) setSearchMode('exact');
+                  
                   setSearchResults([]);
                   setSearchedQuery(null);
                   setSearchExportStatus('');
@@ -2341,7 +2308,7 @@ function App() {
                     <option value="exact">Exact Search</option>
                     <option value="fuzzy" disabled={false}>Fuzzy Search · typo tolerant</option>
                     <option value="semantic" disabled={!semanticSearchStatus?.enabled}>Semantic Search · meaning and context</option>
-                    <option value="visual" disabled={!visualSearchStatus?.enabled || (searchSection === 'messages' && !includeMessagesInGlobalSearch)}>Visual AI Search · image contents</option>
+                    <option value="visual" disabled={!visualSearchStatus?.enabled}>Visual AI Search · image contents</option>
                   </select>
                 </label>
                 {searchMode === 'fuzzy' && (

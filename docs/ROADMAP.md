@@ -233,7 +233,8 @@ The source implementation and hosted Windows checks that can be verified without
 - [x] Windows packaging: NSIS installer, packaged-output verification, install/launch/uninstall smoke test.
 - [x] Actual local model smoke on hosted Windows: multilingual E5 Arabic/English embeddings and Qwen Arabic generation; both pipelines disposed after inference.
 - [x] Source-level privacy/security audit: sandboxed Electron window, restricted preload/CSP/navigation/permissions, local media protocol validation, ZIP traversal/symlink protections, anonymized diagnostic sample, and local database recovery controls; corresponding regression suites pass.
-- [x] UI workspace implementation: dedicated workspaces, stable initial navigation targets, import-status scoping, responsive navigation breakpoint, and regression tests.
+- [x] Workspace navigation foundation: dedicated destinations, stable initial navigation targets, import-status scoping, responsive navigation breakpoint, and regression tests.
+- [ ] Production UI/UX acceptance: redesign and validate the visual hierarchy and interaction flow across every workspace; fix density, layout primitives, typography, responsive states, file organization, and Arabic/English readability. The 3 December owner screenshot showed the inventory metrics stacked vertically because an important CSS visibility override changed the grid container to `display:block`; a source fix and stronger Windows smoke assertion are now on `main`, but the full redesign is not complete.
 
 The remaining release-candidate experiments:
 

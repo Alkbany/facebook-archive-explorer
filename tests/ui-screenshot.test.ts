@@ -15,6 +15,9 @@ describe('current renderer screenshot capture', () => {
         expect(theme).toContain('.fallback-record-card');
         expect(theme).toContain('#other-activity-workspace .media-gallery-item');
         expect(theme).toContain('.assistant-answer-block');
+    expect(theme).toContain('.message-card .message-body');
+    expect(theme).toContain('body { min-width: 900px; }');
+    expect(theme).toContain('overflow-x: hidden');
     expect(theme).toContain(':focus-visible');
     expect(theme).toContain('prefers-reduced-motion: reduce');
     expect(theme).not.toMatch(/@import\s+url|https?:\/\//u);

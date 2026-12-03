@@ -583,3 +583,25 @@ a:hover { color: #d0ccff; }
 .marketplace-listing-heading strong { color: #e8efff; }
 
 input[type="checkbox"] { accent-color: #8177ff; }
+
+
+/* Final conversation preview readability and minimum-window overflow pass. */
+body { min-width: 900px; }
+html, body, #root { max-width: 100%; }
+.app-shell {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+.main-content {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.message-card .message-body {
+  color: #e5edfc !important;
+}
+.message-card-meta strong,
+.message-sender-identity strong {
+  color: #e8efff !important;
+}

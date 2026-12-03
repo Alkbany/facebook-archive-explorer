@@ -72,3 +72,10 @@ The first pass is a visual foundation, not final UI acceptance. Existing workspa
 - [x] Apply coherent dark surfaces and readable text to Messenger message cards, conversation panels, Other Data section tiles and records, Activity cards, Archive Files rows, and AI Assistant evidence cards.
 - [x] Extend the renderer stylesheet regression test to protect these surfaces against older light-theme rules.
 - [ ] Re-review the next generated screenshots and complete real-data acceptance for Arabic/English messages, media and empty/loading/error states.
+
+### Conversation readability and window-width follow-up
+
+- [x] Override the legacy high-specificity message-body color so sample and real messages remain readable on dark surfaces.
+- [x] Reduce the document minimum width to the Electron window minimum and constrain the shell to the viewport to remove the capture overflow.
+- [x] Add renderer regression assertions for both fixes.
+- [ ] Re-check the next Windows screenshot at minimum and common window widths before marking the layout accepted.

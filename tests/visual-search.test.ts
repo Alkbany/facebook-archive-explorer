@@ -6,7 +6,7 @@ import { openAppDatabase } from '../src/main/database/connection';
 import { getOrCreateAccount } from '../src/main/database/archive-repository';
 import { getArchiveSearchSettings, setIncludeMessagesInGlobalSearch, setVisualSearchEnabled } from '../src/main/database/search-settings-repository';
 import { disposeVisualCaptioner, getVisualSearchStatus, processVisualIndexQueue, searchVisualMedia, VISUAL_CAPTION_MODEL_ID, VISUAL_CAPTION_MODEL_VERSION } from '../src/main/database/visual-search-service';
-import { createSemanticQueryEmbedding, disposeSemanticModel } from '../src/main/database/semantic-search-service';
+import { createSemanticQueryEmbedding, disposeSemanticModel, getSemanticSearchStatus } from '../src/main/database/semantic-search-service';
 
 const migrationFiles = [
   '001_initial_schema.sql', '002_account_names.sql', '003_backfill_verified_event_times.sql',

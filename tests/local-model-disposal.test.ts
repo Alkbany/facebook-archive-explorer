@@ -106,7 +106,7 @@ describe('local model resource lifecycle', () => {
     });
     expect(modelRuntime.pipeline).toHaveBeenCalledWith(
       'text-generation',
-      'onnx-community/Qwen2.5-0.5B-Instruct',
+      'onnx-community/Qwen2.5-1.5B-Instruct',
       expect.objectContaining({ dtype: 'q4' })
     );
 

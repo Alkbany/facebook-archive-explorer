@@ -333,6 +333,7 @@ describe('archive assistant evidence retrieval', () => {
         );
 
         expect(response.evidenceCount).toBeGreaterThan(0);
+        expect(response.retrievalScope).toMatchObject({ snapshotId, sectionKey: 'posts', year: null });
         expect(response.citations).toContainEqual(expect.objectContaining({
           sourceId: 'S1',
           recordId,

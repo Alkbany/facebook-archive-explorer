@@ -8,15 +8,15 @@ function reportProgress(value) {
   if (!value || typeof value !== 'object') return;
   const status = typeof value.status === 'string' ? value.status : 'working';
   const progress = typeof value.progress === 'number' && Number.isFinite(value.progress)
-    ? \` \${Math.max(0, Math.min(100, value.progress)).toFixed(0)}%\`
+    ? ` ${Math.max(0, Math.min(100, value.progress)).toFixed(0)}%`
     : '';
   if (status === 'download' || status === 'progress' || status === 'initiate' || status === 'ready') {
-    process.stdout.write(\`[Visual AI] \${status}\${progress}\n\`);
+    process.stdout.write(`[Visual AI] ${status}${progress}\n`);
   }
 }
 
 async function main() {
-  process.stdout.write(\`Visual AI model smoke test: \${MODEL_ID}\n\`);
+  process.stdout.write(`Visual AI model smoke test: ${MODEL_ID}\n`);
   const { env, pipeline, RawImage } = await import('@huggingface/transformers');
   if (cacheDirectory) env.cacheDir = cacheDirectory;
   env.allowRemoteModels = true;
@@ -40,9 +40,9 @@ async function main() {
     assert.match(
       caption,
       /\b(dog|corgi|puppy)\b/iu,
-      \`The known corgi fixture should be recognized as a dog. Caption returned: \${caption}\`
+      `The known corgi fixture should be recognized as a dog. Caption returned: ${caption}`
     );
-    process.stdout.write(\`PASS: dog image caption: \${caption.trim()}\n\`);
+    process.stdout.write(`PASS: dog image caption: ${caption.trim()}\n`);
   } finally {
     await captioner?.dispose?.();
   }
@@ -50,6 +50,6 @@ async function main() {
 
 main().catch((error) => {
   const message = error instanceof Error ? error.message : String(error);
-  process.stderr.write(\`FAIL: \${message}\n\`);
+  process.stderr.write(`FAIL: ${message}\n`);
   process.exitCode = 1;
 });

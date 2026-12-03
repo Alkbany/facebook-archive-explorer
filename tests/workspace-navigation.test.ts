@@ -50,7 +50,7 @@ describe('focused workspace navigation', () => {
   it('shows a visible, honest progress state while inspecting a selected backup', () => {
     expect(app).toContain('className="archive-inspection-progress"');
     expect(app).toContain('Preparing the backup inventory…');
-    expect(app).toContain('The ZIP is read in place and is not extracted.');
+    expect(app).toContain('ZIP archives are read in place; nothing is extracted or changed in the original backup.');
     expect(styles).toContain('.archive-inspection-progress {');
     expect(styles).toContain('@keyframes archive-inspection-spin');
     expect(app).not.toContain("document.getElementById('backup-inventory-panel')?.scrollIntoView");

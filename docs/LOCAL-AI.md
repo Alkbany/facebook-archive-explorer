@@ -72,7 +72,7 @@ npm run smoke:models
 npm run smoke:visual
 ```
 
-It downloads the two application model IDs into the configured local model cache, runs Arabic and English inputs through the multilingual embedding pipeline, checks that each produces a finite 384-dimensional vector, generates an Arabic response through the Qwen assistant, then disposes both pipelines. It does not read or send any Facebook archive data. The first run requires internet access and several GB of free disk space; later runs can reuse the downloaded model files.
+It downloads the two application model IDs into the configured local model cache, runs Arabic and English inputs through the multilingual embedding pipeline, checks that each produces a finite 384-dimensional vector, and generates an Arabic response through the Qwen assistant. While the assistant pipeline is loaded, it also runs a real inference against a small in-memory synthetic archive excerpt and checks that the answer identifies the expected synthetic project and includes its valid `[S1]` citation. It then disposes both pipelines. It does not read or send any Facebook archive data. The first run requires internet access and several GB of free disk space; later runs can reuse the downloaded model files.
 
 **Previously verified on Windows:** [GitHub Actions run `46869770348`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) passed for `Xenova/multilingual-e5-small` and `onnx-community/Qwen2.5-0.5B-Instruct`. The hosted runner loaded both models, verified Arabic/English embeddings and non-empty Arabic generation, and disposed both pipelines. The new Visual AI caption model has a separate manual smoke test; it must pass before that runtime is described as hosted-verified.
 

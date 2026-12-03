@@ -10,7 +10,7 @@ import { getVisualSearchStatus, searchVisualMedia, VISUAL_CAPTION_MODEL_ID, VISU
 const migrationFiles = [
   '001_initial_schema.sql', '002_account_names.sql', '003_backfill_verified_event_times.sql',
   '004_backfill_fallback_parser_keys.sql', '005_media_metadata_scan_state.sql', '006_search_preferences.sql',
-  '007_semantic_search.sql', '008_ai_assistant.sql', '009_inventory_completeness.sql', '010_visual_search.sql'
+  '007_semantic_search.sql', '008_ai_assistant.sql', '009_inventory_completeness.sql', '010_visual_search.sql', '011_global_search_all_records.sql'
 ];
 const migrations = migrationFiles.map((fileName, index) => ({
   version: index + 1,

@@ -1781,7 +1781,7 @@ function App() {
 
         {error && <div className="workspace-error" role="alert">{error}</div>}
 
-        <section className="welcome-panel" id="welcome-panel">
+        <section className={inspection ? "welcome-panel welcome-panel-compact" : "welcome-panel"} id="welcome-panel">
           <div className="welcome-copy">
             <p className="panel-kicker">GET STARTED</p>
             <h2>Bring your archive into focus.</h2>
@@ -1810,11 +1810,9 @@ function App() {
               <div className="archive-inspection-progress" role="status" aria-live="polite">
                 <span className="archive-inspection-spinner" aria-hidden="true" />
                 <div>
-                  <strong>{inspection ? 'Preparing the backup workspace…' : 'Building the backup inventory…'}</strong>
+                  <strong>{inspection ? 'Finishing the backup workspace…' : 'Preparing the backup inventory…'}</strong>
                   <span>
-                    {inspection
-                      ? 'The file inventory is ready. Loading the local media, issue, and file summaries.'
-                      : 'Reading ZIP directory entries, validating paths, and saving the file list. The ZIP is read in place and is not extracted.'}
+                    The app is loading or validating the local file inventory and preparing its media and file summaries. ZIP archives are read in place; nothing is extracted or changed in the original backup.
                   </span>
                 </div>
               </div>

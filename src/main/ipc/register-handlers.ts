@@ -902,7 +902,7 @@ export function registerIpcHandlers(
     };
   });
 
-  ipcMain.handle(IPC_CHANNELS.getMessagesForSelectedConversation, (_event, sourceFileId: unknown, requestedPage: unknown, searchQuery: unknown = '') => {
+  ipcMain.handle(IPC_CHANNELS.getMessagesForSelectedConversation, (_event, sourceFileId: unknown, requestedPage: unknown, searchQuery: unknown = '', anchorRecordId: unknown = undefined) => {
     if (!selectedSnapshotId) throw new Error('Inspect a backup before viewing conversations.');
     if (!Number.isSafeInteger(sourceFileId) || (sourceFileId as number) < 1) {
       throw new Error('Invalid conversation selection.');
@@ -913,7 +913,10 @@ export function registerIpcHandlers(
     if (typeof searchQuery !== 'string' || searchQuery.length > 120) {
       throw new Error('Invalid conversation search query.');
     }
-    return getMessageConversation(database, selectedSnapshotId, sourceFileId as number, (requestedPage ?? 1) as number, searchQuery);
+    if (anchorRecordId !== undefined && (!Number.isSafeInteger(anchorRecordId) || (anchorRecordId as number) < 1)) {
+      throw new Error('Invalid message anchor.');
+    }
+    return getMessageConversation(database, selectedSnapshotId, sourceFileId as number, (requestedPage ?? 1) as number, searchQuery, anchorRecordId as number | undefined);
   });
 
   ipcMain.handle(IPC_CHANNELS.getMessageMediaPreview, async (_event, mediaAssetId: unknown) => {

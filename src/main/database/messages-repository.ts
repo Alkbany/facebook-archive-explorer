@@ -156,6 +156,53 @@ export function listMessageConversations(
   return { items, page, pageSize: MESSAGE_CONVERSATION_LIST_PAGE_SIZE, total };
 }
 
+export function getMessageConversationSummary(
+  database: DatabaseSync,
+  snapshotId: string,
+  sourceFileId: number
+): MessageConversationSummary | null {
+  const row = database.prepare(`
+    SELECT source.id AS sourceFileId, source.relative_path AS relativePath,
+      COUNT(records.id) AS messageCount,
+      (
+        SELECT json_group_array(name) FROM (
+          SELECT DISTINCT participant.title AS name
+          FROM records AS participant
+          WHERE participant.source_file_id = source.id
+            AND participant.snapshot_id = source.snapshot_id
+            AND participant.section_key = 'messages'
+            AND participant.title IS NOT NULL
+          ORDER BY name COLLATE NOCASE
+        )
+      ) AS participantsJson
+    FROM source_files AS source
+    INNER JOIN records ON records.source_file_id = source.id
+      AND records.snapshot_id = source.snapshot_id
+      AND records.section_key = 'messages'
+    WHERE source.id = ? AND source.snapshot_id = ? AND source.section_key = 'messages'
+    GROUP BY source.id, source.relative_path
+  `).get(sourceFileId, snapshotId) as ConversationRow | undefined;
+  if (!row) return null;
+  let participants: string[] = [];
+  try {
+    const parsed: unknown = JSON.parse(row.participantsJson ?? '[]');
+    if (Array.isArray(parsed)) participants = parsed.filter((value): value is string => typeof value === 'string');
+  } catch {
+    participants = [];
+  }
+  const parts = row.relativePath.split('/');
+  const conversationType = parts[0]?.toLocaleLowerCase() === 'your_facebook_activity'
+    ? parts[2]
+    : parts[1];
+  return {
+    sourceFileId: row.sourceFileId,
+    relativePath: row.relativePath,
+    conversationType: conversationType ?? 'unknown',
+    messageCount: row.messageCount,
+    participants
+  };
+}
+
 export function getMessageConversation(
   database: DatabaseSync,
   snapshotId: string,

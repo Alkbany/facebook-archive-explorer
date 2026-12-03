@@ -39,12 +39,21 @@ describe('focused workspace navigation', () => {
       expect(styles).toContain(`#${id}`);
     }
   });
-  it('keeps the selected-backup status visible without auto-scrolling to an empty panel', () => {
-    expect(app).toContain("setSelectedFolder(selection.folderName);");
-    expect(app).toContain("Inspecting backup inventory…");
-    expect(app).toContain("Backup selected; inventory inspection has not completed.");
+  it('does not announce a saved inventory until inspection has completed', () => {
+    const selection = app.indexOf("const report = await window.desktopApi.inspectSelectedBackup();");
+    const selected = app.indexOf("setSelectedFolder(selection.folderName);", selection);
+    expect(selection).toBeGreaterThan(-1);
+    expect(selected).toBeGreaterThan(selection);
+    expect(app).toContain("setSelectedFolder(null);");
+  });
+
+  it('shows a visible, honest progress state while inspecting a selected backup', () => {
+    expect(app).toContain('className="archive-inspection-progress"');
+    expect(app).toContain('Building the backup inventory…');
+    expect(app).toContain('The ZIP is read in place and is not extracted.');
+    expect(styles).toContain('.archive-inspection-progress {');
+    expect(styles).toContain('@keyframes archive-inspection-spin');
     expect(app).not.toContain("document.getElementById('backup-inventory-panel')?.scrollIntoView");
-    expect(styles).toContain('.main-content[data-active-navigation="overview"][data-has-inspection="true"] > #welcome-panel { display:block !important; }');
   });
 
   it('mounts the application inside a renderer error boundary with a visible recovery action', () => {

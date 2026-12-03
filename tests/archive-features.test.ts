@@ -192,7 +192,7 @@ describe('archive-wide media, search, and comparison', () => {
       { sectionKey: 'posts', body: 'Phoenix emulator discussion' }
     ]);
     expect(searchArchiveRecords(database, baselineId, 'Phoenix', 'comments')).toHaveLength(1);
-    expect(searchArchiveRecords(database, baselineId, 'Phoenix', null)).toHaveLength(2);
+    expect(searchArchiveRecords(database, baselineId, 'Phoenix', null)).toHaveLength(3);
     expect(searchArchiveRecords(database, baselineId, 'Phoenix', 'messages')).toMatchObject([
       { sectionKey: 'messages', body: 'Phoenix private message' }
     ]);

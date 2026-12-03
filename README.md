@@ -2,9 +2,10 @@
 
 A local-first **Windows desktop application** for exploring personal Facebook data exports. It reads extracted export folders and ZIP backups in place, imports reviewed data into a local SQLite database, and provides browsing, search, media playback, backup comparison, and optional local AI.
 
-> **Latest verified Windows test build (3 December 2026):** Package version `0.2.1`, commit [`48ab369`](https://github.com/Alkbany/facebook-archive-explorer/commit/48ab36938e9a499eb388e566efec079fe16f31e6). [CI run 47015940494](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47015940494) and [Windows installer run 47015940420](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47015940420) passed. Windows validation included TypeScript, the full unit-test suite, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests. Download [test artifact 15678040288](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47015940420/artifacts/15678040288) (expires **17 December 2026**).
-> - Uploaded artifact digest: `2c85b3a692c33cfffb8fddbc9e9c978d2a2c49ae93d39cc947600ac0b44a66d9`.
-> - This is an unsigned personal-use test installer, not a stable 1.0 release. The latest published release remains [v0.1.0-beta.2](https://github.com/Alkbany/facebook-archive-explorer/releases/tag/v0.1.0-beta.2).
+> **Current Windows test candidate:** Package version `0.2.2` is being validated on 3 December 2026. It includes a correction to the Overview inventory visibility rule. Do not use the earlier `0.2.0` or `0.2.1` test candidate as confirmation of this fix.
+> - The latest successfully packaged installer before this correction was `0.2.0`; it had a known issue where the Overview inventory panel could be hidden by a higher-specificity CSS rule.
+> - The `0.2.2` build is not a stable 1.0 release. Its download link will be added only after CI, Windows packaging, and installer smoke tests succeed.
+> - The latest published release remains [v0.1.0-beta.2](https://github.com/Alkbany/facebook-archive-explorer/releases/tag/v0.1.0-beta.2).
 
 
 ## What it does

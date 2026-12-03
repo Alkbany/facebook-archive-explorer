@@ -2254,7 +2254,7 @@ h1 { font-size:clamp(26px, 2.2vw, 34px); line-height:1.18; }
 }
 
 /* Suppress the former all-sections-at-once dashboard. */
-.main-content[data-active-navigation] > :not(.topbar):not(.workspace-error):not(.media-viewer-backdrop) { display:none !important; }
+.main-content[data-active-navigation] > :not(.topbar):not(.workspace-error):not(.media-viewer-backdrop):not(.inspection-panel) { display:none !important; }
 .main-content[data-active-navigation] > .workspace-error { display:block !important; }
 .main-content[data-active-navigation] > .media-viewer-backdrop { display:flex !important; }
 .main-content[data-active-navigation][data-has-inspection="true"] > .inspection-panel { display:block !important; }

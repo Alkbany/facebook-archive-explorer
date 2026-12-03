@@ -27,6 +27,9 @@ Status: focused-workspace navigation and responsive foundation implemented; fina
 - [x] Renderer exceptions are caught by a visible recovery screen rather than leaving an unexplained blank renderer.
 - [x] Navigation regression tests cover destination state, stable initial targets, import-status placement, and minimum window width.
 
+- [x] Focused navigation excludes the inventory panel from the blanket hide rule so the Overview summary and Import All control remain visible after discovery.
+- [x] A regression test protects the CSS specificity fix and the visible archive progress copy.
+
 ## Final candidate validation
 
 These are real-device review gates, not code tasks that can be marked passed from hosted CI alone:

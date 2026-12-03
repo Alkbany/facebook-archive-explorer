@@ -49,7 +49,7 @@ describe('focused workspace navigation', () => {
 
   it('shows a visible, honest progress state while inspecting a selected backup', () => {
     expect(app).toContain('className="archive-inspection-progress"');
-    expect(app).toContain('Building the backup inventory…');
+    expect(app).toContain('Preparing the backup inventory…');
     expect(app).toContain('The ZIP is read in place and is not extracted.');
     expect(styles).toContain('.archive-inspection-progress {');
     expect(styles).toContain('@keyframes archive-inspection-spin');
@@ -62,6 +62,7 @@ describe('focused workspace navigation', () => {
     expect(app).toContain('Import All Supported Data');
     expect(styles).toContain('.welcome-panel-compact {');
     expect(styles).toContain('.main-content[data-active-navigation][data-has-inspection="true"] > .inspection-panel { display:block !important; }');
+    expect(styles).toContain(':not(.media-viewer-backdrop):not(.inspection-panel) { display:none !important; }');
     expect(styles).toContain('.main-content[data-active-navigation="overview"] > .inspection-panel > .inventory-stats');
   });
 

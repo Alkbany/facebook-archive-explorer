@@ -4,6 +4,12 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Show the archive inventory after selecting a backup
+- Return to Overview and automatically bring the inventory panel into view after a successful folder or ZIP inspection.
+- Hide the initial selection panel while a backup is active, so the inventory summary and Import All action are not pushed below the welcome screen.
+- Show the selected-backup success label only after inventory inspection succeeds; failed inspection remains an error instead of a false success.
+- Add regression coverage for the post-inspection inventory visibility flow.
+
 ### Semantic ranking integrity
 
 - Reject embedding model batches containing non-finite values before storing vectors.

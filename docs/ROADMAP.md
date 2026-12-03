@@ -290,9 +290,10 @@ Signing is optional for personal use; a trusted Authenticode certificate and sig
 
 ## Synthetic local AI inference check (3 December 2026)
 
-- [x] Extend the manual Windows local-model smoke script to run the production Qwen2.5-0.5B-Instruct model against a small in-memory synthetic archive excerpt.
-- [x] Assert that the generated Arabic answer identifies the known synthetic project and includes the exact valid citation marker `[S1]`; no Facebook export or user data is read.
-- [x] Add a deterministic end-to-end synthetic SQLite assistant test in normal CI: it runs database retrieval, the production prompt assembly, response citation validation, and source-record provenance through `askLocalArchiveAssistant` using a controlled model response.
-- [x] Gate a second integration test behind `RUN_REAL_AI_ASSISTANT_SMOKE=1`; it invokes the actual Qwen model through the production `askLocalArchiveAssistant` service and checks the retrieved synthetic record, generated answer content, and valid `[S1]` citation.
-- [x] Add the product-level inference integration step to the manual Windows local-model workflow, reusing the warmed model cache after the basic model smoke.
-- [ ] Run the updated real-model smoke workflow on hosted Windows and record the actual generated answer. A source change and ordinary CI pass do not count as a successful model inference test.
+- [x] Add a deterministic synthetic SQLite assistant test in normal CI, covering database retrieval, production prompt assembly, citation validation, and source-record provenance through `askLocalArchiveAssistant` with a controlled model response.
+- [x] Run the actual production Qwen model against a synthetic SQLite archive through the production assistant service, with all fixture data generated in memory and no user archive opened.
+- [x] Record the observed Qwen2.5-0.5B failure: the model retrieved the expected synthetic post and stated the correct fact but omitted `[S1]`; its single citation-repair answer omitted the marker again, so the application correctly withheld the answer.
+- [x] Replace the 0.5B assistant candidate with `onnx-community/Qwen2.5-1.5B-Instruct` Q4 and retain the strict product-level evidence/citation assertions. The Q4 ONNX file is listed at approximately 1.79 GB; model loading and owner-device resource use must be checked.
+- [ ] Pass the real-model product-level synthetic SQLite test using the 1.5B model, including a valid source citation and expected fact, on hosted Windows.
+- [ ] Verify Arabic answer quality, citation entailment, prompt-injection resistance, and CPU/RAM/VRAM/cache usage on the owner's laptop before 1.0 acceptance.
+- [ ] Run the Visual AI model smoke independently; its success is not implied by Semantic Search or Assistant model tests.

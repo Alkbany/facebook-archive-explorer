@@ -852,17 +852,42 @@ function App() {
     }
   }
 
-  async function runArchiveSearch(page = 1) {
+  function updateArchiveSearchQuery(value: string): void {
+    setSearchQuery(value);
+    setSearchResults([]);
+    setSearchedQuery(null);
+    setSearchExportStatus('');
+  }
+
+  function submitTopbarSearch(): void {
+    const query = searchQuery.trim();
+    if (!inspection || !query || isSearching || isAnyImporting) return;
+    setSearchMode('exact');
+    setSearchSection('all');
+    navigateToSection('search', 'unified-search-panel');
+    void runArchiveSearch(1, { query, mode: 'exact', section: 'all' });
+  }
+
+  function openTopbarAssistant(): void {
+    if (!inspection || isAnyImporting) return;
+    navigateToSection('search', 'archive-assistant-panel');
+  }
+
+  async function runArchiveSearch(
+    page = 1,
+    overrides?: { query?: string; mode?: ArchiveSearchMode; section?: string }
+  ) {
     const requestedPage = Math.max(1, Math.floor(page));
     const resultOffset = (requestedPage - 1) * ARCHIVE_SEARCH_PAGE_SIZE;
-    const query = searchQuery;
-    const section = searchSection === 'all' ? null : searchSection;
+    const query = overrides?.query ?? searchQuery;
+    const effectiveMode = overrides?.mode ?? searchMode;
+    const effectiveSection = overrides?.section ?? searchSection;
+    const section = effectiveSection === 'all' ? null : effectiveSection;
     setIsSearching(true);
     setSearchExportStatus('');
     setSearchedQuery(null);
     setError(null);
     try {
-      const effectiveMode = searchMode;
       const visualMode = effectiveMode === 'visual';
       const results = await window.desktopApi.searchRecordsForSelectedBackup(
         query, section, effectiveMode, searchThreshold,
@@ -871,7 +896,7 @@ function App() {
       setSearchPage(requestedPage);
       setSearchResults(results);
       setSearchedQuery(query);
-      setSearchedSection(searchSection);
+      setSearchedSection(effectiveSection);
       setSearchedMode(effectiveMode);
       setSearchedThreshold(searchThreshold);
       setSearchedDateFrom(visualMode ? '' : searchDateFrom);
@@ -1838,12 +1863,42 @@ function App() {
 
       <main id="workspace-content" className="main-content" data-active-navigation={activeNavigation} data-has-inspection={inspection ? 'true' : 'false'} data-has-file-inventory={archiveFileDirectory ? 'true' : 'false'}>
         <header className="topbar" id="overview">
-          <div>
+          <div className="topbar-heading">
             <p className="eyebrow">YOUR PERSONAL ARCHIVE</p>
             <h1>{workspaceHeading}</h1>
             <p className="page-subtitle">{workspaceDescription}</p>
           </div>
-          <div className="privacy-pill"><i /> On this device</div>
+          <div className="topbar-global-search" role="search">
+            <span aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => updateArchiveSearchQuery(event.target.value)}
+              onKeyDown={(event) => { if (event.key === 'Enter') submitTopbarSearch(); }}
+              maxLength={180}
+              placeholder={inspection ? 'Search messages, people, posts, and more…' : 'Select a backup to search'}
+              aria-label="Search the selected Facebook archive"
+              disabled={!inspection || isSearching || isAnyImporting}
+            />
+            <button
+              type="button"
+              onClick={submitTopbarSearch}
+              disabled={!inspection || isSearching || !searchQuery.trim() || isAnyImporting}
+            >
+              {isSearching ? '…' : 'Search'}
+            </button>
+          </div>
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="topbar-assistant-button"
+              onClick={openTopbarAssistant}
+              disabled={!inspection || isAnyImporting}
+            >
+              <span aria-hidden="true">✦</span> AI Assistant
+            </button>
+            <div className="privacy-pill"><i /> On this device</div>
+          </div>
         </header>
 
         {error && <div className="workspace-error" role="alert">{error}</div>}
@@ -2305,12 +2360,7 @@ function App() {
                 </div>
               </div>
               <div className="unified-search-controls">
-                <input value={searchQuery} onChange={(event) => {
-                  setSearchQuery(event.target.value);
-                  setSearchResults([]);
-                  setSearchedQuery(null);
-                  setSearchExportStatus('');
-                }}
+                <input value={searchQuery} onChange={(event) => updateArchiveSearchQuery(event.target.value)}
                   onKeyDown={(event) => { if (event.key === 'Enter') void runArchiveSearch(); }}
                   maxLength={180} placeholder="Search names, posts, comments, or reactions…" aria-label="Search archive text" />
                 <select value={searchSection} onChange={(event) => {

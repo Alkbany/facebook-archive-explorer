@@ -87,3 +87,11 @@ The first pass is a visual foundation, not final UI acceptance. Existing workspa
 - [x] Remove the horizontal scrollbar caused by a 1000px document minimum against a 900px minimum Electron window.
 - [x] Review CI captures for Overview, Conversations, and Other Data after the fixes. The preview content remains explicitly labelled as sample data.
 - [ ] Continue visual review for every remaining workspace, populated real archive data, Arabic/English mixed-direction content, and Windows scaling settings.
+
+### Persistent topbar search and assistant entry point
+
+- [x] Add an archive-wide search field to the application header; Enter and Search run the existing exact-search service across all sections and open the existing Search workspace.
+- [x] Add an AI Assistant shortcut that opens the existing grounded assistant workspace.
+- [x] Disable both entry points until a backup is selected; do not introduce sample results or a second search implementation.
+- [x] Add a renderer regression assertion that both shortcuts connect to the existing handlers.
+- [ ] Review the new header at minimum and common Windows widths and confirm it remains keyboard-accessible with RTL content.

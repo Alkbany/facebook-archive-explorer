@@ -23,6 +23,16 @@ describe('current renderer screenshot capture', () => {
     expect(theme).not.toMatch(/@import\s+url|https?:\/\//u);
   });
 
+  const app = readFileSync(join(process.cwd(), 'src/renderer/src/App.tsx'), 'utf8');
+
+  it('connects the persistent topbar search and AI shortcut to existing archive workspaces', () => {
+    expect(app).toContain('className="topbar-global-search"');
+    expect(app).toContain('function submitTopbarSearch()');
+    expect(app).toContain("runArchiveSearch(1, { query, mode: 'exact', section: 'all' })");
+    expect(app).toContain("navigateToSection('search', 'archive-assistant-panel')");
+    expect(app).toContain('disabled={!inspection || isSearching || isAnyImporting}');
+  });
+
   const main = readFileSync(join(process.cwd(), 'src/main/index.ts'), 'utf8');
   const workflow = readFileSync(join(process.cwd(), '.github/workflows/ci.yml'), 'utf8');
 

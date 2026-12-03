@@ -149,13 +149,6 @@ function getPendingBatch(database: DatabaseSync, snapshotId: string): PendingAss
     'LEFT JOIN source_files AS media_source ON media_source.id = assets.source_file_id AND media_source.snapshot_id = assets.snapshot_id',
     'WHERE jobs.snapshot_id = ? AND jobs.model_id = ? AND jobs.model_version = ?',
     "AND jobs.status = 'pending' AND assets.media_kind = 'image'",
-    "AND (COALESCE(media_source.section_key, '') <> 'messages' OR",
-    "(SELECT setting_value FROM app_settings WHERE setting_key = 'include_messages_in_global_search') = 'true')",
-    'AND (NOT EXISTS (SELECT 1 FROM record_media AS links',
-    'INNER JOIN records AS linked_records ON linked_records.id = links.record_id',
-    "WHERE links.media_asset_id = assets.id AND linked_records.section_key = 'messages'",
-    "AND linked_records.sensitivity = 'sensitive') OR",
-    "(SELECT setting_value FROM app_settings WHERE setting_key = 'include_messages_in_global_search') = 'true')",
     'ORDER BY jobs.updated_at ASC, jobs.media_asset_id ASC LIMIT ?'
   ].join(' ');
   return database.prepare(sql).all(
@@ -195,13 +188,6 @@ function saveCaptionedBatch(database: DatabaseSync, items: CaptionedAsset[], vec
     'AND EXISTS (SELECT 1 FROM media_assets AS assets ' +
     'LEFT JOIN source_files AS src ON src.id = assets.source_file_id AND src.snapshot_id = assets.snapshot_id ' +
     'WHERE assets.id = ? AND assets.snapshot_id = ? AND assets.media_kind = ? ' +
-    "AND (COALESCE(src.section_key, '') <> 'messages' OR " +
-    "(SELECT setting_value FROM app_settings WHERE setting_key = 'include_messages_in_global_search') = 'true') " +
-    'AND (NOT EXISTS (SELECT 1 FROM record_media AS links ' +
-    'INNER JOIN records AS linked_records ON linked_records.id = links.record_id ' +
-    "WHERE links.media_asset_id = assets.id AND linked_records.section_key = 'messages' " +
-    "AND linked_records.sensitivity = 'sensitive') OR " +
-    "(SELECT setting_value FROM app_settings WHERE setting_key = 'include_messages_in_global_search') = 'true') " +
     ' ) ON CONFLICT(media_asset_id, model_id, model_version) DO UPDATE SET ' +
     'snapshot_id = excluded.snapshot_id, caption = excluded.caption, dimensions = excluded.dimensions, ' +
     'embedding = excluded.embedding, created_at = excluded.created_at'
@@ -255,20 +241,7 @@ async function drainQueue(
     "WHERE snapshot_id = ? AND model_id = ? AND model_version = ? AND status = 'processing'"
   ).run(new Date().toISOString(), snapshotId, VISUAL_CAPTION_MODEL_ID, VISUAL_CAPTION_MODEL_VERSION);
 
-  const includeMessages = (database.prepare(
-    "SELECT setting_value AS value FROM app_settings WHERE setting_key = 'include_messages_in_global_search'"
-  ).get() as { value: string } | undefined)?.value === 'true';
-  if (!includeMessages) {
-    const messageMediaFilter = [
-      'SELECT DISTINCT assets.id FROM media_assets AS assets',
-      'LEFT JOIN source_files AS message_source ON message_source.id = assets.source_file_id AND message_source.snapshot_id = assets.snapshot_id',
-      "WHERE message_source.section_key = 'messages' OR EXISTS (SELECT 1 FROM record_media AS links",
-      'INNER JOIN records AS linked_records ON linked_records.id = links.record_id',
-      "WHERE links.media_asset_id = assets.id AND linked_records.section_key = 'messages' AND linked_records.sensitivity = 'sensitive')"
-    ].join(' ');
-    database.prepare('DELETE FROM media_visual_embeddings WHERE snapshot_id = ? AND media_asset_id IN (' + messageMediaFilter + ')').run(snapshotId);
-    database.prepare('DELETE FROM media_visual_index_jobs WHERE snapshot_id = ? AND media_asset_id IN (' + messageMediaFilter + ')').run(snapshotId);
-  }
+
 
   const firstBatch = getPendingBatch(database, snapshotId);
   if (!firstBatch.length) {
@@ -453,9 +426,6 @@ export function searchVisualMedia(
   if (!getVisualSearchStatus(database, snapshotId).enabled) {
     throw new Error('Enable Visual Search before searching image contents.');
   }
-  const includeMessages = (database.prepare(
-    "SELECT setting_value AS value FROM app_settings WHERE setting_key = 'include_messages_in_global_search'"
-  ).get() as { value: string } | undefined)?.value === 'true';
   const limit = offset + ARCHIVE_SEARCH_PAGE_SIZE;
   const sql = [
     'SELECT visual.media_asset_id AS id, assets.relative_path AS relativePath,',
@@ -470,15 +440,11 @@ export function searchVisualMedia(
     'LEFT JOIN records AS primary_records ON primary_records.id = primary_link.record_id AND primary_records.snapshot_id = assets.snapshot_id',
     'WHERE visual.snapshot_id = ? AND visual.model_id = ? AND visual.model_version = ? AND assets.media_kind = ?',
     'AND (? IS NULL OR COALESCE(primary_records.section_key, media_source.section_key, ?) = ?)',
-    "AND (COALESCE(media_source.section_key, '') <> 'messages' OR ? = 1)",
-    "AND (NOT EXISTS (SELECT 1 FROM record_media AS message_links INNER JOIN records AS message_records ON message_records.id = message_links.record_id",
-    "WHERE message_links.media_asset_id = assets.id AND message_records.section_key = 'messages' AND message_records.sensitivity = 'sensitive') OR ? = 1)",
     'ORDER BY assets.id ASC'
   ].join(' ');
   const candidates = database.prepare(sql).iterate(
     snapshotId, VISUAL_CAPTION_MODEL_ID, VISUAL_CAPTION_MODEL_VERSION, 'image',
-    sectionKey, sectionKey ?? 'photos_and_videos', sectionKey,
-    includeMessages ? 1 : 0, includeMessages ? 1 : 0
+    sectionKey, sectionKey ?? 'photos_and_videos', sectionKey
   ) as Iterable<Record<string, unknown>>;
 
   const top: ArchiveSearchResult[] = [];

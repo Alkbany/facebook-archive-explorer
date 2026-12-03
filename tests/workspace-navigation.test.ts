@@ -69,6 +69,32 @@ describe('focused workspace navigation', () => {
     expect(styles).toContain('.main-content[data-active-navigation="overview"] > .page-footer { display:flex !important; }');
   });
 
+  it('keeps conversations separated into a searchable directory and readable message timeline', () => {
+    expect(app).toContain('className="conversation-browser"');
+    expect(app).toContain('className="conversation-list-meta"');
+    expect(app).toContain('title={conversation.relativePath}');
+    expect(app).toContain('message-sender-');
+    expect(app).toContain('message-sender-identity');
+    expect(app).toContain('className="message-time"');
+    expect(app).toContain('className="message-body"');
+    expect(styles).toContain('.conversation-browser {');
+    expect(styles).toContain('grid-template-columns:minmax(270px,320px) minmax(0,1fr);');
+    expect(styles).toContain('.message-card .message-body { color:#344057; font-size:13px;');
+    expect(styles).toContain('.message-sender-4 { --message-accent:#a36a9e; }');
+  });
+
+  it('keeps preserved archive records grouped by section with expandable source details', () => {
+    expect(app).toContain('className="fallback-section-grid"');
+    expect(app).toContain('className="fallback-record-list"');
+    expect(app).toContain('className="fallback-record-body"');
+    expect(app).toContain('className="fallback-record-payload"');
+    expect(app).toContain('className="fallback-record-meta"');
+    expect(styles).toContain('.fallback-record-list {');
+    expect(styles).toContain('grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));');
+    expect(styles).toContain('.fallback-record-body[open] summary');
+    expect(styles).toContain('.fallback-record-meta span');
+  });
+
   it('mounts the application inside a renderer error boundary with a visible recovery action', () => {
     const entry = readFileSync(join(process.cwd(), 'src/renderer/src/main.tsx'), 'utf8');
     expect(entry).toContain('class RendererErrorBoundary extends React.Component');

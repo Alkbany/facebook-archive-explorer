@@ -161,7 +161,8 @@ export function getMessageConversation(
   snapshotId: string,
   sourceFileId: number,
   requestedPage = 1,
-  searchQuery = ''
+  searchQuery = '',
+  anchorRecordId?: number
 ): MessageConversationPage {
   const source = database.prepare(`
     SELECT id FROM source_files
@@ -173,6 +174,9 @@ export function getMessageConversation(
   }
   if (typeof searchQuery !== 'string' || searchQuery.length > 120) {
     throw new Error('The conversation search query is invalid.');
+  }
+  if (anchorRecordId !== undefined && (!Number.isSafeInteger(anchorRecordId) || anchorRecordId < 1 || searchQuery.trim() !== '')) {
+    throw new Error('The conversation anchor is invalid.');
   }
 
   const normalizedQuery = normalizeSearchText(searchQuery);
@@ -228,6 +232,20 @@ export function getMessageConversation(
     total = Number(totalRow.total);
     const maxPage = Math.max(1, Math.ceil(total / MESSAGE_CONVERSATION_PAGE_SIZE));
     page = Math.min(requestedPage, maxPage);
+    if (anchorRecordId !== undefined) {
+      const anchor = database.prepare(`
+        SELECT source_record_index AS sourceRecordIndex
+        FROM records
+        WHERE id = ? AND source_file_id = ? AND snapshot_id = ? AND section_key = 'messages'
+      `).get(anchorRecordId, sourceFileId, snapshotId) as { sourceRecordIndex: number } | undefined;
+      if (!anchor) throw new Error('The requested message does not belong to this conversation.');
+      const preceding = database.prepare(`
+        SELECT COUNT(*) AS total FROM records
+        WHERE source_file_id = ? AND snapshot_id = ? AND section_key = 'messages'
+          AND (source_record_index < ? OR (source_record_index = ? AND id < ?))
+      `).get(sourceFileId, snapshotId, anchor.sourceRecordIndex, anchor.sourceRecordIndex, anchorRecordId) as { total: number };
+      page = Math.floor(Number(preceding.total) / MESSAGE_CONVERSATION_PAGE_SIZE) + 1;
+    }
     rows = database.prepare(`
       SELECT records.id AS id,
         records.source_record_index AS sourceCardIndex,

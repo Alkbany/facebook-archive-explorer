@@ -105,7 +105,11 @@
 #other-activity-workspace, #message-attachments-workspace,
 #media-gallery-workspace, #marketplace-workspace, #saved-items-workspace,
 #events-workspace, #fallback-records-workspace { display: none; }
-.main-content[data-active-navigation="overview"] #welcome-panel { display: block; }
+/* Home-only onboarding and trust footer must not leak into other workspaces. */
+.main-content > #welcome-panel,
+.main-content > .page-footer { display: none; }
+.main-content[data-active-navigation="overview"] > #welcome-panel { display: block; }
+.main-content[data-active-navigation="overview"] > .page-footer { display: flex; }
 .main-content[data-active-navigation="overview"] #backup-inventory-panel > .inspection-heading,
 .main-content[data-active-navigation="overview"] #backup-inventory-panel > .inventory-stats,
 .main-content[data-active-navigation="overview"] #backup-inventory-panel > .import-all-action,

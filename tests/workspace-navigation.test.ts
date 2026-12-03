@@ -20,6 +20,13 @@ describe('rebuilt archive workspace experience', () => {
     expect(shell).toContain('.nav-item[aria-current="page"]');
   });
 
+  it('keeps the Home onboarding card and privacy footer exclusive to Home', () => {
+    expect(shell).toContain('.main-content > #welcome-panel,');
+    expect(shell).toContain('.main-content > .page-footer { display: none; }');
+    expect(shell).toContain('.main-content[data-active-navigation="overview"] > #welcome-panel { display: block; }');
+    expect(shell).toContain('.main-content[data-active-navigation="overview"] > .page-footer { display: flex; }');
+  });
+
   it('keeps each archive workspace independent without scroll-to-hidden-element navigation', () => {
     expect(app).toContain('function navigateToSection(section: string, _targetId: string)');
     expect(app).not.toContain("target?.scrollIntoView({ behavior: 'smooth', block: 'start' })");

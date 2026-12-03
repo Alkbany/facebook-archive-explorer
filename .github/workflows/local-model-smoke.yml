@@ -5,7 +5,13 @@ on:
     branches: [main]
     paths:
       - 'tests/assistant-repository.test.ts'
+      - 'tests/semantic-search.test.ts'
+      - 'scripts/smoke-test-local-models.mjs'
       - 'scripts/smoke-test-visual-model.mjs'
+      - 'src/main/database/ai-assistant-service.ts'
+      - 'src/main/database/semantic-search-service.ts'
+      - 'package.json'
+      - 'package-lock.json'
   workflow_dispatch:
 
 permissions:
@@ -31,6 +37,11 @@ jobs:
       - name: Download and run Semantic Search and AI Assistant models
         run: npm run smoke:models
         env:
+          MODEL_CACHE_DIR: ${{ runner.temp }}/facebook-archive-explorer-model-cache
+      - name: Run real Semantic Search against a synthetic SQLite archive
+        run: npm test -- tests/semantic-search.test.ts -t "real multilingual E5"
+        env:
+          RUN_REAL_SEMANTIC_SEARCH_SMOKE: '1'
           MODEL_CACHE_DIR: ${{ runner.temp }}/facebook-archive-explorer-model-cache
       - name: Run the production AI Assistant against a synthetic SQLite archive
         run: npm test -- tests/assistant-repository.test.ts -t "real local AI Assistant inference"

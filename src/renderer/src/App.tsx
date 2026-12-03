@@ -35,6 +35,7 @@ import { createRequestGate } from '../../shared/request-gate';
 import { getArchiveMediaUrl } from '../../shared/archive/media-url';
 import type { ArchiveMediaGalleryFilter, ArchiveMediaGalleryItem } from '../../shared/archive/media';
 import { ARCHIVE_SEARCH_PAGE_SIZE, MAX_ARCHIVE_SEARCH_OFFSET, type ArchiveSearchMode, type ArchiveSearchResult, type SemanticSearchStatus } from '../../shared/archive/search';
+import type { VisualSearchStatus } from '../../shared/archive/visual-search';
 import { ACTIVITY_RECORD_PAGE_SIZE } from '../../shared/archive/inspection';
 import type { AiAssistantStatus, ArchiveAssistantAnswer, AiAssistantHistoryMessage } from '../../shared/archive/assistant';
 import type {
@@ -194,6 +195,8 @@ function App() {
   const [isUpdatingMessageSearch, setIsUpdatingMessageSearch] = useState(false);
   const [semanticSearchStatus, setSemanticSearchStatus] = useState<SemanticSearchStatus | null>(null);
   const [isUpdatingSemanticSearch, setIsUpdatingSemanticSearch] = useState(false);
+  const [visualSearchStatus, setVisualSearchStatus] = useState<VisualSearchStatus | null>(null);
+  const [isUpdatingVisualSearch, setIsUpdatingVisualSearch] = useState(false);
   const [aiAssistantStatus, setAiAssistantStatus] = useState<AiAssistantStatus | null>(null);
   const [isUpdatingAiAssistant, setIsUpdatingAiAssistant] = useState(false);
   const [assistantQuestion, setAssistantQuestion] = useState('');
@@ -378,6 +381,17 @@ function App() {
   }, [semanticSearchStatus?.enabled]);
 
   useEffect(() => {
+    if (!visualSearchStatus?.enabled) return;
+    const refresh = () => {
+      void window.desktopApi.getVisualSearchStatus()
+        .then(setVisualSearchStatus)
+        .catch(() => undefined);
+    };
+    const interval = window.setInterval(refresh, 1_500);
+    return () => window.clearInterval(interval);
+  }, [visualSearchStatus?.enabled]);
+
+  useEffect(() => {
     if (!aiAssistantStatus?.enabled) return;
     const refresh = () => {
       void window.desktopApi.getAiAssistantStatus()
@@ -403,6 +417,9 @@ function App() {
     void window.desktopApi.getSemanticSearchStatus()
       .then(setSemanticSearchStatus)
       .catch(() => setError('Could not load Semantic Search status.'));
+    void window.desktopApi.getVisualSearchStatus()
+      .then(setVisualSearchStatus)
+      .catch(() => setError('Could not load Visual Search status.'));
     void window.desktopApi.getAiAssistantStatus()
       .then(setAiAssistantStatus)
       .catch(() => setError('Could not load AI Assistant status.'));
@@ -832,9 +849,10 @@ function App() {
     setError(null);
     try {
       const effectiveMode = searchSection === 'messages' && !includeMessagesInGlobalSearch ? 'exact' : searchMode;
+      const visualMode = effectiveMode === 'visual';
       const results = await window.desktopApi.searchRecordsForSelectedBackup(
         query, section, effectiveMode, searchThreshold,
-        searchDateFrom || null, searchDateTo || null, resultOffset
+        visualMode ? null : (searchDateFrom || null), visualMode ? null : (searchDateTo || null), resultOffset
       );
       setSearchPage(requestedPage);
       setSearchResults(results);
@@ -842,8 +860,8 @@ function App() {
       setSearchedSection(searchSection);
       setSearchedMode(effectiveMode);
       setSearchedThreshold(searchThreshold);
-      setSearchedDateFrom(searchDateFrom);
-      setSearchedDateTo(searchDateTo);
+      setSearchedDateFrom(visualMode ? '' : searchDateFrom);
+      setSearchedDateTo(visualMode ? '' : searchDateTo);
     } catch {
       setSearchResults([]);
       setError('Search could not be completed. Try a shorter search phrase.');
@@ -909,6 +927,37 @@ function App() {
       setError('Semantic indexing could not be restarted.');
     } finally {
       setIsUpdatingSemanticSearch(false);
+    }
+  }
+
+  async function updateVisualSearchSetting(enabled: boolean) {
+    setIsUpdatingVisualSearch(true);
+    setError(null);
+    try {
+      const status = await window.desktopApi.setVisualSearchEnabled(enabled);
+      setVisualSearchStatus(status);
+      if (!enabled && searchMode === 'visual') setSearchMode('exact');
+      setSearchResults([]);
+      setSearchedQuery(null);
+      setSearchExportStatus('');
+    } catch {
+      setError('Visual Search could not be enabled or disabled.');
+      const status = await window.desktopApi.getVisualSearchStatus().catch(() => null);
+      if (status) setVisualSearchStatus(status);
+    } finally {
+      setIsUpdatingVisualSearch(false);
+    }
+  }
+
+  async function retryVisualSearchIndexing() {
+    setIsUpdatingVisualSearch(true);
+    setError(null);
+    try {
+      setVisualSearchStatus(await window.desktopApi.retryVisualSearchIndexing());
+    } catch {
+      setError('Visual indexing could not be restarted.');
+    } finally {
+      setIsUpdatingVisualSearch(false);
     }
   }
 
@@ -2162,7 +2211,7 @@ function App() {
             <section className="unified-search-panel" id="unified-search-panel">
               <div className="media-gallery-heading">
                 <div>
-                  <p className="eyebrow">LOCAL SEARCH · FOUR DISTINCT LEVELS</p>
+                  <p className="eyebrow">LOCAL SEARCH · FIVE DISTINCT LEVELS</p>
                   <h3>Search this backup</h3>
                   <p>Use literal search, typo-tolerant matching, or local Semantic Search (opt-in; required for 1.0). The AI Assistant is a separate evidence-based layer.</p>
                 </div>
@@ -2214,6 +2263,33 @@ function App() {
                   {semanticSearchStatus?.enabled && (semanticSearchStatus.failed > 0 || semanticSearchStatus.phase === 'error') && (
                     <button className="secondary-button" onClick={() => void retrySemanticIndexing()} disabled={isUpdatingSemanticSearch}>
                       Retry model / indexing
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="search-privacy-setting visual-search-setting">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={visualSearchStatus?.enabled ?? false}
+                    onChange={(event) => void updateVisualSearchSetting(event.target.checked)}
+                    disabled={isUpdatingVisualSearch || !visualSearchStatus}
+                  />
+                  <span>
+                    <strong>Enable Visual AI Search · download local image model</strong>
+                    <small>Analyzes supported images on this device, writes short captions, and matches Arabic or English questions against those captions. Original images stay in the backup. Message attachments remain excluded unless message search is explicitly enabled.</small>
+                  </span>
+                </label>
+                <div className="semantic-search-status">
+                  {visualSearchStatus?.phase === 'downloading' && <span>Downloading the local image model{visualSearchStatus.progressPercent === null ? '…' : ' · ' + Math.round(visualSearchStatus.progressPercent) + '%'}</span>}
+                  {visualSearchStatus?.phase === 'loading' && <span>Loading the image model…</span>}
+                  {visualSearchStatus?.phase === 'indexing' && <span>Analyzing images · {visualSearchStatus.completed.toLocaleString()} / {visualSearchStatus.total.toLocaleString()}</span>}
+                  {visualSearchStatus?.phase === 'ready' && <span>Ready · {visualSearchStatus.completed.toLocaleString()} images indexed</span>}
+                  {visualSearchStatus?.phase === 'error' && <span>Visual indexing needs attention · {visualSearchStatus.failed.toLocaleString()} failed</span>}
+                  {visualSearchStatus?.phase === 'idle' && <span>Enabled · waiting for an available backup</span>}
+                  {visualSearchStatus?.enabled && (visualSearchStatus.failed > 0 || visualSearchStatus.phase === 'error') && (
+                    <button className="secondary-button" onClick={() => void retryVisualSearchIndexing()} disabled={isUpdatingVisualSearch}>
+                      Retry visual indexing
                     </button>
                   )}
                 </div>
@@ -2288,6 +2364,7 @@ function App() {
                     <option value="exact">Exact Search</option>
                     <option value="fuzzy" disabled={searchSection === 'messages' && !includeMessagesInGlobalSearch}>Fuzzy Search · typo tolerant</option>
                     <option value="semantic" disabled={!semanticSearchStatus?.enabled || (searchSection === 'messages' && !includeMessagesInGlobalSearch)}>Semantic Search · meaning and context</option>
+                    <option value="visual" disabled={!visualSearchStatus?.enabled || (searchSection === 'messages' && !includeMessagesInGlobalSearch)}>Visual AI Search · image contents</option>
                   </select>
                 </label>
                 {searchMode === 'fuzzy' && (
@@ -2307,15 +2384,16 @@ function App() {
                     </select>
                   </label>
                 )}
-                <span className="search-mode-note">Exact and Fuzzy need no AI. Semantic Search uses its own local embeddings model and can be disabled when not needed; AI Assistant is a separate local LLM layer.</span>
+                <span className="search-mode-note">Exact and Fuzzy need no AI. Semantic Search finds related text; Visual AI Search finds images from their locally generated captions. AI Assistant is a separate local model.</span>
               </div>
               <div className="search-results-list">
                 {searchResults.map((result) => (
                   <article className="search-result-item" key={result.id}>
                     <div className="search-result-heading">
                       <strong>{SECTION_TITLES.get(result.sectionKey) ?? result.sectionKey}</strong>
-                      <span>{result.matchType === 'fuzzy' ? 'Fuzzy match · ' + Math.round(result.similarity * 100) + '%' : result.matchType === 'semantic' ? 'Semantic match · ' + Math.round(result.similarity * 100) + '%' : 'Exact match'} · {result.recordType.replaceAll('_', ' ')}</span>
+                      <span>{result.matchType === 'fuzzy' ? 'Fuzzy match · ' + Math.round(result.similarity * 100) + '%' : result.matchType === 'semantic' ? 'Semantic match · ' + Math.round(result.similarity * 100) + '%' : result.matchType === 'visual' ? 'Visual match · ' + Math.round(result.similarity * 100) + '%' : 'Exact match'} · {result.recordType.replaceAll('_', ' ')}</span>
                     </div>
+                    {result.mediaAssetId !== undefined && <img className="visual-search-result-image" src={getArchiveMediaUrl(result.mediaAssetId)} alt={result.body ?? result.title ?? 'Visual search result'} loading="lazy" />}
                     {result.title && <strong>{result.title}</strong>}
                     {result.body && <p>{result.body}</p>}
                     <small>{result.dateRaw ?? 'Date not provided'} · {result.sourcePath} · card {result.sourceCardIndex + 1}</small>

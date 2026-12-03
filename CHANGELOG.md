@@ -4,6 +4,13 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.4
 
+### Start local Visual AI Search implementation
+- Add a separate opt-in image-caption index for still images using the local `Xenova/vit-gpt2-image-captioning` model and the existing multilingual E5 embedding space for Arabic/English search queries.
+- Add model-versioned caption jobs and embeddings, bounded resumable processing, image-result provenance, and a retry/status path; preserve original media in directory/ZIP backups.
+- Keep sensitive message-linked media out of the visual index unless the independent message-search preference is enabled; opting out removes those media captions/vectors/jobs.
+- Add database, semantic-caption helper, ranking, and privacy regression tests plus a manual Windows real-model smoke test using a public corgi sample.
+- This is feature work, not a completed accuracy claim: hosted CI/typecheck/model verification and real-archive recall/false-positive testing remain pending. No package version bump or installer release is part of this change.
+
 ### Structure conversations and archive data into readable workspaces
 - Separate each conversation list entry into a clear participant label plus message-count and conversation-type metadata; keep the original source path available as a tooltip rather than mixing it into the visible list text.
 - Give each message a consistent participant identity marker, timestamp, optional call-event label, body, attachments, and reactions. Participant colors are stable within the conversation and do not imply who owns the account.

@@ -1,6 +1,7 @@
 import type { MessageConversationListPage, MessageConversationPage, MessageMediaGalleryPage, MessageMediaGalleryFilter } from './archive/messages';
 import type { ArchiveMediaGalleryFilter, ArchiveMediaGalleryPage } from './archive/media';
 import type { ArchiveSearchMode, ArchiveSearchResult, ArchiveSearchSettings, SearchExportResult, SemanticSearchStatus } from './archive/search';
+import type { VisualSearchStatus } from './archive/visual-search';
 import type { AiAssistantStatus, ArchiveAssistantAnswer, AiAssistantHistoryMessage, ArchiveAssistantComparisonSelection } from './archive/assistant';
 import type {
   ArchiveComparisonReport,
@@ -111,6 +112,9 @@ export const IPC_CHANNELS = {
   getSemanticSearchStatus: 'archive:get-semantic-search-status',
   setSemanticSearchEnabled: 'archive:set-semantic-search-enabled',
   retrySemanticIndexing: 'archive:retry-semantic-indexing',
+  getVisualSearchStatus: 'archive:get-visual-search-status',
+  setVisualSearchEnabled: 'archive:set-visual-search-enabled',
+  retryVisualSearchIndexing: 'archive:retry-visual-search-indexing',
   getAiAssistantStatus: 'archive:get-ai-assistant-status',
   setAiAssistantEnabled: 'archive:set-ai-assistant-enabled',
   askArchiveAssistant: 'archive:ask-ai-assistant',
@@ -170,6 +174,9 @@ export interface DesktopApi {
   getSemanticSearchStatus(): Promise<SemanticSearchStatus>;
   setSemanticSearchEnabled(enabled: boolean): Promise<SemanticSearchStatus>;
   retrySemanticIndexing(): Promise<SemanticSearchStatus>;
+  getVisualSearchStatus(): Promise<VisualSearchStatus>;
+  setVisualSearchEnabled(enabled: boolean): Promise<VisualSearchStatus>;
+  retryVisualSearchIndexing(): Promise<VisualSearchStatus>;
   getAiAssistantStatus(): Promise<AiAssistantStatus>;
   setAiAssistantEnabled(enabled: boolean): Promise<AiAssistantStatus>;
   askArchiveAssistant(question: string, sectionKey: string | null, history: AiAssistantHistoryMessage[], comparison?: ArchiveAssistantComparisonSelection | null): Promise<ArchiveAssistantAnswer>;

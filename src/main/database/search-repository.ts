@@ -249,7 +249,7 @@ function searchMessagesWithoutGlobalIndex(
 }
 
 
-function searchSensitiveSectionsOnDemand(database: DatabaseSync, snapshotId: string, query: string, keys: string[], mode: Exclude<ArchiveSearchMode, 'semantic'>, threshold: number, dateRange: UtcDateRangeBounds, resultLimit: number): SearchHit[] {
+function searchSensitiveSectionsOnDemand(database: DatabaseSync, snapshotId: string, query: string, keys: string[], mode: Exclude<ArchiveSearchMode, 'semantic' | 'visual'>, threshold: number, dateRange: UtcDateRangeBounds, resultLimit: number): SearchHit[] {
   const allowed = [...new Set(keys.filter((key) => key !== 'messages'))];
   if (!allowed.length) return [];
   const trimmedQuery = query.trim();
@@ -349,7 +349,7 @@ export function searchArchiveRecords(
   snapshotId: string,
   query: string,
   sectionKey: string | null = null,
-  mode: Exclude<ArchiveSearchMode, 'semantic'> = 'exact',
+  mode: Exclude<ArchiveSearchMode, 'semantic' | 'visual'> = 'exact',
   similarityThreshold = 0.8,
   dateFrom: string | null = null,
   dateTo: string | null = null,

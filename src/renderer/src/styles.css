@@ -534,6 +534,7 @@ h1 { margin: 0 0 7px; color: var(--ink); font-size: 28px; font-weight: 750; lett
 .search-result-heading span, .search-result-item small { color:#9a9eae; font-size:8px; }
 .search-result-item > strong { color:#41465d; font-size:10px; }
 .search-result-item p { margin:5px 0; color:#555a6e; font-size:10px; line-height:1.55; white-space:pre-wrap; }
+.visual-search-result-image { display:block; width:min(100%, 240px); max-height:160px; margin:8px 0; border:1px solid #e7e9f1; border-radius:8px; object-fit:contain; background:#f5f6fa; }
 .search-export-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; }
 .search-export-row > span { color:#5f8b76; font-size:9px; }
 .search-pagination-controls { display:flex; align-items:center; gap:7px; }

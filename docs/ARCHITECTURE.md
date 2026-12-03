@@ -67,8 +67,9 @@ HTML must be parsed with a DOM parser. External URLs found in exports are data o
 - Conversation-scoped message search builds a short-lived FTS5 index in SQLite's in-memory temp database from only the selected conversation, requires all query tokens to match as complete tokens, and paginates at 50 results. The temp index is cleared after retrieval and does not populate or depend on the global message FTS5 index.
 - Sensitive Messages content is held in a separate opt-in FTS5 index.
 - Semantic Search uses a separate local embedding pipeline. SQLite stores model-versioned jobs and embedding BLOBs; import code drains the queue between sections and on completion of individual section imports. Startup resumes unfinished work.
+- Visual AI Search locally captions eligible still images, embeds the captions with multilingual E5, and stores model-versioned visual jobs/caption/vector rows. Original images remain in the selected directory or ZIP; the first implementation does not index video frames.
 - The AI Assistant has an independent local text-generation model, queries local lexical evidence and optional semantic evidence, and returns bounded source citations. Its model pipeline is separate from the embedding pipeline.
-- Neither model processes archive content through a cloud inference endpoint. Model assets are downloaded only after the corresponding user setting is enabled.
+- No archive content is sent to a cloud inference endpoint. Model assets are downloaded only after the corresponding feature setting is explicitly enabled.
 - Semantic Search and the AI Assistant are required 1.0 capabilities, but are independently disabled by default and must not block ordinary import, browsing, Exact Search, or Fuzzy Search.
 
 See [Local AI Features](LOCAL-AI.md) for model details, message privacy, and validation limitations.

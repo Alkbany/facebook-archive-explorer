@@ -21,18 +21,19 @@ A local-first **Windows desktop application** for exploring personal Facebook da
 
 ## Search and local AI
 
-The search system has four complementary capabilities:
+The search system has five complementary capabilities:
 
 | Capability | Purpose |
 |---|---|
 | Exact Search | Phrase and token search over eligible local records |
 | Fuzzy Search | Typo-tolerant matching, including Arabic normalization |
-| Semantic Search | Finds conceptually related records using local multilingual embeddings |
+| Semantic Search | Finds conceptually related text records using local multilingual embeddings |
+| Visual AI Search | Finds images from locally generated captions and natural-language queries |
 | AI Assistant | Answers questions using retrieved archive records and navigable source citations |
 
-**Semantic Search and the AI Assistant are both required 1.0 product capabilities.** They are separate features, independently enabled by the user, and disabled by default. Their model files are downloaded only after the corresponding feature is explicitly enabled. They run locally; archive content is not sent to a hosted AI service.
+**Semantic Search, Visual AI Search, and the AI Assistant are planned 1.0 capabilities.** Each is independently enabled by the user and disabled by default. Visual AI Search currently uses a local image-captioning model and the multilingual E5 text-embedding model to match Arabic or English queries against generated image captions. Its implementation and real-archive quality are still being validated; image captions can miss small or background objects, and videos are not indexed by this first implementation. Model files are downloaded only after the corresponding feature is explicitly enabled. Archive content stays on the device.
 
-Message content is excluded from global search and AI evidence by default. The owner can explicitly enable the separate message-text search preference in the application.
+Message content and image attachments linked to sensitive conversations are excluded from global search and Visual AI Search by default. The owner can explicitly enable the separate message-text search preference in the application; disabling it removes message-linked visual captions and vectors from the visual index.
 
 See [Local AI](docs/LOCAL-AI.md) for model IDs, resource behavior, privacy boundaries, and known limitations.
 
@@ -79,9 +80,10 @@ The first dependency installation requires internet access. After installation, 
 
 ```powershell
 npm run smoke:models
+npm run smoke:visual
 ```
 
-This downloads and runs the actual Semantic Search and AI Assistant models without opening an archive. The initial model download requires internet access and several GB of free disk space. It is a diagnostic command, not a prerequisite for running the app with both AI features disabled.
+`smoke:models` downloads and runs the Semantic Search and AI Assistant models without opening an archive. `smoke:visual` downloads the Visual AI caption model and checks that it recognizes a public corgi image. These commands do not read a personal archive. The first run requires internet access; model files remain in the local cache. They are diagnostic commands, not prerequisites for running the app with optional AI features disabled.
 
 ## Import coverage and known limits
 
@@ -104,9 +106,9 @@ For detailed per-format evidence and processing behavior, see [Import Pipeline](
 The implementation and hosted automated checks are progressing, but **1.0 is not ready to publish yet**. The remaining release gates are real-world acceptance tasks:
 
 1. Import a complete directory backup and a complete ZIP backup; compare inventory and record counts and confirm original files remain unchanged.
-2. Validate Exact, Fuzzy, and Semantic Search with known Arabic and English queries on a real archive, including relevance, false positives, filters, and large-section responsiveness.
+2. Validate Exact, Fuzzy, Semantic, and Visual AI Search with known Arabic and English queries on a real archive, including image-caption relevance, missed small/background objects, false positives, and large-library responsiveness.
 3. Validate AI answer quality and confirm that citations open the right records and actually support the generated claims.
-4. Run both local models on the owner's Windows laptop and record RAM/VRAM use, disk cache size, latency, and behavior when features are disabled.
+4. Run all enabled local model pipelines on the owner's Windows laptop and record RAM/VRAM use, disk cache size, latency, and behavior when features are disabled.
 5. Manually test install, upgrade, launch, recovery, and uninstall on Windows 11; review Arabic RTL and common display scaling.
 6. Complete the release-owner privacy/security review and approve the stable tag.
 
@@ -121,7 +123,7 @@ The installer is currently **unsigned** because no trusted Authenticode certific
 - [Data Model](docs/DATA-MODEL.md) — stored records, provenance, and invariants
 - [Roadmap](docs/ROADMAP.md) — implementation milestones and remaining 1.0 gates
 - [Project Decisions](docs/PROJECT-DECISIONS.md) — approved scope and product rules
-- [Local AI](docs/LOCAL-AI.md) — Semantic Search, AI Assistant, models, and privacy
+- [Local AI](docs/LOCAL-AI.md) — Semantic Search, Visual AI Search, AI Assistant, models, and privacy
 - [Privacy and Security](docs/PRIVACY-AND-SECURITY.md) — local data handling and Electron/ZIP security
 - [UI/UX Redesign](docs/UI-UX-REDESIGN.md) — implemented navigation foundation and final UI checks
 - [Release Candidate Validation](docs/RELEASE-CANDIDATE-VALIDATION.md) — real-device and real-archive checklist

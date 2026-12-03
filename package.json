@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "package:win": "npm run build && electron-builder --win nsis --publish never",
-    "smoke:models": "node scripts/smoke-test-local-models.mjs"
+    "smoke:models": "node scripts/smoke-test-local-models.mjs",
+    "smoke:visual": "node scripts/smoke-test-visual-model.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",

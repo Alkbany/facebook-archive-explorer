@@ -45,7 +45,8 @@ import { getMessageMediaPreview } from '../database/media-preview';
 import { indexDiscoveredImageDimensions, indexDiscoveredMediaAssets, indexDiscoveredVideoDurations } from '../database/media-indexer';
 import { searchArchiveRecords } from '../database/search-repository';
 import { MAX_ARCHIVE_SEARCH_OFFSET } from '../../shared/archive/search';
-import { getArchiveSearchSettings, setAiAssistantEnabled, setIncludeMessagesInGlobalSearch, setSensitiveSectionInGlobalSearch, setSemanticSearchEnabled } from '../database/search-settings-repository';
+import { getArchiveSearchSettings, setAiAssistantEnabled, setIncludeMessagesInGlobalSearch, setSensitiveSectionInGlobalSearch, setSemanticSearchEnabled, setVisualSearchEnabled } from '../database/search-settings-repository';
+import { disposeVisualCaptioner, getVisualSearchStatus, processVisualIndexQueue, retryFailedVisualJobs, searchVisualMedia } from '../database/visual-search-service';
 import { createSemanticQueryEmbedding, disposeSemanticModel, getSemanticSearchStatus, processSemanticIndexQueue, retryFailedSemanticJobs, searchSemanticArchiveRecords } from '../database/semantic-search-service';
 import { askLocalArchiveAssistant, disposeAiAssistantModel, getAiAssistantStatus, prepareAiAssistant } from '../database/ai-assistant-service';
 import { compareArchiveSnapshots, listArchiveComparisonChanges } from '../database/comparison-repository';
@@ -86,11 +87,10 @@ export function registerIpcHandlers(
     return runExclusiveImportLock(importName, async () => {
       const result = await operation();
       if (getSemanticSearchStatus(database).enabled) {
-        try {
-          await processSemanticIndexQueue(database, getSemanticModelCacheDirectory());
-        } catch {
-          // Semantic indexing is recoverable and must not turn a successful archive import into a failure.
-        }
+        void processSemanticIndexQueue(database, getSemanticModelCacheDirectory()).catch(() => undefined);
+      }
+      if (selectedSnapshotId && selectedBackupDirectory && getVisualSearchStatus(database, selectedSnapshotId).enabled) {
+        void processVisualIndexQueue(database, selectedSnapshotId, selectedBackupDirectory, getSemanticModelCacheDirectory()).catch(() => undefined);
       }
       return result;
     });
@@ -349,6 +349,9 @@ export function registerIpcHandlers(
     selectedBackupKind = snapshot.sourceKind;
     selectedAccountId = snapshot.accountId;
     selectedSnapshotId = snapshot.id;
+    if (getVisualSearchStatus(database, selectedSnapshotId).enabled && selectedBackupDirectory) {
+      void processVisualIndexQueue(database, selectedSnapshotId, selectedBackupDirectory, getSemanticModelCacheDirectory()).catch(() => undefined);
+    }
     return {
       archiveName: snapshot.backupName,
       inspectedAt: snapshot.createdAt,
@@ -403,6 +406,9 @@ export function registerIpcHandlers(
       });
       indexDiscoveredMediaAssets(database, session.snapshotId);
       selectedSnapshotId = session.snapshotId;
+      if (getVisualSearchStatus(database, selectedSnapshotId).enabled && selectedBackupDirectory) {
+        void processVisualIndexQueue(database, selectedSnapshotId, selectedBackupDirectory, getSemanticModelCacheDirectory()).catch(() => undefined);
+      }
       return report;
     } catch (error) {
       if (discoverySavepointActive) {
@@ -514,6 +520,9 @@ export function registerIpcHandlers(
     if (selectedBackupDirectory) {
       await indexDiscoveredImageDimensions(database, selectedSnapshotId, selectedBackupDirectory);
       await indexDiscoveredVideoDurations(database, selectedSnapshotId, selectedBackupDirectory);
+      if (getVisualSearchStatus(database, selectedSnapshotId).enabled) {
+        void processVisualIndexQueue(database, selectedSnapshotId, selectedBackupDirectory, getSemanticModelCacheDirectory()).catch(() => undefined);
+      }
     }
     return listArchiveMediaGallery(database, selectedSnapshotId, filter as ArchiveMediaGalleryFilter, page as number, query, pageSize as number | undefined);
   });
@@ -535,6 +544,31 @@ export function registerIpcHandlers(
   });
 
   ipcMain.handle(IPC_CHANNELS.getSemanticSearchStatus, () => getSemanticSearchStatus(database));
+
+  ipcMain.handle(IPC_CHANNELS.getVisualSearchStatus, () => getVisualSearchStatus(database, selectedSnapshotId));
+
+  ipcMain.handle(IPC_CHANNELS.setVisualSearchEnabled, async (_event, enabled: unknown) => {
+    if (typeof enabled !== 'boolean') throw new Error('Invalid Visual Search setting.');
+    setVisualSearchEnabled(database, enabled);
+    if (enabled) {
+      if (selectedSnapshotId && selectedBackupDirectory) {
+        void processVisualIndexQueue(database, selectedSnapshotId, selectedBackupDirectory, getSemanticModelCacheDirectory()).catch(() => undefined);
+      }
+    } else {
+      await disposeVisualCaptioner(database);
+      if (!getSemanticSearchStatus(database).enabled) await disposeSemanticModel(database);
+    }
+    return getVisualSearchStatus(database, selectedSnapshotId);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.retryVisualSearchIndexing, async () => {
+    if (!getVisualSearchStatus(database, selectedSnapshotId).enabled) throw new Error('Enable Visual Search before retrying its index.');
+    retryFailedVisualJobs(database, selectedSnapshotId);
+    if (selectedSnapshotId && selectedBackupDirectory) {
+      void processVisualIndexQueue(database, selectedSnapshotId, selectedBackupDirectory, getSemanticModelCacheDirectory()).catch(() => undefined);
+    }
+    return getVisualSearchStatus(database, selectedSnapshotId);
+  });
 
   ipcMain.handle(IPC_CHANNELS.setSemanticSearchEnabled, async (_event, enabled: unknown) => {
     if (typeof enabled !== 'boolean') throw new Error('Invalid Semantic Search setting.');
@@ -627,7 +661,7 @@ export function registerIpcHandlers(
     if (
       typeof query !== 'string' ||
       !(sectionKey === null || typeof sectionKey === 'string') ||
-      !(mode === undefined || mode === 'exact' || mode === 'fuzzy' || mode === 'semantic') ||
+      !(mode === undefined || mode === 'exact' || mode === 'fuzzy' || mode === 'semantic' || mode === 'visual') ||
       !(threshold === undefined || (typeof threshold === 'number' && Number.isFinite(threshold))) ||
       !(dateFrom === undefined || dateFrom === null || typeof dateFrom === 'string') ||
       !(dateTo === undefined || dateTo === null || typeof dateTo === 'string') ||
@@ -637,6 +671,13 @@ export function registerIpcHandlers(
     }
     const searchMode = (mode ?? 'exact') as ArchiveSearchMode;
     const resultOffset = (offset ?? 0) as number;
+    if (searchMode === 'visual') {
+      if (!getVisualSearchStatus(database, selectedSnapshotId).enabled) {
+        throw new Error('Enable Visual Search before searching image contents.');
+      }
+      const vector = await createSemanticQueryEmbedding(query, getSemanticModelCacheDirectory());
+      return searchVisualMedia(database, selectedSnapshotId, vector, sectionKey, undefined, resultOffset);
+    }
     if (searchMode === 'semantic') {
       if (!getSemanticSearchStatus(database).enabled) {
         throw new Error('Enable Semantic Search before using semantic queries.');
@@ -669,7 +710,7 @@ export function registerIpcHandlers(
     if (
       typeof query !== 'string' ||
       !(sectionKey === null || typeof sectionKey === 'string') ||
-      !(mode === undefined || mode === 'exact' || mode === 'fuzzy' || mode === 'semantic') ||
+      !(mode === undefined || mode === 'exact' || mode === 'fuzzy' || mode === 'semantic' || mode === 'visual') ||
       !(threshold === undefined || (typeof threshold === 'number' && Number.isFinite(threshold))) ||
       !(dateFrom === undefined || dateFrom === null || typeof dateFrom === 'string') ||
       !(dateTo === undefined || dateTo === null || typeof dateTo === 'string') ||
@@ -681,10 +722,16 @@ export function registerIpcHandlers(
     const similarityThreshold = threshold === undefined ? 0.8 : threshold as number;
     const resultOffset = (offset ?? 0) as number;
     const snapshotId = selectedSnapshotId;
+    if (searchMode === 'visual' && !getVisualSearchStatus(database, snapshotId).enabled) {
+      throw new Error('Enable Visual Search before exporting visual results.');
+    }
     if (searchMode === 'semantic' && !getSemanticSearchStatus(database).enabled) {
       throw new Error('Enable Semantic Search before exporting semantic results.');
     }
-    const results = searchMode === 'semantic'
+    const results = searchMode === 'visual'
+      ? searchVisualMedia(database, snapshotId,
+          await createSemanticQueryEmbedding(query, getSemanticModelCacheDirectory()), sectionKey, undefined, resultOffset)
+      : searchMode === 'semantic'
       ? searchSemanticArchiveRecords(
           database,
           snapshotId,

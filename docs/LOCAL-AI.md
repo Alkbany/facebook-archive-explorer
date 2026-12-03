@@ -1,6 +1,6 @@
 # Local AI Features
 
-Facebook Archive Explorer must ship two separate local-model capabilities in 1.0: Semantic Search and the AI Assistant. They are independent and disabled by default for privacy/resource control; each downloads its model only after explicit user enablement. Neither requires a hosted AI account.
+Facebook Archive Explorer's local AI scope includes three independent capabilities: Semantic Search, Visual AI Search, and the AI Assistant. Each is disabled by default for privacy/resource control and downloads its model only after explicit user enablement. None requires a hosted AI account.
 
 ## Semantic Search (embeddings)
 
@@ -13,6 +13,20 @@ Facebook Archive Explorer must ship two separate local-model capabilities in 1.0
 - Enabling Semantic Search downloads the model, queues eligible existing records for backfill, and queues future imported records automatically.
 - Work proceeds in small batches. A crash resets unfinished jobs for restart; failed batches can be retried. Embedding failures do not roll back a successful archive import.
 - Disabling Semantic Search prevents new vector retrieval and pauses the queue. The in-memory embedding pipeline is disposed after active indexing/query work finishes. Existing model files remain cached locally, and vectors remain in the local database until they are rebuilt or removed as part of data lifecycle operations.
+
+## Visual AI Search (image captions + semantic matching)
+
+- Image caption model: `Xenova/vit-gpt2-image-captioning`, using the published quantized Q8 ONNX encoder/decoder files.
+- Runtime: `@huggingface/transformers` in the Electron main process. The model produces a short caption per image; the caption is embedded with the existing multilingual `Xenova/multilingual-e5-small` model (384 dimensions).
+- Queries use the E5 `query:` prefix and captions use `passage:`. This lets Arabic or English questions match English image captions without translating the archive or calling a cloud service.
+- Visual indexing is separately opt-in and disabled by default. Enabling it backfills already discovered image assets and automatically queues newly discovered images. It uses small resumable batches and stores model-versioned caption jobs, captions, and vectors in local SQLite.
+- Only supported image files are processed in this first implementation (JPEG, PNG, WebP, BMP, and GIF; bounded to 20 MiB per file and 40 megapixels). Images remain in the original folder or ZIP; the visual index stores only the generated caption and embedding. Videos are not indexed by this first implementation.
+- The model repository lists Q8 encoder and decoder ONNX files of approximately 87.5 MB and 156 MB respectively; additional configuration/tokenizer files are also required. Model files are cached in the same app-local `models` directory.
+- Visual Search reuses the E5 embedding pipeline and cache but has its own enable/disable setting. It can load E5 for visual queries even when the separate Semantic Search record-indexing setting is off.
+- Message attachments, including assets linked to sensitive message records, are excluded unless the separate **Include message text in global search** preference is enabled. Turning that preference off removes their visual captions, vectors, and pending jobs from the index.
+- Disabling Visual AI Search pauses indexing and search and disposes its image-caption pipeline after active work finishes. The model cache and already generated non-message captions/vectors remain local for a later opt-in.
+
+**Known retrieval limitation:** this is caption-based visual search, not a full object detector or a direct CLIP-style image/text embedding index. It searches what the caption model manages to describe. It may miss a dog in the background, a small object, multiple objects, or a relationship the caption does not mention; a query about something merely associated with dogs may not match unless that association is reflected in the caption. Search scores are ranking signals, not guarantees that every matching image was found. Real-archive recall and false-positive testing remains required.
 
 ## AI Assistant (local LLM)
 
@@ -29,9 +43,9 @@ Facebook Archive Explorer must ship two separate local-model capabilities in 1.0
 
 ## Message privacy
 
-- Message text remains excluded from global search and assistant evidence by default.
-- The separate **Include message text in global search** setting is an explicit opt-in. It controls the local message FTS index and message eligibility for Semantic Search and AI Assistant evidence.
-- Turning the setting off clears message text from the separate global FTS index and removes message embeddings/jobs.
+- Message text and image attachments linked to sensitive message records remain excluded from global search and Visual AI Search by default.
+- The separate **Include message text in global search** setting is an explicit opt-in. It controls the local message FTS index, Semantic Search and AI Assistant evidence, and whether message-linked image attachments may enter Visual AI Search.
+- Turning the setting off clears message text from the separate global FTS index, removes message embeddings/jobs, and deletes message-linked visual captions, vectors, and jobs.
 - When it is off, the Messages section remains available for direct exact on-demand search without creating a persistent message index.
 
 ## Network and data handling
@@ -45,21 +59,23 @@ The only expected network activity for these features is downloading model/token
 - Model preparation, inference, and empty-output errors are isolated to the optional assistant, surfaced through its error status, and do not gate archive browsing or Exact/Fuzzy Search. Automated tests inject these failures to verify this separation; packaged-app verification on a clean Windows device remains outstanding.
 - The small local LLM may simplify long or complicated questions. Missing evidence must be treated as missing, not as permission to infer.
 - Model downloads require an internet connection once per model/version. Search and browsing continue to work when models are disabled or unavailable.
+- Visual captioning generates one short description per image; it is not exhaustive object recognition, and it does not inspect video frames.
 
 
 ## Real-model smoke test
 
-The repository provides a repeatable local command:
+The repository provides repeatable local commands:
 
 ```powershell
 npm install
 npm run smoke:models
+npm run smoke:visual
 ```
 
 It downloads the two application model IDs into the configured local model cache, runs Arabic and English inputs through the multilingual embedding pipeline, checks that each produces a finite 384-dimensional vector, generates an Arabic response through the Qwen assistant, then disposes both pipelines. It does not read or send any Facebook archive data. The first run requires internet access and several GB of free disk space; later runs can reuse the downloaded model files.
 
-**Verified on Windows:** [GitHub Actions run `46869770348`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) passed for `Xenova/multilingual-e5-small` and `onnx-community/Qwen2.5-0.5B-Instruct`. The hosted runner loaded both models, verified Arabic/English embeddings and non-empty Arabic generation, and disposed both pipelines.
+**Previously verified on Windows:** [GitHub Actions run `46869770348`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) passed for `Xenova/multilingual-e5-small` and `onnx-community/Qwen2.5-0.5B-Instruct`. The hosted runner loaded both models, verified Arabic/English embeddings and non-empty Arabic generation, and disposed both pipelines. The new Visual AI caption model has a separate manual smoke test; it must pass before that runtime is described as hosted-verified.
 
 This confirms the current model IDs and Transformers.js pipeline APIs work on a hosted Windows runner. It does not benchmark the owner's laptop, semantic ranking quality against a real archive, citation entailment, Arabic answer quality, or long-session memory behavior. The GitHub workflow remains manual (`workflow_dispatch`) so future pushes do not automatically download multiple GB of model data.
 
-Model references: [multilingual E5 small](https://huggingface.co/Xenova/multilingual-e5-small) and [Qwen2.5 0.5B Instruct ONNX](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct).
+Model references: [multilingual E5 small](https://huggingface.co/Xenova/multilingual-e5-small), [ViT-GPT2 image captioning](https://huggingface.co/Xenova/vit-gpt2-image-captioning), and [Qwen2.5 0.5B Instruct ONNX](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct).

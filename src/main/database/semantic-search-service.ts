@@ -64,6 +64,13 @@ const activeIndexers = new WeakMap<DatabaseSync, Promise<void>>();
 let activeQueryEmbeddings = 0;
 const queryDrainWaiters: Array<() => void> = [];
 let semanticDisposalPromise: Promise<void> | null = null;
+let embeddingInferenceTail: Promise<void> = Promise.resolve();
+
+function runExclusiveEmbedding<T>(operation: () => Promise<T>): Promise<T> {
+  const task = embeddingInferenceTail.then(operation, operation);
+  embeddingInferenceTail = task.then(() => undefined, () => undefined);
+  return task;
+}
 
 function waitForSemanticQueries(): Promise<void> {
   if (activeQueryEmbeddings === 0) return Promise.resolve();
@@ -319,7 +326,7 @@ async function drainIndexQueue(database: DatabaseSync, modelCacheDirectory: stri
     try {
       runtimeState.phase = 'indexing';
       runtimeState.progressPercent = null;
-      const vectors = await embedTexts(extractor, batch.map(makePassageText));
+      const vectors = await runExclusiveEmbedding(() => embedTexts(extractor, batch.map(makePassageText)));
       saveBatch(database, batch, vectors);
       runtimeState.lastErrorCode = null;
     } catch {
@@ -474,7 +481,7 @@ export async function createSemanticQueryEmbedding(
   runtimeState.lastErrorCode = null;
   try {
     const extractor = await loadExtractor(modelCacheDirectory);
-    const [vector] = await embedTexts(extractor, ['query: ' + query.trim().slice(0, 2_000)]);
+    const [vector] = await runExclusiveEmbedding(() => embedTexts(extractor, ['query: ' + query.trim().slice(0, 2_000)]));
     if (!vector || vector.length !== EMBEDDING_DIMENSIONS) {
       throw new Error('The semantic query model returned an invalid vector.');
     }
@@ -489,6 +496,33 @@ export async function createSemanticQueryEmbedding(
       runtimeState.lastErrorCode = 'SEMANTIC_QUERY_EMBEDDING_FAILED';
     }
     throw error;
+  } finally {
+    finishSemanticQuery();
+  }
+}
+
+/** Embeds short visual captions with the same multilingual passage space used by text search. */
+export async function createSemanticPassageEmbeddings(
+  passages: string[],
+  modelCacheDirectory: string,
+  extractorFactory: typeof getFeatureExtractor = getFeatureExtractor
+): Promise<Float32Array[]> {
+  if (!Array.isArray(passages) || passages.length < 1 || passages.length > 8 ||
+      passages.some((text) => typeof text !== 'string' || !text.trim() || text.length > MAX_SOURCE_CHARACTERS)) {
+    throw new Error('Visual caption batches must contain 1 to 8 non-empty captions.');
+  }
+
+  activeQueryEmbeddings += 1;
+  try {
+    const extractor = await extractorFactory(modelCacheDirectory);
+    const vectors = await runExclusiveEmbedding(() => embedTexts(
+      extractor,
+      passages.map((caption) => 'passage: ' + caption.trim().slice(0, MAX_SOURCE_CHARACTERS))
+    ));
+    if (vectors.length !== passages.length || vectors.some((vector) => vector.length !== EMBEDDING_DIMENSIONS)) {
+      throw new Error('The multilingual embedding model returned an invalid visual-caption batch.');
+    }
+    return vectors;
   } finally {
     finishSemanticQuery();
   }

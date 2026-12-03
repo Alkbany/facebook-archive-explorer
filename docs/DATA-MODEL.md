@@ -10,6 +10,8 @@ The SQLite runtime and versioned migration runner are implemented. The current s
 - **record_search** — FTS5 index for records explicitly eligible for indexing.
 - **media_assets** — media metadata and relative source paths; no media bytes.
 - **record_media** — links records to media assets.
+- **media_visual_index_jobs** — resumable caption-generation status, model version, attempt count, and safe error code per eligible image.
+- **media_visual_embeddings** — locally generated image captions and 384-dimensional E5 vector BLOBs, keyed by media asset and model version.
 - **import_issues** — safe diagnostics for discovery, parsing, validation, and persistence.
 
 ## Implemented Friends record
@@ -66,10 +68,12 @@ Other section-specific record models and parsers are still pending.
 
 ## Search preferences and local AI capabilities (runtime opt-in)
 
-- `app_settings` stores `include_messages_in_global_search`, `semantic_search_enabled`, and `ai_assistant_enabled`. All default to `false`.
+- `app_settings` stores `include_messages_in_global_search`, `semantic_search_enabled`, `visual_search_enabled`, and `ai_assistant_enabled`. All default to `false`.
 - `message_search` and its vocabulary table hold sensitive message text only after the explicit message-search opt-in.
 - `semantic_index_jobs` stores resumable record/model/version indexing state, attempts, and safe error codes.
 - `semantic_embeddings` stores normalized local float vectors as SQLite BLOBs together with their dimensions and model version.
 - Embedding vectors are keyed to a record and model version; record updates invalidate the old vector and enqueue fresh work when the feature is enabled.
 - Message embeddings obey the independent message-search opt-in and are removed when that setting is turned off.
+- Visual Search caption jobs and embeddings are created only after explicit opt-in, are scoped to a snapshot and caption-model version, and are removed for message-linked images when the message-search preference is switched off.
+- Visual index rows store generated captions and text embeddings only; image bytes stay in the original export folder or ZIP.
 

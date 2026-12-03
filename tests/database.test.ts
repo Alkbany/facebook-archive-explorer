@@ -57,6 +57,11 @@ const migrations = [
     version: 9,
     name: 'inventory_completeness',
     sql: readFileSync(resolve(process.cwd(), 'src/main/database/migrations/009_inventory_completeness.sql'), 'utf8')
+  },
+  {
+    version: 10,
+    name: 'visual_search',
+    sql: readFileSync(resolve(process.cwd(), 'src/main/database/migrations/010_visual_search.sql'), 'utf8')
   }
 ] as const;
 
@@ -76,7 +81,7 @@ describe('local SQLite storage', () => {
       'SELECT COUNT(*) AS count FROM schema_migrations'
     ).get() as { count: number };
 
-    expect(initialCount.count).toBe(9);
+    expect(initialCount.count).toBe(10);
     expect(database.prepare('PRAGMA foreign_keys').get()).toMatchObject({ foreign_keys: 1 });
 
     applyMigrations(database, migrations);
@@ -85,7 +90,7 @@ describe('local SQLite storage', () => {
       'SELECT COUNT(*) AS count FROM schema_migrations'
     ).get() as { count: number };
 
-    expect(finalCount.count).toBe(9);
+    expect(finalCount.count).toBe(10);
   });
 
   it('backfills only verified Unix timestamps for records imported by older versions', () => {
@@ -220,6 +225,8 @@ describe('local SQLite storage', () => {
     expect(database.prepare("SELECT setting_value FROM app_settings WHERE setting_key = 'semantic_search_enabled'").get())
       .toMatchObject({ setting_value: 'false' });
     expect(database.prepare("SELECT setting_value FROM app_settings WHERE setting_key = 'ai_assistant_enabled'").get())
+      .toMatchObject({ setting_value: 'false' });
+    expect(database.prepare("SELECT setting_value FROM app_settings WHERE setting_key = 'visual_search_enabled'").get())
       .toMatchObject({ setting_value: 'false' });
   });
 

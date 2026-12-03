@@ -67,6 +67,9 @@ const desktopApi: DesktopApi = {
   setSemanticSearchEnabled: (enabled) =>
     ipcRenderer.invoke(IPC_CHANNELS.setSemanticSearchEnabled, enabled),
   retrySemanticIndexing: () => ipcRenderer.invoke(IPC_CHANNELS.retrySemanticIndexing),
+  getVisualSearchStatus: () => ipcRenderer.invoke(IPC_CHANNELS.getVisualSearchStatus),
+  setVisualSearchEnabled: (enabled) => ipcRenderer.invoke(IPC_CHANNELS.setVisualSearchEnabled, enabled),
+  retryVisualSearchIndexing: () => ipcRenderer.invoke(IPC_CHANNELS.retryVisualSearchIndexing),
   getAiAssistantStatus: () => ipcRenderer.invoke(IPC_CHANNELS.getAiAssistantStatus),
   setAiAssistantEnabled: (enabled) => ipcRenderer.invoke(IPC_CHANNELS.setAiAssistantEnabled, enabled),
   askArchiveAssistant: (question, sectionKey, history, comparison) =>

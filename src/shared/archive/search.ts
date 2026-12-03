@@ -1,8 +1,8 @@
 export const ARCHIVE_SEARCH_PAGE_SIZE = 250;
 export const MAX_ARCHIVE_SEARCH_OFFSET = 50_000;
 
-export type ArchiveSearchMode = 'exact' | 'fuzzy' | 'semantic';
-export type ArchiveSearchMatchType = 'exact' | 'fuzzy' | 'semantic';
+export type ArchiveSearchMode = 'exact' | 'fuzzy' | 'semantic' | 'visual';
+export type ArchiveSearchMatchType = 'exact' | 'fuzzy' | 'semantic' | 'visual';
 
 export interface ArchiveSearchResult {
   id: number;
@@ -16,12 +16,14 @@ export interface ArchiveSearchResult {
   relevance: number;
   matchType: ArchiveSearchMatchType;
   similarity: number;
+  mediaAssetId?: number;
 }
 
 export interface ArchiveSearchSettings {
   includeMessagesInGlobalSearch: boolean;
   includedSensitiveSectionsInGlobalSearch: string[];
   semanticSearchEnabled: boolean;
+  visualSearchEnabled: boolean;
   aiAssistantEnabled: boolean;
 }
 

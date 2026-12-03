@@ -35,9 +35,9 @@ A section is not complete merely because its files are discovered or preserved b
 
 The archive may expose many Facebook sections, but they are not equal release priorities:
 
-- **Core 1.0 workflows:** backup discovery/import/recovery; Friends; Messages and attachments; Posts, Comments, Likes & Reactions; Photos & Videos and unified media; Exact/Fuzzy Search with Arabic normalization; Semantic Search; local AI Assistant with evidence citations; privacy controls; and a cohesive, usable Windows desktop UI.
+- **Core 1.0 workflows:** backup discovery/import/recovery; Friends; Messages and attachments; Posts, Comments, Likes & Reactions; Photos & Videos and unified media; Exact/Fuzzy Search with Arabic normalization; Semantic Search; Visual AI Search for local image contents; local AI Assistant with evidence citations; privacy controls; and a cohesive, usable Windows desktop UI.
 - **Basic coverage only before 1.0:** Marketplace, Payments/Payment History, and other low-use sections. Keep existing safe, local, bounded import/fallback behavior where available, but do not expand complex field mapping, inferred transaction semantics, dedicated advanced workflows, or specialized filters ahead of the core.
-- **Required 1.0 capabilities with opt-in runtime:** Semantic Search and the local AI Assistant must both be implemented, integrated, tested, and usable in 1.0. They remain independently disabled by default and download/load models only after explicit user enablement. Their failures must never block ordinary import, browsing, or Exact/Fuzzy Search.
+- **Required 1.0 capabilities with opt-in runtime:** Semantic Search, Visual AI Search, and the local AI Assistant must be implemented, integrated, tested, and usable in 1.0. They remain independently disabled by default and download/load models only after explicit user enablement. Their failures must never block ordinary import, browsing, or Exact/Fuzzy Search.
 
 A low-priority section's unreviewed variants are not a 1.0 blocker unless they affect a core workflow. This prioritization changes implementation order, not the requirement to label unsupported formats honestly.
 
@@ -60,9 +60,9 @@ A low-priority section's unreviewed variants are not a 1.0 blocker unless they a
 - Preserve source paths, file/card positions, raw values, and provenance so results can be traced back to the original archive.
 - Within a message card, collapse repeated attachment references that resolve to the same archive-relative file. When an `<a href>` wraps an image/audio/video element, preserve the actual media element's kind rather than inferring it from the filename or counting the wrapper link as another attachment.
 
-## 5. Four-level search system
+## 5. Five-level search system
 
-Search is a core product feature and has four distinct levels. These levels solve different problems and must not be conflated.
+Search is a core product feature and has five distinct levels. These levels solve different problems and must not be conflated.
 
 ### Level 1 — Exact Search (no AI)
 
@@ -98,7 +98,18 @@ Example: a query such as `Alexandrea` can suggest or find `Alexandria`.
 - Semantic indexing is disabled by default for privacy and resource control, but the capability is required in 1.0. It consumes no model resources until enabled. Model files may be downloaded only after the user enables the feature; after installation, embedding generation and search run locally.
 - Do not send archive content to an external embedding service.
 
-### Level 4 — AI Assistant (required 1.0 capability; opt-in local LLM)
+### Level 4 — Visual AI Search (planned 1.0 capability; opt-in local image analysis)
+
+- Find photos by natural-language descriptions of their visual contents, not by filename alone.
+- Generate short image captions locally and embed those captions with the existing multilingual E5 model so Arabic or English queries can match them.
+- Persist a separate model-versioned caption/index job per eligible image; indexing must use bounded batches, resume after interruption, and expose progress and failure state.
+- Read image bytes from the selected directory or ZIP only. Original files remain read-only and are not copied into the app database.
+- Keep Visual AI Search disabled by default. Download its image-caption model only after explicit opt-in; keep the caption model and E5 inference local.
+- Exclude images linked to sensitive message records unless the owner explicitly enables the separate message-search preference. Switching that preference off must remove message-linked visual captions and vectors.
+- Search match scores are ranking signals, not guarantees. Caption-based retrieval may miss small/background objects, multiple objects, or relationships not mentioned in the generated caption. Validate recall and false positives against representative real photo libraries before 1.0 acceptance.
+- The first implementation covers supported still-image formats; video-frame understanding is a separate capability and must not be claimed until implemented and tested.
+
+### Level 5 — AI Assistant (required 1.0 capability; opt-in local LLM)
 
 - Accept multi-part natural-language questions and tasks over the local archive.
 - Retrieve relevant records, apply appropriate filters, and assemble evidence-grounded summaries or answers.
@@ -106,12 +117,12 @@ Example: a query such as `Alexandrea` can suggest or find `Alexandria`.
 - Every substantive answer must include navigable references to the source records/files and their account/snapshot context.
 - The assistant must say when evidence is incomplete or unavailable; it must not invent conversations, people, dates, or facts.
 - The LLM is a separate component from the embedding model. AI Assistant is required in 1.0 but independently disabled by default for privacy and resource control. Local model execution is mandatory; archive content must not be transmitted to an external AI provider automatically.
-- If a model is unavailable or disabled, Exact, Fuzzy, and any enabled Semantic Search must continue to function independently.
+- If a model is unavailable or disabled, Exact, Fuzzy, and any enabled Semantic Search or Visual AI Search must continue to function independently.
 
 ### Unified search experience
 
-- Provide one coherent search workspace that exposes the four levels without making them appear to be the same algorithm.
-- Let users see why a result matched (exact, fuzzy, or semantic) and inspect the source context.
+- Provide one coherent search workspace that exposes the five levels without making them appear to be the same algorithm.
+- Let users see why a result matched (exact, fuzzy, semantic, or visual) and inspect the source context.
 - Keep section and snapshot filters consistent across levels wherever technically applicable.
 - Search exports must retain source provenance and match type/rank where available.
 
@@ -119,7 +130,7 @@ Example: a query such as `Alexandrea` can suggest or find `Alexandria`.
 
 - Message content remains excluded from global search by default.
 - Provide a separate, explicit user-controlled setting for including message content in global search.
-- When enabled, messages may be indexed locally and may appear in global Exact, Fuzzy, and enabled Semantic Search according to the selected search level.
+- When enabled, messages may be indexed locally and may appear in global Exact, Fuzzy, Semantic, and Visual AI Search according to the selected search level. Message-linked visual media must obey the same explicit opt-in boundary.
 - The message-search setting is independent of the general Semantic Search and AI Assistant settings.
 - Keep the Messages workspace usable for direct conversation browsing and section-scoped filtering without enabling global message search.
 - Provide all-word text search inside the selected conversation through a bounded local SQL query; this does not persist message text in either global FTS index and remains available when the global message-search preference is off.

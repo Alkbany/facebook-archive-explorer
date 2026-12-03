@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openAppDatabase } from '../src/main/database/connection';
 import { getOrCreateAccount } from '../src/main/database/archive-repository';
 import { getArchiveSearchSettings, setIncludeMessagesInGlobalSearch, setSemanticSearchEnabled } from '../src/main/database/search-settings-repository';
-import { createSemanticQueryEmbedding, getSemanticSearchStatus, searchSemanticArchiveRecords } from '../src/main/database/semantic-search-service';
+import { createSemanticPassageEmbeddings, createSemanticQueryEmbedding, getSemanticSearchStatus, searchSemanticArchiveRecords } from '../src/main/database/semantic-search-service';
 
 const migrationFiles = [
   '001_initial_schema.sql',
@@ -245,6 +245,43 @@ describe('local semantic search indexing', () => {
       phase: 'ready',
       lastErrorCode: null
     });
+  });
+
+  it('embeds image captions as multilingual E5 passages, including Arabic/English cross-language captions', async () => {
+    let receivedTexts: string[] = [];
+    const expected = new Float32Array(2 * 384);
+    expected[0] = 1;
+    expected[384] = 0.5;
+    expected[385] = Math.sqrt(0.75);
+
+    const vectors = await createSemanticPassageEmbeddings(
+      ['  a dog playing in a park  ', 'a cat resting on a sofa'],
+      '/unused-model-cache',
+      async () => async (texts) => {
+        receivedTexts = texts;
+        return { dims: [texts.length, 384], data: expected };
+      }
+    );
+
+    expect(receivedTexts).toEqual([
+      'passage: a dog playing in a park',
+      'passage: a cat resting on a sofa'
+    ]);
+    expect(vectors).toHaveLength(2);
+    expect(vectors[0]).toEqual(expected.slice(0, 384));
+    expect(vectors[1]).toEqual(expected.slice(384));
+  });
+
+  it('rejects empty or oversized visual caption batches before loading the model', async () => {
+    const factory = async () => {
+      throw new Error('The embedding model must not load for invalid input.');
+    };
+    await expect(createSemanticPassageEmbeddings([], '/unused-model-cache', factory))
+      .rejects.toThrow(/1 to 8/u);
+    await expect(createSemanticPassageEmbeddings(['x'.repeat(4_001)], '/unused-model-cache', factory))
+      .rejects.toThrow(/1 to 8/u);
+    await expect(createSemanticPassageEmbeddings(['', 'valid'], '/unused-model-cache', factory))
+      .rejects.toThrow(/1 to 8/u);
   });
 
   it('rejects non-finite values returned by the embedding model', async () => {

@@ -2,7 +2,9 @@
 
 > **Last fully verified Windows build before the 0.2.4 UI pass (3 December 2026):** Code commit [`4dd90b5`](https://github.com/Alkbany/facebook-archive-explorer/commit/4dd90b59e8a215073099a42f3ff421228b437b7f). [CI run 46989555256](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46989555256) and [Windows installer run 46989555265](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46989555265) passed; Windows validation included TypeScript, **462 tests across 75 files**, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall. [Test artifact 15662398907](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46989555265/artifacts/15662398907) expires 16 December 2026. Installer SHA-256: `900063a70378e6c5f603f2873ab6da43a388e6f5373a60c0f480e66875735139`; uploaded artifact digest: `bd7c054ae52db0e41861cddb264fe55e87ca47e864f3ccc0dd94423f27423ace`. Real model smoke [46869770348](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) also passed hosted Windows inference for both production models. Real-backup and owner-device acceptance remain release gates.
 
-> **Current search privacy behavior (3 December 2026):** Sampled sensitive sections have independent global Exact/Fuzzy Search opt-ins. The default remains off; section-scoped searches scan their own sensitive records on demand. These records are not added to FTS5 or Semantic Search embeddings. Exact Search applies normalized filters in SQLite before pagination. Ordinary indexed Fuzzy Search checks at most 3,000 vocabulary candidates per query term; opted-in sensitive-section Fuzzy Search scans at most 50,000 records on demand. The sensitive Fuzzy boundary has a regression test, while large-section latency and false-positive quality still need wider benchmark coverage.
+> **Current search privacy behavior (3 December 2026):** Sampled sensitive sections have independent global Exact/Fuzzy Search opt-ins. The default remains off; section-scoped searches scan their own sensitive records on demand. These records are not added to FTS5 or Semantic Search embeddings. Visual AI Search also excludes image assets linked to sensitive message records unless the independent message-search preference is enabled; switching that preference off removes message-linked visual captions and vectors.
+
+> **Active Visual AI Search workstream (3 December 2026):** A local caption-based image search implementation is being added to `main`. The previously verified Windows and installer runs predate this feature and do not validate it. The Visual AI model smoke, regular CI, and real-archive recall/false-positive review must pass before it is called complete. No package-version bump or installer download is part of this work. Exact Search applies normalized filters in SQLite before pagination. Ordinary indexed Fuzzy Search checks at most 3,000 vocabulary candidates per query term; opted-in sensitive-section Fuzzy Search scans at most 50,000 records on demand. The sensitive Fuzzy boundary has a regression test, while large-section latency and false-positive quality still need wider benchmark coverage.
 
 > **Versioning:** `v0.1.0-beta.1` and `v0.1.0-beta.2` are candidates for the same `0.1.0` milestone. The next feature milestone begins at `v0.2.0-beta.1`; later feature milestones advance the minor number. `.beta.n` counts repeated candidates for one target version. The current package version `0.2.4` is a personal-use UI test candidate, not a stable release. `v1.0.0` remains gated on the stable-release checklist.
 
@@ -162,7 +164,7 @@
 - [x] Detailed diff browsing with before/after values, filters, pagination, and CSV/JSON export.
 - [x] Open saved-item and event source links only on explicit user action through validated main-process HTTP/HTTPS handling; keep arbitrary renderer navigation and new windows blocked.
 
-## Milestone 5 — Required 1.0 Semantic Search and local AI
+## Milestone 5 — Required 1.0 Semantic Search, Visual AI Search, and local AI
 
 - [x] **Semantic Search foundation:** local multilingual `Xenova/multilingual-e5-small` feature-extraction runtime, persisted 384-dimensional vectors, and a separate semantic retrieval mode.
 - [x] Generate embeddings incrementally between Import All sections and after individual section imports, in bounded batches that do not fail the archive import.
@@ -170,6 +172,14 @@
 - [x] Persist model-versioned jobs and vectors in SQLite; reset interrupted processing jobs on restart and allow failed jobs to be retried.
 - [x] Show model download/loading/indexing state and progress; Semantic Search is disabled by default and starts downloading only after explicit enablement.
 - [x] Verify actual download, load, inference, output dimensions, and disposal for both production model IDs on a hosted Windows runner (`46869770348`). Owner-device storage/performance and real-archive relevance remain in the external validation checklist.
+- [x] **Visual AI Search foundation:** separate opt-in local `Xenova/vit-gpt2-image-captioning` Q8 runtime; generate local image captions and reuse multilingual E5 passage embeddings for Arabic/English query matching.
+- [x] Persist model-versioned visual caption jobs and vector BLOBs in SQLite; backfill previously discovered still images after opt-in, queue later images, process small resumable batches, expose status, and allow retry.
+- [x] Restrict the first visual index to supported still-image types and bounded image reads; preserve the original folder/ZIP media and store only caption text plus vectors in the database. Video frames are not covered.
+- [x] Exclude message-linked sensitive media by default and remove its captions, vectors, and jobs when the separate message-search preference is switched off.
+- [x] Add regression coverage for default-off behavior, backfill, new-image queuing, result ranking, invalid query vectors, and message-media privacy; add a manual Windows real-model smoke script for a public corgi fixture.
+- [ ] Pass current Windows type-check, unit-test, and Electron-build CI for the Visual AI implementation. Previous green CI predates this feature.
+- [ ] Run the manual Windows Visual AI model smoke workflow and verify the Q8 caption model recognizes the public corgi fixture; confirm pipeline disposal.
+- [ ] Validate Arabic/English Visual AI query relevance, recall, false positives, background/small-object misses, large-library latency, and owner-laptop resource use against a representative real photo archive. Caption matching is not a guarantee that every object in every image is found.
 - [x] **AI Assistant foundation:** separate opt-in local Qwen2.5-0.5B-Instruct runtime, independent from Semantic Search.
 - [x] Retrieve local archive evidence, answer through a bounded local conversation context, and validate citation IDs before exposing navigable source cards.
 - [x] Exclude sensitive message content unless the independent message-search setting is enabled; no archive text is sent to a cloud inference provider.
@@ -229,11 +239,12 @@ The beta release is not the product's completion point. Do not tag v1.0.0 until 
 
 ## Remaining release-candidate validation
 
-The source implementation and hosted Windows checks that can be verified without the owner's personal files or hardware are complete. **The open items below are real-world experiments or final release-owner acceptance, not another feature-development backlog.**
+The previously implemented archive/search/assistant work has passed the source-level checks recorded above. Visual AI Search is a new active feature: its source implementation and tests are now present, but the current Windows CI and real-model smoke are still pending. **Do not treat the earlier green Windows run as validation of this feature.** The remaining items below include these specific feature checks plus real-archive and release-owner acceptance.
 
 - [x] Automated CI: TypeScript, 462 unit tests across 75 files, and Electron build.
 - [x] Windows packaging: NSIS installer, packaged-output verification, install/launch/uninstall smoke test.
 - [x] Actual local model smoke on hosted Windows: multilingual E5 Arabic/English embeddings and Qwen Arabic generation; both pipelines disposed after inference.
+- [ ] Visual AI model smoke on hosted Windows: load `Xenova/vit-gpt2-image-captioning` with Q8 weights, caption a public corgi fixture, verify dog-related caption output, and dispose the pipeline.
 - [x] Source-level privacy/security audit: sandboxed Electron window, restricted preload/CSP/navigation/permissions, local media protocol validation, ZIP traversal/symlink protections, anonymized diagnostic sample, and local database recovery controls; corresponding regression suites pass.
 - [x] Workspace navigation foundation: dedicated destinations, stable initial navigation targets, import-status scoping, responsive navigation breakpoint, and regression tests.
 - [x] First UI restructuring pass: separate the conversation directory from its message timeline; label messages by participant with timestamps and individually organized attachments/reactions; group preserved data by archive section and keep raw payloads expandable; improve file-row hierarchy; present Activity records in distinct cards; improve Friends filters and rows; preserve Overview grid/flex layout primitives.
@@ -241,9 +252,9 @@ The source implementation and hosted Windows checks that can be verified without
 
 The remaining release-candidate experiments:
 
-1. **Owner's hardware:** run both local models on the actual laptop; record peak RAM/VRAM, CPU/GPU use, cache/storage size, latency, behavior when disabling a model, and whether ordinary browsing/search remains responsive.
+1. **Owner's hardware:** run the Semantic Search, Visual AI captioning/E5, and AI Assistant pipelines on the actual laptop; record peak RAM/VRAM, CPU/GPU use, cache/storage size, latency, behavior when disabling a model, and whether ordinary browsing/search remains responsive.
 2. **Real archive:** import one complete directory backup and one ZIP backup; compare inventory and imported counts, browse Messages and attachments, photos/videos and 100-item pagination, and confirm source files remain unchanged.
-3. **Search quality:** use known Arabic and English queries to test Exact, Fuzzy, Arabic normalization, Semantic results, date filters, false positives, and large-section response times.
+3. **Search quality:** use known Arabic and English queries to test Exact, Fuzzy, Arabic normalization, Semantic results, and Visual AI image retrieval (including dog images and related concepts); measure caption recall, missed small/background objects, false positives, date filters where applicable, and large-library response times.
 4. **AI grounding:** verify answer usefulness, every citation opens the correct source, cited records support the generated claims, and instruction-like text inside archived content is treated as data rather than instructions.
 5. **Windows UX/recovery:** manually install, launch, upgrade over the previous version, and uninstall on Windows 11; inspect all workspaces at 100%, 125%, and 150% display scaling, keyboard navigation, small-window layout, and Arabic RTL. Interrupt an import and confirm recovery/retry.
 6. **Release owner sign-off:** complete the final privacy/security checklist and only then tag `v1.0.0`.

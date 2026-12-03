@@ -23,7 +23,11 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Download and run both local models
+      - name: Download and run Semantic Search and AI Assistant models
         run: npm run smoke:models
+        env:
+          MODEL_CACHE_DIR: ${{ runner.temp }}/facebook-archive-explorer-model-cache
+      - name: Download and verify local Visual AI image model
+        run: npm run smoke:visual
         env:
           MODEL_CACHE_DIR: ${{ runner.temp }}/facebook-archive-explorer-model-cache

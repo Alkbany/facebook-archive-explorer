@@ -40,3 +40,20 @@ These are real-device review gates, not code tasks that can be marked passed fro
 - [ ] Confirm no workspace hides a required import or recovery action.
 
 Do not ask the owner to install intermediate builds. Validate one coherent production-candidate installer, collect the consolidated findings, then fix them before stable 1.0.0.
+
+
+## Visual direction — dark archive workspace (3 December 2026)
+
+The approved visual reference is a dark, desktop-first archive workspace with a compact navigation rail, clear content hierarchy, indigo/violet active states, deep navy surfaces, and readable muted metadata. The reference image is illustrative only: all counts, identities, messages, and media shown in it are placeholders and must never be presented as imported archive data.
+
+### First implementation pass
+
+- [x] Add a local dark theme stylesheet loaded after the existing workspace styles; no remote fonts, images, analytics, or telemetry.
+- [x] Establish shared dark surfaces, borders, text tokens, focus treatment, and reduced-motion behavior.
+- [x] Restyle sidebar navigation, Overview panels, inventory summaries, conversation directory, message workspace surfaces, media cards, Friends rows, inputs, and buttons without changing import/search behavior.
+- [x] Add a renderer regression test for theme loading order, local-only assets, key workspace surfaces, keyboard focus, and reduced-motion support.
+- [ ] Review the generated Windows screenshot artifact and fix any contrast/layout regressions.
+- [ ] Rework the shell into the final app-like layout: persistent top search/AI entry point, denser navigation, dedicated conversation + media details composition, and a unified full media gallery.
+- [ ] Validate all workspaces with empty and populated data, Arabic RTL and mixed-direction messages, keyboard navigation, and Windows 100%/125%/150% scaling.
+
+The first pass is a visual foundation, not final UI acceptance. Existing workspace actions and data flow remain authoritative; do not add sample conversations, fabricated counts, or non-functional controls to imitate the concept.

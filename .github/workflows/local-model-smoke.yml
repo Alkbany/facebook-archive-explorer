@@ -1,6 +1,10 @@
 name: Local model smoke
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/assistant-repository.test.ts'
   workflow_dispatch:
 
 permissions:

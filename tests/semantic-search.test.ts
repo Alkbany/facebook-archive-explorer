@@ -255,7 +255,7 @@ describe('local semantic search indexing', () => {
             similarity: item.similarity,
             sectionKey: item.sectionKey,
             sourcePath: item.sourcePath
-          })))}\\n`
+          })))}\n`
         );
 
         expect(results[0]).toMatchObject({

@@ -4,6 +4,13 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.0
 
+### Prevent a blank Overview after selecting a backup
+- Keep the selected-backup status visible while ZIP/directory inventory inspection runs and distinguish a selected source from a completed inventory.
+- Remove automatic scrolling to the inventory panel so the Overview cannot move past its visible status during a failed or incomplete render.
+- Keep the Overview selection/status panel visible alongside the inventory summary.
+- Add a renderer error boundary with an on-device recovery action and local-only diagnostic logging.
+- Expand regression tests to cover the visible selection state and renderer recovery boundary.
+
 ### Show the archive inventory after selecting a backup
 - Return to Overview and automatically bring the inventory panel into view after a successful folder or ZIP inspection.
 - Hide the initial selection panel while a backup is active, so the inventory summary and Import All action are not pushed below the welcome screen.

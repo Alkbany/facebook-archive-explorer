@@ -38,7 +38,9 @@ export interface ArchiveAssistantAnswer {
 
 export type AiAssistantPhase = 'disabled' | 'idle' | 'downloading' | 'loading' | 'ready' | 'error';
 
-export interface AiAssistantStatus {
+import type { LocalModelExecutionStatus } from './local-ai-runtime';
+
+export interface AiAssistantStatus extends LocalModelExecutionStatus {
   enabled: boolean;
   modelId: string;
   modelVersion: string;

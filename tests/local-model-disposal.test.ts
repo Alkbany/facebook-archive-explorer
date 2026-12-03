@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const modelRuntime = vi.hoisted(() => ({
   pipeline: vi.fn(),
-  dispose: vi.fn()
+  dispose: vi.fn(),
+  getSupportedDevices: vi.fn(() => ['dml', 'cpu'])
 }));
 
 vi.mock('@huggingface/transformers', () => ({
@@ -13,7 +14,8 @@ vi.mock('@huggingface/transformers', () => ({
     cacheDir: '',
     allowRemoteModels: true,
     allowLocalModels: true,
-    useBrowserCache: false
+    useBrowserCache: false,
+    backends: { onnx: { getSupportedDevices: modelRuntime.getSupportedDevices } }
   },
   pipeline: modelRuntime.pipeline
 }));
@@ -78,12 +80,14 @@ describe('local model resource lifecycle', () => {
 
     expect(getSemanticSearchStatus(database)).toMatchObject({
       enabled: true,
-      phase: 'ready'
+      phase: 'ready',
+      executionDevice: 'dml',
+      deviceFallbackReasonCode: null
     });
     expect(modelRuntime.pipeline).toHaveBeenCalledWith(
       'feature-extraction',
       'Xenova/multilingual-e5-small',
-      expect.objectContaining({ dtype: 'q4' })
+      expect.objectContaining({ dtype: 'q4', device: 'dml' })
     );
 
     setSemanticSearchEnabled(database, false);
@@ -96,13 +100,23 @@ describe('local model resource lifecycle', () => {
     });
   });
 
+  it('falls back to CPU if DirectML initialization fails for Semantic Search', async () => {
+    modelRuntime.pipeline.mockRejectedValueOnce(new Error('DirectML failed'));
+    setSemanticSearchEnabled(database, true);
+    await processSemanticIndexQueue(database, '/unused-model-cache');
+    expect(modelRuntime.pipeline).toHaveBeenNthCalledWith(1, 'feature-extraction', 'Xenova/multilingual-e5-small', expect.objectContaining({ dtype: 'q4', device: 'dml' }));
+    expect(modelRuntime.pipeline).toHaveBeenNthCalledWith(2, 'feature-extraction', 'Xenova/multilingual-e5-small', expect.objectContaining({ dtype: 'q4', device: 'cpu' }));
+    expect(getSemanticSearchStatus(database)).toMatchObject({ enabled: true, phase: 'ready', executionDevice: 'cpu', deviceFallbackReasonCode: 'DML_INITIALIZATION_FAILED' });
+  });
   it('disposes the text-generation pipeline when the AI Assistant is disabled', async () => {
     setAiAssistantEnabled(database, true);
     await prepareAiAssistant(database, '/unused-model-cache');
 
     expect(getAiAssistantStatus(database)).toMatchObject({
       enabled: true,
-      phase: 'ready'
+      phase: 'ready',
+      executionDevice: 'dml',
+      deviceFallbackReasonCode: null
     });
     expect(modelRuntime.pipeline).toHaveBeenCalledWith(
       'text-generation',

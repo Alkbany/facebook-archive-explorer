@@ -30,7 +30,9 @@ export interface ArchiveSearchSettings {
 
 export type SemanticSearchPhase = 'disabled' | 'idle' | 'downloading' | 'loading' | 'indexing' | 'ready' | 'error';
 
-export interface SemanticSearchStatus {
+import type { LocalModelExecutionStatus } from './local-ai-runtime';
+
+export interface SemanticSearchStatus extends LocalModelExecutionStatus {
   enabled: boolean;
   modelId: string;
   modelVersion: string;

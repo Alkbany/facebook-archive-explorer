@@ -6,6 +6,7 @@ import { getUtcDateRangeBounds, type UtcDateRangeBounds } from '../../shared/tex
 
 const MAX_QUERY_LENGTH = 180;
 const MAX_EXPANDED_TERMS = 12;
+const MAX_FUZZY_CANDIDATES = 256;
 
 interface FuzzyTermCandidate {
   term: string;
@@ -132,7 +133,7 @@ function searchFtsTable(
   mode: ArchiveSearchMode,
   threshold: number,
   table: 'record_search',
-  vocabulary: 'record_search_vocab' | 'message_search_vocab',
+  vocabulary: 'record_search_vocab',
   dateRange: UtcDateRangeBounds,
   resultLimit = ARCHIVE_SEARCH_PAGE_SIZE
 ): SearchHit[] {

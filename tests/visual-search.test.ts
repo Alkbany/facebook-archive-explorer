@@ -198,9 +198,10 @@ describe('local visual search index', () => {
           failed: 0
         });
         expect(['dml', 'cpu']).toContain(visualStatus.executionDevice);
-        process.stdout.write(`Visual caption execution provider: ${JSON.stringify({
-          device: visualStatus.executionDevice,
-          fallbackReason: visualStatus.deviceFallbackReasonCode
+        expect(['dml', 'cpu']).toContain(visualStatus.embeddingExecutionDevice);
+        process.stdout.write(`Visual AI execution providers: ${JSON.stringify({
+          imageCaptioner: { device: visualStatus.executionDevice, fallbackReason: visualStatus.deviceFallbackReasonCode },
+          e5Embeddings: { device: visualStatus.embeddingExecutionDevice, fallbackReason: visualStatus.embeddingDeviceFallbackReasonCode }
         })}\n`);
 
         const stored = database.prepare(

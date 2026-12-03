@@ -3,6 +3,9 @@ export type VisualSearchPhase = 'disabled' | 'idle' | 'downloading' | 'loading' 
 import type { LocalModelExecutionStatus } from './local-ai-runtime';
 
 export interface VisualSearchStatus extends LocalModelExecutionStatus {
+  /** E5 provider used to embed image captions and visual queries. */
+  embeddingExecutionDevice: LocalModelExecutionStatus['executionDevice'];
+  embeddingDeviceFallbackReasonCode: LocalModelExecutionStatus['deviceFallbackReasonCode'];
   enabled: boolean;
   modelId: string;
   modelVersion: string;

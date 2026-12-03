@@ -4,7 +4,7 @@ import { basename, extname } from 'node:path';
 import type { VisualSearchStatus } from '../../shared/archive/visual-search';
 import { ARCHIVE_SEARCH_PAGE_SIZE, MAX_ARCHIVE_SEARCH_OFFSET, type ArchiveSearchResult } from '../../shared/archive/search';
 import { readArchiveBinaryFile } from '../import/discovery/read-archive-file';
-import { createSemanticPassageEmbeddings } from './semantic-search-service';
+import { createSemanticPassageEmbeddings, getSemanticSearchRuntimeDeviceStatus } from './semantic-search-service';
 import { getLocalModelDevicePlan, loadWithLocalDeviceFallback, type LocalModelExecutionDevice } from './model-runtime';
 
 export const VISUAL_CAPTION_MODEL_ID = 'Xenova/vit-gpt2-image-captioning';
@@ -413,13 +413,16 @@ export function getVisualSearchStatus(database: DatabaseSync, snapshotId?: strin
     else if (runtimeState.phase === 'ready' || completed > 0) phase = 'ready';
     else phase = 'idle';
   }
+  const embeddingDevice = getSemanticSearchRuntimeDeviceStatus();
   return {
     enabled, modelId: VISUAL_CAPTION_MODEL_ID, modelVersion: VISUAL_CAPTION_MODEL_VERSION,
     phase, total: counts.total ?? 0, completed, pending, processing, failed,
     progressPercent: enabled ? runtimeState.progressPercent : null,
     lastErrorCode: enabled ? runtimeState.lastErrorCode : null,
     executionDevice: enabled ? runtimeState.executionDevice : null,
-    deviceFallbackReasonCode: enabled ? runtimeState.deviceFallbackReasonCode : null
+    deviceFallbackReasonCode: enabled ? runtimeState.deviceFallbackReasonCode : null,
+    embeddingExecutionDevice: enabled ? embeddingDevice.executionDevice : null,
+    embeddingDeviceFallbackReasonCode: enabled ? embeddingDevice.deviceFallbackReasonCode : null
   };
 }
 

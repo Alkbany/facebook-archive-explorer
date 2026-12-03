@@ -419,6 +419,13 @@ export function retryFailedSemanticJobs(database: DatabaseSync): number {
   return Number(result.changes);
 }
 
+export function getSemanticSearchRuntimeDeviceStatus(): Pick<SemanticSearchStatus, 'executionDevice' | 'deviceFallbackReasonCode'> {
+  return {
+    executionDevice: runtimeState.executionDevice,
+    deviceFallbackReasonCode: runtimeState.deviceFallbackReasonCode
+  };
+}
+
 export function getSemanticSearchStatus(database: DatabaseSync): SemanticSearchStatus {
   const settings = database.prepare(
     "SELECT setting_value AS value FROM app_settings WHERE setting_key = 'semantic_search_enabled'"

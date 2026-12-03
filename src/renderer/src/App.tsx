@@ -2289,8 +2289,14 @@ function App() {
                   {visualSearchStatus?.phase === 'ready' && <span>Ready · {visualSearchStatus.completed.toLocaleString()} images indexed</span>}
                   {visualSearchStatus?.phase === 'error' && <span>Visual indexing needs attention · {visualSearchStatus.failed.toLocaleString()} failed</span>}
                   {visualSearchStatus?.phase === 'idle' && <span>Enabled · waiting for an available backup</span>}
-                  {visualSearchStatus?.enabled && visualSearchStatus.executionDevice === 'dml' && <span className="ai-device-state">DirectML selected · some unsupported operations may still use CPU</span>}
-                  {visualSearchStatus?.enabled && visualSearchStatus.executionDevice === 'cpu' && <span className="ai-device-state">CPU execution{visualSearchStatus.deviceFallbackReasonCode === 'DML_INITIALIZATION_FAILED' ? ' · DirectML initialization failed; fallback active' : ' · DirectML unavailable in this runtime'}</span>}
+                  {visualSearchStatus?.enabled && (visualSearchStatus.executionDevice || visualSearchStatus.embeddingExecutionDevice) && (
+                    <span className="ai-device-state">
+                      Image captions: {visualSearchStatus.executionDevice === 'dml' ? 'DirectML' : visualSearchStatus.executionDevice === 'cpu' ? 'CPU' : 'not loaded'}
+                      {visualSearchStatus.deviceFallbackReasonCode === 'DML_INITIALIZATION_FAILED' ? ' (CPU fallback)' : ''}
+                      {' · '}E5 embeddings: {visualSearchStatus.embeddingExecutionDevice === 'dml' ? 'DirectML' : visualSearchStatus.embeddingExecutionDevice === 'cpu' ? 'CPU' : 'not loaded'}
+                      {visualSearchStatus.embeddingDeviceFallbackReasonCode === 'DML_INITIALIZATION_FAILED' ? ' (CPU fallback)' : ''}
+                    </span>
+                  )}
                   {visualSearchStatus?.enabled && (visualSearchStatus.failed > 0 || visualSearchStatus.phase === 'error') && (
                     <button className="secondary-button" onClick={() => void retryVisualSearchIndexing()} disabled={isUpdatingVisualSearch}>
                       Retry visual indexing

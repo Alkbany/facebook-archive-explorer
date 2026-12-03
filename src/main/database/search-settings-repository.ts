@@ -49,7 +49,7 @@ export function getArchiveSearchSettings(database: DatabaseSync): ArchiveSearchS
     'SELECT setting_value AS value FROM app_settings WHERE setting_key = ?'
   ).get('visual_search_enabled') as { value: string } | undefined;
   return {
-    includeMessagesInGlobalSearch: row?.value === 'true',
+    includeMessagesInGlobalSearch: true,
     includedSensitiveSectionsInGlobalSearch: parseSensitiveSectionSetting(sensitive?.value),
     semanticSearchEnabled: semantic?.value === 'true',
     visualSearchEnabled: visual?.value === 'true',
@@ -58,102 +58,21 @@ export function getArchiveSearchSettings(database: DatabaseSync): ArchiveSearchS
 }
 
 /**
- * Message content is sensitive and lives in a separate FTS index. This setting
- * explicitly rebuilds or clears that index so disabling it removes all message
- * text from the global-search index immediately.
+ * Legacy compatibility only. All imported records are now included in local global search.
+ * The preference is pinned to true so older renderer builds cannot disable indexing.
  */
 export function setIncludeMessagesInGlobalSearch(
   database: DatabaseSync,
   enabled: boolean
 ): ArchiveSearchSettings {
-  if (typeof enabled !== 'boolean') {
-    throw new TypeError('The message-search setting must be a boolean.');
-  }
-
-  database.exec('BEGIN IMMEDIATE');
-  try {
-    database.prepare(`
-      INSERT INTO app_settings (setting_key, setting_value, updated_at)
-      VALUES (?, ?, ?)
-      ON CONFLICT(setting_key) DO UPDATE SET
-        setting_value = excluded.setting_value,
-        updated_at = excluded.updated_at
-    `).run(MESSAGE_SEARCH_SETTING, enabled ? 'true' : 'false', new Date().toISOString());
-
-    database.exec('DELETE FROM message_search');
-    if (enabled) {
-      database.exec(`
-        INSERT INTO message_search (record_id, title, body_text, normalized_text)
-        SELECT CAST(id AS TEXT), COALESCE(title, ''), COALESCE(body_text, ''),
-          COALESCE(normalized_text, '')
-        FROM records
-        WHERE section_key = 'messages' AND sensitivity = 'sensitive'
-      `);
-      database.exec(`
-        INSERT INTO semantic_index_jobs (
-          record_id, snapshot_id, model_id, model_version, status, attempts, updated_at
-        )
-        SELECT id, snapshot_id, 'Xenova/multilingual-e5-small', 'multilingual-e5-small-v1',
-          'pending', 0, CURRENT_TIMESTAMP
-        FROM records
-        WHERE section_key = 'messages' AND sensitivity = 'sensitive'
-          AND (SELECT setting_value FROM app_settings WHERE setting_key = 'semantic_search_enabled') = 'true'
-          AND NOT EXISTS (SELECT 1 FROM semantic_embeddings
-            WHERE semantic_embeddings.record_id = records.id
-              AND semantic_embeddings.model_id = 'Xenova/multilingual-e5-small'
-              AND semantic_embeddings.model_version = 'multilingual-e5-small-v1')
-        ON CONFLICT(record_id, model_id, model_version) DO UPDATE SET
-          status = 'pending', attempts = 0, safe_error_code = NULL, updated_at = excluded.updated_at
-      `);
-    } else {
-      database.exec(`
-        DELETE FROM semantic_embeddings WHERE record_id IN (
-          SELECT id FROM records WHERE section_key = 'messages' AND sensitivity = 'sensitive'
-        )
-      `);
-      database.exec(`
-        DELETE FROM semantic_index_jobs WHERE record_id IN (
-          SELECT id FROM records WHERE section_key = 'messages' AND sensitivity = 'sensitive'
-        )
-      `);
-    }
-
-    const visualTablesExist = database.prepare(
-      "SELECT 1 AS found FROM sqlite_master WHERE type = 'table' AND name = 'media_visual_index_jobs'"
-    ).get();
-    if (visualTablesExist) {
-      const messageMediaFilter = [
-        'SELECT DISTINCT assets.id FROM media_assets AS assets',
-        'LEFT JOIN source_files AS media_source ON media_source.id = assets.source_file_id AND media_source.snapshot_id = assets.snapshot_id',
-        "WHERE media_source.section_key = 'messages' OR EXISTS (",
-        'SELECT 1 FROM record_media AS links INNER JOIN records AS linked_record ON linked_record.id = links.record_id',
-        "WHERE links.media_asset_id = assets.id AND linked_record.section_key = 'messages' AND linked_record.sensitivity = 'sensitive')"
-      ].join(' ');
-      if (enabled) {
-        database.exec(
-          "INSERT INTO media_visual_index_jobs (media_asset_id, snapshot_id, model_id, model_version, status, attempts, updated_at) " +
-          "SELECT assets.id, assets.snapshot_id, 'Xenova/vit-gpt2-image-captioning', 'vit-gpt2-caption-e5-small-v1', 'pending', 0, CURRENT_TIMESTAMP " +
-          "FROM media_assets AS assets WHERE assets.media_kind = 'image' AND assets.id IN (" + messageMediaFilter + ") " +
-          "AND (SELECT setting_value FROM app_settings WHERE setting_key = 'visual_search_enabled') = 'true' " +
-          "AND NOT EXISTS (SELECT 1 FROM media_visual_embeddings AS indexed WHERE indexed.media_asset_id = assets.id " +
-          "AND indexed.model_id = 'Xenova/vit-gpt2-image-captioning' AND indexed.model_version = 'vit-gpt2-caption-e5-small-v1') " +
-          "ON CONFLICT(media_asset_id, model_id, model_version) DO UPDATE SET status = 'pending', attempts = 0, safe_error_code = NULL, updated_at = excluded.updated_at"
-        );
-      } else {
-        database.exec("DELETE FROM media_visual_embeddings WHERE media_asset_id IN (" + messageMediaFilter + ")");
-        database.exec("DELETE FROM media_visual_index_jobs WHERE media_asset_id IN (" + messageMediaFilter + ")");
-      }
-    }
-
-    database.exec('COMMIT');
-  } catch (error) {
-    database.exec('ROLLBACK');
-    throw error;
-  }
-
+  if (typeof enabled !== 'boolean') throw new TypeError('The message-search setting must be a boolean.');
+  database.prepare(`
+    INSERT INTO app_settings (setting_key, setting_value, updated_at)
+    VALUES (?, 'true', ?)
+    ON CONFLICT(setting_key) DO UPDATE SET setting_value = 'true', updated_at = excluded.updated_at
+  `).run(MESSAGE_SEARCH_SETTING, new Date().toISOString());
   return getArchiveSearchSettings(database);
 }
-
 
 const SEMANTIC_MODEL_ID = 'Xenova/multilingual-e5-small';
 const SEMANTIC_MODEL_VERSION = 'multilingual-e5-small-v1';

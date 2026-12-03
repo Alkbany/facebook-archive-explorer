@@ -454,4 +454,41 @@ describe('local SQLite storage', () => {
     ]));
   });
 
+
+  it('backfills sensitive and message records into the unified global FTS index', () => {
+    const legacyDatabase = openAppDatabase(':memory:', migrations.slice(0, 10));
+    try {
+      const now = new Date().toISOString();
+      legacyDatabase.prepare(
+        'INSERT INTO accounts (id, display_name, created_at, updated_at) VALUES (?, ?, ?, ?)'
+      ).run('global-search-account', 'Global search account', now, now);
+      legacyDatabase.prepare(`
+        INSERT INTO archive_snapshots (
+          id, account_id, display_name, source_kind, source_path, status, created_at, updated_at
+        ) VALUES ('global-search-snapshot', 'global-search-account', 'Synthetic', 'directory', '/tmp/global-search', 'completed', ?, ?)
+      `).run(now, now);
+      const sourceId = Number(legacyDatabase.prepare(`
+        INSERT INTO source_files (
+          snapshot_id, relative_path, file_name, section_key, detected_format, discovered_at
+        ) VALUES ('global-search-snapshot', 'messages/inbox/thread.html', 'thread.html', 'messages', 'html', ?)
+      `).run(now).lastInsertRowid);
+      legacyDatabase.prepare(`
+        INSERT INTO records (
+          snapshot_id, source_file_id, source_record_index, section_key, record_type,
+          title, body_text, normalized_text, sensitivity, search_enabled, payload_json, created_at
+        ) VALUES ('global-search-snapshot', ?, 0, 'messages', 'message',
+          'Private archive phrase', 'unique message searchable content',
+          'unique message searchable content', 'sensitive', 0, '{}', ?)
+      `).run(sourceId, now);
+
+      applyMigrations(legacyDatabase, [migrations[10]]);
+      const matches = legacyDatabase.prepare(
+        "SELECT record_id AS recordId FROM record_search WHERE record_search MATCH 'searchable'"
+      ).all() as Array<{ recordId: string }>;
+      expect(matches).toHaveLength(1);
+    } finally {
+      legacyDatabase.close();
+    }
+  });
+
 });

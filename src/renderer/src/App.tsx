@@ -1840,7 +1840,7 @@ function App() {
           <div className="local-indicator"><i /> Private on this device</div>
           <span className="version-label">v{version}</span>
         </div>
-      </aside></aside>
+      </aside>
 
       <main id="workspace-content" className="main-content" data-active-navigation={activeNavigation} data-has-inspection={inspection ? 'true' : 'false'} data-has-file-inventory={archiveFileDirectory ? 'true' : 'false'}>
         <header className="topbar" id="overview">

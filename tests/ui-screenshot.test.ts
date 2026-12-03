@@ -55,22 +55,31 @@ describe('current renderer screenshot capture', () => {
       expect(renderer).toContain(state);
     }
 
-    const backStart = renderer.indexOf('{openedFromSearch && <button');
-    const backEnd = renderer.indexOf('</button>}', backStart);
-    expect(backStart).toBeGreaterThanOrEqual(0);
-    expect(backEnd).toBeGreaterThan(backStart);
-    const backAction = renderer.slice(backStart, backEnd);
-    expect(backAction).toContain('setOpenedFromSearch(false)');
-    expect(backAction).toContain("navigateToSection('search', 'unified-search-panel')");
-    expect(backAction).not.toMatch(/set(?:Search|Searched)(?:Query|Section|Results|Page|Mode|Threshold|DateFrom|DateTo)/u);
+    expect(renderer).toContain('function returnToSearchResults()');
+    expect(renderer).toContain("navigateToSection('search', 'unified-search-panel')");
+    expect(renderer).toContain('onClick={returnToSearchResults}');
+    expect(renderer.match(/Back to search results/g)).toHaveLength(2);
 
-    const openStart = renderer.indexOf('async function openArchiveMessage');
-    const openEnd = renderer.indexOf('async function openAssistantSource', openStart);
-    const openAction = renderer.slice(openStart, openEnd);
-    expect(openAction).toContain('setOpenedFromSearch(true)');
-    expect(openAction).toContain('setPendingMessageAnchorId(recordId)');
-    expect(openAction).toContain('loadConversation(sourceFileId, 1, \'\', recordId)');
-    expect(openAction).not.toMatch(/set(?:Search|Searched)(?:Query|Section|Results|Page|Mode|Threshold|DateFrom|DateTo)/u);
+    const openMessageStart = renderer.indexOf('async function openArchiveMessage');
+    const openMessageEnd = renderer.indexOf('async function openArchiveSearchResult', openMessageStart);
+    const openMessage = renderer.slice(openMessageStart, openMessageEnd);
+    expect(openMessage).toContain('setOpenedFromSearch(true)');
+    expect(openMessage).toContain('setPendingMessageAnchorId(recordId)');
+    expect(openMessage).toContain("loadConversation(sourceFileId, 1, '', recordId)");
+    expect(openMessage).not.toMatch(/set(?:Search|Searched)(?:Query|Section|Results|Page|Mode|Threshold|DateFrom|DateTo)/u);
+
+    const openResultStart = renderer.indexOf('async function openArchiveSearchResult');
+    const openResultEnd = renderer.indexOf('function returnToSearchResults', openResultStart);
+    const openResult = renderer.slice(openResultStart, openResultEnd);
+    expect(openResult).toContain('setOpenedFromSearch(true)');
+    expect(openResult).toContain("loadArchiveFiles('all', 'all', result.sourcePath, 1)");
+    expect(openResult).toContain('navigateToSection(\'files\', \'archive-files-workspace\')');
+
+    const assistantStart = renderer.indexOf('async function openAssistantSource');
+    const assistantEnd = renderer.indexOf('async function exportArchiveSearch', assistantStart);
+    const openAssistant = renderer.slice(assistantStart, assistantEnd);
+    expect(openAssistant).toContain('setOpenedFromSearch(true)');
+    expect(openAssistant).toContain("loadArchiveFiles('all', 'all', source.sourcePath, 1)");
   });
 
   it('publishes both screenshot files as a separate short-lived CI artifact', () => {

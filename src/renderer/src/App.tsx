@@ -1028,12 +1028,28 @@ function App() {
     await loadConversation(sourceFileId, 1, '', recordId);
   }
 
+  async function openArchiveSearchResult(result: ArchiveSearchResult) {
+    if (result.sectionKey === 'messages' && result.sourceFileId !== undefined) {
+      await openArchiveMessage(result.sourceFileId, result.id);
+      return;
+    }
+    setOpenedFromSearch(true);
+    await loadArchiveFiles('all', 'all', result.sourcePath, 1);
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => navigateToSection('files', 'archive-files-workspace')));
+  }
+
+  function returnToSearchResults() {
+    setOpenedFromSearch(false);
+    navigateToSection('search', 'unified-search-panel');
+  }
+
   async function openAssistantSource(source: ArchiveAssistantAnswer['citations'][number]) {
     if (source.sectionKey === 'messages' && source.sourceFileId !== undefined) {
       await openArchiveMessage(source.sourceFileId, source.recordId, source.snapshotId);
       return;
     }
     if (source.snapshotId && source.snapshotId !== inspection?.snapshotId) await openSavedBackup(source.snapshotId);
+    setOpenedFromSearch(true);
     await loadArchiveFiles('all', 'all', source.sourcePath, 1);
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => navigateToSection('files', 'archive-files-workspace')));
   }
@@ -2115,6 +2131,11 @@ function App() {
                     <h3>Archive files</h3>
                     <p>Browse every discovered file, including sections that do not have an importer yet.</p>
                   </div>
+                  {openedFromSearch && (
+                    <button type="button" className="secondary-button" onClick={returnToSearchResults}>
+                      Back to search results
+                    </button>
+                  )}
                   <span>{archiveFileDirectory.counts.all.toLocaleString()} files</span>
                 </div>
                 <div className="archive-files-stats">
@@ -2376,10 +2397,9 @@ function App() {
                     {result.title && <strong>{result.title}</strong>}
                     {result.body && <p>{result.body}</p>}
                     <small>{result.dateRaw ?? 'Date not provided'} · {result.sourcePath} · card {result.sourceCardIndex + 1}</small>
-                    <button type="button" className="secondary-button" onClick={() => {
-                      if (result.sectionKey === 'messages' && result.sourceFileId !== undefined) void openArchiveMessage(result.sourceFileId, result.id);
-                      else { void loadArchiveFiles('all', 'all', result.sourcePath, 1); window.requestAnimationFrame(() => window.requestAnimationFrame(() => navigateToSection('files', 'archive-files-workspace'))); }
-                    }}>Open original record</button>
+                    <button type="button" className="secondary-button" onClick={() => void openArchiveSearchResult(result)}>
+                      Open original record
+                    </button>
                   </article>
                 ))}
                 {searchResults.length === 0 && searchQuery.trim() && !isSearching && (
@@ -3184,7 +3204,7 @@ function App() {
                                 : conversationTotal.toLocaleString() + ' imported records'} · Showing {conversationTotal === 0 ? 0 : ((conversationPage - 1) * conversationPageSize + 1).toLocaleString()}–{Math.min(conversationPage * conversationPageSize, conversationTotal).toLocaleString()} · Original order preserved</span>
                             </div>
                             <span className="conversation-type-pill">{selectedConversation.conversationType.replaceAll('_', ' ')}</span>
-                            {openedFromSearch && <button type="button" className="secondary-button" onClick={() => { setOpenedFromSearch(false); navigateToSection('search', 'unified-search-panel'); }}>Back to search results</button>}
+                            {openedFromSearch && <button type="button" className="secondary-button" onClick={returnToSearchResults}>Back to search results</button>}
                           </div>
                           <div className="conversation-message-search">
                             <div className="conversation-message-search-controls">

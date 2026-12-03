@@ -2,7 +2,7 @@
 
 A local-first **Windows desktop application** for exploring personal Facebook data exports. It reads extracted export folders and ZIP backups in place, imports reviewed data into a local SQLite database, and provides browsing, search, media playback, backup comparison, and optional local AI.
 
-> **Current Windows test candidate:** Package version `0.2.4` contains the Overview layout correction and the first structured UI pass for conversations, preserved archive records, and the file browser. It is not a stable 1.0 release. The latest artifact link will be added only after CI, Windows packaging, and the rendered workspace smoke checks pass.
+> **Current Windows test candidate:** Package version `0.2.4` contains the Overview layout correction and the first structured UI pass for conversations, preserved archive records, Archive Files, Activity feeds, and the Friends directory. It is not a stable 1.0 release. The latest artifact link will be added only after CI, Windows packaging, and the rendered workspace smoke checks pass.
 > - Windows automation checks installation, startup, preload/renderer loading, and computed Overview layout. It does not substitute for the complete real-archive, every-workspace, and owner-device acceptance listed in [docs/ROADMAP.md](docs/ROADMAP.md).
 > - The latest published versioned release remains [v0.1.0-beta.2](https://github.com/Alkbany/facebook-archive-explorer/releases/tag/v0.1.0-beta.2).
 

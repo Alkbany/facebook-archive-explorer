@@ -62,8 +62,8 @@ export function openAppDatabase(
     }
 
     applyMigrations(database, migrations);
-    // Section-scoped fallback browsing normalizes text at query time. This
-    // keeps sensitive values out of persistent FTS5 and semantic indexes.
+    // Section-scoped fallback browsing normalizes text at query time. The
+    // unified FTS5 and optional semantic indexes include every imported record.
     database.function('archive_normalize_search_text', { deterministic: true }, (value) =>
       typeof value === 'string' ? normalizeSearchText(value) : ''
     );

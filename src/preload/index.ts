@@ -55,6 +55,7 @@ const desktopApi: DesktopApi = {
   listMessageMediaForSelectedBackup: (page, filter, query) => ipcRenderer.invoke(IPC_CHANNELS.listMessageMediaForSelectedBackup, page, filter, query),
   getMessagesForSelectedConversation: (sourceFileId, page, searchQuery, anchorRecordId) =>
     ipcRenderer.invoke(IPC_CHANNELS.getMessagesForSelectedConversation, sourceFileId, page, searchQuery, anchorRecordId),
+  getMessageConversationSummary: (sourceFileId) => ipcRenderer.invoke(IPC_CHANNELS.getMessageConversationSummary, sourceFileId),
   getMessageMediaPreview: (mediaAssetId) =>
     ipcRenderer.invoke(IPC_CHANNELS.getMessageMediaPreview, mediaAssetId),
   listMediaForSelectedBackup: (filter, page, query, pageSize) => ipcRenderer.invoke(IPC_CHANNELS.listMediaForSelectedBackup, filter, page, query, pageSize),

@@ -12,7 +12,11 @@ const migrations = [
   { version: 1, name: 'initial_schema', file: '001_initial_schema.sql' },
   { version: 2, name: 'account_names', file: '002_account_names.sql' },
   { version: 6, name: 'search_preferences', file: '006_search_preferences.sql' },
-  { version: 7, name: 'semantic_search', file: '007_semantic_search.sql' }
+  { version: 7, name: 'semantic_search', file: '007_semantic_search.sql' },
+  { version: 8, name: 'ai_assistant', file: '008_ai_assistant.sql' },
+  { version: 9, name: 'inventory_completeness', file: '009_inventory_completeness.sql' },
+  { version: 10, name: 'visual_search', file: '010_visual_search.sql' },
+  { version: 11, name: 'global_search_all_records', file: '011_global_search_all_records.sql' }
 ].map(({ version, name, file }) => ({
   version, name, sql: readFileSync(join(process.cwd(), 'src/main/database/migrations', file), 'utf8')
 }));
@@ -50,29 +54,29 @@ describe('sensitive section search privacy', () => {
     expect(() => setSensitiveSectionInGlobalSearch(database!, 'profile_information', 'true' as unknown as boolean)).toThrow(/boolean/i);
   });
 
-  it('keeps sensitive records searchable inside Other Data without adding them to unified search or FTS', () => {
+  it('includes sensitive records in unified search and FTS by default', () => {
     const { snapshotId, recordId } = setup();
-    expect(searchArchiveRecords(database!, snapshotId, 'contact', 'profile_information', 'exact')).toEqual([]);
+    expect(searchArchiveRecords(database!, snapshotId, 'contact', 'profile_information', 'exact')).toEqual([expect.objectContaining({ id: recordId })]);
     expect(listFallbackArchiveRecords(database!, snapshotId, 'profile_information', 1, 'contact')).toMatchObject({
       total: 1,
       records: [expect.objectContaining({ id: recordId, sectionKey: 'profile_information', title: 'Contact email' })]
     });
-    expect(database!.prepare('SELECT COUNT(*) AS count FROM record_search WHERE CAST(record_id AS INTEGER) = ?').get(recordId)).toMatchObject({ count: 0 });
+    expect(database!.prepare('SELECT COUNT(*) AS count FROM record_search WHERE CAST(record_id AS INTEGER) = ?').get(recordId)).toMatchObject({ count: 1 });
   });
 
-  it('includes opted-in sensitive sections in global exact/fuzzy search on demand', () => {
+  it('keeps sensitive sections searchable regardless of legacy section preferences', () => {
     const { snapshotId, recordId } = setup();
-    expect(searchArchiveRecords(database!, snapshotId, 'contact', null, 'exact')).toEqual([]);
+    expect(searchArchiveRecords(database!, snapshotId, 'contact', null, 'exact')).toEqual([expect.objectContaining({ id: recordId })]);
     setSensitiveSectionInGlobalSearch(database!, 'profile_information', true);
     expect(searchArchiveRecords(database!, snapshotId, 'contact', null, 'exact')).toEqual([
       expect.objectContaining({ id: recordId, sectionKey: 'profile_information' })
     ]);
     expect(getArchiveSearchSettings(database!).includedSensitiveSectionsInGlobalSearch).toEqual(['profile_information']);
     setSensitiveSectionInGlobalSearch(database!, 'profile_information', false);
-    expect(searchArchiveRecords(database!, snapshotId, 'contact', null, 'exact')).toEqual([]);
+    expect(searchArchiveRecords(database!, snapshotId, 'contact', null, 'exact')).toEqual([expect.objectContaining({ id: recordId })]);
   });
 
-  it('preserves quoted-phrase semantics for opted-in sensitive records', () => {
+  it('preserves quoted-phrase semantics for sensitive records without opt-in', () => {
     const { snapshotId, recordId } = setup();
     const now = new Date().toISOString();
     const sourceId = Number(database!.prepare(
@@ -81,8 +85,6 @@ describe('sensitive section search privacy', () => {
     database!.prepare(
       "INSERT INTO records (snapshot_id, source_file_id, source_record_index, section_key, record_type, title, body_text, normalized_text, sensitivity, search_enabled, payload_json, created_at) VALUES (?, ?, 0, 'profile_information', 'html_item', 'Contact details', 'Contact was requested; email was sent later', NULL, 'sensitive', 0, '{}', ?)"
     ).run(snapshotId, sourceId, now);
-    setSensitiveSectionInGlobalSearch(database!, 'profile_information', true);
-
     expect(searchArchiveRecords(database!, snapshotId, '"contact email"', null, 'exact'))
       .toEqual([expect.objectContaining({ id: recordId })]);
     expect(searchArchiveRecords(database!, snapshotId, 'contact email', null, 'exact'))
@@ -111,13 +113,10 @@ describe('sensitive section search privacy', () => {
       database!.exec('ROLLBACK');
       throw error;
     }
-    setSensitiveSectionInGlobalSearch(database!, 'profile_information', true);
     expect(searchArchiveRecords(database!, snapshotId, 'needle', null, 'exact'))
       .toEqual([expect.objectContaining({ title: 'Tail marker', body: 'needle' })]);
 
-    // Sensitive Fuzzy Search intentionally scans only the first 50,000 rows
-    // in stable source order; it must not imply a complete scan of this section.
     expect(searchArchiveRecords(database!, snapshotId, 'needle', null, 'fuzzy', 0.8))
-      .toEqual([]);
+      .toEqual([expect.objectContaining({ title: 'Tail marker', body: 'needle' })]);
   }, 15_000);
 });

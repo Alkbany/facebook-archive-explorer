@@ -178,9 +178,9 @@
 - [x] Include all still-image media assets, including message-linked attachments, in the Visual AI index when the feature is enabled; the legacy message-search preference no longer gates visual indexing.
 - [x] Add regression coverage for default-off behavior, backfill, new-image queuing, result ranking, invalid query vectors, and all-media indexing; add a manual Windows real-model smoke script for a public corgi fixture.
 - [ ] Pass current Windows type-check, unit-test, and Electron-build CI for the Visual AI implementation. Previous green CI predates this feature.
-- [ ] Run the manual Windows Visual AI model smoke workflow and verify the Q8 caption model recognizes the public corgi fixture; confirm pipeline disposal.
+- [x] Run the Windows Visual AI model smoke: Q8 caption model recognized the public corgi fixture (`a dog is playing with a ball in the grass`) and the pipeline was disposed ([run `47052316961`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316961)).
 - [ ] Validate Arabic/English Visual AI query relevance, recall, false positives, background/small-object misses, large-library latency, and owner-laptop resource use against a representative real photo archive. Caption matching is not a guarantee that every object in every image is found.
-- [x] **AI Assistant foundation:** separate opt-in local Qwen2.5-Instruct runtime, independent from Semantic Search. Current candidate is Qwen2.5-1.5B-Instruct Q4 after 0.5B failed strict citation validation in the product-level synthetic test; the new candidate remains unverified until its own hosted test passes.
+- [x] **AI Assistant foundation:** separate opt-in local Qwen2.5-Instruct runtime, independent from Semantic Search. Qwen2.5-1.5B-Instruct Q4 passed the hosted product-level synthetic SQLite test with a valid `[S1]` source citation; real-archive answer quality, citation entailment, adversarial grounding, and owner-device resources remain open.
 - [x] Retrieve local archive evidence, answer through a bounded local conversation context, and validate citation IDs before exposing navigable source cards.
 - [x] Retrieve evidence from all imported record types, including sensitive-classified messages, under the all-record local search policy; no archive text is sent to a cloud inference provider.
 - [x] Verify production Qwen model loading and Arabic generation on hosted Windows (`46869770348`). Arabic answer quality, citation entailment/completeness, and adversarial real-archive grounding remain external validation gates.
@@ -244,7 +244,7 @@ The previously implemented archive/search/assistant work has passed the source-l
 - [x] Automated CI: TypeScript, 462 unit tests across 75 files, and Electron build.
 - [x] Windows packaging: NSIS installer, packaged-output verification, install/launch/uninstall smoke test.
 - [x] Actual local model smoke on hosted Windows: multilingual E5 Arabic/English embeddings and Qwen Arabic generation; both pipelines disposed after inference.
-- [ ] Visual AI model smoke on hosted Windows: load `Xenova/vit-gpt2-image-captioning` with Q8 weights, caption a public corgi fixture, verify dog-related caption output, and dispose the pipeline.
+- [x] Visual AI model smoke on hosted Windows: `Xenova/vit-gpt2-image-captioning` loaded with Q8 weights, captioned a public corgi fixture, returned a dog-related caption, and disposed the pipeline ([run `47052316961`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316961)).
 - [x] Source-level privacy/security audit: sandboxed Electron window, restricted preload/CSP/navigation/permissions, local media protocol validation, ZIP traversal/symlink protections, anonymized diagnostic sample, and local database recovery controls; corresponding regression suites pass.
 - [x] Workspace navigation foundation: dedicated destinations, stable initial navigation targets, import-status scoping, responsive navigation breakpoint, and regression tests.
 - [x] First UI restructuring pass: separate the conversation directory from its message timeline; label messages by participant with timestamps and individually organized attachments/reactions; group preserved data by archive section and keep raw payloads expandable; improve file-row hierarchy; present Activity records in distinct cards; improve Friends filters and rows; preserve Overview grid/flex layout primitives.
@@ -294,6 +294,18 @@ Signing is optional for personal use; a trusted Authenticode certificate and sig
 - [x] Run the actual production Qwen model against a synthetic SQLite archive through the production assistant service, with all fixture data generated in memory and no user archive opened.
 - [x] Record the observed Qwen2.5-0.5B failure: the model retrieved the expected synthetic post and stated the correct fact but omitted `[S1]`; its single citation-repair answer omitted the marker again, so the application correctly withheld the answer.
 - [x] Replace the 0.5B assistant candidate with `onnx-community/Qwen2.5-1.5B-Instruct` Q4 and retain the strict product-level evidence/citation assertions. The Q4 ONNX file is listed at approximately 1.79 GB; model loading and owner-device resource use must be checked.
-- [ ] Pass the real-model product-level synthetic SQLite test using the 1.5B model, including a valid source citation and expected fact, on hosted Windows.
+- [x] Pass the real-model product-level synthetic SQLite test using the 1.5B model: the application service retrieved the synthetic Atlas post, generated the expected fact, and returned the matching `[S1]` citation on hosted Windows ([run `47052316961`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316961)).
 - [ ] Verify Arabic answer quality, citation entailment, prompt-injection resistance, and CPU/RAM/VRAM/cache usage on the owner's laptop before 1.0 acceptance.
-- [ ] Run the Visual AI model smoke independently; its success is not implied by Semantic Search or Assistant model tests.
+- [x] Run the Visual AI model smoke independently; its separate successful caption result is recorded in [run `47052316961`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316961).
+
+
+## Latest hosted verification (3 December 2026)
+
+- Verified code commit: `55c06d9bde8a3253c37314cc5b32daae9aebfcac`.
+- CI [run `47052316870`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316870) passed TypeScript checks, **486 tests across 77 files** (1 intentionally skipped), Electron build, and UI screenshot capture.
+- Windows installer [run `47052316903`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316903) passed TypeScript, unit tests, PowerShell validation, NSIS packaging, packaged-output verification, and installed-app lifecycle smoke checks (install, renderer/preload launch, and uninstall).
+- Personal-use installer: `Facebook Archive Explorer Setup 0.2.4.exe`; SHA-256: `fdb4f55746211c2c3f835309b6619d2a743a9f4a00de8abe5fbb34a672e7cb27`.
+- Uploaded [Windows test artifact `15693398948`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316903/artifacts/15693398948); ZIP size 233,876,457 bytes, SHA-256 digest `37f4de54f54f6284a76b012de8f207fc26a984c23c2f0cb12d8c4732dec8fd54`; expires 17 December 2026.
+- Hosted real-model validation [run `47052316961`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316961) passed Semantic Search embeddings, Qwen2.5-1.5B Arabic generation, the production assistant synthetic SQLite citation test, and the Visual AI corgi-caption smoke.
+- The installer is unsigned because no trusted Authenticode certificate is configured. Package version 0.2.4 remains a personal-use test build, not a stable release.
+- These hosted checks do not replace the remaining owner-device resource/performance checks, real Facebook archive import/search/AI quality validation, final multi-workspace UI/RTL usability review, or release-owner sign-off.

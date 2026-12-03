@@ -4,12 +4,20 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.4
 
+### Verify local AI models and enforce grounded assistant citations
+- Replace the Qwen2.5-0.5B-Instruct assistant candidate after it repeatedly omitted valid citations in the product-level synthetic SQLite test; use Qwen2.5-1.5B-Instruct Q4 instead.
+- When the generated answer fails citation validation, allow one constrained repair pass using only the original retrieved evidence and valid source IDs. Revalidate the repaired answer; never append or invent source IDs in application code, and withhold an answer if validation still fails.
+- Add a deterministic synthetic SQLite integration test in normal CI and a gated real-model integration test that calls the production `askLocalArchiveAssistant` service.
+- Hosted Windows verification passed for E5 Arabic/English embeddings, Qwen 1.5B generation and a valid source citation in the synthetic SQLite test, and Visual AI Q8 dog-image captioning ([model smoke run `47052316961`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316961)).
+- Fix the Visual AI smoke script's invalid template-literal escaping so the caption model test can execute.
+- Keep real-archive answer quality, Arabic assistant quality, citation entailment, prompt-injection testing, and owner-device RAM/VRAM/latency checks as 1.0 release gates.
+
 ### Start local Visual AI Search implementation
 - Add a separate opt-in image-caption index for still images using the local `Xenova/vit-gpt2-image-captioning` model and the existing multilingual E5 embedding space for Arabic/English search queries.
 - Add model-versioned caption jobs and embeddings, bounded resumable processing, image-result provenance, and a retry/status path; preserve original media in directory/ZIP backups.
-- Keep sensitive message-linked media out of the visual index unless the independent message-search preference is enabled; opting out removes those media captions/vectors/jobs.
+- Include all discovered still-image assets, including sensitive-classified and message-linked attachments, whenever the independently opt-in Visual AI index is enabled; the legacy message-search preference does not gate image indexing.
 - Add database, semantic-caption helper, ranking, and privacy regression tests plus a manual Windows real-model smoke test using a public corgi sample.
-- This is feature work, not a completed accuracy claim: hosted CI/typecheck/model verification and real-archive recall/false-positive testing remain pending. No package version bump or installer release is part of this change.
+- This is feature work, not a completed accuracy claim: hosted model smoke checks now pass on a synthetic public fixture, but real-archive recall/false-positive testing and owner-device resource checks remain pending.
 
 ### Structure conversations and archive data into readable workspaces
 - Separate each conversation list entry into a clear participant label plus message-count and conversation-type metadata; keep the original source path available as a tooltip rather than mixing it into the visible list text.

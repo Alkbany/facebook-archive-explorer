@@ -63,7 +63,10 @@ describe('focused workspace navigation', () => {
     expect(styles).toContain('.welcome-panel-compact {');
     expect(styles).toContain('.main-content[data-active-navigation][data-has-inspection="true"] > .inspection-panel { display:block !important; }');
     expect(styles).toContain(':not(.media-viewer-backdrop):not(.inspection-panel) { display:none !important; }');
-    expect(styles).toContain('.main-content[data-active-navigation="overview"] > .inspection-panel > .inventory-stats');
+    expect(styles).toContain('.main-content[data-active-navigation="overview"] > .inspection-panel > .inspection-heading { display:flex !important; }');
+    expect(styles).toContain('.main-content[data-active-navigation="overview"] > .inspection-panel > .inventory-stats { display:grid !important; }');
+    expect(styles).toContain('.main-content[data-active-navigation="overview"] > .inspection-panel > .import-all-action { display:flex !important; }');
+    expect(styles).toContain('.main-content[data-active-navigation="overview"] > .page-footer { display:flex !important; }');
   });
 
   it('mounts the application inside a renderer error boundary with a visible recovery action', () => {

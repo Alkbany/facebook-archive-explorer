@@ -117,7 +117,7 @@ async function main() {
     ], { max_new_tokens: 96, do_sample: false });
     const groundedAnswer = extractAssistantText(groundedOutput);
     assert.ok(groundedAnswer.length > 0, 'The model must answer the synthetic archive question.');
-    process.stdout.write(`Synthetic archive raw model answer: ${groundedAnswer}\\n`);
+    process.stdout.write(`Synthetic archive raw model answer: ${groundedAnswer}\n`);
     assert.match(groundedAnswer, /\[S1\]/u, 'The synthetic archive answer must cite its retrieved source.');
     assert.match(groundedAnswer, /أطلس|اطلس|atlas/iu, 'The answer must identify the project named in the synthetic evidence.');
     process.stdout.write(`AI Assistant synthetic evidence test passed: ${groundedAnswer}\n`);

@@ -27,6 +27,11 @@ jobs:
         run: npm run smoke:models
         env:
           MODEL_CACHE_DIR: ${{ runner.temp }}/facebook-archive-explorer-model-cache
+      - name: Run the production AI Assistant against a synthetic SQLite archive
+        run: npm test -- tests/assistant-repository.test.ts -t "real local AI Assistant inference"
+        env:
+          RUN_REAL_AI_ASSISTANT_SMOKE: '1'
+          MODEL_CACHE_DIR: ${{ runner.temp }}/facebook-archive-explorer-model-cache
       - name: Download and verify local Visual AI image model
         run: npm run smoke:visual
         env:

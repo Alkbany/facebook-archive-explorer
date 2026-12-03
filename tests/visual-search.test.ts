@@ -40,10 +40,14 @@ describe('local visual search index', () => {
 
   afterEach(() => database.close());
 
-  function addImage(path: string, sourceFileId: number | null = photoSourceId): number {
+  function addImage(
+    path: string,
+    sourceFileId: number | null = photoSourceId,
+    mediaKind: 'image' | 'video' = 'image'
+  ): number {
     return Number(database.prepare(
-      "INSERT INTO media_assets (snapshot_id, source_file_id, relative_path, media_kind, created_at) VALUES (?, ?, ?, 'image', ?)"
-    ).run(snapshotId, sourceFileId, path, new Date().toISOString()).lastInsertRowid);
+      'INSERT INTO media_assets (snapshot_id, source_file_id, relative_path, media_kind, created_at) VALUES (?, ?, ?, ?, ?)'
+    ).run(snapshotId, sourceFileId, path, mediaKind, new Date().toISOString()).lastInsertRowid);
   }
 
   function addEmbedding(assetId: number, caption: string, values: number[]): void {
@@ -65,7 +69,7 @@ describe('local visual search index', () => {
   it('defaults off and backfills supported image assets only after explicit opt-in', () => {
     const first = addImage('photos/dog-at-the-beach.jpg');
     const second = addImage('photos/cat-on-a-chair.png');
-    addImage('videos/family-clip.mp4');
+    addImage('videos/family-clip.mp4', photoSourceId, 'video');
 
     expect(getArchiveSearchSettings(database).visualSearchEnabled).toBe(false);
     expect(database.prepare('SELECT COUNT(*) AS total FROM media_visual_index_jobs').get()).toMatchObject({ total: 0 });

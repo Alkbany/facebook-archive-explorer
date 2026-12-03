@@ -66,9 +66,7 @@ function exactEvidenceFromTable(
         OR substr(COALESCE(records.event_time_raw, ''), 1, 4) = ?
       )`;
   const searchClause = matchExpression === null ? '' : `AND ${table} MATCH ?`;
-  const eligibilityClause = table === 'record_search'
-    ? 'AND records.search_enabled = 1 AND records.sensitivity <> \'sensitive\''
-    : 'AND records.section_key = \'messages\' AND records.sensitivity = \'sensitive\'';
+  const eligibilityClause = '';
 
   const sql = `
     SELECT records.id AS id, records.section_key AS sectionKey,
@@ -125,15 +123,7 @@ export function retrieveArchiveAssistantEvidence(
   const rows = exactEvidenceFromTable(
     database, 'record_search', snapshotId, sectionKey, terms, year
   );
-  const messagesEnabled = (database.prepare(
-    "SELECT setting_value AS value FROM app_settings WHERE setting_key = 'include_messages_in_global_search'"
-  ).get() as { value: string } | undefined)?.value === 'true';
 
-  if (messagesEnabled && (sectionKey === null || sectionKey === 'messages')) {
-    rows.push(...exactEvidenceFromTable(
-      database, 'message_search', snapshotId, 'messages', terms, year
-    ));
-  }
 
   const unique = new Map<number, RawEvidenceRow>();
   for (const row of rows) {

@@ -292,4 +292,7 @@ Signing is optional for personal use; a trusted Authenticode certificate and sig
 
 - [x] Extend the manual Windows local-model smoke script to run the production Qwen2.5-0.5B-Instruct model against a small in-memory synthetic archive excerpt.
 - [x] Assert that the generated Arabic answer identifies the known synthetic project and includes the exact valid citation marker `[S1]`; no Facebook export or user data is read.
+- [x] Add a deterministic end-to-end synthetic SQLite assistant test in normal CI: it runs database retrieval, the production prompt assembly, response citation validation, and source-record provenance through `askLocalArchiveAssistant` using a controlled model response.
+- [x] Gate a second integration test behind `RUN_REAL_AI_ASSISTANT_SMOKE=1`; it invokes the actual Qwen model through the production `askLocalArchiveAssistant` service and checks the retrieved synthetic record, generated answer content, and valid `[S1]` citation.
+- [x] Add the product-level inference integration step to the manual Windows local-model workflow, reusing the warmed model cache after the basic model smoke.
 - [ ] Run the updated real-model smoke workflow on hosted Windows and record the actual generated answer. A source change and ordinary CI pass do not count as a successful model inference test.

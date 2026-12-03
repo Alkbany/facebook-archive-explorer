@@ -6,10 +6,12 @@ on:
     paths:
       - 'tests/assistant-repository.test.ts'
       - 'tests/semantic-search.test.ts'
+      - 'tests/visual-search.test.ts'
       - 'scripts/smoke-test-local-models.mjs'
       - 'scripts/smoke-test-visual-model.mjs'
       - 'src/main/database/ai-assistant-service.ts'
       - 'src/main/database/semantic-search-service.ts'
+      - 'src/main/database/visual-search-service.ts'
       - 'package.json'
       - 'package-lock.json'
   workflow_dispatch:
@@ -47,6 +49,21 @@ jobs:
         run: npm test -- tests/assistant-repository.test.ts -t "real local AI Assistant inference"
         env:
           RUN_REAL_AI_ASSISTANT_SMOKE: '1'
+          MODEL_CACHE_DIR: ${{ runner.temp }}/facebook-archive-explorer-model-cache
+      - name: Download public image fixture for Visual AI product test
+        shell: pwsh
+        run: |
+          $fixtureRoot = $env:VISUAL_AI_FIXTURE_ROOT
+          $photoDirectory = Join-Path $fixtureRoot 'photos'
+          New-Item -ItemType Directory -Path $photoDirectory -Force | Out-Null
+          Invoke-WebRequest -Uri 'https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/corgi.jpg' -OutFile (Join-Path $photoDirectory 'corgi.jpg')
+        env:
+          VISUAL_AI_FIXTURE_ROOT: ${{ runner.temp }}/facebook-archive-explorer-visual-fixture
+      - name: Run Visual AI indexing and Arabic retrieval against synthetic SQLite archive
+        run: npm test -- tests/visual-search.test.ts -t "real caption and E5"
+        env:
+          RUN_REAL_VISUAL_SEARCH_SMOKE: '1'
+          VISUAL_AI_FIXTURE_ROOT: ${{ runner.temp }}/facebook-archive-explorer-visual-fixture
           MODEL_CACHE_DIR: ${{ runner.temp }}/facebook-archive-explorer-model-cache
       - name: Download and verify local Visual AI image model
         run: npm run smoke:visual

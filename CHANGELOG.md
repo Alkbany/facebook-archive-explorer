@@ -9,7 +9,7 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 - When the generated answer fails citation validation, allow one constrained repair pass using only the original retrieved evidence and valid source IDs. Revalidate the repaired answer; never append or invent source IDs in application code, and withhold an answer if validation still fails.
 - Add a deterministic synthetic SQLite integration test in normal CI and a gated real-model integration test that calls the production `askLocalArchiveAssistant` service.
 - Add a gated real E5 Semantic Search integration test that indexes a synthetic SQLite archive and checks Arabic-to-English top-result ranking and source provenance.
-- Hosted Windows verification passed for E5 Arabic/English embeddings, Qwen 1.5B generation and a valid source citation in the synthetic SQLite test, and Visual AI Q8 dog-image captioning ([model smoke run `47052316961`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316961)).
+- Hosted Windows verification passed for E5 Arabic/English embeddings and synthetic Arabic-to-English semantic ranking (the matching photo-archive record ranked first), Qwen 1.5B generation and a valid source citation through the product service, and Visual AI Q8 dog-image captioning ([model smoke run `47055992623`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47055992623)).
 - Fix the Visual AI smoke script's invalid template-literal escaping so the caption model test can execute.
 - Keep real-archive answer quality, Arabic assistant quality, citation entailment, prompt-injection testing, and owner-device RAM/VRAM/latency checks as 1.0 release gates.
 

@@ -218,14 +218,15 @@
 
 ## Current build verification (3 December 2026)
 
-- Verified code commit: `4dd90b59e8a215073099a42f3ff421228b437b7f`.
-- CI [run 46989555256](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46989555256) and Windows installer [run 46989555265](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46989555265) passed; Windows validation included TypeScript, **462 tests across 75 test files**, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests.
-- Installer filename: `Facebook Archive Explorer Setup 0.2.0.exe`; uploaded artifact ZIP size: 233,866,960 bytes.
-- Installer SHA-256: `900063a70378e6c5f603f2873ab6da43a388e6f5373a60c0f480e66875735139`.
-- Uploaded [test artifact 15662398907](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46989555265/artifacts/15662398907); ZIP digest: `bd7c054ae52db0e41861cddb264fe55e87ca47e864f3ccc0dd94423f27423ace`; expires 16 December 2026.
-- Real-model Windows smoke [run 46869770348](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/46869770348) loaded the exact production model IDs, produced finite 384-dimensional vectors for Arabic and English input, generated non-empty Arabic assistant output, and disposed both pipelines.
-- No trusted Authenticode certificate is configured, so installer signing was skipped. This is an unsigned personal-use test build; Smart App Control may block it.
-- Hosted checks do not prove owner-device performance, semantic ranking quality, assistant citation entailment, complete Facebook export compatibility, clean-device upgrade behavior, or final 1.0 acceptance. The latest versioned release remains `v0.1.0-beta.2`; package version `0.2.0` is not a stable release.
+- Verified code commit: `5c109dbae061cb5502a7fb420d48e86686ca01b9`.
+- CI [run `47055992750`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47055992750) passed TypeScript, **487 tests across 77 files** (2 intentionally skipped), Electron build, and UI screenshot capture.
+- Windows installer [run `47055992653`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47055992653) passed TypeScript, tests, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests.
+- Personal-use installer: `Facebook Archive Explorer Setup 0.2.4.exe`; SHA-256: `40dd48eb2059adfde340308e4160d890980f2dcc10a59927c78089cc192940c1`.
+- Uploaded [Windows test artifact `15694952948`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47055992653/artifacts/15694952948); ZIP size 233,876,550 bytes, SHA-256 digest `7b27a7b72564cb3e402cc5b61ad4fdbeca8c4de004f944d5fefd1a708e8aee70`; expires 17 December 2026.
+- Hosted model verification [run `47055992623`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47055992623) passed E5 Arabic-to-English Semantic Search ranking, Qwen2.5-1.5B product-level assistant inference/citation, and Visual AI dog-image captioning.
+- No trusted Authenticode certificate is configured; signing was skipped. This is an unsigned personal-use test build, not a stable release. Smart App Control may block unrecognised unsigned installers.
+- Hosted checks do not prove owner-device resource use, real Facebook export compatibility, real-archive search/AI quality, clean-device upgrade behavior, final UI/RTL usability, or 1.0 acceptance.
+
 
 ## Windows renderer/preload packaging regression
 
@@ -239,12 +240,14 @@ The beta release is not the product's completion point. Do not tag v1.0.0 until 
 
 ## Remaining release-candidate validation
 
-The previously implemented archive/search/assistant work has passed the source-level checks recorded above. Visual AI Search is a new active feature: its source implementation and tests are now present, but the current Windows CI and real-model smoke are still pending. **Do not treat the earlier green Windows run as validation of this feature.** The remaining items below include these specific feature checks plus real-archive and release-owner acceptance.
+The core search, local AI models, and their synthetic Windows integration checks now pass on the recorded commit. Visual AI has passed one public corgi caption smoke, and Semantic Search has passed one Arabic-to-English ranking smoke against three synthetic SQLite records. These controlled checks do not establish production relevance or final 1.0 UI quality; real-archive and owner-device acceptance remain.
 
-- [x] Automated CI: TypeScript, 462 unit tests across 75 files, and Electron build.
-- [x] Windows packaging: NSIS installer, packaged-output verification, install/launch/uninstall smoke test.
-- [x] Actual local model smoke on hosted Windows: multilingual E5 Arabic/English embeddings and Qwen Arabic generation; both pipelines disposed after inference.
-- [x] Visual AI model smoke on hosted Windows: `Xenova/vit-gpt2-image-captioning` loaded with Q8 weights, captioned a public corgi fixture, returned a dog-related caption, and disposed the pipeline ([run `47052316961`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316961)).
+- [x] Automated CI: TypeScript, 487 tests across 77 files (2 intentionally skipped), Electron build, and UI screenshot capture on commit `5c109dbae061cb5502a7fb420d48e86686ca01b9`.
+- [x] Windows packaging: NSIS installer, packaged-output verification, install/launch/uninstall smoke test on the same commit.
+- [x] Actual local model smoke on hosted Windows: multilingual E5 Arabic/English embeddings and Qwen 1.5B Arabic generation; both pipelines disposed after inference ([run `47055992623`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47055992623)).
+- [x] Visual AI model smoke on hosted Windows: `Xenova/vit-gpt2-image-captioning` loaded with Q8 weights, captioned a public corgi fixture, returned a dog-related caption, and disposed the pipeline ([run `47055992623`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47055992623)).
+- [x] Real multilingual E5 synthetic integration smoke: indexed three English records into an in-memory SQLite snapshot, queried in Arabic, ranked the correct photo-archive record first at cosine similarity `0.8701`, and preserved its source file/card provenance ([run `47055992623`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47055992623)).
+- [x] Product-level local AI Assistant synthetic SQLite smoke: the 1.5B Qwen model answered through `askLocalArchiveAssistant` and returned the valid `[S1]` citation for the expected synthetic record ([run `47055992623`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47055992623)).
 - [x] Source-level privacy/security audit: sandboxed Electron window, restricted preload/CSP/navigation/permissions, local media protocol validation, ZIP traversal/symlink protections, anonymized diagnostic sample, and local database recovery controls; corresponding regression suites pass.
 - [x] Workspace navigation foundation: dedicated destinations, stable initial navigation targets, import-status scoping, responsive navigation breakpoint, and regression tests.
 - [x] First UI restructuring pass: separate the conversation directory from its message timeline; label messages by participant with timestamps and individually organized attachments/reactions; group preserved data by archive section and keep raw payloads expandable; improve file-row hierarchy; present Activity records in distinct cards; improve Friends filters and rows; preserve Overview grid/flex layout primitives.
@@ -295,18 +298,11 @@ Signing is optional for personal use; a trusted Authenticode certificate and sig
 - [x] Record the observed Qwen2.5-0.5B failure: the model retrieved the expected synthetic post and stated the correct fact but omitted `[S1]`; its single citation-repair answer omitted the marker again, so the application correctly withheld the answer.
 - [x] Replace the 0.5B assistant candidate with `onnx-community/Qwen2.5-1.5B-Instruct` Q4 and retain the strict product-level evidence/citation assertions. The Q4 ONNX file is listed at approximately 1.79 GB; model loading and owner-device resource use must be checked.
 - [x] Pass the real-model product-level synthetic SQLite test using the 1.5B model: the application service retrieved the synthetic Atlas post, generated the expected fact, and returned the matching `[S1]` citation on hosted Windows ([run `47052316961`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316961)).
-- [ ] Run a real multilingual E5 ranking smoke against a synthetic SQLite archive: embed all fixture records, query in Arabic, and verify that the related English photo-archive record ranks first with source provenance. This is a model-quality smoke only, not a substitute for real-archive relevance testing.
+- [x] Run a real multilingual E5 ranking smoke against a synthetic SQLite archive: indexed three English posts, queried in Arabic, ranked `Project Atlas photo archive` first at cosine similarity `0.8701`, and preserved its source file/card provenance ([run `47055992623`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47055992623)). This is a model-quality smoke only, not a substitute for real-archive relevance testing.
 - [ ] Verify Arabic answer quality, citation entailment, prompt-injection resistance, and CPU/RAM/VRAM/cache usage on the owner's laptop before 1.0 acceptance.
 - [x] Run the Visual AI model smoke independently; its separate successful caption result is recorded in [run `47052316961`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316961).
 
 
 ## Latest hosted verification (3 December 2026)
 
-- Verified code commit: `55c06d9bde8a3253c37314cc5b32daae9aebfcac`.
-- CI [run `47052316870`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316870) passed TypeScript checks, **486 tests across 77 files** (1 intentionally skipped), Electron build, and UI screenshot capture.
-- Windows installer [run `47052316903`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316903) passed TypeScript, unit tests, PowerShell validation, NSIS packaging, packaged-output verification, and installed-app lifecycle smoke checks (install, renderer/preload launch, and uninstall).
-- Personal-use installer: `Facebook Archive Explorer Setup 0.2.4.exe`; SHA-256: `fdb4f55746211c2c3f835309b6619d2a743a9f4a00de8abe5fbb34a672e7cb27`.
-- Uploaded [Windows test artifact `15693398948`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316903/artifacts/15693398948); ZIP size 233,876,457 bytes, SHA-256 digest `37f4de54f54f6284a76b012de8f207fc26a984c23c2f0cb12d8c4732dec8fd54`; expires 17 December 2026.
-- Hosted real-model validation [run `47052316961`](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47052316961) passed Semantic Search embeddings, Qwen2.5-1.5B Arabic generation, the production assistant synthetic SQLite citation test, and the Visual AI corgi-caption smoke.
-- The installer is unsigned because no trusted Authenticode certificate is configured. Package version 0.2.4 remains a personal-use test build, not a stable release.
-- These hosted checks do not replace the remaining owner-device resource/performance checks, real Facebook archive import/search/AI quality validation, final multi-workspace UI/RTL usability review, or release-owner sign-off.
+See **Current build verification** above for the latest verified code commit, CI, Windows installer, artifact checksum, and hosted model results. The separate model-run output includes the actual Arabic-to-English Semantic Search ranking and AI Assistant citation response.

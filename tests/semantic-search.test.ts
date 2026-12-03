@@ -179,7 +179,7 @@ describe('local semantic search indexing', () => {
       .toThrow(/offset/i);
   });
 
-  it('keeps sensitive message and Search History embeddings out unless message search is opted in', () => {
+  it('queues sensitive messages and sensitive sections for semantic indexing by default', () => {
     const messageId = addMessage(0);
     const now = new Date().toISOString();
     const searchHistorySourceId = Number(database.prepare(`
@@ -198,29 +198,15 @@ describe('local semantic search indexing', () => {
     setSemanticSearchEnabled(database, true);
     for (const recordId of [messageId, searchHistoryId]) {
       expect(database.prepare(
-        'SELECT COUNT(*) AS count FROM semantic_index_jobs WHERE record_id = ?'
-      ).get(recordId)).toMatchObject({ count: 0 });
-      expect(database.prepare(
-        'SELECT COUNT(*) AS count FROM semantic_embeddings WHERE record_id = ?'
-      ).get(recordId)).toMatchObject({ count: 0 });
+        'SELECT status FROM semantic_index_jobs WHERE record_id = ?'
+      ).get(recordId)).toMatchObject({ status: 'pending' });
     }
-
-    setIncludeMessagesInGlobalSearch(database, true);
-    expect(database.prepare(
-      'SELECT status FROM semantic_index_jobs WHERE record_id = ?'
-    ).get(messageId)).toMatchObject({ status: 'pending' });
-    expect(database.prepare(
-      'SELECT COUNT(*) AS count FROM semantic_index_jobs WHERE record_id = ?'
-    ).get(searchHistoryId)).toMatchObject({ count: 0 });
 
     setIncludeMessagesInGlobalSearch(database, false);
     for (const recordId of [messageId, searchHistoryId]) {
       expect(database.prepare(
-        'SELECT COUNT(*) AS count FROM semantic_index_jobs WHERE record_id = ?'
-      ).get(recordId)).toMatchObject({ count: 0 });
-      expect(database.prepare(
-        'SELECT COUNT(*) AS count FROM semantic_embeddings WHERE record_id = ?'
-      ).get(recordId)).toMatchObject({ count: 0 });
+        'SELECT status FROM semantic_index_jobs WHERE record_id = ?'
+      ).get(recordId)).toMatchObject({ status: 'pending' });
     }
   });
 

@@ -22,7 +22,8 @@ Status: focused-workspace navigation and responsive foundation implemented; fina
 - [x] Visible keyboard focus and reduced-motion support.
 - [x] Separate Activity targets for Posts, Comments, and Reactions; their import statuses appear only in Activity. Photos & Videos includes the unified media library.
 - [x] First-time Friends, Files, Conversations, and Photos navigation lands on stable targets even before data is imported.
-- [x] Selecting a folder or ZIP keeps the selection status visible, returns to Overview, and displays the inventory without forced scrolling.
+- [x] Selecting a folder or ZIP shows an explicit inventory-building state; the selected-backup success state appears only after inspection completes.
+- [x] The completed inventory and Import All action appear in Overview without forced scrolling, while the welcome/status panel remains available.
 - [x] Renderer exceptions are caught by a visible recovery screen rather than leaving an unexplained blank renderer.
 - [x] Navigation regression tests cover destination state, stable initial targets, import-status placement, and minimum window width.
 

@@ -264,3 +264,15 @@ Signing is optional for personal use; a trusted Authenticode certificate and sig
 **Explicitly de-prioritized for 1.0:** Marketplace variants, Payments/Payment History enrichment, and other low-use sections. Keep existing basic import/fallback behavior safe and local, but do not add complex field mapping, dedicated screens, transaction interpretation, or advanced filtering unless a demonstrated core requirement depends on it. These sections must not delay the stable release.
 
 **Evidence rule:** when a section's export structure has not been inspected, keep it clearly marked as fallback/unsupported. Do not promote filename discovery or generic text preservation to verified parser support. Ask for a representative export sample only when implementation of that exact section requires it; never commit personal export data or fixtures derived from it.
+
+
+## Global search inclusion policy (3 December 2026)
+
+- [x] User decision: local global search includes all imported records and media, without message/sensitive-section opt-ins or per-section exclusions.
+- [x] Add migration 011 to backfill all existing records into the unified FTS5 index and index future inserts/updates regardless of sensitivity metadata.
+- [x] Include all existing and future records in Semantic Search indexing when the local semantic model is enabled.
+- [x] Include all still-image assets, including message-linked attachments, in Visual AI indexing when the local visual model is enabled.
+- [x] Remove message/sensitive-section exclusion controls from the global search UI.
+- [ ] Run full TypeScript, unit, Electron build, and Windows installer CI after the all-record indexing changes.
+- [ ] Verify legacy database migration from version 10 to 11 with records already present in sensitive sections and message attachments.
+- [ ] Verify exact, fuzzy, semantic, visual, and AI Assistant retrieval against a representative real archive. Binary media that has not been captioned/OCR-processed/transcribed is not automatically semantically searchable; unsupported file formats remain explicit limitations.

@@ -1806,7 +1806,7 @@ function App() {
             </button>
 
             {selectedFolder && (
-              <div className="selected-folder">
+              <div className="selected-folder" role="status" aria-live="polite">
                 <span className="selected-folder-icon">✓</span>
                 <div>
                   <strong>{accountName} · {selectedFolder}</strong>

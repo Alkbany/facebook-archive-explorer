@@ -322,6 +322,7 @@ function App() {
   const [conversationSearchInput, setConversationSearchInput] = useState('');
   const [conversationSearch, setConversationSearch] = useState('');
   const [openedFromSearch, setOpenedFromSearch] = useState(false);
+  const [pendingMessageAnchorId, setPendingMessageAnchorId] = useState<number | null>(null);
   const [isLoadingConversation, setIsLoadingConversation] = useState(false);
   const conversationRequestGate = useRef(createRequestGate());
   const postsRequestGate = useRef(createRequestGate());
@@ -365,6 +366,18 @@ function App() {
   }, [photoAlbums, photoAlbumCovers, photoAlbumCoverFailures]);
 
   useEffect(() => window.desktopApi.onImportProgress(setImportProgress), []);
+
+  useEffect(() => {
+    if (pendingMessageAnchorId === null) return;
+    const anchor = document.getElementById(`message-record-${pendingMessageAnchorId}`);
+    if (!anchor) return;
+    setPendingMessageAnchorId(null);
+    navigateToSection('conversations', 'conversation-explorer');
+    window.requestAnimationFrame(() => {
+      document.getElementById(`message-record-${pendingMessageAnchorId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }, [conversationMessages, pendingMessageAnchorId]);
+
 
   useEffect(() => {
     if (!semanticSearchStatus?.enabled) return;
@@ -1006,14 +1019,9 @@ function App() {
     setConversationSearchInput('');
     setConversationSearch('');
     setOpenedFromSearch(true);
+    setPendingMessageAnchorId(recordId);
     setActiveNavigation('conversations');
     await loadConversation(sourceFileId, 1, '', recordId);
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        navigateToSection('conversations', 'conversation-explorer');
-        document.getElementById(`message-record-${recordId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-    });
   }
 
   async function openAssistantSource(source: ArchiveAssistantAnswer['citations'][number]) {

@@ -165,7 +165,7 @@ export interface DesktopApi {
   getPhotoAlbumDetailForSelectedBackup(albumRecordId: number, page?: number): Promise<PhotoAlbumDetailView>;
   listMessagesForSelectedBackup(page?: number, searchQuery?: string): Promise<MessageConversationListPage>;
   listMessageMediaForSelectedBackup(page?: number, filter?: MessageMediaGalleryFilter, query?: string): Promise<MessageMediaGalleryPage>;
-  getMessagesForSelectedConversation(sourceFileId: number, page?: number, searchQuery?: string): Promise<MessageConversationPage>;
+  getMessagesForSelectedConversation(sourceFileId: number, page?: number, searchQuery?: string, anchorRecordId?: number): Promise<MessageConversationPage>;
   getMessageMediaPreview(mediaAssetId: number): Promise<string>;
   listMediaForSelectedBackup(filter: ArchiveMediaGalleryFilter, page: number, query: string, pageSize?: number): Promise<ArchiveMediaGalleryPage>;
   getArchiveSearchSettings(): Promise<ArchiveSearchSettings>;

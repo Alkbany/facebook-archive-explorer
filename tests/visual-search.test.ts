@@ -190,6 +190,7 @@ describe('local visual search index', () => {
         expect(getVisualSearchStatus(database, snapshotId)).toMatchObject({
           enabled: true,
           total: 1,
+          phase: 'ready',
           completed: 1,
           pending: 0,
           processing: 0,

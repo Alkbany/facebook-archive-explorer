@@ -79,3 +79,11 @@ The first pass is a visual foundation, not final UI acceptance. Existing workspa
 - [x] Reduce the document minimum width to the Electron window minimum and constrain the shell to the viewport to remove the capture overflow.
 - [x] Add renderer regression assertions for both fixes.
 - [ ] Re-check the next Windows screenshot at minimum and common window widths before marking the layout accepted.
+
+
+### Latest captured visual review (3 December 2026)
+
+- [x] Fix message body and sender-name contrast in the conversation preview.
+- [x] Remove the horizontal scrollbar caused by a 1000px document minimum against a 900px minimum Electron window.
+- [x] Review CI captures for Overview, Conversations, and Other Data after the fixes. The preview content remains explicitly labelled as sample data.
+- [ ] Continue visual review for every remaining workspace, populated real archive data, Arabic/English mixed-direction content, and Windows scaling settings.

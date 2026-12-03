@@ -318,3 +318,16 @@ See **Current build verification** above for the latest verified code commit, CI
 - [x] Add synthetic provider-selection and CPU-fallback regression tests.
 - [ ] Confirm on the owner's Windows 11 laptop that DirectML initializes for all three models and record the actual adapter. DirectML's default adapter may be the integrated GPU on a hybrid laptop; this change does not guarantee selection of the NVIDIA RTX 4060.
 - [ ] Measure process RAM, GPU engine use, dedicated/shared GPU memory, indexing throughput, and assistant latency on the owner's hardware. A successful DML session does not prove all graph operators execute on GPU.
+
+## Latest dark UI and local-model provider work (3 December 2026)
+
+- Latest code commit: 4b5b1e410ab5a85a92dfc33e93b59c0ab7d9ab50.
+- [x] Add the dark desktop theme foundation and apply contrast fixes to Conversations, Other Data, Activity, Archive Files, Friends, and AI Assistant surfaces.
+- [x] Fix low-contrast message text caused by a higher-specificity legacy selector.
+- [x] Align the document minimum width with the Electron window minimum (900px) and remove horizontal overflow from the captured conversation layout.
+- [x] CI passed TypeScript, 494 tests across 78 files (3 intentionally skipped model integration tests), Electron build, and the three UI screenshot captures. CI run 47083043244.
+- [x] Windows installer run 47083043237 passed TypeScript, unit tests, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests. A personal-use Windows test artifact was uploaded; it is unsigned because no trusted Authenticode certificate is configured.
+- [x] Add DirectML preference with CPU fallback and surface each model's selected primary provider. Visual AI now reports the captioner and E5 embedding providers separately.
+- [ ] Confirm DirectML initialization and actual adapter selection on the owner's Windows laptop; the hosted Windows probe fell back to CPU for E5, Qwen, and Visual AI.
+- [ ] Record measured RAM, dedicated/shared GPU memory, GPU engine use, indexing throughput, and assistant latency on the owner's hardware.
+- [ ] Complete visual acceptance across every workspace, with imported data, Arabic/English mixed-direction messages, and Windows 100%/125%/150% display scaling.

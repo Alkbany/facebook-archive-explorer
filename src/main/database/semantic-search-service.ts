@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { mkdir } from 'node:fs/promises';
 import { ARCHIVE_SEARCH_PAGE_SIZE, MAX_ARCHIVE_SEARCH_OFFSET, type ArchiveSearchResult, type SemanticSearchStatus } from '../../shared/archive/search';
 import { getUtcDateRangeBounds } from '../../shared/text/utc-date-range';
+import { getLocalModelDevicePlan, loadWithLocalDeviceFallback, type LocalModelExecutionDevice } from './model-runtime';
 
 export const SEMANTIC_MODEL_ID = 'Xenova/multilingual-e5-small';
 export const SEMANTIC_MODEL_VERSION = 'multilingual-e5-small-v1';
@@ -28,6 +29,7 @@ interface TransformersEnvironment {
   allowRemoteModels: boolean;
   allowLocalModels: boolean;
   useBrowserCache: boolean;
+  backends?: { onnx?: { getSupportedDevices?: () => unknown } };
 }
 
 interface TransformersRuntime {
@@ -35,7 +37,7 @@ interface TransformersRuntime {
   pipeline(
     task: 'feature-extraction',
     model: string,
-    options: { dtype: 'q4'; progress_callback: (progress: unknown) => void }
+    options: { dtype: 'q4'; device: LocalModelExecutionDevice; progress_callback: (progress: unknown) => void }
   ): Promise<unknown>;
 }
 
@@ -43,6 +45,8 @@ interface RuntimeState {
   phase: SemanticSearchStatus['phase'];
   progressPercent: number | null;
   lastErrorCode: string | null;
+  executionDevice: LocalModelExecutionDevice | null;
+  deviceFallbackReasonCode: SemanticSearchStatus['deviceFallbackReasonCode'];
 }
 
 interface PendingSemanticRecord {
@@ -56,7 +60,9 @@ interface PendingSemanticRecord {
 const runtimeState: RuntimeState = {
   phase: 'idle',
   progressPercent: null,
-  lastErrorCode: null
+  lastErrorCode: null,
+  executionDevice: null,
+  deviceFallbackReasonCode: null
 };
 
 let extractorPromise: Promise<FeatureExtractor> | null = null;
@@ -110,17 +116,23 @@ async function getFeatureExtractor(modelCacheDirectory: string): Promise<Feature
     runtime.env.allowLocalModels = true;
     runtime.env.useBrowserCache = false;
 
-    const loaded = await runtime.pipeline('feature-extraction', SEMANTIC_MODEL_ID, {
-      dtype: 'q4',
-      progress_callback: recordRuntimeProgress
-    });
+    const plan = getLocalModelDevicePlan(runtime);
+    const loaded = await loadWithLocalDeviceFallback(plan, (device) =>
+      runtime.pipeline('feature-extraction', SEMANTIC_MODEL_ID, {
+        dtype: 'q4', device, progress_callback: recordRuntimeProgress
+      })
+    );
+    runtimeState.executionDevice = loaded.executionDevice;
+    runtimeState.deviceFallbackReasonCode = loaded.deviceFallbackReasonCode;
     runtimeState.phase = 'ready';
     runtimeState.progressPercent = 100;
-    return loaded as FeatureExtractor;
+    return loaded.model as FeatureExtractor;
   })().catch((error: unknown) => {
     extractorPromise = null;
     runtimeState.phase = 'error';
     runtimeState.progressPercent = null;
+    runtimeState.executionDevice = null;
+    runtimeState.deviceFallbackReasonCode = null;
     runtimeState.lastErrorCode = 'SEMANTIC_MODEL_LOAD_FAILED';
     throw error;
   });
@@ -384,6 +396,8 @@ export async function disposeSemanticModel(database: DatabaseSync): Promise<void
       runtimeState.phase = 'disabled';
       runtimeState.progressPercent = null;
       runtimeState.lastErrorCode = null;
+      runtimeState.executionDevice = null;
+      runtimeState.deviceFallbackReasonCode = null;
     }
   })().finally(() => {
     semanticDisposalPromise = null;
@@ -454,7 +468,9 @@ export function getSemanticSearchStatus(database: DatabaseSync): SemanticSearchS
     processing,
     failed,
     progressPercent: enabled ? runtimeState.progressPercent : null,
-    lastErrorCode: enabled ? runtimeState.lastErrorCode : null
+    lastErrorCode: enabled ? runtimeState.lastErrorCode : null,
+    executionDevice: enabled ? runtimeState.executionDevice : null,
+    deviceFallbackReasonCode: enabled ? runtimeState.deviceFallbackReasonCode : null
   };
 }
 

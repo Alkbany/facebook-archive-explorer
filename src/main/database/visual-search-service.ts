@@ -5,6 +5,7 @@ import type { VisualSearchStatus } from '../../shared/archive/visual-search';
 import { ARCHIVE_SEARCH_PAGE_SIZE, MAX_ARCHIVE_SEARCH_OFFSET, type ArchiveSearchResult } from '../../shared/archive/search';
 import { readArchiveBinaryFile } from '../import/discovery/read-archive-file';
 import { createSemanticPassageEmbeddings } from './semantic-search-service';
+import { getLocalModelDevicePlan, loadWithLocalDeviceFallback, type LocalModelExecutionDevice } from './model-runtime';
 
 export const VISUAL_CAPTION_MODEL_ID = 'Xenova/vit-gpt2-image-captioning';
 export const VISUAL_CAPTION_MODEL_VERSION = 'vit-gpt2-caption-e5-small-v1';
@@ -31,11 +32,12 @@ interface TransformersRuntime {
     allowRemoteModels: boolean;
     allowLocalModels: boolean;
     useBrowserCache: boolean;
+    backends?: { onnx?: { getSupportedDevices?: () => unknown } };
   };
   pipeline(
     task: 'image-to-text',
     model: string,
-    options: { dtype: 'q8'; progress_callback: (progress: unknown) => void }
+    options: { dtype: 'q8'; device: LocalModelExecutionDevice; progress_callback: (progress: unknown) => void }
   ): Promise<unknown>;
   RawImage: { read(input: Blob): Promise<RawImageLike> };
 }
@@ -51,8 +53,13 @@ interface RuntimeState {
   phase: VisualSearchStatus['phase'];
   progressPercent: number | null;
   lastErrorCode: string | null;
+  executionDevice: LocalModelExecutionDevice | null;
+  deviceFallbackReasonCode: VisualSearchStatus['deviceFallbackReasonCode'];
 }
-const runtimeState: RuntimeState = { phase: 'idle', progressPercent: null, lastErrorCode: null };
+const runtimeState: RuntimeState = {
+  phase: 'idle', progressPercent: null, lastErrorCode: null,
+  executionDevice: null, deviceFallbackReasonCode: null
+};
 let captionerPromise: Promise<Captioner> | null = null;
 const activeIndexers = new WeakMap<DatabaseSync, Promise<void>>();
 
@@ -78,17 +85,23 @@ async function getCaptioner(cacheDirectory: string): Promise<Captioner> {
     runtime.env.allowLocalModels = true;
     runtime.env.useBrowserCache = false;
     // This model repository publishes quantized 8-bit ONNX weights, not q4 weights.
-    const pipeline = await runtime.pipeline('image-to-text', VISUAL_CAPTION_MODEL_ID, {
-      dtype: 'q8',
-      progress_callback: recordProgress
-    });
+    const plan = getLocalModelDevicePlan(runtime);
+    const loaded = await loadWithLocalDeviceFallback(plan, (device) =>
+      runtime.pipeline('image-to-text', VISUAL_CAPTION_MODEL_ID, {
+        dtype: 'q8', device, progress_callback: recordProgress
+      })
+    );
+    runtimeState.executionDevice = loaded.executionDevice;
+    runtimeState.deviceFallbackReasonCode = loaded.deviceFallbackReasonCode;
     runtimeState.phase = 'ready';
     runtimeState.progressPercent = 100;
-    return pipeline as Captioner;
+    return loaded.model as Captioner;
   })().catch((error: unknown) => {
     captionerPromise = null;
     runtimeState.phase = 'error';
     runtimeState.progressPercent = null;
+    runtimeState.executionDevice = null;
+    runtimeState.deviceFallbackReasonCode = null;
     runtimeState.lastErrorCode = 'VISUAL_MODEL_LOAD_FAILED';
     throw error;
   });
@@ -357,6 +370,8 @@ export async function disposeVisualCaptioner(database?: DatabaseSync): Promise<v
     runtimeState.phase = 'disabled';
     runtimeState.progressPercent = null;
     runtimeState.lastErrorCode = null;
+    runtimeState.executionDevice = null;
+    runtimeState.deviceFallbackReasonCode = null;
   }
 }
 
@@ -402,7 +417,9 @@ export function getVisualSearchStatus(database: DatabaseSync, snapshotId?: strin
     enabled, modelId: VISUAL_CAPTION_MODEL_ID, modelVersion: VISUAL_CAPTION_MODEL_VERSION,
     phase, total: counts.total ?? 0, completed, pending, processing, failed,
     progressPercent: enabled ? runtimeState.progressPercent : null,
-    lastErrorCode: enabled ? runtimeState.lastErrorCode : null
+    lastErrorCode: enabled ? runtimeState.lastErrorCode : null,
+    executionDevice: enabled ? runtimeState.executionDevice : null,
+    deviceFallbackReasonCode: enabled ? runtimeState.deviceFallbackReasonCode : null
   };
 }
 

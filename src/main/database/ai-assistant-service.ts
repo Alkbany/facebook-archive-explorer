@@ -8,6 +8,7 @@ import type {
 import type { ArchiveSearchResult } from '../../shared/archive/search';
 import { retrieveArchiveAssistantEvidence, type ArchiveAssistantEvidence } from './assistant-repository';
 import { compareArchiveSnapshots } from './comparison-repository';
+import { getLocalModelDevicePlan, loadWithLocalDeviceFallback, type LocalModelExecutionDevice } from './model-runtime';
 import { createSemanticQueryEmbedding, searchSemanticArchiveRecords } from './semantic-search-service';
 
 export const AI_ASSISTANT_MODEL_ID = 'onnx-community/Qwen2.5-1.5B-Instruct';
@@ -129,6 +130,7 @@ interface TransformersEnvironment {
   allowRemoteModels: boolean;
   allowLocalModels: boolean;
   useBrowserCache: boolean;
+  backends?: { onnx?: { getSupportedDevices?: () => unknown } };
 }
 
 interface TransformersRuntime {
@@ -138,6 +140,7 @@ interface TransformersRuntime {
     model: string,
     options: {
       dtype: 'q4';
+      device: LocalModelExecutionDevice;
       progress_callback: (progress: unknown) => void;
     }
   ): Promise<unknown>;
@@ -147,10 +150,14 @@ const runtimeState: {
   phase: AiAssistantStatus['phase'];
   progressPercent: number | null;
   lastErrorCode: string | null;
+  executionDevice: LocalModelExecutionDevice | null;
+  deviceFallbackReasonCode: AiAssistantStatus['deviceFallbackReasonCode'];
 } = {
   phase: 'disabled',
   progressPercent: null,
-  lastErrorCode: null
+  lastErrorCode: null,
+  executionDevice: null,
+  deviceFallbackReasonCode: null
 };
 
 let generatorPromise: Promise<TextGenerator> | null = null;
@@ -204,17 +211,23 @@ async function getTextGenerator(modelCacheDirectory: string): Promise<TextGenera
     runtime.env.allowLocalModels = true;
     runtime.env.useBrowserCache = false;
 
-    const loaded = await runtime.pipeline('text-generation', AI_ASSISTANT_MODEL_ID, {
-      dtype: 'q4',
-      progress_callback: updateProgress
-    });
+    const plan = getLocalModelDevicePlan(runtime);
+    const loaded = await loadWithLocalDeviceFallback(plan, (device) =>
+      runtime.pipeline('text-generation', AI_ASSISTANT_MODEL_ID, {
+        dtype: 'q4', device, progress_callback: updateProgress
+      })
+    );
+    runtimeState.executionDevice = loaded.executionDevice;
+    runtimeState.deviceFallbackReasonCode = loaded.deviceFallbackReasonCode;
     runtimeState.phase = 'ready';
     runtimeState.progressPercent = 100;
-    return loaded as TextGenerator;
+    return loaded.model as TextGenerator;
   })().catch((error: unknown) => {
     generatorPromise = null;
     runtimeState.phase = 'error';
     runtimeState.progressPercent = null;
+    runtimeState.executionDevice = null;
+    runtimeState.deviceFallbackReasonCode = null;
     runtimeState.lastErrorCode = 'AI_ASSISTANT_MODEL_LOAD_FAILED';
     throw error;
   });
@@ -320,7 +333,9 @@ export function getAiAssistantStatus(database: DatabaseSync): AiAssistantStatus 
     modelVersion: AI_ASSISTANT_MODEL_VERSION,
     phase,
     progressPercent: enabled ? runtimeState.progressPercent : null,
-    lastErrorCode: enabled ? runtimeState.lastErrorCode : null
+    lastErrorCode: enabled ? runtimeState.lastErrorCode : null,
+    executionDevice: enabled ? runtimeState.executionDevice : null,
+    deviceFallbackReasonCode: enabled ? runtimeState.deviceFallbackReasonCode : null
   };
 }
 
@@ -360,6 +375,8 @@ export async function disposeAiAssistantModel(database: DatabaseSync): Promise<v
       runtimeState.phase = 'disabled';
       runtimeState.progressPercent = null;
       runtimeState.lastErrorCode = null;
+      runtimeState.executionDevice = null;
+      runtimeState.deviceFallbackReasonCode = null;
     }
   })().finally(() => {
     assistantDisposalPromise = null;

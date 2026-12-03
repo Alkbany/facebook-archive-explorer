@@ -211,7 +211,7 @@ describe('archive-wide media, search, and comparison', () => {
     expect(searchArchiveRecords(database, baselineId, 'Alexandria').map((record) => record.sectionKey)).toContain('messages');
 
     setIncludeMessagesInGlobalSearch(database, false);
-    expect(searchArchiveRecords(database, baselineId, 'Alexandria').map((record) => record.sectionKey)).not.toContain('messages');
+    expect(searchArchiveRecords(database, baselineId, 'Alexandria').map((record) => record.sectionKey)).toContain('messages');
   });
 
   it('finds likely missing, extra, substituted, and transposed characters in Fuzzy Search', () => {

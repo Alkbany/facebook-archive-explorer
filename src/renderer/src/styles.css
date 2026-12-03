@@ -2233,7 +2233,7 @@ h1 { font-size:clamp(26px, 2.2vw, 34px); line-height:1.18; }
 .main-content[data-active-navigation] > .media-viewer-backdrop { display:flex !important; }
 .main-content[data-active-navigation][data-has-inspection="true"] > .inspection-panel { display:block !important; }
 .main-content[data-active-navigation][data-has-inspection="false"] > #welcome-panel { display:block !important; }
-.main-content[data-active-navigation="overview"][data-has-inspection="true"] > #welcome-panel { display:block !important; }
+.main-content[data-active-navigation="overview"][data-has-inspection="true"] > #welcome-panel { display:none !important; }
 .inspection-panel > * { display:none !important; }
 .inspection-panel > .import-progress-panel { display:block !important; }
 

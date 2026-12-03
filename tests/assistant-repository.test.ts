@@ -30,6 +30,10 @@ const migrations = migrationFiles.map((fileName, index) => ({
 }));
 
 describe('archive assistant evidence retrieval', () => {
+  it('uses the current Qwen2.5 1.5B Instruct model candidate', () => {
+    expect(AI_ASSISTANT_MODEL_ID).toBe('onnx-community/Qwen2.5-1.5B-Instruct');
+  });
+
   let database: DatabaseSync;
   let snapshotId: string;
   let postsSourceId: number;

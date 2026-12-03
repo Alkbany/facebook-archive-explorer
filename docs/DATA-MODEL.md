@@ -66,12 +66,13 @@ The Following and Followers importers preserve one record per observed relations
 
 Other section-specific record models and parsers are still pending.
 
-## Search preferences and local AI capabilities (runtime opt-in)
+## Search inclusion and local AI capabilities
 
-- `app_settings` stores `include_messages_in_global_search`, `semantic_search_enabled`, `visual_search_enabled`, and `ai_assistant_enabled`. All default to `false`.
-- `message_search` and its vocabulary table hold sensitive message text only after the explicit message-search opt-in.
-- `semantic_index_jobs` stores resumable record/model/version indexing state, attempts, and safe error codes.
-- `semantic_embeddings` stores normalized local float vectors as SQLite BLOBs together with their dimensions and model version.
+- Every imported record is eligible for local Exact and Fuzzy global search, regardless of its sensitivity classification or archive section. The `search_enabled` column remains legacy/import metadata and is no longer a global-search eligibility gate.
+- Migration 011 rebuilds the unified FTS5 index from all existing records and changes insert/update triggers so future sensitive records and messages are indexed too. The legacy message-search preference is pinned on for compatibility and cannot disable global indexing.
+- Semantic indexing covers all records whenever Semantic Search is enabled. Visual AI indexing covers all still-image assets, including message-linked attachments, whenever Visual AI Search is enabled.
+- `semantic_index_jobs` and `media_visual_index_jobs` store resumable model/version indexing state, attempts, and safe error codes. Embeddings, captions, and vectors remain local in SQLite.
+- Sensitivity labels remain useful for data classification and presentation; they do not suppress local search results. No archive content is sent to a cloud inference provider.
 - Embedding vectors are keyed to a record and model version; record updates invalidate the old vector and enqueue fresh work when the feature is enabled.
 - Message embeddings obey the independent message-search opt-in and are removed when that setting is turned off.
 - Visual Search caption jobs and embeddings are created only after explicit opt-in, are scoped to a snapshot and caption-model version, and are removed for message-linked images when the message-search preference is switched off.

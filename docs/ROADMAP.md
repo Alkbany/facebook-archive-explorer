@@ -280,7 +280,8 @@ Signing is optional for personal use; a trusted Authenticode certificate and sig
 
 ## Conversation search navigation requirement (3 December 2026)
 
-- [ ] Clicking a message search result opens its original conversation, selects/scrolls to the exact matching message, and loads surrounding messages so the user can continue reading naturally in both directions.
-- [ ] Provide a clear return-to-results action that preserves the original query, mode, filters, and page.
-- [ ] AI Assistant citations to messages use the same deep-link behavior and identify the cited message in its conversation context; citations to other records open their owning record/detail view.
-- [ ] Verify deep links with long conversations, paginated history, duplicate message text, attachments, and Arabic RTL layouts. Do not mark this complete until the exact message identity—not merely a text match—is used.
+- [x] Add a validated message-record anchor to conversation loading; calculate the containing 50-record page by exact record identity and reject anchors outside the selected conversation.
+- [x] Add an Open original record action to global search results; message results open the owning conversation at the exact record and scroll that record into view.
+- [x] Route AI Assistant message citations through the same exact-record conversation navigation; non-message citations continue to open their source file.
+- [ ] Preserve the search results view and its query, mode, filters, and page as an explicit return destination; current Back to search results returns to the search workspace but full view-state restoration still needs verification.
+- [ ] Verify deep links with long conversations, paginated history, duplicate message text, attachments, and Arabic RTL layouts. Automated anchor-pagination coverage is added; real-archive and manual RTL checks remain.

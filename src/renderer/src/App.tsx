@@ -651,6 +651,7 @@ function App() {
     setReactionDateTo('');
     setConversations([]);
     setConversationMessages([]);
+    setPendingMessageAnchorId(null);
     setSelectedConversationId(null);
     setConversationFilter('');
     setConversationSearchInput('');
@@ -1600,6 +1601,7 @@ function App() {
       if (!conversationRequestGate.current.isCurrent(requestId)) return;
       setError('This conversation could not be opened from the selected backup.');
       setConversationMessages([]);
+      if (anchorRecordId !== undefined) setPendingMessageAnchorId(null);
     } finally {
       if (conversationRequestGate.current.isCurrent(requestId)) setIsLoadingConversation(false);
     }

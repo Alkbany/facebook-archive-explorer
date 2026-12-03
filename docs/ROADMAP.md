@@ -276,3 +276,11 @@ Signing is optional for personal use; a trusted Authenticode certificate and sig
 - [ ] Run full TypeScript, unit, Electron build, and Windows installer CI after the all-record indexing changes.
 - [ ] Verify legacy database migration from version 10 to 11 with records already present in sensitive sections and message attachments.
 - [ ] Verify exact, fuzzy, semantic, visual, and AI Assistant retrieval against a representative real archive. Binary media that has not been captioned/OCR-processed/transcribed is not automatically semantically searchable; unsupported file formats remain explicit limitations.
+
+
+## Conversation search navigation requirement (3 December 2026)
+
+- [ ] Clicking a message search result opens its original conversation, selects/scrolls to the exact matching message, and loads surrounding messages so the user can continue reading naturally in both directions.
+- [ ] Provide a clear return-to-results action that preserves the original query, mode, filters, and page.
+- [ ] AI Assistant citations to messages use the same deep-link behavior and identify the cited message in its conversation context; citations to other records open their owning record/detail view.
+- [ ] Verify deep links with long conversations, paginated history, duplicate message text, attachments, and Arabic RTL layouts. Do not mark this complete until the exact message identity—not merely a text match—is used.

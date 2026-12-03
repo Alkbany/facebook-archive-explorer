@@ -274,7 +274,7 @@ Signing is optional for personal use; a trusted Authenticode certificate and sig
 - [x] Include all still-image assets, including message-linked attachments, in Visual AI indexing when the local visual model is enabled.
 - [x] Remove message/sensitive-section exclusion controls from the global search UI.
 - [ ] Run full TypeScript, unit, Electron build, and Windows installer CI after the all-record indexing changes.
-- [ ] Verify legacy database migration from version 10 to 11 with records already present in sensitive sections and message attachments.
+- [x] Verify legacy database migration from version 10 to 11 with pre-existing sensitive message text and a linked image; regression coverage confirms FTS5 backfill, legacy message-index backfill, semantic queue creation, and Visual AI image-job creation when those optional features are enabled.
 - [ ] Verify exact, fuzzy, semantic, visual, and AI Assistant retrieval against a representative real archive. Binary media that has not been captioned/OCR-processed/transcribed is not automatically semantically searchable; unsupported file formats remain explicit limitations.
 
 

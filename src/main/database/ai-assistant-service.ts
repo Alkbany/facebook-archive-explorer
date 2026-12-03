@@ -10,8 +10,8 @@ import { retrieveArchiveAssistantEvidence, type ArchiveAssistantEvidence } from 
 import { compareArchiveSnapshots } from './comparison-repository';
 import { createSemanticQueryEmbedding, searchSemanticArchiveRecords } from './semantic-search-service';
 
-export const AI_ASSISTANT_MODEL_ID = 'onnx-community/Qwen2.5-0.5B-Instruct';
-export const AI_ASSISTANT_MODEL_VERSION = 'qwen2.5-0.5b-instruct-onnx-q4-v1';
+export const AI_ASSISTANT_MODEL_ID = 'onnx-community/Qwen2.5-1.5B-Instruct';
+export const AI_ASSISTANT_MODEL_VERSION = 'qwen2.5-1.5b-instruct-onnx-q4-v1';
 const MAX_HISTORY_MESSAGES = 4;
 const MAX_HISTORY_CHARACTERS = 500;
 const MAX_EVIDENCE = 12;
@@ -539,11 +539,15 @@ export async function askLocalArchiveAssistant(
   }
 
   let validated = validateArchiveAssistantCitations(rawAnswer, citations);
-  if (validated.citations.length === 0 || !validated.hasCompleteCoverage) {
-    // Small local models sometimes answer from the evidence but omit citation
-    // markers. Ask the same model for one constrained repair pass; never invent
-    // or append source IDs in application code. The repaired text is validated
-    // against the original evidence set again before it can be displayed.
+  let citationRepairAttempted = false;
+  if (
+    (validated.citations.length === 0 || !validated.hasCompleteCoverage) &&
+    getAiAssistantStatus(database).enabled
+  ) {
+    // A local model may answer from the evidence but omit citation markers.
+    // Ask once for a constrained repair; never invent or append source IDs in
+    // application code. Re-check enabled state before running another inference.
+    citationRepairAttempted = true;
     const repairMessages: ChatMessage[] = [
       ...messages,
       { role: 'assistant', content: rawAnswer },
@@ -581,8 +585,8 @@ export async function askLocalArchiveAssistant(
   if (validated.citations.length === 0 || !validated.hasCompleteCoverage) {
     return {
       answer: validated.citations.length === 0
-        ? 'The local model did not provide a verifiable source citation after one repair attempt, so its generated answer was withheld. Try a narrower question or a different search level.'
-        : 'The local model returned one or more statements without a valid source citation after one repair attempt, so the generated response was withheld. Try a narrower question.',
+        ? `The local model did not provide a verifiable source citation${citationRepairAttempted ? ' after one repair attempt' : ''}, so its generated answer was withheld. Try a narrower question or a different search level.`
+        : `The local model returned one or more statements without a valid source citation${citationRepairAttempted ? ' after one repair attempt' : ''}, so the generated response was withheld. Try a narrower question.`,
       citations: [],
       evidenceCount: citations.length,
       retrievalScope: { snapshotId, ...(comparedSnapshotId ? { comparedSnapshotId } : {}), sectionKey, year: null }

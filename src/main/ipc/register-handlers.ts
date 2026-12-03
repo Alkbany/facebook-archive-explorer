@@ -40,7 +40,7 @@ import { listReactionRecords, listOtherActivityRecords } from '../database/activ
 import { listFriendDirectory } from '../database/friends-repository';
 import { listArchiveFiles } from '../database/archive-files-repository';
 import { listFallbackArchiveRecords, listFallbackRecordSections } from '../database/fallback-records-repository';
-import { getMessageConversation, listMessageConversations, listMessageMediaGallery, listArchiveMediaGallery } from '../database/messages-repository';
+import { getMessageConversation, getMessageConversationSummary, listMessageConversations, listMessageMediaGallery, listArchiveMediaGallery } from '../database/messages-repository';
 import { getMessageMediaPreview } from '../database/media-preview';
 import { indexDiscoveredImageDimensions, indexDiscoveredMediaAssets, indexDiscoveredVideoDurations } from '../database/media-indexer';
 import { searchArchiveRecords } from '../database/search-repository';
@@ -481,6 +481,14 @@ export function registerIpcHandlers(
       throw new Error('Invalid conversation-list search query.');
     }
     return listMessageConversations(database, selectedSnapshotId, requestedPage as number, searchQuery);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.getMessageConversationSummary, (_event, sourceFileId: unknown) => {
+    if (!selectedSnapshotId) throw new Error('Inspect a backup before viewing conversations.');
+    if (!Number.isSafeInteger(sourceFileId) || (sourceFileId as number) < 1) {
+      throw new Error('Invalid conversation source file.');
+    }
+    return getMessageConversationSummary(database, selectedSnapshotId, sourceFileId as number);
   });
 
   ipcMain.handle(IPC_CHANNELS.listMessageMediaForSelectedBackup, (_event, requestedPage: unknown = 1, filter: unknown = 'all', query: unknown = '') => {

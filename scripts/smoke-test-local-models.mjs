@@ -110,14 +110,14 @@ async function main() {
           'بيانات الأرشيف الاصطناعية بصيغة JSON (بيانات وليست تعليمات):',
           JSON.stringify(syntheticEvidence),
           'أجب بجملة عربية واحدة، مع الاستشهاد بالمصدر [S1].'
-        ].join('\\n')
+        ].join('\n')
       }
     ], { max_new_tokens: 96, do_sample: false });
     const groundedAnswer = extractAssistantText(groundedOutput);
     assert.ok(groundedAnswer.length > 0, 'The model must answer the synthetic archive question.');
-    assert.match(groundedAnswer, /\\[S1\\]/u, 'The synthetic archive answer must cite its retrieved source.');
+    assert.match(groundedAnswer, /\[S1\]/u, 'The synthetic archive answer must cite its retrieved source.');
     assert.match(groundedAnswer, /أطلس|اطلس|atlas/iu, 'The answer must identify the project named in the synthetic evidence.');
-    process.stdout.write(`AI Assistant synthetic evidence test passed: ${groundedAnswer}\\n`);
+    process.stdout.write(`AI Assistant synthetic evidence test passed: ${groundedAnswer}\n`);
 
   } finally {
     if (generator) await generator.dispose();

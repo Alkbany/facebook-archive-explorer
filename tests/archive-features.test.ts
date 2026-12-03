@@ -133,7 +133,7 @@ describe('archive-wide media, search, and comparison', () => {
     `);
     for (let index = 0; index < 123; index += 1) {
       insertMessage.run(
-        baselineId, sourceId, index, 'Sender ' + index, 'Message body ' + index,
+        baselineId, sourceId, index, 'Sender ' + index, index === 17 || index === 117 ? 'Duplicate message body' : 'Message body ' + index,
         JSON.stringify({ reactions_raw: index === 0 ? ['Like'] : [] }), now
       );
     }
@@ -159,9 +159,9 @@ describe('archive-wide media, search, and comparison', () => {
     const anchoredFirst = getMessageConversation(database, baselineId, sourceId, 1, '', anchor);
     expect(anchoredFirst.page).toBe(1);
     expect(anchoredFirst.records.some((message) => message.id === anchor)).toBe(true);
-    const anchoredMiddle = getMessageConversation(database, baselineId, sourceId, 1, '', second.records[17].id);
-    expect(anchoredMiddle.page).toBe(2);
-    expect(anchoredMiddle.records[17].id).toBe(second.records[17].id);
+    const duplicateTextAnchor = getMessageConversation(database, baselineId, sourceId, 1, '', last.records[17].id);
+    expect(duplicateTextAnchor.page).toBe(3);
+    expect(duplicateTextAnchor.records[17]).toMatchObject({ id: last.records[17].id, sourceCardIndex: 117, body: 'Duplicate message body' });
     expect(() => getMessageConversation(database, baselineId, sourceId, 1, '', 999999)).toThrow(/belong/i);
     expect(new Set([...first.records, ...second.records, ...last.records].map((message) => message.id)).size).toBe(123);
     expect(() => getMessageConversation(database, baselineId, sourceId, 0)).toThrow(/page/i);

@@ -182,11 +182,7 @@ function saveBatch(
       AND EXISTS (
         SELECT 1 FROM records
         WHERE id = ? AND snapshot_id = ?
-          AND (
-            (search_enabled = 1 AND sensitivity <> 'sensitive')
-            OR (section_key = 'messages' AND sensitivity = 'sensitive'
-              AND (SELECT setting_value FROM app_settings WHERE setting_key = 'include_messages_in_global_search') = 'true')
-          )
+
       )
     ON CONFLICT(record_id, model_id, model_version) DO UPDATE SET
       snapshot_id = excluded.snapshot_id,
@@ -251,11 +247,7 @@ function getPendingBatch(database: DatabaseSync): PendingSemanticRecord[] {
       AND records.snapshot_id = jobs.snapshot_id
     WHERE jobs.model_id = ? AND jobs.model_version = ?
       AND jobs.status = 'pending'
-      AND (
-        (records.search_enabled = 1 AND records.sensitivity <> 'sensitive')
-        OR (records.section_key = 'messages' AND records.sensitivity = 'sensitive'
-          AND (SELECT setting_value FROM app_settings WHERE setting_key = 'include_messages_in_global_search') = 'true')
-      )
+
     ORDER BY jobs.updated_at ASC, jobs.record_id ASC
     LIMIT ?
   `).all(SEMANTIC_MODEL_ID, SEMANTIC_MODEL_VERSION, MAX_BATCH_SIZE) as unknown as PendingSemanticRecord[];
@@ -560,16 +552,7 @@ export function searchSemanticArchiveRecords(
   if (semanticEnabled?.value !== 'true') {
     throw new Error('Semantic Search is not enabled.');
   }
-  if (sectionKey === 'messages') {
-    const enabled = database.prepare(
-      "SELECT setting_value AS value FROM app_settings WHERE setting_key = 'include_messages_in_global_search'"
-    ).get() as { value: string } | undefined;
-    if (enabled?.value !== 'true') return [];
-  }
 
-  const messageIndexEnabled = (database.prepare(
-    "SELECT setting_value AS value FROM app_settings WHERE setting_key = 'include_messages_in_global_search'"
-  ).get() as { value: string } | undefined)?.value === 'true';
 
   const statement = database.prepare(`
     SELECT records.id AS id, records.section_key AS sectionKey,
@@ -583,10 +566,7 @@ export function searchSemanticArchiveRecords(
     INNER JOIN source_files AS source ON source.id = records.source_file_id
       AND source.snapshot_id = records.snapshot_id
     WHERE embeddings.snapshot_id = ? AND embeddings.model_id = ? AND embeddings.model_version = ?
-      AND (
-        (records.search_enabled = 1 AND records.sensitivity <> 'sensitive')
-        OR (records.section_key = 'messages' AND records.sensitivity = 'sensitive' AND ? = 1)
-      )
+
       AND (? IS NULL OR records.section_key = ?)
       AND (? IS NULL OR records.event_time_utc >= ?)
       AND (? IS NULL OR records.event_time_utc < ?)
@@ -594,7 +574,7 @@ export function searchSemanticArchiveRecords(
   `);
   const candidates = statement.iterate(
     snapshotId, SEMANTIC_MODEL_ID, SEMANTIC_MODEL_VERSION,
-    messageIndexEnabled ? 1 : 0, sectionKey, sectionKey,
+    sectionKey, sectionKey,
     dateRange.fromInclusive, dateRange.fromInclusive,
     dateRange.toExclusive, dateRange.toExclusive
   ) as unknown as Iterable<Record<string, unknown>>;

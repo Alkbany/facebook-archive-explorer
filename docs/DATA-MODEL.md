@@ -7,7 +7,7 @@ The SQLite runtime and versioned migration runner are implemented. The current s
 - **source_files** — discovered files inside a snapshot, including relative path, detected format, processing status, and safe error code.
 - **import_runs** — discovery and per-file import runs with counters and status.
 - **records** — normalized records retaining snapshot, source-file, and source-card provenance.
-- **record_search** — FTS5 index for records explicitly eligible for indexing.
+- **record_search** — unified FTS5 index for every imported record, regardless of sensitivity metadata.
 - **media_assets** — media metadata and relative source paths; no media bytes.
 - **record_media** — links records to media assets.
 - **media_visual_index_jobs** — resumable caption-generation status, model version, attempt count, and safe error code per eligible image.
@@ -33,12 +33,12 @@ The name and normalized name are searchable. Contact information remains in `pay
 3. Every imported record points to a source file and original record index.
 4. Source paths stored in the database are relative to the selected export root.
 5. Original text and raw timestamps are preserved separately from normalized values.
-6. Sensitive records are excluded from FTS5 by default.
+6. All imported record text is included in local FTS5 after migration 011; sensitivity is classification metadata, not an indexing filter.
 7. Similar records are not automatically collapsed.
 
 ## Implemented Messages record
 
-The conversation importer stores sender text, body text, raw timestamp, source file, and original card index. Reaction text and media references are retained separately in `payload_json`; linked local media references use `media_assets` and `record_media`. Message records are classified as sensitive and are excluded from FTS5 by default. Media bytes remain in the original export folder.
+The conversation importer stores sender text, body text, raw timestamp, source file, and original card index. Reaction text and media references are retained separately in `payload_json`; linked local media references use `media_assets` and `record_media`. Message records are classified as sensitive but are included in the unified local FTS5 index after migration 011. Media bytes remain in the original export folder.
 
 ## Pages records
 
@@ -46,7 +46,7 @@ The sampled Pages importer stores one record per recognized page card with displ
 
 ## About You records
 
-About You rows are stored as local label/value records with table and row provenance. The section is sensitive: `normalized_text` is null, `search_enabled` is false, and values are excluded from global FTS5.
+About You rows are stored as local label/value records with table and row provenance. The section is classified as sensitive; migration 011 includes imported record text in local global search regardless of the legacy `search_enabled` value.
 
 ## Ads, Apps & Websites, Marketplace, and Groups HTML records
 
@@ -54,7 +54,7 @@ The sampled Ads, Apps & Websites, and Marketplace HTML card importers store visi
 
 ## Calls and Messages records
 
-Calls and Messages records are classified as sensitive. The sampled HTML parser preserves the display title, call details, raw date, source file, and source-card index, but leaves `normalized_text` null and `search_enabled` false. They remain available for local section browsing without entering global FTS5.
+Calls and Messages records are classified as sensitive. The sampled HTML parser preserves the display title, call details, raw date, source file, and source-card index, but leaves `normalized_text` null and `search_enabled` false. They remain available for local section browsing and are included in local global search under the all-record indexing policy.
 
 ## Other Activity records
 
@@ -74,7 +74,7 @@ Other section-specific record models and parsers are still pending.
 - `semantic_index_jobs` and `media_visual_index_jobs` store resumable model/version indexing state, attempts, and safe error codes. Embeddings, captions, and vectors remain local in SQLite.
 - Sensitivity labels remain useful for data classification and presentation; they do not suppress local search results. No archive content is sent to a cloud inference provider.
 - Embedding vectors are keyed to a record and model version; record updates invalidate the old vector and enqueue fresh work when the feature is enabled.
-- Message embeddings obey the independent message-search opt-in and are removed when that setting is turned off.
-- Visual Search caption jobs and embeddings are created only after explicit opt-in, are scoped to a snapshot and caption-model version, and are removed for message-linked images when the message-search preference is switched off.
+- Message embeddings are queued with all other records whenever Semantic Search is enabled; the legacy message-search preference cannot disable global indexing.
+- Visual Search caption jobs and embeddings are created only after explicit Visual AI opt-in, are scoped to a snapshot and caption-model version, and include message-linked images under the all-media indexing policy.
 - Visual index rows store generated captions and text embeddings only; image bytes stay in the original export folder or ZIP.
 

@@ -62,6 +62,11 @@ const migrations = [
     version: 10,
     name: 'visual_search',
     sql: readFileSync(resolve(process.cwd(), 'src/main/database/migrations/010_visual_search.sql'), 'utf8')
+  },
+  {
+    version: 11,
+    name: 'global_search_all_records',
+    sql: readFileSync(resolve(process.cwd(), 'src/main/database/migrations/011_global_search_all_records.sql'), 'utf8')
   }
 ] as const;
 
@@ -81,7 +86,7 @@ describe('local SQLite storage', () => {
       'SELECT COUNT(*) AS count FROM schema_migrations'
     ).get() as { count: number };
 
-    expect(initialCount.count).toBe(10);
+    expect(initialCount.count).toBe(11);
     expect(database.prepare('PRAGMA foreign_keys').get()).toMatchObject({ foreign_keys: 1 });
 
     applyMigrations(database, migrations);
@@ -90,7 +95,7 @@ describe('local SQLite storage', () => {
       'SELECT COUNT(*) AS count FROM schema_migrations'
     ).get() as { count: number };
 
-    expect(finalCount.count).toBe(10);
+    expect(finalCount.count).toBe(11);
   });
 
   it('backfills only verified Unix timestamps for records imported by older versions', () => {

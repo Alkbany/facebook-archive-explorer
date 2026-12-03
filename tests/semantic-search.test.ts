@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openAppDatabase } from '../src/main/database/connection';
 import { getOrCreateAccount } from '../src/main/database/archive-repository';
 import { getArchiveSearchSettings, setIncludeMessagesInGlobalSearch, setSemanticSearchEnabled } from '../src/main/database/search-settings-repository';
-import { createSemanticPassageEmbeddings, createSemanticQueryEmbedding, getSemanticSearchStatus, searchSemanticArchiveRecords } from '../src/main/database/semantic-search-service';
+import { createSemanticPassageEmbeddings, createSemanticQueryEmbedding, disposeSemanticModel, getSemanticSearchStatus, processSemanticIndexQueue, searchSemanticArchiveRecords } from '../src/main/database/semantic-search-service';
 
 const migrationFiles = [
   '001_initial_schema.sql',
@@ -209,6 +209,70 @@ describe('local semantic search indexing', () => {
       ).get(recordId)).toMatchObject({ status: 'pending' });
     }
   });
+
+  it.skipIf(process.env.RUN_REAL_SEMANTIC_SEARCH_SMOKE !== '1')(
+    'retrieves an English synthetic archive record from an Arabic question with the real multilingual E5 model',
+    async () => {
+      const modelCacheDirectory = process.env.MODEL_CACHE_DIR;
+      expect(modelCacheDirectory, 'MODEL_CACHE_DIR must point to the isolated workflow cache').toBeTruthy();
+
+      const targetId = addPost(
+        0,
+        'Project Atlas photo archive',
+        'We organize and catalog family photographs in one personal photo library.'
+      );
+      addPost(
+        1,
+        'Lentil soup recipe',
+        'A cooking note about red lentils, tomatoes, cumin, lemon, and fresh herbs.'
+      );
+      addPost(
+        2,
+        'Alexandria weekend plans',
+        'We compared seaside hotels, train tickets, and travel dates for a short weekend.'
+      );
+      setSemanticSearchEnabled(database, true);
+
+      try {
+        await processSemanticIndexQueue(database, modelCacheDirectory as string);
+        expect(getSemanticSearchStatus(database)).toMatchObject({
+          enabled: true,
+          total: 3,
+          completed: 3,
+          pending: 0,
+          processing: 0,
+          failed: 0
+        });
+
+        const queryVector = await createSemanticQueryEmbedding(
+          'تنظيم وأرشفة صور العائلة في مكتبة صور شخصية',
+          modelCacheDirectory as string
+        );
+        const results = searchSemanticArchiveRecords(database, snapshotId, queryVector, null, 0);
+        process.stdout.write(
+          `Real E5 Arabic-to-English semantic ranking: ${JSON.stringify(results.slice(0, 3).map((item) => ({
+            title: item.title,
+            similarity: item.similarity,
+            sectionKey: item.sectionKey,
+            sourcePath: item.sourcePath
+          })))}\\n`
+        );
+
+        expect(results[0]).toMatchObject({
+          id: targetId,
+          title: 'Project Atlas photo archive',
+          sectionKey: 'posts',
+          sourcePath: 'posts/posts.html',
+          matchType: 'semantic'
+        });
+        expect(results[0].similarity).toBeGreaterThan(0.35);
+      } finally {
+        setSemanticSearchEnabled(database, false);
+        await disposeSemanticModel(database);
+      }
+    },
+    120_000
+  );
 
   it('embeds semantic queries with the multilingual E5 query prefix', async () => {
     setSemanticSearchEnabled(database, true);

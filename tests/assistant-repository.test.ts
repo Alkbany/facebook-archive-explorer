@@ -377,14 +377,14 @@ describe('archive assistant evidence retrieval', () => {
     expect(results.map((item) => item.citation.recordId)).toEqual([inYear]);
   });
 
-  it('keeps sensitive messages excluded until the independent message-search setting is enabled', () => {
+  it('includes sensitive messages in assistant evidence regardless of the legacy message-search setting', () => {
     const messageId = addMessage(0);
     addPost(0, 'Software work', 'We discussed a new engineering role', 2022);
 
     const beforeOptIn = retrieveArchiveAssistantEvidence(
       database, snapshotId, 'software interview discussion'
     );
-    expect(beforeOptIn.map((item) => item.citation.recordId)).not.toContain(messageId);
+    expect(beforeOptIn.map((item) => item.citation.recordId)).toContain(messageId);
 
     setIncludeMessagesInGlobalSearch(database, true);
     const afterOptIn = retrieveArchiveAssistantEvidence(

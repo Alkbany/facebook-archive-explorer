@@ -7,7 +7,7 @@ describe('current renderer screenshot capture', () => {
   const rendererEntry = readFileSync(join(process.cwd(), 'src/renderer/src/main.tsx'), 'utf8');
 
   it('loads the local dark desktop theme after the base workspace styles', () => {
-    expect(rendererEntry).toContain("import './styles.css';\nimport './theme.css';");
+    expect(rendererEntry.replace(/\r\n/gu, '\n')).toContain("import './styles.css';\nimport './theme.css';");
     expect(theme).toContain('color-scheme: dark');
     expect(theme).toContain('.conversation-list-item.selected');
     expect(theme).toContain('.media-gallery-item');

@@ -2213,32 +2213,9 @@ function App() {
                 <div>
                   <p className="eyebrow">LOCAL SEARCH · FIVE DISTINCT LEVELS</p>
                   <h3>Search this backup</h3>
-                  <p>Use literal search, typo-tolerant matching, or local Semantic Search (opt-in; required for 1.0). The AI Assistant is a separate evidence-based layer.</p>
+                  <p>Use literal search, typo-tolerant matching, or local Semantic Search (opt-in; required for 1.0). All imported record text is included in local search; the AI Assistant is a separate evidence-based layer.</p>
                 </div>
                 <span>{searchedQuery === null ? 'No search run' : `Page ${searchPage} · ${searchResults.length.toLocaleString()} results`}</span>
-              </div>
-              <div className="search-privacy-setting">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={includeMessagesInGlobalSearch}
-                    onChange={(event) => void updateMessageSearchSetting(event.target.checked)}
-                    disabled={isUpdatingMessageSearch}
-                  />
-                  <span>
-                    <strong>Include message text in global search</strong>
-                    <small>Off by default. When enabled, message text is added to a separate local search index. Turning this off removes it from that index.</small>
-                  </span>
-                </label>
-                {isUpdatingMessageSearch && <span>Updating private message index…</span>}
-              </div>
-              <div className="search-privacy-setting sensitive-section-search-settings">
-                <strong>Include sensitive sections in global search</strong>
-                <small>Off by default. Selected sections are scanned on demand on this device; their text is not added to FTS indexes or Semantic Search embeddings. Section-only search remains available when switches are off.</small>
-                {ARCHIVE_SECTIONS.filter((section) => section.sensitivity === 'sensitive' && section.evidence === 'sampled' && !['messages', 'friends', 'photos_and_videos'].includes(section.key)).map((section) => (
-                  <label key={section.key}><input type="checkbox" checked={includedSensitiveSectionsInGlobalSearch.includes(section.key)} onChange={(event) => void updateSensitiveSectionSearchSetting(section.key, event.target.checked)} disabled={updatingSensitiveSectionKey !== null} /><span>{section.title}</span></label>
-                ))}
-                {updatingSensitiveSectionKey && <small>Updating {updatingSensitiveSectionKey.replaceAll('_', ' ')}…</small>}
               </div>
               <div className="search-privacy-setting semantic-search-setting">
                 <label>
@@ -2250,7 +2227,7 @@ function App() {
                   />
                   <span>
                     <strong>Enable Semantic Search · download local model</strong>
-                    <small>Local multilingual embeddings. Required for 1.0; enabling downloads the model and indexes eligible existing records and future imports on this device. Disabling unloads the model from memory; cached files and vectors remain local.</small>
+                    <small>Local multilingual embeddings. Required for 1.0; enabling downloads the model and indexes all existing records and future imports on this device. Disabling unloads the model from memory; cached files and vectors remain local.</small>
                   </span>
                 </label>
                 <div className="semantic-search-status">
@@ -2362,8 +2339,8 @@ function App() {
                     setSearchedQuery(null);
                   }}>
                     <option value="exact">Exact Search</option>
-                    <option value="fuzzy" disabled={searchSection === 'messages' && !includeMessagesInGlobalSearch}>Fuzzy Search · typo tolerant</option>
-                    <option value="semantic" disabled={!semanticSearchStatus?.enabled || (searchSection === 'messages' && !includeMessagesInGlobalSearch)}>Semantic Search · meaning and context</option>
+                    <option value="fuzzy" disabled={false}>Fuzzy Search · typo tolerant</option>
+                    <option value="semantic" disabled={!semanticSearchStatus?.enabled}>Semantic Search · meaning and context</option>
                     <option value="visual" disabled={!visualSearchStatus?.enabled || (searchSection === 'messages' && !includeMessagesInGlobalSearch)}>Visual AI Search · image contents</option>
                   </select>
                 </label>
@@ -2531,7 +2508,7 @@ function App() {
                     disabled={!aiAssistantStatus?.enabled || isAskingAssistant}
                   >
                     <option value="all">All eligible sections</option>
-                    {ARCHIVE_SECTIONS.filter((section) => section.key !== 'messages' || includeMessagesInGlobalSearch).map((section) => (
+                    {ARCHIVE_SECTIONS.map((section) => (
                       <option key={section.key} value={section.key}>{section.title}</option>
                     ))}
                   </select>

@@ -39,15 +39,20 @@ describe('focused workspace navigation', () => {
       expect(styles).toContain(`#${id}`);
     }
   });
-  it('shows the inventory immediately after a backup is inspected', () => {
-    expect(app).toContain("setActiveNavigation('overview');");
-    expect(app).toContain("document.getElementById('backup-inventory-panel')?.scrollIntoView");
-    expect(app).toContain('<section className="inspection-panel" id="backup-inventory-panel">');
-    expect(cssVisibilityRule()).toBe(true);
+  it('keeps the selected-backup status visible without auto-scrolling to an empty panel', () => {
+    expect(app).toContain("setSelectedFolder(selection.folderName);");
+    expect(app).toContain("Inspecting backup inventory…");
+    expect(app).toContain("Backup selected; inventory inspection has not completed.");
+    expect(app).not.toContain("document.getElementById('backup-inventory-panel')?.scrollIntoView");
+    expect(styles).toContain('.main-content[data-active-navigation="overview"][data-has-inspection="true"] > #welcome-panel { display:block !important; }');
   });
 
-  function cssVisibilityRule() {
-    return styles.includes('.main-content[data-active-navigation="overview"][data-has-inspection="true"] > #welcome-panel { display:none !important; }');
-  }
+  it('mounts the application inside a renderer error boundary with a visible recovery action', () => {
+    const entry = readFileSync(join(process.cwd(), 'src/renderer/src/main.tsx'), 'utf8');
+    expect(entry).toContain('class RendererErrorBoundary extends React.Component');
+    expect(entry).toContain('The archive view could not be displayed');
+    expect(entry).toContain('Reload application');
+    expect(entry).toContain('<RendererErrorBoundary>');
+  });
 
 });

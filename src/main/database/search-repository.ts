@@ -7,8 +7,6 @@ import { getUtcDateRangeBounds, type UtcDateRangeBounds } from '../../shared/tex
 const MAX_QUERY_LENGTH = 180;
 const MAX_FUZZY_CANDIDATES = 3_000;
 const MAX_EXPANDED_TERMS = 12;
-const MESSAGE_SEARCH_SETTING = 'include_messages_in_global_search';
-const SENSITIVE_SECTION_SEARCH_SETTING = 'included_sensitive_sections_in_global_search';
 
 interface FuzzyTermCandidate {
   term: string;

@@ -10,7 +10,11 @@ describe('current renderer screenshot capture', () => {
     expect(rendererEntry.replace(/\r\n/gu, '\n')).toContain("import './styles.css';\nimport './theme.css';");
     expect(theme).toContain('color-scheme: dark');
     expect(theme).toContain('.conversation-list-item.selected');
-    expect(theme).toContain('.media-gallery-item');
+    expect(theme).toContain('.media-gallery-item');    expect(theme).toContain('.nav-item[aria-current="page"]');
+        expect(theme).toContain('.message-card');
+        expect(theme).toContain('.fallback-record-card');
+        expect(theme).toContain('#other-activity-workspace .media-gallery-item');
+        expect(theme).toContain('.assistant-answer-block');
     expect(theme).toContain(':focus-visible');
     expect(theme).toContain('prefers-reduced-motion: reduce');
     expect(theme).not.toMatch(/@import\s+url|https?:\/\//u);

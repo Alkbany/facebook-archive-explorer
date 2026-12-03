@@ -65,3 +65,10 @@ The first pass is a visual foundation, not final UI acceptance. Existing workspa
 - [x] Explain when DirectML initialization failed or is not available.
 - [x] Avoid labelling the DirectML provider as confirmed NVIDIA RTX execution until the adapter is independently identified.
 - [ ] Add measured RAM/GPU-resource telemetry after a reliable Windows hardware measurement path is validated.
+
+### Dark theme contrast follow-up
+
+- [x] Override higher-specificity active-navigation rules so the selected workspace remains dark and readable.
+- [x] Apply coherent dark surfaces and readable text to Messenger message cards, conversation panels, Other Data section tiles and records, Activity cards, Archive Files rows, and AI Assistant evidence cards.
+- [x] Extend the renderer stylesheet regression test to protect these surfaces against older light-theme rules.
+- [ ] Re-review the next generated screenshots and complete real-data acceptance for Arabic/English messages, media and empty/loading/error states.

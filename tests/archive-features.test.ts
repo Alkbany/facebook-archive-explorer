@@ -159,7 +159,7 @@ describe('archive-wide media, search, and comparison', () => {
     expect(() => getMessageConversation(database, baselineId, sourceId, 0)).toThrow(/page/i);
   });
 
-  it('searches indexed records by text and section while private messages remain excluded', () => {
+  it('searches indexed records by text and section including messages', () => {
     const posts = addSource(baselineId, 'posts/your_posts.html', 'html', 'posts');
     const comments = addSource(baselineId, 'comments/comments.html', 'html', 'comments');
     const messages = addSource(baselineId, 'messages/inbox/thread/thread.html', 'html', 'messages');
@@ -186,7 +186,7 @@ describe('archive-wide media, search, and comparison', () => {
     ]);
   });
 
-  it('uses a separate opt-in index for sensitive message text and removes it when disabled', () => {
+  it('includes sensitive message text in global search regardless of the legacy preference', () => {
     const messages = addSource(baselineId, 'messages/inbox/thread/thread.html', 'html', 'messages');
     const now = new Date().toISOString();
     database.prepare(`
@@ -196,8 +196,8 @@ describe('archive-wide media, search, and comparison', () => {
     `).run(baselineId, messages, now);
     database.prepare("UPDATE records SET event_time_utc = '2022-06-15T12:00:00.000Z' WHERE source_file_id = ?").run(messages);
 
-    expect(getArchiveSearchSettings(database).includeMessagesInGlobalSearch).toBe(false);
-    expect(searchArchiveRecords(database, baselineId, 'Alexandria')).toHaveLength(0);
+    expect(getArchiveSearchSettings(database).includeMessagesInGlobalSearch).toBe(true);
+    expect(searchArchiveRecords(database, baselineId, 'Alexandria').map((record) => record.sectionKey)).toContain('messages');
     expect(searchArchiveRecords(database, baselineId, 'Alexandria', 'messages')).toHaveLength(1);
     expect(searchArchiveRecords(
       database, baselineId, 'Alexandria', 'messages', 'exact', 0.8, '2022-06-01', '2022-06-30'

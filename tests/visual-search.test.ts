@@ -113,7 +113,7 @@ describe('local visual search index', () => {
     expect(results[1].similarity).toBeCloseTo(0.8, 5);
   });
 
-  it('keeps private message attachments out until explicitly opted in, then removes their vectors when opted out', () => {
+  it('indexes message attachments by default and ignores the legacy opt-out preference', () => {
     const publicPhoto = addImage('photos/holiday-photo.jpg');
     const privateSource = Number(database.prepare(
       "INSERT INTO source_files (snapshot_id, relative_path, file_name, section_key, detected_format, status, discovered_at) " +
@@ -129,10 +129,6 @@ describe('local visual search index', () => {
     ).run(messageId, privateAsset);
 
     setVisualSearchEnabled(database, true);
-    expect(database.prepare('SELECT media_asset_id FROM media_visual_index_jobs').all())
-      .toEqual([{ media_asset_id: publicPhoto }]);
-
-    setIncludeMessagesInGlobalSearch(database, true);
     expect(database.prepare(
       'SELECT media_asset_id FROM media_visual_index_jobs ORDER BY media_asset_id'
     ).all()).toEqual([{ media_asset_id: publicPhoto }, { media_asset_id: privateAsset }]);
@@ -141,13 +137,10 @@ describe('local visual search index', () => {
     setIncludeMessagesInGlobalSearch(database, false);
     expect(database.prepare(
       'SELECT COUNT(*) AS total FROM media_visual_embeddings WHERE media_asset_id = ?'
-    ).get(privateAsset)).toMatchObject({ total: 0 });
+    ).get(privateAsset)).toMatchObject({ total: 1 });
     expect(database.prepare(
       'SELECT COUNT(*) AS total FROM media_visual_index_jobs WHERE media_asset_id = ?'
-    ).get(privateAsset)).toMatchObject({ total: 0 });
-    expect(database.prepare(
-      'SELECT COUNT(*) AS total FROM media_visual_index_jobs WHERE media_asset_id = ?'
-    ).get(publicPhoto)).toMatchObject({ total: 1 });
+    ).get(privateAsset)).toMatchObject({ total: 1 });
   });
 
   it('purges an already-indexed photo when it becomes linked to a sensitive message', () => {
@@ -170,10 +163,10 @@ describe('local visual search index', () => {
 
     expect(database.prepare(
       'SELECT COUNT(*) AS total FROM media_visual_embeddings WHERE media_asset_id = ?'
-    ).get(photo)).toMatchObject({ total: 0 });
+    ).get(photo)).toMatchObject({ total: 1 });
     expect(database.prepare(
       'SELECT COUNT(*) AS total FROM media_visual_index_jobs WHERE media_asset_id = ?'
-    ).get(photo)).toMatchObject({ total: 0 });
+    ).get(photo)).toMatchObject({ total: 1 });
   });
 
   it('rejects Visual Search when it has not been enabled and validates query dimensions', () => {

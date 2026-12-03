@@ -98,3 +98,52 @@ FROM records
 WHERE (SELECT setting_value FROM app_settings WHERE setting_key = 'semantic_search_enabled') = 'true'
 ON CONFLICT(record_id, model_id, model_version) DO UPDATE SET
   status = 'pending', attempts = 0, safe_error_code = NULL, updated_at = excluded.updated_at;
+
+-- Visual AI indexes every still image, including media linked from conversations.
+DROP TRIGGER IF EXISTS media_visual_asset_insert;
+DROP TRIGGER IF EXISTS media_visual_asset_update;
+DROP TRIGGER IF EXISTS media_visual_sensitive_message_link_insert;
+DROP TRIGGER IF EXISTS media_visual_sensitive_message_link_update;
+
+CREATE TRIGGER media_visual_asset_insert
+AFTER INSERT ON media_assets
+WHEN (SELECT setting_value FROM app_settings WHERE setting_key = 'visual_search_enabled') = 'true'
+  AND NEW.media_kind = 'image'
+BEGIN
+  INSERT INTO media_visual_index_jobs (
+    media_asset_id, snapshot_id, model_id, model_version, status, attempts, updated_at
+  ) VALUES (
+    NEW.id, NEW.snapshot_id, 'Xenova/vit-gpt2-image-captioning',
+    'vit-gpt2-caption-e5-small-v1', 'pending', 0, CURRENT_TIMESTAMP
+  )
+  ON CONFLICT(media_asset_id, model_id, model_version) DO UPDATE SET
+    snapshot_id = excluded.snapshot_id, status = 'pending', attempts = 0,
+    safe_error_code = NULL, updated_at = excluded.updated_at;
+END;
+
+CREATE TRIGGER media_visual_asset_update
+AFTER UPDATE OF source_file_id, relative_path, media_kind ON media_assets
+BEGIN
+  DELETE FROM media_visual_embeddings WHERE media_asset_id = OLD.id
+    AND model_id = 'Xenova/vit-gpt2-image-captioning' AND model_version = 'vit-gpt2-caption-e5-small-v1';
+  DELETE FROM media_visual_index_jobs WHERE media_asset_id = OLD.id
+    AND model_id = 'Xenova/vit-gpt2-image-captioning' AND model_version = 'vit-gpt2-caption-e5-small-v1';
+  INSERT INTO media_visual_index_jobs (
+    media_asset_id, snapshot_id, model_id, model_version, status, attempts, updated_at
+  )
+  SELECT NEW.id, NEW.snapshot_id, 'Xenova/vit-gpt2-image-captioning',
+    'vit-gpt2-caption-e5-small-v1', 'pending', 0, CURRENT_TIMESTAMP
+  WHERE (SELECT setting_value FROM app_settings WHERE setting_key = 'visual_search_enabled') = 'true'
+    AND NEW.media_kind = 'image';
+END;
+
+INSERT INTO media_visual_index_jobs (
+  media_asset_id, snapshot_id, model_id, model_version, status, attempts, updated_at
+)
+SELECT id, snapshot_id, 'Xenova/vit-gpt2-image-captioning', 'vit-gpt2-caption-e5-small-v1',
+  'pending', 0, CURRENT_TIMESTAMP
+FROM media_assets
+WHERE media_kind = 'image'
+  AND (SELECT setting_value FROM app_settings WHERE setting_key = 'visual_search_enabled') = 'true'
+ON CONFLICT(media_asset_id, model_id, model_version) DO UPDATE SET
+  status = 'pending', attempts = 0, safe_error_code = NULL, updated_at = excluded.updated_at;

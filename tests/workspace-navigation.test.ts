@@ -95,6 +95,17 @@ describe('focused workspace navigation', () => {
     expect(styles).toContain('.fallback-record-meta span');
   });
 
+  it('renders activity records and Friends as readable, separated data cards', () => {
+    for (const workspace of ['posts-explorer', 'comments-explorer', 'reactions-explorer', 'other-activity-workspace']) {
+      expect(app).toContain(`id="${workspace}"`);
+      expect(styles).toContain(`#${workspace} .media-gallery-list`);
+      expect(styles).toContain(`#${workspace} .media-gallery-copy strong`);
+    }
+    expect(app).toContain('id="friends-directory"');
+    expect(styles).toContain('.friends-directory-row {');
+    expect(styles).toContain('.friends-directory-copy small { color:#7b879a; font-size:10px;');
+  });
+
   it('mounts the application inside a renderer error boundary with a visible recovery action', () => {
     const entry = readFileSync(join(process.cwd(), 'src/renderer/src/main.tsx'), 'utf8');
     expect(entry).toContain('class RendererErrorBoundary extends React.Component');

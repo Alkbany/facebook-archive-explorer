@@ -336,15 +336,17 @@ describe('archive assistant evidence retrieval', () => {
             (messages: Array<{ role: string; content: string }>, options: { max_new_tokens: number; do_sample: false }): Promise<unknown>;
             dispose?: () => Promise<void> | void;
           };
-          const wrapped = async (
-            messages: Array<{ role: string; content: string }>,
-            options: { max_new_tokens: number; do_sample: false }
-          ) => {
-            const raw = await callable(messages, options);
-            process.stdout.write(`Raw production-prompt Qwen output: ${JSON.stringify(raw)}\\n`);
-            return raw as never;
-          };
-          wrapped.dispose = () => callable.dispose?.();
+          const wrapped = Object.assign(
+            async (
+              messages: Array<{ role: string; content: string }>,
+              options: { max_new_tokens: number; do_sample: false }
+            ) => {
+              const raw = await callable(messages, options);
+              process.stdout.write(`Raw production-prompt Qwen output: ${JSON.stringify(raw)}\n`);
+              return raw as never;
+            },
+            { dispose: () => callable.dispose?.() }
+          );
           return wrapped;
         };
         const response = await askLocalArchiveAssistant(

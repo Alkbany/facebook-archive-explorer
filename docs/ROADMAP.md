@@ -281,6 +281,7 @@ Signing is optional for personal use; a trusted Authenticode certificate and sig
 ## Conversation search navigation requirement (3 December 2026)
 
 - [x] Add a validated message-record anchor to conversation loading; calculate the containing 50-record page by exact record identity and reject anchors outside the selected conversation.
+- [x] Resolve conversation summaries directly by source-file ID, so search/AI deep links can open conversations even when they are beyond the first 50-item conversation-directory page.
 - [x] Add an Open original record action to global search results; message results open the owning conversation at the exact record and scroll that record into view.
 - [x] Route AI Assistant message citations through the same exact-record conversation navigation; non-message citations continue to open their source file.
 - [x] Add a Back to search results action. Conversation navigation does not clear the mounted search query, mode, filters, result list, or page; returning switches back to the existing search workspace.

@@ -32,3 +32,27 @@ jobs:
         run: npm test
       - name: Build Electron application
         run: npm run build
+      - name: Capture current Overview and conversation UI
+        shell: pwsh
+        run: |
+          $previewDirectory = Join-Path $env:RUNNER_TEMP 'facebook-archive-explorer-ui-preview'
+          New-Item -ItemType Directory -Path $previewDirectory -Force | Out-Null
+
+          $overviewScreenshot = Join-Path $previewDirectory 'overview-current.png'
+          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$overviewScreenshot"
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $overviewScreenshot -PathType Leaf)) {
+            throw 'The actual Overview renderer screenshot could not be captured.'
+          }
+
+          $conversationScreenshot = Join-Path $previewDirectory 'conversations-layout-preview.png'
+          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$conversationScreenshot" --capture-conversation-preview
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $conversationScreenshot -PathType Leaf)) {
+            throw 'The conversation workspace screenshot could not be captured.'
+          }
+      - name: Upload current UI screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: facebook-archive-explorer-current-ui
+          path: ${{ runner.temp }}/facebook-archive-explorer-ui-preview/*.png
+          if-no-files-found: error
+          retention-days: 7

@@ -82,10 +82,10 @@ describe('rebuilt archive workspace experience', () => {
     expect(app).toContain('getArchiveMediaUrl(media.id)');
     expect(app).toContain('className="media-gallery-thumbnail"');
     expect(app).toContain('className="media-gallery-file-preview"');
-    expect(app).toContain('className="media-gallery-grid"');
+    expect(app).toContain('"media-gallery-list media-gallery-grid"');
     expect(app).toContain("loadMediaGallery('all', 1, '')");
     expect(styles).toContain('.media-gallery-thumbnail img');
-    expect(styles).toContain('#media-gallery-workspace .media-gallery-grid');
+    expect(shell).toContain('#media-gallery-workspace .media-gallery-grid');
   });
 
   it('keeps People, Activity, Files and unverified fallback data as distinct data workspaces', () => {

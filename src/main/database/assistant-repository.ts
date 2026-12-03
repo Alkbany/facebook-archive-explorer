@@ -19,6 +19,7 @@ interface RawEvidenceRow {
   sectionKey: string;
   recordType: string;
   sourcePath: string;
+  sourceFileId: number;
   sourceCardIndex: number;
   title: string | null;
   body: string | null;
@@ -71,7 +72,7 @@ function exactEvidenceFromTable(
   const sql = `
     SELECT records.id AS id, records.section_key AS sectionKey,
       records.record_type AS recordType, source.relative_path AS sourcePath,
-      records.source_record_index AS sourceCardIndex, records.title AS title,
+      source.id AS sourceFileId, records.source_record_index AS sourceCardIndex, records.title AS title,
       records.body_text AS body, records.event_time_raw AS dateRaw,
       bm25(${table}) AS relevance
     FROM ${table}
@@ -145,6 +146,7 @@ export function retrieveArchiveAssistantEvidence(
           sectionKey: row.sectionKey,
           recordType: row.recordType,
           sourcePath: row.sourcePath,
+          sourceFileId: row.sourceFileId,
           sourceCardIndex: row.sourceCardIndex,
           dateRaw: row.dateRaw,
           title: row.title,

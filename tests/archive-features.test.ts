@@ -16,7 +16,11 @@ const migrations = [
   { version: 1, name: 'initial_schema', sql: readFileSync(join(process.cwd(), 'src/main/database/migrations/001_initial_schema.sql'), 'utf8') },
   { version: 2, name: 'unique_account_display_names', sql: readFileSync(join(process.cwd(), 'src/main/database/migrations/002_account_names.sql'), 'utf8') },
   { version: 6, name: 'search_preferences', sql: readFileSync(join(process.cwd(), 'src/main/database/migrations/006_search_preferences.sql'), 'utf8') },
-  { version: 7, name: 'semantic_search', sql: readFileSync(join(process.cwd(), 'src/main/database/migrations/007_semantic_search.sql'), 'utf8') }
+  { version: 7, name: 'semantic_search', sql: readFileSync(join(process.cwd(), 'src/main/database/migrations/007_semantic_search.sql'), 'utf8') },
+  { version: 8, name: 'ai_assistant', sql: readFileSync(join(process.cwd(), 'src/main/database/migrations/008_ai_assistant.sql'), 'utf8') },
+  { version: 9, name: 'inventory_completeness', sql: readFileSync(join(process.cwd(), 'src/main/database/migrations/009_inventory_completeness.sql'), 'utf8') },
+  { version: 10, name: 'visual_search', sql: readFileSync(join(process.cwd(), 'src/main/database/migrations/010_visual_search.sql'), 'utf8') },
+  { version: 11, name: 'global_search_all_records', sql: readFileSync(join(process.cwd(), 'src/main/database/migrations/011_global_search_all_records.sql'), 'utf8') }
 ];
 
 describe('archive-wide media, search, and comparison', () => {

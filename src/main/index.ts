@@ -20,6 +20,7 @@ const smokeTestMode = process.argv.includes('--smoke-test');
 const captureUiArgument = process.argv.find((argument) => argument.startsWith('--capture-ui='));
 const captureUiPath = captureUiArgument?.slice('--capture-ui='.length);
 const captureConversationPreview = process.argv.includes('--capture-conversation-preview');
+const captureOtherDataPreview = process.argv.includes('--capture-other-data-preview');
 const rendererCheckMode = smokeTestMode || Boolean(captureUiPath);
 
 function createMainWindow(): BrowserWindow {
@@ -219,10 +220,107 @@ function createMainWindow(): BrowserWindow {
                   workspace.appendChild(panel);
                   workspace.setAttribute('data-active-navigation', 'conversations');
                   workspace.setAttribute('data-has-inspection', 'true');
+                  document.querySelectorAll('.workspace-nav .nav-item').forEach((item) => {
+                    const active = item.textContent?.includes('Conversations') ?? false;
+                    item.classList.toggle('nav-item-active', active);
+                    if (active) item.setAttribute('aria-current', 'page');
+                    else item.removeAttribute('aria-current');
+                  });
+                  const pageHeading = document.querySelector('.topbar h1');
+                  if (pageHeading) pageHeading.textContent = 'Conversations';
+                  const pageSubtitle = document.querySelector('.topbar .page-subtitle');
+                  if (pageSubtitle) pageSubtitle.textContent = 'Browse imported conversations and message history locally.';
                   return true;
                 })()
               `);
               if (!previewReady) throw new Error('Conversation preview could not be mounted.');
+            } else if (captureOtherDataPreview) {
+              const previewReady = await window.webContents.executeJavaScript(`
+                (() => {
+                  const workspace = document.querySelector('#workspace-content');
+                  if (!workspace) return false;
+                  const panel = document.createElement('section');
+                  panel.className = 'fallback-records-panel';
+                  panel.id = 'fallback-records-workspace';
+                  panel.innerHTML = \`
+                    <div class="media-gallery-heading">
+                      <div>
+                        <p class="eyebrow">UI VISUAL PREVIEW · SAMPLE DATA</p>
+                        <h3>Other data</h3>
+                        <p>Preserved archive entries grouped by section. The examples below are illustrative only; no personal archive data is loaded.</p>
+                      </div>
+                      <span>24 records</span>
+                    </div>
+                    <div class="fallback-section-grid" aria-label="Archive data sections">
+                      <button class="fallback-section-tile active"><span>Profile Information</span><strong>12</strong></button>
+                      <button class="fallback-section-tile"><span>Security and Login</span><strong>7</strong><small>Sensitive</small></button>
+                      <button class="fallback-section-tile"><span>Search History</span><strong>5</strong></button>
+                    </div>
+                    <div class="fallback-record-controls">
+                      <label><span>Archive section</span><select><option>Profile Information (12)</option></select></label>
+                      <label class="fallback-query-label"><span>Search within this section</span><input placeholder="Search titles, text, or source paths…" /></label>
+                      <div class="fallback-query-actions"><button class="secondary-button">Search</button><button class="text-button">Clear</button></div>
+                    </div>
+                    <div class="fallback-record-list">
+                      <article class="fallback-record-card">
+                        <div class="fallback-record-heading"><strong>Profile summary</strong><span>HTML · standard</span></div>
+                        <details class="fallback-record-body">
+                          <summary>Basic profile information and account details…</summary>
+                          <p>Example profile description and exported account information are kept together in this record. Long text expands only when requested.</p>
+                        </details>
+                        <details class="fallback-record-payload">
+                          <summary>Inspect original HTML item data</summary>
+                          <pre>{
+  "section": "profile_information",
+  "title": "Profile summary",
+  "fields": {
+    "description": "Example text",
+    "export_format": "HTML"
+  }
+}</pre>
+                        </details>
+                        <div class="fallback-record-meta"><span>Date not provided</span><span>Source: personal_information/profile.html</span><span>Item 1</span></div>
+                      </article>
+                      <article class="fallback-record-card">
+                        <div class="fallback-record-heading"><strong>Contact information</strong><span>JSON · standard</span></div>
+                        <details class="fallback-record-body">
+                          <summary>Exported contact details and profile fields…</summary>
+                          <p>Another illustrative record. Extracted content and original source payload remain separate and independently expandable.</p>
+                        </details>
+                        <details class="fallback-record-payload">
+                          <summary>Inspect original JSON fields</summary>
+                          <pre>{
+  "section": "profile_information",
+  "record_type": "json_item",
+  "source_index": 2
+}</pre>
+                        </details>
+                        <div class="fallback-record-meta"><span>Date not provided</span><span>Source: personal_information/profile.json</span><span>Item 2</span></div>
+                      </article>
+                    </div>
+                    <div class="fallback-record-pagination">
+                      <span>Showing 1–2 of 12 records</span>
+                      <div><button class="secondary-button">Previous</button><span>Page 1 / 6</span><button class="secondary-button">Next</button></div>
+                    </div>
+                    <p class="fallback-record-note">Fallback records are preserved for local reference. Their field meanings and relationships are not inferred.</p>
+                  \`;
+                  workspace.appendChild(panel);
+                  workspace.setAttribute('data-active-navigation', 'other');
+                  workspace.setAttribute('data-has-inspection', 'true');
+                  document.querySelectorAll('.workspace-nav .nav-item').forEach((item) => {
+                    const active = item.textContent?.trim() === 'Other data';
+                    item.classList.toggle('nav-item-active', active);
+                    if (active) item.setAttribute('aria-current', 'page');
+                    else item.removeAttribute('aria-current');
+                  });
+                  const pageHeading = document.querySelector('.topbar h1');
+                  if (pageHeading) pageHeading.textContent = 'Other data';
+                  const pageSubtitle = document.querySelector('.topbar .page-subtitle');
+                  if (pageSubtitle) pageSubtitle.textContent = 'Browse preserved archive records by section.';
+                  return true;
+                })()
+              `);
+              if (!previewReady) throw new Error('Other data preview could not be mounted.');
             }
 
             await new Promise((resolve) => setTimeout(resolve, 900));

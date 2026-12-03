@@ -56,6 +56,15 @@ describe('focused workspace navigation', () => {
     expect(app).not.toContain("document.getElementById('backup-inventory-panel')?.scrollIntoView");
   });
 
+  it('keeps the completed archive summary at the top of Overview', () => {
+    expect(app).toContain('className={inspection ? "welcome-panel welcome-panel-compact" : "welcome-panel"}');
+    expect(app).toContain('<section className="inspection-panel" id="backup-inventory-panel">');
+    expect(app).toContain('Import All Supported Data');
+    expect(styles).toContain('.welcome-panel-compact {');
+    expect(styles).toContain('.main-content[data-active-navigation][data-has-inspection="true"] > .inspection-panel { display:block !important; }');
+    expect(styles).toContain('.main-content[data-active-navigation="overview"] > .inspection-panel > .inventory-stats');
+  });
+
   it('mounts the application inside a renderer error boundary with a visible recovery action', () => {
     const entry = readFileSync(join(process.cwd(), 'src/renderer/src/main.tsx'), 'utf8');
     expect(entry).toContain('class RendererErrorBoundary extends React.Component');

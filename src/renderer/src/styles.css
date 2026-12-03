@@ -2597,3 +2597,113 @@ h1 { font-size:clamp(26px, 2.2vw, 34px); line-height:1.18; }
   .archive-file-row { grid-template-columns:38px minmax(0,1fr); }
   .archive-file-status { grid-column:2; justify-self:start; }
 }
+
+
+/* Activity feeds: each post, comment, reaction, and reviewed activity is a distinct record card. */
+#posts-explorer .media-gallery-list,
+#comments-explorer .media-gallery-list,
+#reactions-explorer .media-gallery-list,
+#other-activity-workspace .media-gallery-list {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));
+  align-items:start;
+  gap:12px;
+  max-height:none;
+  padding:16px 18px;
+  overflow:visible;
+}
+#posts-explorer .media-gallery-item,
+#comments-explorer .media-gallery-item,
+#reactions-explorer .media-gallery-item,
+#other-activity-workspace .media-gallery-item {
+  align-items:flex-start;
+  min-height:120px;
+  gap:12px;
+  padding:15px;
+  border-color:#e4e9f1;
+  border-radius:12px;
+  background:#fff;
+  box-shadow:0 3px 12px rgba(28,39,61,.035);
+}
+#posts-explorer .media-gallery-icon,
+#comments-explorer .media-gallery-icon,
+#reactions-explorer .media-gallery-icon,
+#other-activity-workspace .media-gallery-icon {
+  width:36px; height:36px; flex-basis:36px; border-radius:10px;
+  background:#f0efff; color:#6256c9; font-size:14px;
+}
+#posts-explorer .media-gallery-copy,
+#comments-explorer .media-gallery-copy,
+#reactions-explorer .media-gallery-copy,
+#other-activity-workspace .media-gallery-copy { gap:7px; }
+#posts-explorer .media-gallery-copy strong,
+#comments-explorer .media-gallery-copy strong,
+#reactions-explorer .media-gallery-copy strong,
+#other-activity-workspace .media-gallery-copy strong {
+  color:#263247; font-size:13px; line-height:1.5;
+  white-space:normal; overflow-wrap:anywhere;
+}
+#posts-explorer .media-gallery-copy span,
+#comments-explorer .media-gallery-copy span,
+#reactions-explorer .media-gallery-copy span,
+#other-activity-workspace .media-gallery-copy span {
+  color:#46536a; font-size:12px; line-height:1.7;
+  white-space:pre-wrap; overflow-wrap:anywhere;
+}
+#posts-explorer .media-gallery-copy small,
+#comments-explorer .media-gallery-copy small,
+#reactions-explorer .media-gallery-copy small,
+#other-activity-workspace .media-gallery-copy small {
+  color:#78849a; font-size:10px; line-height:1.5;
+  white-space:normal; overflow-wrap:anywhere;
+}
+#posts-explorer .conversation-message-search-controls,
+#comments-explorer .conversation-message-search-controls,
+#reactions-explorer .conversation-message-search-controls,
+#other-activity-workspace .conversation-message-search-controls { padding:13px 18px 0; }
+#posts-explorer .activity-date-filters,
+#comments-explorer .activity-date-filters,
+#reactions-explorer .activity-date-filters { padding:12px 18px; }
+.activity-date-filters label { color:#566278; font-size:11px; }
+.activity-date-filters input { min-height:38px; border-color:#dfe5ef; border-radius:9px; font-size:11px; }
+
+/* Friends directory: filters are explicit and every row has enough room for provenance. */
+.friends-directory-workspace {
+  padding:22px; border-color:#e2e7f0; border-radius:16px;
+  box-shadow:0 10px 28px rgba(28,39,61,.05);
+}
+.friends-directory-heading h3 { color:#202a3d; font-size:19px; }
+.friends-directory-heading p:not(.eyebrow) { color:#748097; font-size:12px; line-height:1.6; }
+.friends-directory-heading > span {
+  padding:7px 11px; border:1px solid #e8e7fb; border-radius:999px;
+  background:#f7f6ff; color:#574eb2; font-size:11px;
+}
+.friends-directory-tabs { gap:8px; margin-top:18px; padding-bottom:14px; }
+.friends-directory-tabs button {
+  min-height:36px; padding:0 12px; border-radius:9px; font-size:11px;
+}
+.friends-directory-tabs button span { font-size:10px; }
+.friends-directory-search { margin-top:14px; gap:9px; }
+.friends-directory-search input { height:40px; padding-inline:13px; border-color:#dfe5ef; border-radius:9px; font-size:12px; }
+.friends-directory-search .secondary-button { min-height:40px; padding-inline:14px; font-size:11px; }
+.friends-directory-list { gap:7px; margin-top:16px; }
+.friends-directory-row {
+  min-height:62px; gap:12px; padding:12px 14px;
+  border-color:#e6ebf3; border-radius:10px; background:#fff;
+}
+.friends-directory-avatar { width:38px; height:38px; flex-basis:38px; border-radius:11px; font-size:14px; }
+.friends-directory-copy { gap:5px; }
+.friends-directory-copy strong { color:#263247; font-size:12px; }
+.friends-directory-copy small { color:#7b879a; font-size:10px; line-height:1.5; white-space:normal; overflow-wrap:anywhere; }
+.friend-status { padding:5px 9px; border-radius:999px; font-size:10px; }
+.friends-directory-pagination { margin-top:15px; padding-top:13px; font-size:10px; }
+.friends-directory-pagination button { min-height:34px; padding-inline:11px; font-size:10px; }
+@media (max-width:760px) {
+  #posts-explorer .media-gallery-list,
+  #comments-explorer .media-gallery-list,
+  #reactions-explorer .media-gallery-list,
+  #other-activity-workspace .media-gallery-list { grid-template-columns:minmax(0,1fr); padding-inline:12px; }
+  .friends-directory-workspace { padding:14px; }
+  .friends-directory-heading { align-items:flex-start; flex-direction:column; }
+  .friends-directory-row { align-items:flex-start; flex-wrap:wrap; }
+  .friend-status { margin-left:50px; }
+}

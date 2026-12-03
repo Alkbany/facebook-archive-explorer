@@ -2,6 +2,18 @@
 
 Notable user-facing changes for Facebook Archive Explorer. The implementation plan and completion checklist live in [docs/ROADMAP.md](docs/ROADMAP.md). Earlier beta release notes are available in the [GitHub Releases](https://github.com/Alkbany/facebook-archive-explorer/releases) page.
 
+## Unreleased — 0.2.4
+
+### Structure conversations and archive data into readable workspaces
+- Separate each conversation list entry into a clear participant label plus message-count and conversation-type metadata; keep the original source path available as a tooltip rather than mixing it into the visible list text.
+- Give each message a consistent participant identity marker, timestamp, optional call-event label, body, attachments, and reactions. Participant colors are stable within the conversation and do not imply who owns the account.
+- Increase message readability and establish a clear two-pane conversation layout with a scrollable conversation directory and a separate message timeline.
+- Group preserved fallback records in responsive section-based cards. Keep extracted text and original JSON/HTML/text payloads behind explicit expanders and expose date, source path, and source item as separate metadata chips.
+- Improve Archive Files row density, typography, source-path readability, and status hierarchy.
+- Add source-level regression checks for the message directory/timeline, expandable fallback content, responsive layout, and file browser styling.
+- The work is the first UI/UX pass, not the final full-workspace redesign or 1.0 acceptance.
+- Package version 0.2.4 is a personal-use test build, not a stable release.
+
 ## Unreleased — 0.2.3
 
 ### Fix Overview metric-card layout and start final UI/UX pass

@@ -49,6 +49,12 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $conversationScreenshot -PathType Leaf)) {
             throw 'The conversation workspace screenshot could not be captured.'
           }
+
+          $otherDataScreenshot = Join-Path $previewDirectory 'other-data-layout-preview.png'
+          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$otherDataScreenshot" --capture-other-data-preview
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $otherDataScreenshot -PathType Leaf)) {
+            throw 'The Other Data workspace screenshot could not be captured.'
+          }
       - name: Upload current UI screenshots
         uses: actions/upload-artifact@v7
         with:

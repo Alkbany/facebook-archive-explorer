@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { retrieveArchiveAssistantEvidence } from '../src/main/database/assistant-repository';
-import { askLocalArchiveAssistant, disposeAiAssistantModel, getAiAssistantStatus, prepareAiAssistant } from '../src/main/database/ai-assistant-service';
+import { AI_ASSISTANT_MODEL_ID, askLocalArchiveAssistant, disposeAiAssistantModel, getAiAssistantStatus, prepareAiAssistant } from '../src/main/database/ai-assistant-service';
 import { getOrCreateAccount } from '../src/main/database/archive-repository';
 import { openAppDatabase } from '../src/main/database/connection';
 import { getArchiveSearchSettings, setAiAssistantEnabled, setIncludeMessagesInGlobalSearch, setSemanticSearchEnabled } from '../src/main/database/search-settings-repository';
@@ -325,13 +325,39 @@ describe('archive assistant evidence retrieval', () => {
       setAiAssistantEnabled(database, true);
 
       try {
+        const loadDiagnosticGenerator = async (cacheDirectory: string) => {
+          const { env, pipeline } = await import('@huggingface/transformers');
+          env.cacheDir = cacheDirectory;
+          env.allowRemoteModels = true;
+          env.allowLocalModels = true;
+          env.useBrowserCache = false;
+          const loaded = await pipeline('text-generation', AI_ASSISTANT_MODEL_ID, { dtype: 'q4' });
+          const callable = loaded as unknown as {
+            (messages: Array<{ role: string; content: string }>, options: { max_new_tokens: number; do_sample: false }): Promise<unknown>;
+            dispose?: () => Promise<void> | void;
+          };
+          const wrapped = async (
+            messages: Array<{ role: string; content: string }>,
+            options: { max_new_tokens: number; do_sample: false }
+          ) => {
+            const raw = await callable(messages, options);
+            process.stdout.write(`Raw production-prompt Qwen output: ${JSON.stringify(raw)}\\n`);
+            return raw as never;
+          };
+          wrapped.dispose = () => callable.dispose?.();
+          return wrapped;
+        };
         const response = await askLocalArchiveAssistant(
           database,
           snapshotId,
           'What is the project called, and what does it organize?',
           modelCacheDirectory as string,
-          'posts'
+          'posts',
+          [],
+          null,
+          loadDiagnosticGenerator
         );
+        process.stdout.write(`Validated production assistant response: ${JSON.stringify(response)}\\n`);
 
         expect(response.evidenceCount).toBeGreaterThan(0);
         expect(response.retrievalScope).toMatchObject({ snapshotId, sectionKey: 'posts', year: null });

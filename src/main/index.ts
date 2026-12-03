@@ -66,8 +66,9 @@ function createMainWindow(): BrowserWindow {
             workspace.appendChild(probe);
 
             const inspectionPanelVisible = getComputedStyle(probe).display !== 'none';
-            const inventoryStatsVisible = getComputedStyle(probe.querySelector('.inventory-stats')).display !== 'none';
-            const importActionVisible = getComputedStyle(probe.querySelector('.import-all-action')).display !== 'none';
+            const headingLayout = getComputedStyle(probe.querySelector('.inspection-heading')).display;
+            const inventoryStatsLayout = getComputedStyle(probe.querySelector('.inventory-stats')).display;
+            const importActionLayout = getComputedStyle(probe.querySelector('.import-all-action')).display;
             probe.remove();
 
             if (previousNavigation === null) workspace.removeAttribute('data-active-navigation');
@@ -75,14 +76,19 @@ function createMainWindow(): BrowserWindow {
             if (previousInspection === null) workspace.removeAttribute('data-has-inspection');
             else workspace.setAttribute('data-has-inspection', previousInspection);
 
-            const ok = initialOverviewVisible && inspectionPanelVisible && inventoryStatsVisible && importActionVisible;
+            const ok = initialOverviewVisible
+              && inspectionPanelVisible
+              && headingLayout === 'flex'
+              && inventoryStatsLayout === 'grid'
+              && importActionLayout === 'flex';
             return {
               ok,
-              reason: ok ? '' : 'Overview visibility check failed: ' + JSON.stringify({
+              reason: ok ? '' : 'Overview layout check failed: ' + JSON.stringify({
                 initialOverviewVisible,
                 inspectionPanelVisible,
-                inventoryStatsVisible,
-                importActionVisible
+                headingLayout,
+                inventoryStatsLayout,
+                importActionLayout
               })
             };
           }

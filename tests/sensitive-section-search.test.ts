@@ -11,6 +11,9 @@ import { getArchiveSearchSettings, setSensitiveSectionInGlobalSearch } from '../
 const migrations = [
   { version: 1, name: 'initial_schema', file: '001_initial_schema.sql' },
   { version: 2, name: 'account_names', file: '002_account_names.sql' },
+  { version: 3, name: 'backfill_verified_event_times', file: '003_backfill_verified_event_times.sql' },
+  { version: 4, name: 'backfill_fallback_parser_keys', file: '004_backfill_fallback_parser_keys.sql' },
+  { version: 5, name: 'media_metadata_scan_state', file: '005_media_metadata_scan_state.sql' },
   { version: 6, name: 'search_preferences', file: '006_search_preferences.sql' },
   { version: 7, name: 'semantic_search', file: '007_semantic_search.sql' },
   { version: 8, name: 'ai_assistant', file: '008_ai_assistant.sql' },

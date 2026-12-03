@@ -20,6 +20,19 @@ describe('rebuilt archive workspace experience', () => {
     expect(shell).toContain('.nav-item[aria-current="page"]');
   });
 
+  it('uses readable base typography and consistent default control styling', () => {
+    expect(styles).toContain('font-size: 14px;');
+    expect(styles).toContain('button {');
+    expect(styles).toContain('border: 1px solid var(--line-strong);');
+    expect(styles).toContain('.fallback-record-heading > span');
+  });
+
+  it('keeps conversation details available on medium-width windows', () => {
+    expect(shell).toContain('grid-column: 1 / -1;');
+    expect(shell).toContain('.conversation-context-panel {');
+    expect(shell).not.toContain('.conversation-context-panel { display: none; }');
+  });
+
   it('keeps the Home onboarding card and privacy footer exclusive to Home', () => {
     expect(shell).toContain('.main-content > #welcome-panel,');
     expect(shell).toContain('.main-content > .page-footer { display: none; }');

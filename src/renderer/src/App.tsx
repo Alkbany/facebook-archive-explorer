@@ -2260,6 +2260,8 @@ function App() {
                   {semanticSearchStatus?.phase === 'ready' && <span>Ready · {semanticSearchStatus.completed.toLocaleString()} records indexed</span>}
                   {semanticSearchStatus?.phase === 'error' && <span>Indexing needs attention · {semanticSearchStatus.failed.toLocaleString()} failed</span>}
                   {semanticSearchStatus?.phase === 'idle' && <span>Enabled · preparing local model</span>}
+                  {semanticSearchStatus?.enabled && semanticSearchStatus.executionDevice === 'dml' && <span className="ai-device-state">DirectML selected · some unsupported operations may still use CPU</span>}
+                  {semanticSearchStatus?.enabled && semanticSearchStatus.executionDevice === 'cpu' && <span className="ai-device-state">CPU execution{semanticSearchStatus.deviceFallbackReasonCode === 'DML_INITIALIZATION_FAILED' ? ' · DirectML initialization failed; fallback active' : ' · DirectML unavailable in this runtime'}</span>}
                   {semanticSearchStatus?.enabled && (semanticSearchStatus.failed > 0 || semanticSearchStatus.phase === 'error') && (
                     <button className="secondary-button" onClick={() => void retrySemanticIndexing()} disabled={isUpdatingSemanticSearch}>
                       Retry model / indexing
@@ -2277,7 +2279,7 @@ function App() {
                   />
                   <span>
                     <strong>Enable Visual AI Search · download local image model</strong>
-                    <small>Analyzes supported images on this device, writes short captions, and matches Arabic or English questions against those captions. Original images stay in the backup. Message attachments remain excluded unless message search is explicitly enabled.</small>
+                    <small>Analyzes supported images on this device, writes short captions, and matches Arabic or English questions against those captions. Original images stay in the backup. Message attachments are also eligible for Visual AI indexing when this feature is enabled.</small>
                   </span>
                 </label>
                 <div className="semantic-search-status">
@@ -2287,6 +2289,8 @@ function App() {
                   {visualSearchStatus?.phase === 'ready' && <span>Ready · {visualSearchStatus.completed.toLocaleString()} images indexed</span>}
                   {visualSearchStatus?.phase === 'error' && <span>Visual indexing needs attention · {visualSearchStatus.failed.toLocaleString()} failed</span>}
                   {visualSearchStatus?.phase === 'idle' && <span>Enabled · waiting for an available backup</span>}
+                  {visualSearchStatus?.enabled && visualSearchStatus.executionDevice === 'dml' && <span className="ai-device-state">DirectML selected · some unsupported operations may still use CPU</span>}
+                  {visualSearchStatus?.enabled && visualSearchStatus.executionDevice === 'cpu' && <span className="ai-device-state">CPU execution{visualSearchStatus.deviceFallbackReasonCode === 'DML_INITIALIZATION_FAILED' ? ' · DirectML initialization failed; fallback active' : ' · DirectML unavailable in this runtime'}</span>}
                   {visualSearchStatus?.enabled && (visualSearchStatus.failed > 0 || visualSearchStatus.phase === 'error') && (
                     <button className="secondary-button" onClick={() => void retryVisualSearchIndexing()} disabled={isUpdatingVisualSearch}>
                       Retry visual indexing
@@ -2441,7 +2445,9 @@ function App() {
                   {aiAssistantStatus?.phase === 'idle' && <span>Preparing model…</span>}
                   {aiAssistantStatus?.phase === 'downloading' && <span>Downloading model{aiAssistantStatus.progressPercent === null ? '…' : ' · ' + Math.round(aiAssistantStatus.progressPercent) + '%'}</span>}
                   {aiAssistantStatus?.phase === 'loading' && <span>Loading local model…</span>}
-                  {aiAssistantStatus?.phase === 'ready' && <span>Local model ready</span>}
+                  {aiAssistantStatus?.phase === 'ready' && <span>Local model ready · {aiAssistantStatus.executionDevice === 'dml' ? 'DirectML selected' : 'CPU execution'}</span>}
+                  {aiAssistantStatus?.enabled && aiAssistantStatus.executionDevice === 'cpu' && <span className="ai-device-state">{aiAssistantStatus.deviceFallbackReasonCode === 'DML_INITIALIZATION_FAILED' ? 'DirectML initialization failed; CPU fallback active' : 'DirectML unavailable; CPU fallback active'}</span>}
+                  {aiAssistantStatus?.enabled && aiAssistantStatus.executionDevice === 'dml' && <span className="ai-device-state">Some unsupported operations may still use CPU</span>}
                   {aiAssistantStatus?.phase === 'error' && <span>Model needs attention</span>}
                 </div>
               </div>

@@ -92,3 +92,12 @@ These hosted runs verify the selected model IDs and Transformers.js APIs on Wind
 
 
 Model references: [multilingual E5 small](https://huggingface.co/Xenova/multilingual-e5-small), [ViT-GPT2 image captioning](https://huggingface.co/Xenova/vit-gpt2-image-captioning), [Qwen2.5 1.5B Instruct ONNX](https://huggingface.co/onnx-community/Qwen2.5-1.5B-Instruct), and [previous Qwen2.5 0.5B Instruct ONNX](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct).
+
+## Windows GPU execution (3 December 2026)
+
+- The application uses the `device` option from the installed Transformers.js 4.3.2 ONNX backend. On Windows, the backend exposes DirectML (`dml`) when its native ONNX Runtime binding supports it.
+- Model startup prefers the DirectML execution provider on Windows when `env.backends.onnx.getSupportedDevices()` reports it. If DirectML session initialization fails, that model is loaded again with the CPU provider. Other platforms or runtimes without DirectML use CPU directly.
+- The selected primary provider and CPU-fallback reason appear in local AI status. A successful DirectML session means DirectML was selected as a provider; ONNX Runtime may still place unsupported operators on CPU. This is not proof that every operator ran on GPU or that the NVIDIA RTX 4060 was selected.
+- DirectML's default adapter is selected by ONNX Runtime. On hybrid laptops, adapter index 0 may be the integrated GPU rather than the high-performance NVIDIA GPU. Selecting and verifying the RTX 4060 specifically remains a device-level acceptance task.
+- No separate GPU-specific model dependency is downloaded by the application. CPU fallback remains available if DirectML initialization fails.
+- Remaining hardware validation: identify the actual adapter and DML/CPU operator placement, measure process RAM, GPU engine utilization, dedicated/shared GPU memory, indexing throughput, assistant latency, and normal browsing responsiveness on the owner's Windows 11 laptop.

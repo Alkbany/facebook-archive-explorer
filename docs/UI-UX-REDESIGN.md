@@ -57,3 +57,11 @@ The approved visual reference is a dark, desktop-first archive workspace with a 
 - [ ] Validate all workspaces with empty and populated data, Arabic RTL and mixed-direction messages, keyboard navigation, and Windows 100%/125%/150% scaling.
 
 The first pass is a visual foundation, not final UI acceptance. Existing workspace actions and data flow remain authoritative; do not add sample conversations, fabricated counts, or non-functional controls to imitate the concept.
+
+
+### Local AI execution visibility
+
+- [x] Show whether each local AI pipeline loaded with DirectML selected or CPU fallback.
+- [x] Explain when DirectML initialization failed or is not available.
+- [x] Avoid labelling the DirectML provider as confirmed NVIDIA RTX execution until the adapter is independently identified.
+- [ ] Add measured RAM/GPU-resource telemetry after a reliable Windows hardware measurement path is validated.

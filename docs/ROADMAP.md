@@ -307,3 +307,14 @@ Signing is optional for personal use; a trusted Authenticode certificate and sig
 ## Latest hosted verification (3 December 2026)
 
 See **Current build verification** above for the latest verified code commit, CI, Windows installer, artifact checksum, and hosted model results. The separate model-run output includes the actual Arabic-to-English Semantic Search ranking and AI Assistant citation response.
+
+
+## Windows local-model GPU provider (3 December 2026)
+
+- [x] Add a Windows DirectML execution-provider preference to Semantic Search, Visual AI captioning, and the local AI Assistant through Transformers.js 4.3.2.
+- [x] Detect whether the installed ONNX backend exposes `dml`; use CPU directly when it does not.
+- [x] Retry an individual model load with CPU when its DirectML pipeline initialization fails.
+- [x] Expose the selected primary provider and fallback reason in the three local AI statuses and settings UI.
+- [x] Add synthetic provider-selection and CPU-fallback regression tests.
+- [ ] Confirm on the owner's Windows 11 laptop that DirectML initializes for all three models and record the actual adapter. DirectML's default adapter may be the integrated GPU on a hybrid laptop; this change does not guarantee selection of the NVIDIA RTX 4060.
+- [ ] Measure process RAM, GPU engine use, dedicated/shared GPU memory, indexing throughput, and assistant latency on the owner's hardware. A successful DML session does not prove all graph operators execute on GPU.

@@ -7,13 +7,13 @@ describe('current renderer screenshot capture', () => {
   const rendererEntry = readFileSync(join(process.cwd(), 'src/renderer/src/main.tsx'), 'utf8');
 
   it('loads the local dark desktop theme after the base workspace styles', () => {
-    expect(rendererEntry).toContain("import './styles.css';\\nimport './theme.css';");
+    expect(rendererEntry).toContain("import './styles.css';\nimport './theme.css';");
     expect(theme).toContain('color-scheme: dark');
     expect(theme).toContain('.conversation-list-item.selected');
     expect(theme).toContain('.media-gallery-item');
     expect(theme).toContain(':focus-visible');
     expect(theme).toContain('prefers-reduced-motion: reduce');
-    expect(theme).not.toMatch(/@import\\s+url|https?:\\/\\//u);
+    expect(theme).not.toMatch(/@import\s+url|https?:\/\//u);
   });
 
   const main = readFileSync(join(process.cwd(), 'src/main/index.ts'), 'utf8');

@@ -3603,14 +3603,15 @@ function App() {
           {(inspection.skippedSymlinks !== null || inspection.unreadableDirectories !== null || inspection.truncated !== null) && (
             <p className="inventory-warning">
               {inspection.skippedSymlinks ?? 0} symbolic links skipped · {inspection.unreadableDirectories ?? 0} unreadable folders
-              {inspection.truncated ? ' · Inventory reached the safety limit and is incomplete' : '</WorkspaceSurface>     </p>
+              {inspection.truncated ? ' · Inventory reached the safety limit and is incomplete' : ''}
+            </p>
           )}
           {inspection.totalDirectories === null && (
             <p className="inventory-note">
               Folder-count and scan-warning details were not stored for this older inventory. File and section counts were rebuilt from its saved local metadata.
             </p>
           )}
-        </section>
+        </WorkspaceSurface>
       )}
       
       

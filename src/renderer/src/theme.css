@@ -156,7 +156,7 @@
 /* Legacy import/search panels remain routed here; workspace screens themselves are React-owned. */
 #backup-inventory-panel { display:contents; border:0; padding:0; margin:0; background:transparent; box-shadow:none; }
 #backup-inventory-panel > * { display:none; }
-#archive-files-loading,#unified-search-panel,#archive-assistant-panel,#import-actions,
+#archive-files-loading,#import-actions,
 #conversation-import-action,#activity-tools,#posts-import-result,#photo-import-action,
 #comments-import-action,#comments-import-result,#reactions-import-action,#reactions-import-result {
   display:none;
@@ -178,8 +178,6 @@
 .main-content[data-active-navigation="files"] .database-safety-tools,
 .main-content[data-active-navigation="files"] .backup-compare-controls { display:none; }
 .main-content[data-active-navigation="files"] .import-issues-panel { display:block; }
-.main-content[data-active-navigation="search"] #unified-search-panel,
-.main-content[data-active-navigation="search"] #archive-assistant-panel { display:block; }
 .main-content[data-active-navigation="friends"] #import-actions { display:block; }
 .main-content[data-active-navigation="conversations"] #conversation-import-action { display:block; }
 .main-content[data-active-navigation="photos"] #photo-import-action { display:block; }

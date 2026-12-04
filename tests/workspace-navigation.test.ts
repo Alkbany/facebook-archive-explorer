@@ -58,7 +58,7 @@ describe('rebuilt archive workspace experience', () => {
     expect(shell).toContain('.main-content[data-active-navigation="photos"]');
     expect(shell).toContain('.main-content[data-active-navigation="friends"]');
     expect(shell).toContain('.main-content[data-active-navigation="files"]');
-    expect(shell).toContain('.main-content[data-active-navigation="search"]');
+    expect(app).toContain("active={activeNavigation === 'search'}");
   });
 
   it('keeps backup selection and inspection as the only path to a loaded archive workspace', () => {

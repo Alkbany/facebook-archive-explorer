@@ -125,10 +125,9 @@ function createMainWindow(): BrowserWindow {
                   const workspace = document.querySelector('#workspace-content');
                   if (!workspace) return false;
                   const panel = document.createElement('section');
-                  panel.className = 'inspection-panel';
+                  panel.className = 'conversation-workspace';
                   panel.id = 'ui-screenshot-preview-panel';
                   panel.innerHTML = \`
-                    <section class="conversation-workspace" id="conversation-explorer">
                       <div class="conversation-workspace-heading">
                         <div>
                           <p class="eyebrow">UI VISUAL PREVIEW · SAMPLE DATA</p>
@@ -252,21 +251,24 @@ function createMainWindow(): BrowserWindow {
                           </div>
                         </aside>
                       </div>
-                    </section>
                   \`;
+                  workspace.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
+                    element.hidden = true;
+                    element.setAttribute('aria-hidden', 'true');
+                  });
                   workspace.appendChild(panel);
                   workspace.setAttribute('data-active-navigation', 'conversations');
                   workspace.setAttribute('data-has-inspection', 'true');
                   document.querySelectorAll('.workspace-nav .nav-item').forEach((item) => {
-                    const active = item.textContent?.includes('Conversations') ?? false;
+                    const active = item.textContent?.includes('Messages') ?? false;
                     item.classList.toggle('nav-item-active', active);
                     if (active) item.setAttribute('aria-current', 'page');
                     else item.removeAttribute('aria-current');
                   });
                   const pageHeading = document.querySelector('.topbar h1');
-                  if (pageHeading) pageHeading.textContent = 'Conversations';
+                  if (pageHeading) pageHeading.textContent = 'Messages';
                   const pageSubtitle = document.querySelector('.topbar .page-subtitle');
-                  if (pageSubtitle) pageSubtitle.textContent = 'Browse imported conversations and message history locally.';
+                  if (pageSubtitle) pageSubtitle.textContent = 'Browse your conversations, message history and shared media locally.';
                   return true;
                 })()
               `);
@@ -278,7 +280,7 @@ function createMainWindow(): BrowserWindow {
                   if (!workspace) return false;
                   const panel = document.createElement('section');
                   panel.className = 'fallback-records-panel';
-                  panel.id = 'fallback-records-workspace';
+                  panel.id = 'ui-screenshot-other-data-panel';
                   panel.innerHTML = \`
                     <div class="media-gallery-heading">
                       <div>
@@ -341,6 +343,10 @@ function createMainWindow(): BrowserWindow {
                     </div>
                     <p class="fallback-record-note">Fallback records are preserved for local reference. Their field meanings and relationships are not inferred.</p>
                   \`;
+                  workspace.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
+                    element.hidden = true;
+                    element.setAttribute('aria-hidden', 'true');
+                  });
                   workspace.appendChild(panel);
                   workspace.setAttribute('data-active-navigation', 'other');
                   workspace.setAttribute('data-has-inspection', 'true');

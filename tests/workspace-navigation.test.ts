@@ -37,7 +37,7 @@ describe('rebuilt archive workspace experience', () => {
   });
 
   it('keeps the Home onboarding card and privacy footer exclusive to Home', () => {
-    expect(surfaces).toContain("active={activeNavigation === 'overview'}");
+    expect(app).toContain("active={activeNavigation === 'overview'}");
     expect(surfaces).toContain('hidden={!active}');
     expect(shell).toContain('.main-content .page-footer,.main-content .saved-backups-panel { display:none; }');
     expect(shell).toContain('.main-content[data-active-navigation="overview"] .page-footer { display:flex; }');

@@ -21,6 +21,7 @@ const captureUiArgument = process.argv.find((argument) => argument.startsWith('-
 const captureUiPath = captureUiArgument?.slice('--capture-ui='.length);
 const captureConversationPreview = process.argv.includes('--capture-conversation-preview');
 const captureOtherDataPreview = process.argv.includes('--capture-other-data-preview');
+const captureMediaPreview = process.argv.includes('--capture-media-preview');
 const rendererCheckMode = smokeTestMode || Boolean(captureUiPath);
 
 function createMainWindow(): BrowserWindow {
@@ -364,6 +365,88 @@ function createMainWindow(): BrowserWindow {
                 })()
               `);
               if (!previewReady) throw new Error('Other data preview could not be mounted.');
+            } else if (captureMediaPreview) {
+              const previewReady = await window.webContents.executeJavaScript(`
+                (() => {
+                  const workspace = document.querySelector('#workspace-content');
+                  if (!workspace) return false;
+                  const panel = document.createElement('section');
+                  panel.className = 'media-gallery-panel';
+                  panel.id = 'ui-screenshot-media-panel';
+                  panel.innerHTML = `
+                    <div class="media-gallery-heading">
+                      <div>
+                        <p class="eyebrow">UI VISUAL PREVIEW · SAMPLE DATA</p>
+                        <h3>Media library</h3>
+                        <p>One library for photos, stickers, video and audio from across the backup, including message attachments.</p>
+                      </div>
+                      <span>248 sample files</span>
+                    </div>
+                    <div class="media-gallery-toolbar">
+                      <div class="media-gallery-filter-row">
+                        <button class="nav-filter active">All media <strong>248</strong></button>
+                        <button class="nav-filter">Photos <strong>164</strong></button>
+                        <button class="nav-filter">Videos <strong>32</strong></button>
+                        <button class="nav-filter">Audio <strong>28</strong></button>
+                        <button class="nav-filter">Stickers <strong>24</strong></button>
+                      </div>
+                      <label class="media-gallery-search"><span>⌕</span><input aria-label="Search media" placeholder="Search file names, conversations or dates…" /></label>
+                    </div>
+                    <div class="media-gallery-grid">
+                      <article class="media-gallery-item">
+                        <div class="media-gallery-thumbnail" style="background:linear-gradient(145deg,#9fc4e9,#6d83b5);"><span style="font-size:42px;">🏞️</span></div>
+                        <div class="media-gallery-copy"><strong>coastline_sunset.jpg</strong><span>Photo · Conversation with Mona</span><small>May 10, 2025</small></div>
+                        <button class="media-gallery-open secondary-button">Open</button>
+                      </article>
+                      <article class="media-gallery-item">
+                        <div class="media-gallery-thumbnail" style="background:linear-gradient(145deg,#e9c8a7,#c78379);"><span style="font-size:42px;">📷</span></div>
+                        <div class="media-gallery-copy"><strong>weekend_trip.jpeg</strong><span>Photo · Album · Weekend</span><small>April 22, 2025</small></div>
+                        <button class="media-gallery-open secondary-button">Open</button>
+                      </article>
+                      <article class="media-gallery-item">
+                        <div class="media-gallery-thumbnail" style="background:linear-gradient(145deg,#8ab9a7,#4d777d);"><span style="font-size:42px;">▶</span><small>VIDEO</small></div>
+                        <div class="media-gallery-copy"><strong>birthday_clip.mp4</strong><span>Video · Family group</span><small>March 18, 2025</small></div>
+                        <button class="media-gallery-open secondary-button">Open</button>
+                      </article>
+                      <article class="media-gallery-item">
+                        <div class="media-gallery-thumbnail" style="background:linear-gradient(145deg,#d4c2ed,#9a8aba);"><span style="font-size:42px;">♫</span><small>AUDIO</small></div>
+                        <div class="media-gallery-copy"><strong>voice_note.m4a</strong><span>Audio · Message attachment</span><small>February 6, 2025</small></div>
+                        <button class="media-gallery-open secondary-button">Open</button>
+                      </article>
+                      <article class="media-gallery-item">
+                        <div class="media-gallery-thumbnail" style="background:linear-gradient(145deg,#f1d5a2,#ce956b);"><span style="font-size:42px;">✨</span></div>
+                        <div class="media-gallery-copy"><strong>favorite_sticker.png</strong><span>Sticker · Messages</span><small>January 29, 2025</small></div>
+                        <button class="media-gallery-open secondary-button">Open</button>
+                      </article>
+                      <article class="media-gallery-item">
+                        <div class="media-gallery-thumbnail" style="background:linear-gradient(145deg,#a7b3d7,#64749d);"><span style="font-size:42px;">▧</span></div>
+                        <div class="media-gallery-copy"><strong>shared_reference.png</strong><span>Image · Work colleagues</span><small>January 14, 2025</small></div>
+                        <button class="media-gallery-open secondary-button">Open</button>
+                      </article>
+                    </div>
+                    <div class="media-gallery-pagination"><span>Showing 1–24 of 248 files</span><div><button class="secondary-button">Previous</button><span>Page 1 of 11</span><button class="secondary-button">Next</button></div></div>
+                  `;
+                  workspace.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
+                    element.hidden = true;
+                    element.setAttribute('aria-hidden', 'true');
+                  });
+                  workspace.appendChild(panel);
+                  workspace.setAttribute('data-active-navigation', 'photos');
+                  workspace.setAttribute('data-has-inspection', 'true');
+                  document.querySelectorAll('.workspace-nav .nav-item').forEach((item) => {
+                    const active = item.textContent?.toLocaleLowerCase().includes('media library') ?? false;
+                    item.classList.toggle('nav-item-active', active);
+                    if (active) item.setAttribute('aria-current', 'page');
+                    else item.removeAttribute('aria-current');
+                  });
+                  const pageHeading = document.querySelector('.topbar h1');
+                  if (pageHeading) pageHeading.textContent = 'Media Library';
+                  const pageSubtitle = document.querySelector('.topbar .page-subtitle');
+                  if (pageSubtitle) pageSubtitle.textContent = 'Browse photos, videos, audio and stickers across this backup.';
+                  return true;
+                })()
+              `);
+              if (!previewReady) throw new Error('Media Library preview could not be mounted.');
             }
 
             await new Promise((resolve) => setTimeout(resolve, 900));

@@ -55,6 +55,12 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $otherDataScreenshot -PathType Leaf)) {
             throw 'The Other Data workspace screenshot could not be captured.'
           }
+
+          $mediaScreenshot = Join-Path $previewDirectory 'media-gallery-layout-preview.png'
+          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$mediaScreenshot" --capture-media-preview
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $mediaScreenshot -PathType Leaf)) {
+            throw 'The Media Library workspace screenshot could not be captured.'
+          }
       - name: Upload current UI screenshots
         uses: actions/upload-artifact@v7
         with:

@@ -78,6 +78,9 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
     expect(main).toContain("item.textContent?.includes('Messages')");
     expect(main).toContain("pageHeading.textContent = 'Messages'");
     expect(main).toContain("panel.id = 'ui-screenshot-other-data-panel'");
+    expect(main).toContain("process.argv.includes('--capture-media-preview')");
+    expect(main).toContain('media-gallery-filter-row');
+    expect(main).toContain('media-gallery-pagination');
   });
 
   it('preserves search result navigation and the query after opening a record', () => {
@@ -93,6 +96,8 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
     expect(workflow).toContain('overview-current.png');
     expect(workflow).toContain('conversations-layout-preview.png');
     expect(workflow).toContain('other-data-layout-preview.png');
+    expect(workflow).toContain('media-gallery-layout-preview.png');
+    expect(workflow).toContain('--capture-media-preview');
     expect(workflow).toContain('name: facebook-archive-explorer-current-ui');
     expect(workflow).toContain('retention-days: 7');
   });

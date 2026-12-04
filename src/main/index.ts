@@ -373,7 +373,7 @@ function createMainWindow(): BrowserWindow {
                   const panel = document.createElement('section');
                   panel.className = 'media-gallery-panel';
                   panel.id = 'ui-screenshot-media-panel';
-                  panel.innerHTML = `
+                  panel.innerHTML = \`
                     <div class="media-gallery-heading">
                       <div>
                         <p class="eyebrow">UI VISUAL PREVIEW · SAMPLE DATA</p>
@@ -425,7 +425,7 @@ function createMainWindow(): BrowserWindow {
                       </article>
                     </div>
                     <div class="media-gallery-pagination"><span>Showing 1–24 of 248 files</span><div><button class="secondary-button">Previous</button><span>Page 1 of 11</span><button class="secondary-button">Next</button></div></div>
-                  `;
+                  \`;
                   workspace.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
                     element.hidden = true;
                     element.setAttribute('aria-hidden', 'true');

@@ -7,16 +7,19 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
   const shell = readFileSync(join(process.cwd(), 'src/renderer/src/theme.css'), 'utf8');
   const rendererEntry = readFileSync(join(process.cwd(), 'src/renderer/src/main.tsx'), 'utf8');
   const app = readFileSync(join(process.cwd(), 'src/renderer/src/App.tsx'), 'utf8');
+  const frame = readFileSync(join(process.cwd(), 'src/renderer/src/components/AppFrame.tsx'), 'utf8');
+  const topbar = readFileSync(join(process.cwd(), 'src/renderer/src/components/WorkspaceTopbar.tsx'), 'utf8');
+  const heading = readFileSync(join(process.cwd(), 'src/renderer/src/components/WorkspaceHeading.tsx'), 'utf8');
   const main = readFileSync(join(process.cwd(), 'src/main/index.ts'), 'utf8');
   const workflow = readFileSync(join(process.cwd(), '.github/workflows/ci.yml'), 'utf8');
 
   it('loads the new base component system and desktop shell in the expected order', () => {
     expect(rendererEntry.replace(/\r\n/gu, '\n')).toContain("import './styles.css';\nimport './theme.css';");
-    expect(styles).toContain('--canvas: #f3f5f9;');
+    expect(styles).toContain('--canvas: #f4f6fa;');
     expect(styles).toContain('.conversation-context-panel');
     expect(styles).toContain('.media-gallery-thumbnail');
     expect(styles).toContain('.home-backup-card');
-    expect(shell).toContain('grid-template-columns: 232px minmax(0,1fr);');
+    expect(shell).toContain('grid-template-columns: 244px minmax(0,1fr);');
     expect(shell).toContain('.sidebar-backup-context');
     expect(shell).toContain('.nav-item[aria-current="page"]');
     expect(shell).toContain('.main-content[data-active-navigation="conversations"]');
@@ -25,6 +28,8 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
 
   it('connects the topbar search and assistant to the existing local services', () => {
     expect(app).toContain('className="topbar-global-search"');
+    expect(topbar).toContain('className="topbar"');
+    expect(heading).toContain('workspace-heading-copy');
     expect(app).toContain('function submitTopbarSearch()');
     expect(app).toContain("runArchiveSearch(1, { query, mode: 'exact', section: 'all' })");
     expect(app).toContain("navigateToSection('search', 'archive-assistant-panel')");
@@ -36,6 +41,7 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
     expect(app).toMatch(/className="conversation-context-media-item"[\s\S]*?media\.mediaKind === 'image' \|\| media\.mediaKind === 'sticker'[\s\S]*?getArchiveMediaUrl\(media\.id\)/u);
     expect(app).toContain('className="conversation-context-media-item"');
     expect(app).toContain('className="media-gallery-thumbnail"');
+    expect(frame).toContain('className="workspace-outlet"');
     expect(app).toContain('window.desktopApi.listMediaForSelectedBackup');
   });
 
@@ -69,6 +75,7 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
 
   it('preserves search result navigation and the query after opening a record', () => {
     expect(app).toContain('function returnToSearchResults()');
+    expect(frame).toContain('className="skip-link"');
     expect(app).toContain("navigateToSection('search', 'unified-search-panel')");
     expect(app).toContain('onClick={returnToSearchResults}');
     expect(app).toContain('setOpenedFromSearch(true)');

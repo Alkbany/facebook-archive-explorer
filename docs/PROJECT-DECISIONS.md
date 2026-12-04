@@ -233,3 +233,9 @@ The desktop shell uses a named sidebar navigation landmark, an accessible skip l
 ## Desktop UI/UX rebuild decision (3 December 2026)
 
 The previous page composition and accumulated CSS overrides are rejected as a product experience. The Renderer is being reorganized around independent workspaces with a compact navigation rail and persistent header. Messages is a messenger-style three-pane workspace. Message-linked media is not a separate top-level gallery; it is included in the single full-backup Media Library. Existing local data services, SQLite/IPC boundaries, source provenance, pagination, read-only backup access and model features must be reused rather than reimplemented in the UI. No sample identity, profile photo, message or archive count may be presented as real data.
+
+## UI/UX implementation status (4 December 2026)
+
+The renderer refactor now has separate `AppFrame`, `WorkspaceTopbar`, `WorkspaceSurface`, and `WorkspaceHeading` components. Major workspace roots have route-owned active state, and the new visual layer defines the desktop shell, navigation rail, Messages three-pane layout, unified media grid, data cards, and responsive behavior.
+
+This is not yet the completed redesign. The remaining implementation work is to move state/data orchestration from `App.tsx` into dedicated workspace containers, remove the remaining CSS routing bridge for legacy import/search subpanels, and validate every workspace against real archive data and owner-device screenshots. A successful type-check or synthetic CI capture alone does not satisfy UI acceptance.

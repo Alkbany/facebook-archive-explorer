@@ -1,48 +1,59 @@
 # UI/UX Redesign
 
-Status: the legacy multi-section page has been replaced by a new desktop-first workspace shell. CI verification and real-archive visual acceptance are still required before treating this as production-ready.
+Status: **redesign implementation in progress**. The desktop shell and reusable workspace boundaries have been split into renderer components, and the visual system has been rebuilt. The previous change that was described as a complete redesign was not a complete UX rebuild. This document now tracks the actual state without marking unfinished work as done.
 
-## Product direction
+## Product experience
 
-Facebook Archive Explorer should feel like a cohesive desktop application, not a settings form with a long column of import panels. The primary destinations are:
+The application should behave like a cohesive Windows desktop product, not a long page of import controls. Primary workspaces:
 
-- **Home** — open/switch a backup, see a concise inventory, and run the reviewed Import All action with progress.
-- **Messages** — browse conversations like a messenger: searchable conversation list, readable chronological timeline, and a details panel for participants and attachments.
-- **Media Library** — one archive-wide gallery for images, stickers, video and audio, including files linked to conversations. Use actual local thumbnails where previews are supported.
-- **People** — a directory with relationship filters and source details.
-- **Activity** — distinct Posts, Comments, Reactions and Other Activity feeds.
-- **Search & AI** — exact/fuzzy/semantic/visual search and the evidence-grounded local assistant.
-- **Archive Files** — source inventory, import coverage and import diagnostics.
-- Additional sections such as Groups, Events, Marketplace, Saved Items and Other Data remain accessible when present in the archive.
+- **Home** — open or switch a backup, see a useful inventory, and run Import All with visible progress.
+- **Messages** — Messenger-style conversation directory, readable timeline, participants, conversation media, and contextual details.
+- **Media Library** — one archive-wide gallery for images, stickers, video, and audio, including message attachments.
+- **People** — browse people and relationships from the archive.
+- **Activity** — separate views for posts, comments, reactions, and other activity.
+- **Search & AI** — exact, fuzzy, semantic, and visual search plus local assistant history.
+- **Archive Files** — source inventory, import coverage, errors, and diagnostics.
+- **Additional archive data** — Groups, Events, Marketplace, Saved Items, and Other Data only when present.
 
-## New desktop shell
+## Renderer architecture
 
-- [x] Replace the old long navigation list with a compact primary navigation rail and a persistent topbar.
-- [x] Give the active workspace its own page heading and keep search/backup actions in the topbar.
-- [x] Replace the decorative onboarding hero with a practical backup-opening and active-backup summary.
-- [x] Replace the two-pane message view with a three-pane layout: conversation list, message timeline, and a details panel for participants and attachments.
-- [x] Use real locally served image previews in the unified media library; keep audio/video represented by media-type tiles that open the existing local viewer.
-- [x] Merge message attachments into the full-archive media library using the existing archive media inventory API; the separate attachment navigation destination is no longer a primary destination.
-- [x] Keep existing import services, SQLite queries, IPC, search, citations, media streaming, ZIP handling and original-archive read-only guarantees.
-- [x] Replace the previous accumulated style overrides with a new component stylesheet and workspace-shell stylesheet.
-- [x] Update renderer regression tests to cover the new navigation, 3-pane Messages view, real media previews and workspace routing.
+- [x] Extract the persistent desktop frame into `components/AppFrame.tsx`.
+- [x] Extract the top command/search bar into `components/WorkspaceTopbar.tsx`.
+- [x] Add semantic workspace surface boundaries in `components/WorkspaceSurface.tsx`.
+- [x] Add a reusable workspace page heading in `components/WorkspaceHeading.tsx`.
+- [x] Keep workspace data actions connected to existing typed `window.desktopApi` services.
+- [ ] Move each workspace's state and data orchestration out of the large `App.tsx` controller into dedicated screen containers.
+- [ ] Remove the remaining CSS routing bridge for legacy import/search subpanels; the primary workspace roots now use route-owned active state.
+- [ ] Add screen-level tests for keyboard navigation, no-data/loading/error states, and workspace state retention.
 
-## User experience rules
+## Visual design and interaction
 
-- A workspace shows one coherent job-to-be-done; import diagnostics should not dominate the Home screen.
-- Do not show duplicate ways to reach the same media collection.
-- Do not fabricate profile photos, message content, counts or archive metadata. Initial avatars are derived only from actual participant names; image thumbnails come from actual archive assets.
-- Keep original file paths and raw payload inspection available where appropriate, but never make the user browse raw files as the primary experience.
-- Preserve pagination for conversations, media, search and activity feeds.
-- Keep empty, loading, partial-import, unsupported-file, failed-import and retry states visible in the workspace where they belong.
-- Respect keyboard navigation, reduced motion, RTL text direction and the 900px minimum desktop window.
+- [x] Rebuild the shell, typography, navigation rail, command bar, panels, cards, controls, and responsive rules.
+- [x] Establish a three-column Messages layout for conversation list, timeline, and context.
+- [x] Keep the context panel reachable at medium window widths and stack it on narrow layouts.
+- [x] Establish a unified card grid and list presentation for the full media inventory.
+- [x] Standardize page headings and metadata for Messages, Media, Events, Marketplace, Saved Items, and Other Data.
+- [ ] Capture and review fresh full-size UI screenshots after CI build.
+- [ ] Review the entire app at desktop and medium window sizes with a real imported archive.
+- [ ] Tune detailed visual hierarchy and navigation based on real-archive acceptance.
 
-## Validation still required
+## Functional and safety constraints
 
-- [ ] Type-check, all unit tests, Electron build and captured UI screenshots on the new shell.
-- [ ] Review all workspaces using empty and populated archives, including an archive with Arabic/English mixed-direction conversations and media.
-- [ ] Confirm message list pagination and exact-record deep links still work after switching workspaces.
-- [ ] Confirm media previews and audio/video streaming work for directory and ZIP backups.
-- [ ] Review Windows 100%, 125% and 150% display scaling and smaller supported windows.
-- [ ] Validate on the owner's actual archive without changing or extracting the source backup.
-- [ ] Keep the next installer as a personal-use test artifact until these acceptance gates pass. Do not publish stable 1.0.0 on the strength of hosted screenshots alone.
+- Preserve original archive files as read-only.
+- Keep all archive content local; no upload or telemetry.
+- Preserve multiple backups as distinct snapshots.
+- Preserve SQLite queries, IPC contracts, import operations, search, local AI, and media streaming.
+- Do not invent Facebook archive fields or relationships. Unsupported data stays in clearly identified fallback views.
+- Keep sensitive content behavior aligned with the current project privacy/search decisions.
+
+## Acceptance gates
+
+The redesign is not complete until all of the following are true:
+
+1. TypeScript checks, unit tests, and Electron build pass.
+2. Fresh screenshots show the actual renderer rather than a mock-only design.
+3. Messages, Media Library, Home, Search & AI, People, Activity, Archive Files, and data-specific pages are reviewed.
+4. A real owner-provided archive is opened successfully without modifying source files.
+5. The Windows installer launches and the user confirms the experience on the target device.
+
+No installer or release should be described as ready based only on a CSS change or a successful type-check.

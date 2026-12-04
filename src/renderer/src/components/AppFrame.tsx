@@ -10,9 +10,8 @@ type AppFrameProps = {
 };
 
 /**
- * Stable desktop application frame.
- * Workspace content is rendered inside this frame; navigation and workspace
- * views can evolve independently without CSS visibility tricks on the root.
+ * Stable desktop application frame for the primary navigation, command bar,
+ * and route-aware workspace outlet.
  */
 export function AppFrame({
   activeNavigation,
@@ -34,7 +33,9 @@ export function AppFrame({
         data-has-file-inventory={hasFileInventory ? 'true' : 'false'}
       >
         {header}
-        {children}
+        <div className="workspace-outlet" data-active-workspace={activeNavigation}>
+          {children}
+        </div>
       </main>
     </div>
   );

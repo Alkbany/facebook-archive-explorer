@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppFrame } from './components/AppFrame';
+import { WorkspaceSurface } from './components/WorkspaceSurface';
+import { WorkspaceHeading } from './components/WorkspaceHeading';
+import { WorkspaceTopbar } from './components/WorkspaceTopbar';
 import type {
   ArchiveInspectionView,
   ArchiveSnapshotSummary,
@@ -1847,7 +1850,7 @@ function App() {
         </aside>
       )}
       header={(
-        <header className="topbar" id="overview">
+        <WorkspaceTopbar id="overview">
           <div className="topbar-heading">
             <p className="eyebrow">YOUR PERSONAL ARCHIVE</p>
             <h1>{workspaceHeading}</h1>
@@ -1882,14 +1885,14 @@ function App() {
               <span aria-hidden="true">✦</span> AI Assistant
             </button>
           </div>
-        </header>
+        </WorkspaceTopbar>
       )}
     >
       
       
       {error && <div className="workspace-error" role="alert">{error}</div>}
       
-      <section className={inspection ? "welcome-panel welcome-panel-compact" : "welcome-panel"} id="welcome-panel">
+      <WorkspaceSurface kind="home" className={inspection ? "welcome-panel welcome-panel-compact" : "welcome-panel"} id="welcome-panel" active={activeNavigation === 'overview'}>
         <div className="home-intro">
           <div className="home-intro-copy">
             <p className="eyebrow">{inspection ? 'ACTIVE ARCHIVE' : 'GET STARTED'}</p>
@@ -1940,10 +1943,10 @@ function App() {
             </div>
           </div>
         )}
-      </section>
+      </WorkspaceSurface>
       
       {inspection && (
-        <section className="inspection-panel" id="backup-inventory-panel">
+        <WorkspaceSurface kind="inventory" className="inspection-panel" id="backup-inventory-panel" active={activeNavigation === 'overview' || activeNavigation === 'files'}>
           <div className="inspection-heading">
             <div>
               <p className="eyebrow">FIRST LOOK</p>
@@ -2146,7 +2149,7 @@ function App() {
             )}
           </section>
           {archiveFileDirectory && (
-            <section className="archive-files-panel" id="archive-files-workspace">
+            <WorkspaceSurface kind="files" className="archive-files-panel" id="archive-files-workspace" active={activeNavigation === 'files'}>
               <div className="archive-files-heading">
                 <div>
                   <p className="eyebrow">READ-ONLY BACKUP INVENTORY</p>
@@ -2244,7 +2247,7 @@ function App() {
                   <button className="secondary-button" onClick={() => void loadArchiveFiles(archiveFileStatus, archiveFileSection, archiveFileQuery, archiveFilePage + 1)} disabled={isLoadingArchiveFiles || archiveFilePage >= Math.max(1, Math.ceil(archiveFileDirectory.total / archiveFileDirectory.pageSize))}>Next</button>
                 </div>
               </div>
-            </section>
+            </WorkspaceSurface>
           )}
       
           {!archiveFileDirectory && activeNavigation === 'files' && (
@@ -2677,7 +2680,7 @@ function App() {
             </button>
           </div>
           {(friendsImport || friendDirectory) && (
-            <section className="friends-directory-workspace" id="friends-directory">
+            <WorkspaceSurface kind="people" className="friends-directory-workspace" id="friends-directory" active={activeNavigation === 'friends'}>
               <div className="friends-directory-heading">
                 <div>
                   <p className="eyebrow">PEOPLE IN THIS BACKUP</p>
@@ -2755,7 +2758,7 @@ function App() {
                   </div>
                 </>
               )}
-            </section>
+            </WorkspaceSurface>
           )}
       
           <div className="friends-import-action" id="conversation-import-action">
@@ -2783,7 +2786,7 @@ function App() {
             </p>
           )}
           {(postsImport || postTotal > 0 || postAppliedFilter !== '' || postDateFrom !== '' || postDateTo !== '') && (
-            <section className="conversation-workspace" id="posts-explorer">
+            <WorkspaceSurface kind="activity" className="conversation-workspace" id="posts-explorer" active={activeNavigation === 'activity'}>
               <div className="conversation-workspace-heading">
                 <div>
                   <p className="eyebrow">YOUR ACTIVITY</p>
@@ -2813,7 +2816,7 @@ function App() {
                 ))}
               </div>
               <ActivityFeedPagination page={postPage} total={postTotal} isLoading={isLoadingPosts} onPageChange={(page) => void loadPostActivity(page)} />
-            </section>
+            </WorkspaceSurface>
           )}
       
                   <div className="friends-import-action" id="photo-import-action">
@@ -2833,7 +2836,7 @@ function App() {
                     </button>
                   </div>
           {(photoAlbumTotal > 0 || isLoadingPhotoAlbums || isImportingAll || isImportingPhotos || photosImport) && (
-            <section className="conversation-workspace photo-albums-workspace" id="photo-albums-workspace">
+            <WorkspaceSurface kind="media" className="conversation-workspace photo-albums-workspace" id="photo-albums-workspace" active={activeNavigation === 'photos'}>
               {selectedPhotoAlbum ? (
                 <>
                   <div className="conversation-workspace-heading">
@@ -3007,7 +3010,7 @@ function App() {
                   />
                 </>
               )}
-            </section>
+            </WorkspaceSurface>
           )}
           <div className="friends-import-action" id="comments-import-action">
             <div>
@@ -3025,7 +3028,7 @@ function App() {
             </p>
           )}
           {(commentsImport || commentTotal > 0 || commentAppliedFilter !== '' || commentDateFrom !== '' || commentDateTo !== '') && (
-            <section className="conversation-workspace" id="comments-explorer">
+            <WorkspaceSurface kind="activity" className="conversation-workspace" id="comments-explorer" active={activeNavigation === 'activity'}>
               <div className="conversation-workspace-heading">
                 <div>
                   <p className="eyebrow">YOUR ACTIVITY</p>
@@ -3056,7 +3059,7 @@ function App() {
                 ))}
               </div>
               <ActivityFeedPagination page={commentPage} total={commentTotal} isLoading={isLoadingComments} onPageChange={(page) => void loadCommentActivity(page)} />
-            </section>
+            </WorkspaceSurface>
           )}
           <div className="friends-import-action" id="reactions-import-action">
             <div>
@@ -3074,7 +3077,7 @@ function App() {
             </p>
           )}
           {(reactionsImport || reactionTotal > 0 || reactionAppliedFilter !== '' || reactionDateFrom !== '' || reactionDateTo !== '') && (
-            <section className="conversation-workspace" id="reactions-explorer">
+            <WorkspaceSurface kind="activity" className="conversation-workspace" id="reactions-explorer" active={activeNavigation === 'activity'}>
               <div className="conversation-workspace-heading">
                 <div>
                   <p className="eyebrow">YOUR ACTIVITY</p>
@@ -3104,10 +3107,10 @@ function App() {
                 ))}
               </div>
               <ActivityFeedPagination page={reactionPage} total={reactionTotal} isLoading={isLoadingReactions} onPageChange={(page) => void loadReactionActivity(page)} />
-            </section>
+            </WorkspaceSurface>
           )}
           {((inspection?.sectionFileCounts.other_activity ?? 0) > 0 || otherActivityTotal > 0 || otherActivityAppliedFilter !== '') && (
-            <section className="conversation-workspace" id="other-activity-workspace">
+            <WorkspaceSurface kind="activity" className="conversation-workspace" id="other-activity-workspace" active={activeNavigation === 'activity'}>
               <div className="conversation-workspace-heading">
                 <div>
                   <p className="eyebrow">YOUR ACTIVITY</p>
@@ -3151,7 +3154,7 @@ function App() {
                 isLoading={isLoadingOtherActivity}
                 onPageChange={(page) => void loadOtherActivity(page)}
               />
-            </section>
+            </WorkspaceSurface>
           )}
           {messagesImport && (
             <p className="friends-import-result">
@@ -3161,15 +3164,14 @@ function App() {
             </p>
           )}
           {(messagesImport || conversationsTotal > 0 || conversations.length > 0 || conversationAppliedFilter !== '') && (
-            <section className="conversation-workspace" id="conversation-explorer">
-              <div className="conversation-workspace-heading">
-                <div>
-                  <p className="eyebrow">YOUR MESSAGES</p>
-                  <h3>Conversation explorer</h3>
-                  <p>Browse imported conversations locally. Message text is not included in global search.</p>
-                </div>
-                <span>{conversationsTotal.toLocaleString()} conversations</span>
-              </div>
+            <WorkspaceSurface kind="messages" className="conversation-workspace" id="conversation-explorer" active={activeNavigation === 'conversations'}>
+              <WorkspaceHeading
+                className="conversation-workspace-heading"
+                eyebrow="YOUR MESSAGES"
+                title="Messages"
+                description="Browse imported conversations locally. Message text is not included in global search."
+                meta={<span>{conversationsTotal.toLocaleString()} conversations</span>}
+              />
               <div className="conversation-browser">
                   <aside className="conversation-list-panel">
                     <div className="conversation-list-search">
@@ -3368,10 +3370,10 @@ function App() {
                     )}
                   </aside>
                 </div>
-            </section>
+            </WorkspaceSurface>
           )}
           {(conversationsTotal > 0 || messagesImport) && (
-            <section className="conversation-workspace" id="message-attachments-workspace">
+            <WorkspaceSurface kind="messages" className="conversation-workspace" id="message-attachments-workspace" active={activeNavigation === 'attachments'}>
               <div className="conversation-workspace-heading">
                 <div>
                   <p className="eyebrow">FROM YOUR MESSAGES</p>
@@ -3449,17 +3451,16 @@ function App() {
                 isLoading={isLoadingMessageAttachments}
                 onPageChange={(page) => void loadMessageAttachments(page)}
               />
-            </section>
+            </WorkspaceSurface>
           )}
-          <section className="media-gallery-panel" id="media-gallery-workspace">
-            <div className="media-gallery-heading">
-              <div>
-                <p className="eyebrow">MEDIA DISCOVERED IN THIS BACKUP</p>
-                <h3>Unified media library</h3>
-                <p>Images, videos, and audio files are indexed from the full backup, including files not yet linked to an imported record. Original media stays in place.</p>
-              </div>
-              <span>{mediaTotal.toLocaleString()} files found</span>
-            </div>
+          <WorkspaceSurface kind="media" className="media-gallery-panel" id="media-gallery-workspace" active={activeNavigation === 'photos'}>
+            <WorkspaceHeading
+              className="media-gallery-heading"
+              eyebrow="YOUR ARCHIVE · MEDIA"
+              title="Media library"
+              description="Browse images, stickers, video and audio from the entire backup, including message attachments. Originals stay in place."
+              meta={<span>{mediaTotal.toLocaleString()} files found</span>}
+            />
             <form
               className="media-gallery-search"
               onSubmit={(event) => {
@@ -3586,7 +3587,7 @@ function App() {
                 </div>
               </div>
             )}
-          </section>
+          </WorkspaceSurface>
           {friendsImport && (
             <p className="friends-import-result">
               {friendsImport.filesAttempted} files checked · {friendsImport.recordsImported} records imported ·
@@ -3602,8 +3603,7 @@ function App() {
           {(inspection.skippedSymlinks !== null || inspection.unreadableDirectories !== null || inspection.truncated !== null) && (
             <p className="inventory-warning">
               {inspection.skippedSymlinks ?? 0} symbolic links skipped · {inspection.unreadableDirectories ?? 0} unreadable folders
-              {inspection.truncated ? ' · Inventory reached the safety limit and is incomplete' : ''}
-            </p>
+              {inspection.truncated ? ' · Inventory reached the safety limit and is incomplete' : '</WorkspaceSurface>     </p>
           )}
           {inspection.totalDirectories === null && (
             <p className="inventory-note">
@@ -3906,20 +3906,14 @@ function App() {
       </section>
       
       {activeNavigation === 'marketplace' && (
-        <section className="archive-data-workspace marketplace-workspace" id="marketplace-workspace">
-          <div className="media-gallery-heading">
-            <div>
-              <p className="eyebrow">PERSONAL ACTIVITY · MARKETPLACE</p>
-              <h3>Marketplace listings</h3>
-              <p>Supported listings from items_sold.json and matching label/value details. Conversations, saved searches, and other files remain in Other data.</p>
-            </div>
-            <div className="archive-data-actions">
-              <span>{marketplaceListings.length.toLocaleString()} unique listings</span>
-              <button className="secondary-button" onClick={() => void importMarketplace()} disabled={isImportingMarketplace || isLoadingMarketplace || isAnyImporting}>
-                {isImportingMarketplace ? 'Importing listings…' : 'Import / refresh listings'}
-              </button>
-            </div>
-          </div>
+        <WorkspaceSurface kind="records" className="archive-data-workspace marketplace-workspace" id="marketplace-workspace" active={activeNavigation === 'marketplace'}>
+          <WorkspaceHeading
+              className="media-gallery-heading"
+              eyebrow="PERSONAL ACTIVITY · MARKETPLACE"
+              title="Marketplace listings"
+              description="Supported listings from reviewed exports. Conversations, saved searches and unrecognized files remain preserved in Other Data."
+              actions={<div className="archive-data-actions"><span>{marketplaceListings.length.toLocaleString()} unique listings</span><button className="secondary-button" onClick={() => void importMarketplace()} disabled={isImportingMarketplace || isLoadingMarketplace || isAnyImporting}>{isImportingMarketplace ? 'Importing listings…' : 'Import / refresh'}</button></div>}
+            />
           {isLoadingMarketplace ? <p className="archive-data-empty">Loading Marketplace listings…</p>
             : marketplaceListings.length === 0 ? <p className="archive-data-empty">No supported listings imported yet. Unknown formats remain available in Other data.</p>
             : <div className="marketplace-listing-grid">
@@ -3955,24 +3949,18 @@ function App() {
                 </article>
               ))}
             </div>}
-        </section>
+        </WorkspaceSurface>
       )}
       
       {activeNavigation === 'saved-items' && (
-        <section className="archive-data-workspace saved-items-workspace" id="saved-items-workspace">
-          <div className="media-gallery-heading">
-            <div>
-              <p className="eyebrow">PERSONAL ACTIVITY · SAVED</p>
-              <h3>Saved Items</h3>
-              <p>Saved entries from the reviewed saves_v2 collection, including linked titles and validated external references. Other collection formats remain in Other data.</p>
-            </div>
-            <div className="archive-data-actions">
-              <span>{savedItems.length.toLocaleString()} saved entries</span>
-              <button className="secondary-button" onClick={() => void importSavedItems()} disabled={isImportingSavedItems || isLoadingSavedItems || isAnyImporting}>
-                {isImportingSavedItems ? 'Importing saved items…' : 'Import / refresh Saved Items'}
-              </button>
-            </div>
-          </div>
+        <WorkspaceSurface kind="records" className="archive-data-workspace saved-items-workspace" id="saved-items-workspace" active={activeNavigation === 'saved-items'}>
+          <WorkspaceHeading
+              className="media-gallery-heading"
+              eyebrow="PERSONAL ACTIVITY · SAVED"
+              title="Saved items"
+              description="Saved entries from the reviewed collection, including linked titles and validated references."
+              actions={<div className="archive-data-actions"><span>{savedItems.length.toLocaleString()} saved entries</span><button className="secondary-button" onClick={() => void importSavedItems()} disabled={isImportingSavedItems || isLoadingSavedItems || isAnyImporting}>{isImportingSavedItems ? 'Importing saved items…' : 'Import / refresh'}</button></div>}
+            />
           {isLoadingSavedItems ? <p className="archive-data-empty">Loading Saved Items…</p>
             : savedItems.length === 0 ? <p className="archive-data-empty">No supported Saved Items imported yet. Other collection formats remain in Other data.</p>
             : <div className="saved-item-list">
@@ -4004,24 +3992,19 @@ function App() {
                 </article>
               ))}
             </div>}
-        </section>
+        </WorkspaceSurface>
       )}
       
       {activeNavigation === 'events' && (
-        <section className="events-workspace" id="events-workspace">
-          <div className="media-gallery-heading">
-            <div>
-              <p className="eyebrow">PERSONAL ACTIVITY · EVENTS</p>
-              <h3>Events</h3>
-              <p>Events joined, hosted, interested, declined, or invited. Repeated entries from response and invitation files are combined; all original source references are retained.</p>
-            </div>
-            <div className="events-workspace-actions">
-              <span>{eventRecords.length.toLocaleString()} unique events</span>
-              <button className="secondary-button" onClick={() => void importEvents()} disabled={isImportingEvents || isLoadingEvents || isAnyImporting}>
-                {isImportingEvents ? 'Importing Events…' : 'Import / refresh Events'}
-              </button>
-            </div>
-          </div>
+        <WorkspaceSurface kind="records" className="events-workspace" id="events-workspace" active={activeNavigation === 'events'}>
+          <WorkspaceHeading
+              className="media-gallery-heading"
+              eyebrow="PERSONAL ACTIVITY · EVENTS"
+              title="Events"
+              description="Events joined, hosted, interested, declined, or invited. Repeated entries are combined while original source references are retained."
+              meta={<span>{eventRecords.length.toLocaleString()} events</span>}
+              actions={<button className="secondary-button" onClick={() => void importEvents()} disabled={isImportingEvents || isLoadingEvents || isAnyImporting}>{isImportingEvents ? 'Importing Events…' : 'Import / refresh'}</button>}
+            />
           {isLoadingEvents ? (
             <p className="events-empty">Loading Events…</p>
           ) : eventRecords.length === 0 ? (
@@ -4066,21 +4049,20 @@ function App() {
               ))}
             </div>
           )}
-        </section>
+        </WorkspaceSurface>
       )}
       
       {((isGroupsWorkspace && groupsFallbackSection !== null) || (activeNavigation === 'other' && nonGroupFallbackSections.length > 0)) && (
-        <section className="fallback-records-panel" id="fallback-records-workspace">
-          <div className="media-gallery-heading">
-            <div>
-              <p className="eyebrow">{isGroupsWorkspace ? 'GROUP ACTIVITY' : 'PRESERVED ARCHIVE CONTENT'}</p>
-              <h3>{isGroupsWorkspace ? 'Groups' : 'Other data'}</h3>
-              <p>{isGroupsWorkspace
-                ? 'Browse posts, comments, and group membership activity from the three reviewed Accounts Center JSON exports. Other Groups export formats remain preserved separately until their structures are verified.'
-                : 'Browse imported records grouped by Facebook archive section. Choose a section below to keep its records separate; use the section filter to find specific titles, text, or source files.'}</p>
-            </div>
-            <span>{visibleFallbackSections.reduce((total, section) => total + section.recordCount, 0).toLocaleString()} records</span>
-          </div>
+        <WorkspaceSurface kind="records" className="fallback-records-panel" id="fallback-records-workspace" active={activeNavigation === 'groups' || activeNavigation === 'other'}>
+          <WorkspaceHeading
+              className="media-gallery-heading"
+              eyebrow={isGroupsWorkspace ? 'GROUP ACTIVITY' : 'PRESERVED ARCHIVE CONTENT'}
+              title={isGroupsWorkspace ? 'Groups' : 'Other data'}
+              description={isGroupsWorkspace
+                ? 'Browse verified group posts, comments and membership activity. Unverified structures remain preserved without guessed fields.'
+                : 'Browse imported records by archive section. Choose a section to keep its content separate and filter titles, text or source files.'}
+              meta={<span>{visibleFallbackSections.reduce((total, section) => total + section.recordCount, 0).toLocaleString()} records</span>}
+            />
           {!isGroupsWorkspace && (
             <div className="fallback-section-grid" aria-label="Archive data sections">
               {visibleFallbackSections.map((section) => (
@@ -4217,7 +4199,7 @@ function App() {
           <p className="fallback-record-note">{isGroupsWorkspace
             ? 'This view covers only the three reviewed Groups JSON exports. Fields that were not present in the observed structures are not inferred; open original JSON fields to inspect preserved source data.'
             : 'Fallback records are preserved for local reference. Their field meanings, dates, and relationships have not been verified by a section-specific importer.'}</p>
-        </section>
+        </WorkspaceSurface>
       )}
       
       <section className="section-heading">

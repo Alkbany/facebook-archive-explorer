@@ -13,7 +13,7 @@ A local-first **Windows desktop application** for exploring personal Facebook da
 - Reads a selected directory backup or ZIP backup without extracting or modifying the original export.
 - Imports reviewed Friends, Messages, Posts, Comments, Likes & Reactions, Photos & Videos, Groups, Events, Marketplace, Saved Items, and other sampled sections.
 - Preserves unsupported files in a bounded, local fallback browser instead of pretending their contents were fully understood.
-- Provides distinct Home, Messages, Media Library, People, Activity, Search & AI, Archive Files, and archive-section workspaces.
+- Provides distinct Home, Messages, Media Library, People, Activity, Search & AI, Archive Files, and archive-section workspaces. Renderer layout is split into a desktop frame, route-aware workspace surfaces, reusable page headings, and a persistent command bar.
 - Messages use a conversation directory, chronological timeline, and participant/media details pane. Unsupported archive entries remain grouped by section with expandable source payloads.
 - Streams local images, audio, and video from directory and ZIP backups; one unified media library includes full-backup assets and message attachments, paginated locally (100 items per page by default).
 - Compares two snapshots belonging to the same account and exports comparison results as CSV or JSON.
@@ -125,7 +125,7 @@ The installer is currently **unsigned** because no trusted Authenticode certific
 - [Project Decisions](docs/PROJECT-DECISIONS.md) — approved scope and product rules
 - [Local AI](docs/LOCAL-AI.md) — Semantic Search, Visual AI Search, AI Assistant, models, and privacy
 - [Privacy and Security](docs/PRIVACY-AND-SECURITY.md) — local data handling and Electron/ZIP security
-- [UI/UX Redesign](docs/UI-UX-REDESIGN.md) — implemented navigation foundation and final UI checks
+- [UI/UX Redesign](docs/UI-UX-REDESIGN.md) — workspace architecture, visual system, and outstanding acceptance gates
 - [Release Candidate Validation](docs/RELEASE-CANDIDATE-VALIDATION.md) — real-device and real-archive checklist
 - [Windows Code Signing](docs/CODE-SIGNING.md) — unsigned builds, Smart App Control, and certificate setup
 - [Security Policy](SECURITY.md) — reporting security issues

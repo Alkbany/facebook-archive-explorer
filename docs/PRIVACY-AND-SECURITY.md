@@ -4,7 +4,7 @@
 
 The application has no project server. Archive discovery, parsing, indexing, search, and media browsing are intended to run on the user's device. Do not add analytics, telemetry, remote crash reporting, CDN assets, remote fonts, or automatic external URL fetching.
 
-## Repository contents
+## Renderer presentation boundary\n\nThe desktop workspace redesign changes presentation and navigation only. Workspace components continue to use the existing typed preload API; they do not receive direct filesystem, database, Node.js, or unrestricted IPC access. The original export remains a read-only input, and the renderer does not upload archive data or add telemetry.\n\n## Repository contents
 
 The Git repository is for source code and generic documentation only. Never commit user exports, extracted content, personal media, local databases, search indexes, thumbnails, caches, model files, or secrets. A public repository makes source code and documentation visible; it does not expose files that remain on the user's computer.
 

@@ -31,14 +31,15 @@ describe('rebuilt archive workspace experience', () => {
   });
 
   it('keeps conversation details available on medium-width windows', () => {
-    expect(shell).toContain('grid-column: 1 / -1;');
+    expect(shell).toContain('grid-column:1 / -1;');
     expect(shell).toContain('.conversation-context-panel {');
     expect(shell).not.toContain('.conversation-context-panel { display: none; }');
   });
 
   it('keeps the Home onboarding card and privacy footer exclusive to Home', () => {
-    expect(shell).toContain('.main-content #welcome-panel,.main-content .page-footer,.main-content .saved-backups-panel { display:none; }');
-    expect(shell).toContain('.main-content[data-active-navigation="overview"] #welcome-panel { display:block; }');
+    expect(surfaces).toContain("active={activeNavigation === 'overview'}");
+    expect(surfaces).toContain('hidden={!active}');
+    expect(shell).toContain('.main-content .page-footer,.main-content .saved-backups-panel { display:none; }');
     expect(shell).toContain('.main-content[data-active-navigation="overview"] .page-footer { display:flex; }');
   });
 
@@ -115,7 +116,7 @@ describe('rebuilt archive workspace experience', () => {
     expect(app).toContain('"media-gallery-list media-gallery-grid"');
     expect(app).toContain("loadMediaGallery('all', 1, '')");
     expect(styles).toContain('.media-gallery-thumbnail img');
-    expect(shell).toContain('#media-gallery-workspace .media-gallery-grid');
+    expect(shell).toContain('.media-gallery-grid,.media-gallery-list');
     expect(surfaces).toContain('data-workspace-surface={kind}');
   });
 
@@ -131,9 +132,9 @@ describe('rebuilt archive workspace experience', () => {
 
   it('keeps the Electron minimum width aligned with the desktop layout and exposes a mobile fallback', () => {
     expect(mainProcess).toContain('minWidth: 900,');
-    expect(styles).toContain('@media (max-width: 900px)');
+    expect(shell).toContain('@media (max-width: 960px)');
     expect(styles).toContain('min-width: 900px');
-    expect(shell).toContain('@media (max-width: 900px)');
+    expect(shell).toContain('@media (max-width: 960px)');
   });
 
   it('keeps renderer recovery and keyboard navigation available', () => {

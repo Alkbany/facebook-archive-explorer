@@ -163,9 +163,8 @@
 }
 .main-content .page-footer,.main-content .saved-backups-panel { display:none; }
 .main-content[data-active-navigation="overview"] .page-footer { display:flex; }
-.main-content[data-active-navigation="overview"] #backup-inventory-panel > .inspection-heading,
+.main-content[data-active-navigation="overview"] #backup-inventory-panel > .inspection-heading { display:flex; }
 .main-content[data-active-navigation="overview"] #backup-inventory-panel > .inventory-stats,
-.main-content[data-active-navigation="overview"] #backup-inventory-panel > .import-all-action,
 .main-content[data-active-navigation="overview"] #backup-inventory-panel > .import-progress-panel { display:block; }
 .main-content[data-active-navigation="overview"] #backup-inventory-panel > .inventory-stats { display:grid; }
 .main-content[data-active-navigation="overview"] #backup-inventory-panel > .import-all-action { display:flex; }

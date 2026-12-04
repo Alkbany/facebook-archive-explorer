@@ -73,6 +73,13 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
     expect(main).toContain('await writeFile(captureUiPath, screenshot.toPNG())');
   });
 
+  it('captures each workspace preview without leaving Home visible above it', () => {
+    expect(main).toContain("workspace.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer')");
+    expect(main).toContain("item.textContent?.includes('Messages')");
+    expect(main).toContain("pageHeading.textContent = 'Messages'");
+    expect(main).toContain("panel.id = 'ui-screenshot-other-data-panel'");
+  });
+
   it('preserves search result navigation and the query after opening a record', () => {
     expect(app).toContain('function returnToSearchResults()');
     expect(frame).toContain('className="skip-link"');

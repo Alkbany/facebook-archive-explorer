@@ -2256,9 +2256,406 @@ function App() {
             </p>
           )}
       
-          <WorkspaceSurface kind="search" active={activeNavigation === 'search'} className="unified-search-panel" id="unified-search-panel"></WorkspaceSurface>
+          <WorkspaceSurface kind="search" active={activeNavigation === 'search'}>
+          <section className="unified-search-panel" id="unified-search-panel">
+            <div className="media-gallery-heading">
+              <div>
+                <p className="eyebrow">LOCAL SEARCH · FIVE DISTINCT LEVELS</p>
+                <h3>Search this backup</h3>
+                <p>Use literal search, typo-tolerant matching, or local Semantic Search (opt-in; required for 1.0). All imported record text is included in local search; the AI Assistant is a separate evidence-based layer.</p>
+              </div>
+              <span>{searchedQuery === null ? 'No search run' : `Page ${searchPage} · ${searchResults.length.toLocaleString()} results`}</span>
+            </div>
+            <div className="search-privacy-setting semantic-search-setting">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={semanticSearchStatus?.enabled ?? false}
+                  onChange={(event) => void updateSemanticSearchSetting(event.target.checked)}
+                  disabled={isUpdatingSemanticSearch || !semanticSearchStatus}
+                />
+                <span>
+                  <strong>Enable Semantic Search · download local model</strong>
+                  <small>Local multilingual embeddings. Required for 1.0; enabling downloads the model and indexes all existing records and future imports on this device. Disabling unloads the model from memory; cached files and vectors remain local.</small>
+                </span>
+              </label>
+              <div className="semantic-search-status">
+                {semanticSearchStatus?.phase === 'downloading' && <span>Downloading model{semanticSearchStatus.progressPercent === null ? '…' : ' · ' + Math.round(semanticSearchStatus.progressPercent) + '%'}</span>}
+                {semanticSearchStatus?.phase === 'loading' && <span>Loading local model…</span>}
+                {semanticSearchStatus?.phase === 'indexing' && <span>Indexing {semanticSearchStatus.completed.toLocaleString()} / {semanticSearchStatus.total.toLocaleString()} records</span>}
+                {semanticSearchStatus?.phase === 'ready' && <span>Ready · {semanticSearchStatus.completed.toLocaleString()} records indexed</span>}
+                {semanticSearchStatus?.phase === 'error' && <span>Indexing needs attention · {semanticSearchStatus.failed.toLocaleString()} failed</span>}
+                {semanticSearchStatus?.phase === 'idle' && <span>Enabled · preparing local model</span>}
+                {semanticSearchStatus?.enabled && semanticSearchStatus.executionDevice === 'dml' && <span className="ai-device-state">DirectML selected · some unsupported operations may still use CPU</span>}
+                {semanticSearchStatus?.enabled && semanticSearchStatus.executionDevice === 'cpu' && <span className="ai-device-state">CPU execution{semanticSearchStatus.deviceFallbackReasonCode === 'DML_INITIALIZATION_FAILED' ? ' · DirectML initialization failed; fallback active' : ' · DirectML unavailable in this runtime'}</span>}
+                {semanticSearchStatus?.enabled && (semanticSearchStatus.failed > 0 || semanticSearchStatus.phase === 'error') && (
+                  <button className="secondary-button" onClick={() => void retrySemanticIndexing()} disabled={isUpdatingSemanticSearch}>
+                    Retry model / indexing
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="search-privacy-setting visual-search-setting">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={visualSearchStatus?.enabled ?? false}
+                  onChange={(event) => void updateVisualSearchSetting(event.target.checked)}
+                  disabled={isUpdatingVisualSearch || !visualSearchStatus}
+                />
+                <span>
+                  <strong>Enable Visual AI Search · download local image model</strong>
+                  <small>Analyzes supported images on this device, writes short captions, and matches Arabic or English questions against those captions. Original images stay in the backup. Message attachments are also eligible for Visual AI indexing when this feature is enabled.</small>
+                </span>
+              </label>
+              <div className="semantic-search-status">
+                {visualSearchStatus?.phase === 'downloading' && <span>Downloading the local image model{visualSearchStatus.progressPercent === null ? '…' : ' · ' + Math.round(visualSearchStatus.progressPercent) + '%'}</span>}
+                {visualSearchStatus?.phase === 'loading' && <span>Loading the image model…</span>}
+                {visualSearchStatus?.phase === 'indexing' && <span>Analyzing images · {visualSearchStatus.completed.toLocaleString()} / {visualSearchStatus.total.toLocaleString()}</span>}
+                {visualSearchStatus?.phase === 'ready' && <span>Ready · {visualSearchStatus.completed.toLocaleString()} images indexed</span>}
+                {visualSearchStatus?.phase === 'error' && <span>Visual indexing needs attention · {visualSearchStatus.failed.toLocaleString()} failed</span>}
+                {visualSearchStatus?.phase === 'idle' && <span>Enabled · waiting for an available backup</span>}
+                {visualSearchStatus?.enabled && (visualSearchStatus.executionDevice || visualSearchStatus.embeddingExecutionDevice) && (
+                  <span className="ai-device-state">
+                    Image captions: {visualSearchStatus.executionDevice === 'dml' ? 'DirectML' : visualSearchStatus.executionDevice === 'cpu' ? 'CPU' : 'not loaded'}
+                    {visualSearchStatus.deviceFallbackReasonCode === 'DML_INITIALIZATION_FAILED' ? ' (CPU fallback)' : ''}
+                    {' · '}E5 embeddings: {visualSearchStatus.embeddingExecutionDevice === 'dml' ? 'DirectML' : visualSearchStatus.embeddingExecutionDevice === 'cpu' ? 'CPU' : 'not loaded'}
+                    {visualSearchStatus.embeddingDeviceFallbackReasonCode === 'DML_INITIALIZATION_FAILED' ? ' (CPU fallback)' : ''}
+                  </span>
+                )}
+                {visualSearchStatus?.enabled && (visualSearchStatus.failed > 0 || visualSearchStatus.phase === 'error') && (
+                  <button className="secondary-button" onClick={() => void retryVisualSearchIndexing()} disabled={isUpdatingVisualSearch}>
+                    Retry visual indexing
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="unified-search-controls">
+              <input value={searchQuery} onChange={(event) => updateArchiveSearchQuery(event.target.value)}
+                onKeyDown={(event) => { if (event.key === 'Enter') void runArchiveSearch(); }}
+                maxLength={180} placeholder="Search names, posts, comments, or reactions…" aria-label="Search archive text" />
+              <select value={searchSection} onChange={(event) => {
+                setSearchSection(event.target.value);
+                
+                setSearchResults([]);
+                setSearchedQuery(null);
+                setSearchExportStatus('');
+              }} aria-label="Filter search by section">
+                <option value="all">All searchable sections</option>
+                <option value="messages">Messages (section only unless enabled above)</option>
+                {ARCHIVE_SECTIONS.filter((section) => ['friends', 'posts', 'comments', 'likes_and_reactions', 'photos_and_videos'].includes(section.key) || (section.sensitivity === 'sensitive' && section.evidence === 'sampled' && !['messages', 'friends', 'photos_and_videos'].includes(section.key))).map((section) => (
+                  <option key={section.key} value={section.key}>{section.title}</option>
+                ))}
+              </select>
+              <button className="secondary-button" onClick={() => void runArchiveSearch()} disabled={isSearching || !searchQuery.trim()}>
+                {isSearching ? 'Searching…' : 'Search'}
+              </button>
+            </div>
+            <div className="search-date-controls">
+              <label>
+                <span>From date (UTC)</span>
+                <input
+                  type="date"
+                  value={searchDateFrom}
+                  max={searchDateTo || undefined}
+                  onChange={(event) => {
+                    setSearchDateFrom(event.target.value);
+                    setSearchResults([]);
+                    setSearchedQuery(null);
+                    setSearchExportStatus('');
+                  }}
+                  aria-label="Search start date in UTC"
+                />
+              </label>
+              <label>
+                <span>To date (UTC)</span>
+                <input
+                  type="date"
+                  value={searchDateTo}
+                  min={searchDateFrom || undefined}
+                  onChange={(event) => {
+                    setSearchDateTo(event.target.value);
+                    setSearchResults([]);
+                    setSearchedQuery(null);
+                    setSearchExportStatus('');
+                  }}
+                  aria-label="Search end date in UTC"
+                />
+              </label>
+              <span>Only records with a reliable normalized UTC timestamp are included while a date filter is active. Ambiguous dates are not guessed.</span>
+            </div>
+            <div className="search-mode-controls">
+              <label>
+                <span>Search level</span>
+                <select value={searchMode} onChange={(event) => {
+                  setSearchMode(event.target.value as ArchiveSearchMode);
+                  setSearchResults([]);
+                  setSearchedQuery(null);
+                }}>
+                  <option value="exact">Exact Search</option>
+                  <option value="fuzzy" disabled={false}>Fuzzy Search · typo tolerant</option>
+                  <option value="semantic" disabled={!semanticSearchStatus?.enabled}>Semantic Search · meaning and context</option>
+                  <option value="visual" disabled={!visualSearchStatus?.enabled}>Visual AI Search · image contents</option>
+                </select>
+              </label>
+              {searchMode === 'fuzzy' && (
+                <label>
+                  <span>Similarity strictness</span>
+                  <select value={searchThreshold} onChange={(event) => {
+                    setSearchThreshold(Number(event.target.value));
+                    setSearchResults([]);
+                    setSearchedQuery(null);
+                  }}>
+                    <option value={0.65}>More flexible · 65%</option>
+                    <option value={0.75}>Flexible · 75%</option>
+                    <option value={0.8}>Balanced · 80%</option>
+                    <option value={0.85}>Strict · 85%</option>
+                    <option value={0.9}>Very strict · 90%</option>
+                    <option value={0.95}>Highly strict · 95%</option>
+                  </select>
+                </label>
+              )}
+              <span className="search-mode-note">Exact and Fuzzy need no AI. Semantic Search finds related text; Visual AI Search finds images from their locally generated captions. AI Assistant is a separate local model.</span>
+            </div>
+            <div className="search-results-list">
+              {searchResults.map((result) => (
+                <article className="search-result-item" key={result.id}>
+                  <div className="search-result-heading">
+                    <strong>{SECTION_TITLES.get(result.sectionKey) ?? result.sectionKey}</strong>
+                    <span>{result.matchType === 'fuzzy' ? 'Fuzzy match · ' + Math.round(result.similarity * 100) + '%' : result.matchType === 'semantic' ? 'Semantic match · ' + Math.round(result.similarity * 100) + '%' : result.matchType === 'visual' ? 'Visual match · ' + Math.round(result.similarity * 100) + '%' : 'Exact match'} · {result.recordType.replaceAll('_', ' ')}</span>
+                  </div>
+                  {result.mediaAssetId !== undefined && <img className="visual-search-result-image" src={getArchiveMediaUrl(result.mediaAssetId)} alt={result.body ?? result.title ?? 'Visual search result'} loading="lazy" />}
+                  {result.title && <strong>{result.title}</strong>}
+                  {result.body && <p>{result.body}</p>}
+                  <small>{result.dateRaw ?? 'Date not provided'} · {result.sourcePath} · card {result.sourceCardIndex + 1}</small>
+                  <button type="button" className="secondary-button" onClick={() => void openArchiveSearchResult(result)}>
+                    Open original record
+                  </button>
+                </article>
+              ))}
+              {searchResults.length === 0 && searchQuery.trim() && !isSearching && (
+                <p className="conversation-empty">No matching records for this search level. Check that the relevant section has been imported, or try another search level.</p>
+              )}
+            </div>
+            <div className="search-export-row">
+              <span>{searchExportStatus || (searchedQuery !== null && searchResults.length === ARCHIVE_SEARCH_PAGE_SIZE
+                ? `Showing ${ARCHIVE_SEARCH_PAGE_SIZE} results. More matches may be available on the next page.`
+                : searchedQuery !== null ? `${searchResults.length} results on this page.` : '')}</span>
+              <div className="search-pagination-controls">
+                {searchedQuery !== null && (
+                  <>
+                    <button className="secondary-button" onClick={() => void runArchiveSearch(searchPage - 1)} disabled={isSearching || searchPage <= 1}>
+                      Previous
+                    </button>
+                    <span>Page {searchPage}</span>
+                    <button className="secondary-button" onClick={() => void runArchiveSearch(searchPage + 1)} disabled={isSearching || searchResults.length < ARCHIVE_SEARCH_PAGE_SIZE || searchPage * ARCHIVE_SEARCH_PAGE_SIZE > MAX_ARCHIVE_SEARCH_OFFSET}>
+                      Next
+                    </button>
+                  </>
+                )}
+                <button className="secondary-button" onClick={() => void exportArchiveSearch()} disabled={!searchResults.length || searchedQuery === null || isSearching}>
+                  Export this page as JSON
+                </button>
+              </div>
+            </div>
+          </section>
       
-          <WorkspaceSurface kind="search" active={activeNavigation === 'search'} className="archive-assistant-panel" id="archive-assistant-panel"></WorkspaceSurface>
+          </WorkspaceSurface>
+          <WorkspaceSurface kind="search" active={activeNavigation === 'search'}>
+          <section className="archive-assistant-panel" id="archive-assistant-panel">
+            <div className="archive-assistant-heading">
+              <div>
+                <p className="eyebrow">OPTIONAL · LOCAL LANGUAGE MODEL</p>
+                <h3>Ask your archive</h3>
+                <p>Ask questions across imported records. The model runs on this device; answers show the archive records used as evidence.</p>
+              </div>
+              <div className="assistant-model-state">
+                {aiAssistantStatus?.phase === 'disabled' && <span>Off</span>}
+                {aiAssistantStatus?.phase === 'idle' && <span>Preparing model…</span>}
+                {aiAssistantStatus?.phase === 'downloading' && <span>Downloading model{aiAssistantStatus.progressPercent === null ? '…' : ' · ' + Math.round(aiAssistantStatus.progressPercent) + '%'}</span>}
+                {aiAssistantStatus?.phase === 'loading' && <span>Loading local model…</span>}
+                {aiAssistantStatus?.phase === 'ready' && <span>Local model ready · {aiAssistantStatus.executionDevice === 'dml' ? 'DirectML selected' : 'CPU execution'}</span>}
+                {aiAssistantStatus?.enabled && aiAssistantStatus.executionDevice === 'cpu' && <span className="ai-device-state">{aiAssistantStatus.deviceFallbackReasonCode === 'DML_INITIALIZATION_FAILED' ? 'DirectML initialization failed; CPU fallback active' : 'DirectML unavailable; CPU fallback active'}</span>}
+                {aiAssistantStatus?.enabled && aiAssistantStatus.executionDevice === 'dml' && <span className="ai-device-state">Some unsupported operations may still use CPU</span>}
+                {aiAssistantStatus?.phase === 'error' && <span>Model needs attention</span>}
+              </div>
+            </div>
+            <div className="search-privacy-setting assistant-enable-setting">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={aiAssistantStatus?.enabled ?? false}
+                  onChange={(event) => void updateAiAssistantSetting(event.target.checked)}
+                  disabled={isUpdatingAiAssistant || isAskingAssistant || !aiAssistantStatus}
+                />
+                <span>
+                  <strong>Enable AI Assistant · download local LLM</strong>
+                  <small>Separate from Semantic Search. No archive text is sent to a cloud AI service. The first enable downloads model files to the local app data folder. Disabling releases the model from memory; cached files remain local.</small>
+                </span>
+              </label>
+              {aiAssistantStatus?.phase === 'error' && (
+                <button className="secondary-button" onClick={() => void retryAiAssistantModel()} disabled={isUpdatingAiAssistant}>
+                  Retry model setup
+                </button>
+              )}
+            </div>
+            <div className="search-privacy-setting assistant-compare-setting">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={assistantCompareMode}
+                  onChange={(event) => {
+                    setAssistantCompareMode(event.target.checked);
+                    setAssistantConversation([]);
+                    setError(null);
+                  }}
+                  disabled={!aiAssistantStatus?.enabled || isAskingAssistant}
+                />
+                <span>
+                  <strong>Compare two saved backups</strong>
+                  <small>Answer from both snapshots of the same account. Each source is labelled with its backup.</small>
+                </span>
+              </label>
+              {assistantCompareMode && (
+                <div className="backup-compare-controls assistant-backup-compare-controls">
+                  <label>
+                    <span>Older backup</span>
+                    <select
+                      value={comparisonBaselineId}
+                      onChange={(event) => {
+                        const nextId = event.target.value;
+                        const nextAccount = savedBackups.find((backup) => backup.id === nextId)?.accountName;
+                        const targetAccount = savedBackups.find((backup) => backup.id === comparisonTargetId)?.accountName;
+                        setComparisonBaselineId(nextId);
+                        if (targetAccount && nextAccount && targetAccount !== nextAccount) setComparisonTargetId('');
+                        setAssistantConversation([]);
+                      }}
+                      disabled={!aiAssistantStatus?.enabled || isAskingAssistant}
+                    >
+                      <option value="">Select older backup</option>
+                      {savedBackups.map((backup) => (
+                        <option key={backup.id} value={backup.id}>{backup.accountName} · {backup.backupName}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <span>Newer backup</span>
+                    <select
+                      value={comparisonTargetId}
+                      onChange={(event) => {
+                        setComparisonTargetId(event.target.value);
+                        setAssistantConversation([]);
+                      }}
+                      disabled={!aiAssistantStatus?.enabled || isAskingAssistant || !comparisonBaselineId}
+                    >
+                      <option value="">Select newer backup</option>
+                      {savedBackups.filter((backup) =>
+                        !comparisonBaselineId ||
+                        backup.accountName === savedBackups.find((item) => item.id === comparisonBaselineId)?.accountName
+                      ).map((backup) => (
+                        <option key={backup.id} value={backup.id}>{backup.backupName}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              )}
+            </div>
+            <div className="archive-assistant-compose">
+              <label>
+                <span>Limit answers to a section</span>
+                <select
+                  value={assistantSection}
+                  onChange={(event) => setAssistantSection(event.target.value)}
+                  disabled={!aiAssistantStatus?.enabled || isAskingAssistant}
+                >
+                  <option value="all">All eligible sections</option>
+                  {ARCHIVE_SECTIONS.map((section) => (
+                    <option key={section.key} value={section.key}>{section.title}</option>
+                  ))}
+                </select>
+              </label>
+              <textarea
+                value={assistantQuestion}
+                onChange={(event) => setAssistantQuestion(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+                    void askArchiveAssistant();
+                  }
+                }}
+                rows={3}
+                maxLength={2000}
+                placeholder="For example: What did I discuss about work, and which records mention it?"
+                disabled={!aiAssistantStatus?.enabled || isAskingAssistant}
+                aria-label="Ask a question about this archive"
+              />
+              <div className="archive-assistant-compose-footer">
+                <span>{!aiAssistantStatus?.enabled
+                  ? 'Enable the local assistant to ask questions'
+                  : assistantCompareMode ? 'Question uses both selected backups · Enter to ask'
+                    : 'Use Enter to ask · Shift+Enter for a new line'}</span>
+                <button
+                  className="secondary-button"
+                  onClick={() => void askArchiveAssistant()}
+                  disabled={!aiAssistantStatus?.enabled || !inspection || isAskingAssistant || assistantQuestion.trim().length < 2 ||
+                    (assistantCompareMode && (!comparisonBaselineId || !comparisonTargetId || comparisonBaselineId === comparisonTargetId))}
+                >
+                  {isAskingAssistant ? 'Researching local records…' : 'Ask archive'}
+                </button>
+              </div>
+            </div>
+            {assistantConversation.length > 0 && (
+              <div className="archive-assistant-conversation">
+                <div className="archive-assistant-history-heading">
+                  <strong>Recent answers</strong>
+                  <button className="text-button" onClick={() => setAssistantConversation([])} disabled={isAskingAssistant}>Clear conversation</button>
+                </div>
+                {assistantConversation.map((turn, index) => (
+                  <article className="archive-assistant-turn" key={index}>
+                    <div className="assistant-question-bubble">
+                      <span>You asked</span>
+                      <p>{turn.question}</p>
+                    </div>
+                    <div className="assistant-answer-block">
+                      <strong>Archive Assistant</strong>
+                      <p className="assistant-answer-text">{turn.response.answer}</p>
+                      {turn.response.retrievalScope.year && (
+                        <small>Year filter: {turn.response.retrievalScope.year}</small>
+                      )}
+                      {turn.response.citations.length > 0 && (
+                        <div className="assistant-citation-list">
+                          <strong>Sources · {turn.response.citations.length} of {turn.response.evidenceCount} retrieved records</strong>
+                          {turn.response.citations.map((source) => (
+                            <article className="assistant-citation" key={source.sourceId}>
+                              <div className="assistant-citation-id">{source.sourceId}</div>
+                              <div className="assistant-citation-copy">
+                                <strong>{source.title || source.recordType.replaceAll('_', ' ')}</strong>
+                                <span>{SECTION_TITLES.get(source.sectionKey) ?? source.sectionKey} · {source.dateRaw || 'Date not recorded'}</span>
+                                <p>{source.excerpt}</p>
+                                <small>
+                      {source.snapshotLabel && <>{source.comparisonSide === 'baseline' ? 'Older backup' : 'Compared backup'}: {source.snapshotLabel} · </>}
+                      {source.sourcePath} · card {source.sourceCardIndex + 1} · record #{source.recordId}
+                    </small>
+                              </div>
+                              <button
+                                className="secondary-button"
+                                onClick={() => void openAssistantSource(source)}
+                                disabled={!archiveFileDirectory}
+                                title="Find this source in the Archive Files browser"
+                              >
+                                Find source
+                              </button>
+                            </article>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+          </WorkspaceSurface>
       
           <div className="section-counts">
             <h3>Files by section</h3>

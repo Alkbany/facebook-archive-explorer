@@ -23,6 +23,18 @@ describe('rebuilt archive workspace experience', () => {
     expect(shell).toContain('.nav-item[aria-current="page"]');
   });
 
+  it('uses the Archive Studio icon rail and its graphite/lime design tokens', () => {
+    expect(frame).toContain('data-shell-version="3"');
+    expect(frame).toContain('data-visual-system="archive-studio"');
+    expect(app).toContain('title="Messages"');
+    expect(app).toContain('title="Media library"');
+    expect(app).toContain('title="Search and AI"');
+    expect(shell).toContain('--studio-accent: #c5ea63;');
+    expect(shell).toContain('grid-template-columns:72px minmax(0,1fr);');
+    expect(shell).toContain('.conversation-workspace,#conversation-explorer');
+    expect(shell).toContain('.media-gallery-panel,#media-gallery-workspace');
+  });
+
   it('uses readable base typography and consistent default control styling', () => {
     expect(styles).toContain('font-size: 14px;');
     expect(styles).toContain('button {');

@@ -105,7 +105,7 @@ describe('rebuilt archive workspace experience', () => {
     expect(app).toContain('className="message-timeline"');
     expect(app).toContain('className="message-body"');
     expect(app).toContain('getMessagesForSelectedConversation');
-    expect(shell).toContain('grid-template-columns:292px minmax(360px,1fr) 258px;');
+    expect(shell).toContain('grid-template-columns:258px minmax(320px,1fr) 218px;');
   });
 
   it('uses the full archive media inventory as one library with real local previews', () => {

@@ -15,12 +15,15 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
 
   it('loads the new base component system and desktop shell in the expected order', () => {
     expect(rendererEntry.replace(/\r\n/gu, '\n')).toContain("import './styles.css';\nimport './theme.css';");
-    expect(styles).toContain('--canvas: #f4f6fa;');
+    expect(styles).toContain('--canvas: #14181d;');
     expect(styles).toContain('.conversation-context-panel');
     expect(styles).toContain('.media-gallery-thumbnail');
     expect(styles).toContain('.home-backup-card');
-    expect(shell).toContain('grid-template-columns: 244px minmax(0,1fr);');
+    expect(shell).toContain('grid-template-columns:72px minmax(0,1fr);');
     expect(shell).toContain('.sidebar-backup-context');
+    expect(shell).toContain('--studio-accent: #c5ea63;');
+    expect(shell).toContain('ARCHIVE STUDIO — new desktop visual language');
+    expect(shell).toContain('grid-template-columns:258px minmax(320px,1fr) 218px;');
     expect(shell).toContain('.nav-item[aria-current="page"]');
     expect(shell).toContain('.main-content[data-active-navigation="conversations"]');
     expect(shell).not.toMatch(/@import\s+url|https?:\/\//u);
@@ -69,6 +72,8 @@ describe('rebuilt desktop renderer and screenshot capture', () => {
     expect(main).toContain('const rendererCheckMode = smokeTestMode || Boolean(captureUiPath);');
     expect(main).toContain("typeof window.desktopApi.onImportProgress === 'function'");
     expect(main).toContain("document.querySelector('#root')?.childElementCount > 0");
+    expect(main).toContain('width: captureUiPath ? 1680 : 1440,');
+    expect(main).toContain('height: captureUiPath ? 1080 : 920,');
     expect(main).toContain('await window.webContents.capturePage()');
     expect(main).toContain('await writeFile(captureUiPath, screenshot.toPNG())');
   });

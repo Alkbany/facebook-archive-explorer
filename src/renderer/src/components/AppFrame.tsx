@@ -22,7 +22,7 @@ export function AppFrame({
   children
 }: AppFrameProps) {
   return (
-    <div className="app-shell" data-shell-version="2">
+    <div className="app-shell app-shell--studio" data-shell-version="3" data-visual-system="archive-studio">
       <a className="skip-link" href="#workspace-content">Skip to workspace content</a>
       {sidebar}
       <main

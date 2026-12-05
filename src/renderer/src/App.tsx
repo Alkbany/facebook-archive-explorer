@@ -1782,10 +1782,10 @@ function App() {
       sidebar={(
         <aside className="sidebar" aria-label="Primary navigation">
           <div className="brand">
-            <div className="brand-mark" aria-hidden="true">F</div>
-            <div className="brand-copy"><strong>Archive</strong><span>Explorer</span></div>
+            <div className="brand-mark" aria-hidden="true">A</div>
+            <div className="brand-copy"><strong>Archive Studio</strong><span>LOCAL LIBRARY</span></div>
           </div>
-          <div className="sidebar-backup-context">
+          <div className="sidebar-backup-context" title={inspection ? accountName + " · " + selectedFolder : "No archive open"} aria-label={inspection ? "Active archive: " + accountName : "No archive open"}>
             <span className="sidebar-backup-indicator" />
             <div>
               <strong>{inspection ? accountName : 'No archive open'}</strong>
@@ -1794,51 +1794,51 @@ function App() {
           </div>
           <nav className="workspace-nav" aria-label="Archive workspaces">
             <p className="nav-label">YOUR SPACE</p>
-            <button type="button" aria-current={activeNavigation === 'overview' ? 'page' : undefined} className={activeNavigation === 'overview' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('overview', 'welcome-panel')}>
+            <button type="button" aria-current={activeNavigation === 'overview' ? 'page' : undefined} className={activeNavigation === 'overview' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() = title="Home"> navigateToSection('overview', 'welcome-panel')}>
               <span className="nav-icon" aria-hidden="true">⌂</span><span className="nav-item-label">Home</span>
             </button>
-            <button type="button" aria-current={activeNavigation === 'conversations' ? 'page' : undefined} className={activeNavigation === 'conversations' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadConversationDirectory(1, ''); navigateToSection('conversations', 'conversation-explorer'); }}>
+            <button type="button" aria-current={activeNavigation === 'conversations' ? 'page' : undefined} className={activeNavigation === 'conversations' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() = title="Messages"> { void loadConversationDirectory(1, ''); navigateToSection('conversations', 'conversation-explorer'); }}>
               <span className="nav-icon" aria-hidden="true">▤</span><span className="nav-item-label">Messages</span>
               {conversationsTotal > 0 && <small>{conversationsTotal.toLocaleString()}</small>}
             </button>
-            <button type="button" aria-current={activeNavigation === 'photos' ? 'page' : undefined} className={activeNavigation === 'photos' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadMediaGallery('all', 1, ''); void loadPhotoAlbums(1, albumFilter); navigateToSection('photos', 'media-gallery-workspace'); }}>
+            <button type="button" aria-current={activeNavigation === 'photos' ? 'page' : undefined} className={activeNavigation === 'photos' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() = title="Media library"> { void loadMediaGallery('all', 1, ''); void loadPhotoAlbums(1, albumFilter); navigateToSection('photos', 'media-gallery-workspace'); }}>
               <span className="nav-icon" aria-hidden="true">▧</span><span className="nav-item-label">Media library</span>
             </button>
-            <button type="button" aria-current={activeNavigation === 'friends' ? 'page' : undefined} className={activeNavigation === 'friends' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadFriendsDirectory('all', '', 1); navigateToSection('friends', 'friends-directory'); }}>
+            <button type="button" aria-current={activeNavigation === 'friends' ? 'page' : undefined} className={activeNavigation === 'friends' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() = title="People"> { void loadFriendsDirectory('all', '', 1); navigateToSection('friends', 'friends-directory'); }}>
               <span className="nav-icon" aria-hidden="true">♙</span><span className="nav-item-label">People</span>
             </button>
-            <button type="button" aria-current={activeNavigation === 'activity' ? 'page' : undefined} className={activeNavigation === 'activity' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadOtherActivity(1); navigateToSection('activity', 'activity-tools'); }}>
+            <button type="button" aria-current={activeNavigation === 'activity' ? 'page' : undefined} className={activeNavigation === 'activity' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() = title="Activity"> { void loadOtherActivity(1); navigateToSection('activity', 'activity-tools'); }}>
               <span className="nav-icon" aria-hidden="true">◷</span><span className="nav-item-label">Activity</span>
             </button>
-            <button type="button" aria-current={activeNavigation === 'search' ? 'page' : undefined} className={activeNavigation === 'search' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => navigateToSection('search', 'unified-search-panel')}>
+            <button type="button" aria-current={activeNavigation === 'search' ? 'page' : undefined} className={activeNavigation === 'search' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() = title="Search and AI"> navigateToSection('search', 'unified-search-panel')}>
               <span className="nav-icon" aria-hidden="true">⌕</span><span className="nav-item-label">Search &amp; AI</span>
             </button>
             <p className="nav-label nav-label-spaced">MANAGE</p>
-            <button type="button" aria-current={activeNavigation === 'files' ? 'page' : undefined} className={activeNavigation === 'files' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadArchiveFiles('all', 'all', '', 1); navigateToSection('files', 'archive-files-workspace'); }}>
+            <button type="button" aria-current={activeNavigation === 'files' ? 'page' : undefined} className={activeNavigation === 'files' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() = title="Archive files"> { void loadArchiveFiles('all', 'all', '', 1); navigateToSection('files', 'archive-files-workspace'); }}>
               <span className="nav-icon" aria-hidden="true">▦</span><span className="nav-item-label">Archive files</span>
             </button>
             {groupsFallbackSection && (
-              <button type="button" aria-current={activeNavigation === 'groups' ? 'page' : undefined} className={activeNavigation === 'groups' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { setFallbackQuery(''); void loadFallbackArchiveRecords('groups', 1, ''); navigateToSection('groups', 'fallback-records-workspace'); }}>
+              <button type="button" aria-current={activeNavigation === 'groups' ? 'page' : undefined} className={activeNavigation === 'groups' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() = title="Groups"> { setFallbackQuery(''); void loadFallbackArchiveRecords('groups', 1, ''); navigateToSection('groups', 'fallback-records-workspace'); }}>
                 <span className="nav-icon" aria-hidden="true">♧</span><span className="nav-item-label">Groups</span>
               </button>
             )}
             {((inspection?.sectionFileCounts.events ?? 0) > 0 || eventRecords.length > 0) && (
-              <button type="button" aria-current={activeNavigation === 'events' ? 'page' : undefined} className={activeNavigation === 'events' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadEvents(); navigateToSection('events', 'events-workspace'); }}>
+              <button type="button" aria-current={activeNavigation === 'events' ? 'page' : undefined} className={activeNavigation === 'events' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() = title="Events"> { void loadEvents(); navigateToSection('events', 'events-workspace'); }}>
                 <span className="nav-icon" aria-hidden="true">◉</span><span className="nav-item-label">Events</span>
               </button>
             )}
             {((inspection?.sectionFileCounts.marketplace ?? 0) > 0 || marketplaceListings.length > 0) && (
-              <button type="button" aria-current={activeNavigation === 'marketplace' ? 'page' : undefined} className={activeNavigation === 'marketplace' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadMarketplace(); navigateToSection('marketplace', 'marketplace-workspace'); }}>
+              <button type="button" aria-current={activeNavigation === 'marketplace' ? 'page' : undefined} className={activeNavigation === 'marketplace' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() = title="Marketplace"> { void loadMarketplace(); navigateToSection('marketplace', 'marketplace-workspace'); }}>
                 <span className="nav-icon" aria-hidden="true">◇</span><span className="nav-item-label">Marketplace</span>
               </button>
             )}
             {((inspection?.sectionFileCounts.saved_items_and_collections ?? 0) > 0 || savedItems.length > 0) && (
-              <button type="button" aria-current={activeNavigation === 'saved-items' ? 'page' : undefined} className={activeNavigation === 'saved-items' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { void loadSavedItems(); navigateToSection('saved-items', 'saved-items-workspace'); }}>
+              <button type="button" aria-current={activeNavigation === 'saved-items' ? 'page' : undefined} className={activeNavigation === 'saved-items' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() = title="Saved items"> { void loadSavedItems(); navigateToSection('saved-items', 'saved-items-workspace'); }}>
                 <span className="nav-icon" aria-hidden="true">▣</span><span className="nav-item-label">Saved items</span>
               </button>
             )}
             {nonGroupFallbackSections.length > 0 && (
-              <button type="button" aria-current={activeNavigation === 'other' ? 'page' : undefined} className={activeNavigation === 'other' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() => { const firstSection = nonGroupFallbackSections[0]; if (firstSection) { setFallbackQuery(''); void loadFallbackArchiveRecords(firstSection.sectionKey, 1, ''); } navigateToSection('other', 'fallback-records-workspace'); }}>
+              <button type="button" aria-current={activeNavigation === 'other' ? 'page' : undefined} className={activeNavigation === 'other' ? 'nav-item nav-item-active' : 'nav-item'} onClick={() = title="Other data"> { const firstSection = nonGroupFallbackSections[0]; if (firstSection) { setFallbackQuery(''); void loadFallbackArchiveRecords(firstSection.sectionKey, 1, ''); } navigateToSection('other', 'fallback-records-workspace'); }}>
                 <span className="nav-icon" aria-hidden="true">⋯</span><span className="nav-item-label">Other data</span>
               </button>
             )}

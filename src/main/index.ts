@@ -32,8 +32,8 @@ function createMainWindow(): BrowserWindow {
     minWidth: 900,
     minHeight: 700,
     show: false,
-    backgroundColor: '#f2f5fa',
-    title: 'Facebook Archive Explorer',
+    backgroundColor: '#eff1f7',
+    title: 'Archive Studio — Facebook Archive Explorer',
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
       contextIsolation: true,
@@ -56,435 +56,133 @@ function createMainWindow(): BrowserWindow {
         const deadline = Date.now() + 10000;
         while (Date.now() < deadline) {
           const bridgeReady = Boolean(window.desktopApi && typeof window.desktopApi.onImportProgress === 'function');
-          const rendererReady = Boolean(document.querySelector('#root')?.childElementCount > 0);
-          if (bridgeReady && rendererReady) {
-            const workspace = document.querySelector('#workspace-content');
-            const welcomePanel = document.querySelector('#welcome-panel');
-            if (!workspace || !welcomePanel) return { ok: false, reason: 'The Overview workspace did not mount.' };
-
-            const initialOverviewVisible = getComputedStyle(welcomePanel).display !== 'none';
-            const previousNavigation = workspace.getAttribute('data-active-navigation');
-            const previousInspection = workspace.getAttribute('data-has-inspection');
-            const existingInspectionPanel = workspace.querySelector('#backup-inventory-panel');
-            const probe = existingInspectionPanel ?? document.createElement('section');
-            const createdProbe = existingInspectionPanel === null;
-            if (createdProbe) {
-              probe.id = 'backup-inventory-panel';
-              probe.className = 'inspection-panel';
-              probe.innerHTML = '<div class="inspection-heading"></div><div class="inventory-stats"></div><div class="import-all-action"></div>';
-            }
-
-            workspace.setAttribute('data-active-navigation', 'overview');
-            workspace.setAttribute('data-has-inspection', 'true');
-            if (createdProbe) workspace.appendChild(probe);
-
-            const inspectionPanelVisible = getComputedStyle(probe).display !== 'none';
-            const headingElement = probe.querySelector('.inspection-heading');
-            const inventoryStatsElement = probe.querySelector('.inventory-stats');
-            const importActionElement = probe.querySelector('.import-all-action');
-            const headingLayout = headingElement ? getComputedStyle(headingElement).display : 'missing';
-            const inventoryStatsLayout = inventoryStatsElement ? getComputedStyle(inventoryStatsElement).display : 'missing';
-            const importActionLayout = importActionElement ? getComputedStyle(importActionElement).display : 'missing';
-            if (createdProbe) probe.remove();
-
-            if (previousNavigation === null) workspace.removeAttribute('data-active-navigation');
-            else workspace.setAttribute('data-active-navigation', previousNavigation);
-            if (previousInspection === null) workspace.removeAttribute('data-has-inspection');
-            else workspace.setAttribute('data-has-inspection', previousInspection);
-
-            const ok = initialOverviewVisible
-              && inspectionPanelVisible
-              && headingLayout === 'flex'
-              && inventoryStatsLayout === 'grid'
-              && importActionLayout === 'flex';
-            return {
-              ok,
-              reason: ok ? '' : 'Overview layout check failed: ' + JSON.stringify({
-                initialOverviewVisible,
-                inspectionPanelVisible,
-                headingLayout,
-                inventoryStatsLayout,
-                importActionLayout
-              })
-            };
+          const rootReady = Boolean(document.querySelector('#root')?.childElementCount > 0);
+          const stage = document.querySelector('#workspace-content');
+          const outlet = stage?.querySelector('.workspace-outlet');
+          const shell = document.querySelector('.archive-desktop');
+          const home = outlet?.querySelector('[data-workspace="overview"]');
+          if (bridgeReady && rootReady && stage && outlet && shell && home) {
+            const layoutReady = getComputedStyle(shell).display === 'grid'
+              && getComputedStyle(stage).display !== 'none'
+              && stage.getAttribute('data-active-navigation') === 'overview';
+            return { ok: layoutReady, reason: layoutReady ? '' : 'The new desktop workspace did not initialize correctly.' };
           }
           await new Promise(resolve => setTimeout(resolve, 100));
         }
-        return { ok: false, reason: 'The desktopApi bridge or React root did not become ready.' };
+        return { ok: false, reason: 'The new renderer or desktopApi preload bridge did not become ready.' };
       })()`
     ).then((result) => {
       if (!result?.ok) {
-        console.error('Renderer/Overview smoke test failed: ' + (result?.reason || 'unknown renderer failure'));
+        console.error('Renderer smoke test failed: ' + (result?.reason || 'unknown renderer failure'));
         app.exit(1);
         return;
       }
       if (captureUiPath) {
         void (async () => {
           try {
-            if (captureConversationPreview) {
+            const previewMode = captureConversationPreview ? 'conversations'
+              : captureOtherDataPreview ? 'other'
+              : captureMediaPreview ? 'media'
+              : captureFilesPreview ? 'files'
+              : null;
+                        if (previewMode === 'conversations') {
+              const embeddedHtml = "<section class=\\"messenger-workspace\\"><aside class=\\"messenger-inbox\\"><div class=\\"messenger-brand-row\\"><div class=\\"messenger-logo\\">✉</div><div><strong>Messages</strong><small>UI VISUAL PREVIEW · SAMPLE DATA</small></div><span class=\\"inbox-total\\">3</span></div><div class=\\"messenger-search\\">⌕ <input placeholder=\\"Search conversations\\"/></div><div class=\\"inbox-subnav\\"><span>ALL CHATS</span><span>3 conversations</span></div><div class=\\"conversation-items\\"><button class=\\"conversation-entry is-active\\"><span class=\\"conversation-avatar\\">M</span><span class=\\"conversation-entry-copy\\"><strong>Mona Hassan</strong><small>Did you get the documents?</small><span>148 messages</span></span></button><button class=\\"conversation-entry\\"><span class=\\"conversation-avatar\\">F</span><span class=\\"conversation-entry-copy\\"><strong>Family group</strong><small>Sunday lunch plans</small><span>326 messages</span></span></button><button class=\\"conversation-entry\\"><span class=\\"conversation-avatar\\">W</span><span class=\\"conversation-entry-copy\\"><strong>Work colleagues</strong><small>Project notes</small><span>82 messages</span></span></button></div></aside><section class=\\"messenger-thread\\"><header class=\\"thread-header\\"><div class=\\"thread-peer\\"><span class=\\"conversation-avatar large\\">M</span><div><strong>Mona Hassan</strong><small>2 participants · 148 messages</small></div></div><span class=\\"read-only-pill\\">ARCHIVED · READ ONLY</span></header><div class=\\"thread-search-row\\">⌕ <input placeholder=\\"Find in this conversation\\"/><button class=\\"subtle-button\\">Find</button></div><div class=\\"message-history\\"><article class=\\"history-message\\"><span class=\\"history-avatar\\">M</span><div class=\\"history-content\\"><div class=\\"history-byline\\"><strong>Mona Hassan</strong><time>Yesterday · 10:24 AM</time></div><p>Did you get the documents I sent yesterday? I added the notes to the shared folder.</p></div></article><article class=\\"history-message\\"><span class=\\"history-avatar\\">A</span><div class=\\"history-content\\"><div class=\\"history-byline\\"><strong>You</strong><time>Yesterday · 10:28 AM</time></div><p>Yes, everything is clear now. I’ll review the last section and get back to you.</p></div></article><article class=\\"history-message\\"><span class=\\"history-avatar\\">M</span><div class=\\"history-content\\"><div class=\\"history-byline\\"><strong>Mona Hassan</strong><time>Yesterday · 10:31 AM</time></div><p>Perfect. I also attached the reference image here.</p><div class=\\"message-media-strip\\"><button class=\\"photo-file-tile\\">▧ Image</button></div></div></article></div><footer class=\\"thread-footer\\"><span>Archived conversation · Read-only view</span><div><button class=\\"quiet-button\\">Previous</button><span>Page 1 / 12</span><button class=\\"quiet-button\\">Next</button></div></footer></section><aside class=\\"messenger-inspector\\"><div class=\\"inspector-heading\\">CONVERSATION DETAILS</div><div class=\\"inspector-profile\\"><span class=\\"conversation-avatar xl\\">M</span><strong>Mona Hassan</strong><small>Individual conversation</small></div><div class=\\"inspector-stats\\"><div><strong>148</strong><span>Messages</span></div><div><strong>2</strong><span>People</span></div></div><div class=\\"inspector-section\\"><div class=\\"inspector-section-title\\"><strong>Participants</strong><span>2</span></div><div class=\\"participant-entry\\"><span>M</span><strong>Mona Hassan</strong></div><div class=\\"participant-entry\\"><span>A</span><strong>You</strong></div></div><div class=\\"inspector-section\\"><div class=\\"inspector-section-title\\"><strong>Shared in this page</strong><span>3</span></div><div class=\\"shared-media-grid\\"><button>▧</button><button>▶</button><button>♫</button></div></div><div class=\\"inspector-source\\"><span>ARCHIVE SOURCE</span><p>messages/inbox/mona_hassan/message_1.html</p></div></aside></section>";
               const previewReady = await window.webContents.executeJavaScript(`
                 (() => {
-                  const workspace = document.querySelector('#workspace-content');
-                  const outlet = workspace?.querySelector('.workspace-outlet');
-                  if (!workspace || !outlet) return false;
-                  const panel = document.createElement('section');
-                  panel.className = 'conversation-workspace';
-                  panel.id = 'ui-screenshot-preview-panel';
-                  panel.innerHTML = \`
-                      <div class="conversation-browser">
-                        <aside class="conversation-list-panel">
-                          <header class="conversation-list-heading">
-                            <div>
-                              <p class="eyebrow">UI VISUAL PREVIEW · SAMPLE DATA</p>
-                              <h3>Messages</h3>
-                              <p>Illustrative content only · No personal archive is loaded</p>
-                            </div>
-                            <span>3 conversations</span>
-                          </header>
-                          <div class="conversation-list-search">
-                            <label class="conversation-search"><span>⌕</span><input aria-label="Find a conversation" placeholder="Find a person or conversation…" /></label>
-                            <button class="secondary-button">Find</button>
-                          </div>
-                          <div class="conversation-list">
-                            <button class="conversation-list-item selected">
-                              <span class="conversation-avatar">M</span>
-                              <span class="conversation-list-copy">
-                                <strong>Mona Hassan</strong>
-                                <span class="conversation-list-meta"><span>148 messages</span><span>Individual</span></span>
-                              </span>
-                            </button>
-                            <button class="conversation-list-item">
-                              <span class="conversation-avatar">F</span>
-                              <span class="conversation-list-copy">
-                                <strong>Family group</strong>
-                                <span class="conversation-list-meta"><span>326 messages</span><span>Group</span></span>
-                              </span>
-                            </button>
-                            <button class="conversation-list-item">
-                              <span class="conversation-avatar">W</span>
-                              <span class="conversation-list-copy">
-                                <strong>Work colleagues</strong>
-                                <span class="conversation-list-meta"><span>82 messages</span><span>Group</span></span>
-                              </span>
-                            </button>
-                          </div>
-                          <div class="conversation-list-pagination">
-                            <span>Showing 1–3 of 3 conversations</span>
-                            <div><button class="secondary-button">Previous</button><button class="secondary-button">Next</button></div>
-                          </div>
-                        </aside>
-                        <div class="conversation-detail-panel">
-                          <div class="conversation-detail-heading">
-                            <div>
-                              <strong>Mona Hassan</strong>
-                              <span>148 imported records · Showing 1–4 · Original order preserved</span>
-                            </div>
-                            <span class="conversation-type-pill">Individual</span>
-                          </div>
-                          <div class="conversation-message-search">
-                            <div class="conversation-message-search-controls">
-                              <input aria-label="Search messages" placeholder="Search message text in this conversation…" />
-                              <button class="secondary-button">Find</button>
-                            </div>
-                            <small>Search is limited to the selected conversation.</small>
-                          </div>
-                          <div class="message-timeline">
-                            <article class="message-card message-sender-0">
-                              <div class="message-card-meta">
-                                <div class="message-sender-identity"><span class="message-sender-avatar">M</span><strong>Mona Hassan</strong></div>
-                                <time class="message-time">Today · 10:24 AM</time>
-                              </div>
-                              <p class="message-body">Did you get the documents I sent yesterday? I added the notes to the shared folder.</p>
-                            </article>
-                            <article class="message-card message-sender-1">
-                              <div class="message-card-meta">
-                                <div class="message-sender-identity"><span class="message-sender-avatar">A</span><strong>You</strong></div>
-                                <time class="message-time">Today · 10:28 AM</time>
-                              </div>
-                              <p class="message-body">Yes, everything is clear now. I’ll review the last section and get back to you.</p>
-                            </article>
-                            <article class="message-card message-sender-0">
-                              <div class="message-card-meta">
-                                <div class="message-sender-identity"><span class="message-sender-avatar">M</span><strong>Mona Hassan</strong></div>
-                                <time class="message-time">Today · 10:31 AM</time>
-                              </div>
-                              <p class="message-body">Perfect. I also attached the reference image here.</p>
-                              <div class="message-attachments"><div class="message-attachment"><div class="media-open-button">▧ Open image</div></div></div>
-                              <div class="message-reactions">👍  ❤️  2 reactions</div>
-                            </article>
-                            <article class="message-card message-sender-1">
-                              <div class="message-card-meta">
-                                <div class="message-sender-identity"><span class="message-sender-avatar">A</span><strong>You</strong></div>
-                                <time class="message-time">Today · 10:34 AM</time>
-                              </div>
-                              <p class="message-body">Received, thank you.</p>
-                            </article>
-                          </div>
-                          <div class="conversation-pagination">
-                            <button class="secondary-button">Previous</button><span>Page 1 of 12</span><button class="secondary-button">Next</button>
-                          </div>
-                        </div>
-                        <aside class="conversation-context-panel">
-                          <div class="conversation-context-heading"><span class="context-kicker">CONVERSATION</span><h4>Details</h4></div>
-                          <div class="conversation-context-profile">
-                            <div class="conversation-context-avatar">M</div>
-                            <strong>Mona Hassan</strong>
-                            <span>Individual conversation</span>
-                          </div>
-                          <div class="conversation-context-stats">
-                            <div><strong>148</strong><span>Messages</span></div>
-                            <div><strong>2</strong><span>People</span></div>
-                          </div>
-                          <div class="conversation-context-section">
-                            <div class="conversation-context-section-heading"><strong>Participants</strong><span>2</span></div>
-                            <div class="conversation-participant"><span>M</span><strong>Mona Hassan</strong></div>
-                            <div class="conversation-participant"><span>A</span><strong>You</strong></div>
-                          </div>
-                          <div class="conversation-context-section">
-                            <div class="conversation-context-section-heading"><strong>Shared in this page</strong><span>1</span></div>
-                            <div class="conversation-context-media">
-                              <button class="conversation-context-media-item" aria-label="Sample image attachment">▧</button>
-                              <button class="conversation-context-media-item" aria-label="Sample video attachment">▶</button>
-                              <button class="conversation-context-media-item" aria-label="Sample audio attachment">♫</button>
-                            </div>
-                            <button class="context-link-button">Open full media library</button>
-                          </div>
-                          <div class="conversation-context-source">
-                            <span>ARCHIVE SOURCE</span><p>messages/inbox/mona_hassan/message_1.html</p>
-                          </div>
-                        </aside>
-                      </div>
-                  \`;
-                  outlet.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
-                    element.hidden = true;
-                    element.setAttribute('aria-hidden', 'true');
-                  });
-                  outlet.appendChild(panel);
-                  workspace.setAttribute('data-active-navigation', 'conversations');
-                  workspace.setAttribute('data-has-inspection', 'true');
-                  document.querySelectorAll('.workspace-nav .nav-item').forEach((item) => {
-                    const active = item.textContent?.includes('Messages') ?? false;
-                    item.classList.toggle('nav-item-active', active);
+                  const stage = document.querySelector('#workspace-content');
+                  const outlet = stage?.querySelector('.workspace-outlet');
+                  const shell = document.querySelector('.archive-desktop');
+                  if (!stage || !outlet || !shell) return false;
+                  const panel = document.createElement('div');
+                  panel.className = 'workspace-preview';
+                  panel.innerHTML = ${embeddedHtml};
+                  outlet.replaceChildren(panel);
+                  stage.className = 'workspace-stage workspace-conversations';
+                  stage.setAttribute('data-active-navigation', 'conversations');
+                  document.querySelectorAll('.rail-link').forEach((item) => {
+                    const active = item.getAttribute('title') === 'Messages';
+                    item.classList.toggle('active', active);
                     if (active) item.setAttribute('aria-current', 'page');
                     else item.removeAttribute('aria-current');
                   });
-                  const pageHeading = document.querySelector('.topbar h1');
-                  if (pageHeading) pageHeading.textContent = 'Messages';
-                  const pageSubtitle = document.querySelector('.topbar .page-subtitle');
-                  if (pageSubtitle) pageSubtitle.textContent = 'Browse your conversations, message history and shared media locally.';
                   return true;
                 })()
               `);
-              if (!previewReady) throw new Error('Conversation preview could not be mounted.');
-            } else if (captureOtherDataPreview) {
+              if (!previewReady) throw new Error('conversations preview could not be mounted.');
+            } else             if (previewMode === 'other') {
+              const embeddedHtml = "<section class=\\"preserved-workspace\\"><header class=\\"page-header\\"><div><p class=\\"eyebrow\\">UI VISUAL PREVIEW · SAMPLE DATA</p><h1>Other Data</h1><p>Preserved source sections and records from the selected export.</p></div><span class=\\"page-total\\">24 records</span></header><div class=\\"preserved-browser\\"><aside class=\\"preserved-section-list\\"><button class=\\"active\\">Profile Information <small>12</small></button><button>Security and Login <small>7</small></button><button>Search History <small>5</small></button></aside><div class=\\"preserved-records\\"><div class=\\"preserved-toolbar\\"><label class=\\"inline-search\\">⌕ <input placeholder=\\"Filter preserved records\\"/><button>Apply</button></label><span>12 records</span></div><article class=\\"preserved-record\\"><div class=\\"preserved-record-top\\"><span>JSON ITEM</span><time>Dec 02, 2026</time></div><h3>Profile details</h3><p>Account information preserved from the downloaded export.</p><small>personal_information/profile_information.json · item 1</small><details><summary>View preserved payload</summary><pre>Account metadata preview</pre></details></article><article class=\\"preserved-record\\"><div class=\\"preserved-record-top\\"><span>HTML ITEM</span><time>Nov 27, 2026</time></div><h3>Account activity settings</h3><p>Settings and preferences saved in the archive.</p><small>security_and_login/settings.html · item 2</small></article><article class=\\"preserved-record\\"><div class=\\"preserved-record-top\\"><span>TEXT ITEM</span><time>Nov 20, 2026</time></div><h3>Search history</h3><p>Three preserved search entries.</p><small>search_history/your_searches.json · item 3</small></article></div></div></section>";
               const previewReady = await window.webContents.executeJavaScript(`
                 (() => {
-                  const workspace = document.querySelector('#workspace-content');
-                  const outlet = workspace?.querySelector('.workspace-outlet');
-                  if (!workspace || !outlet) return false;
-                  const panel = document.createElement('section');
-                  panel.className = 'fallback-records-panel';
-                  panel.id = 'ui-screenshot-other-data-panel';
-                  panel.innerHTML = \`
-                    <div class="media-gallery-heading">
-                      <div>
-                        <p class="eyebrow">UI VISUAL PREVIEW · SAMPLE DATA</p>
-                        <h3>Other data</h3>
-                        <p>Preserved archive entries grouped by section. The examples below are illustrative only; no personal archive data is loaded.</p>
-                      </div>
-                      <span>24 records</span>
-                    </div>
-                    <div class="fallback-section-grid" aria-label="Archive data sections">
-                      <button class="fallback-section-tile active"><span>Profile Information</span><strong>12</strong></button>
-                      <button class="fallback-section-tile"><span>Security and Login</span><strong>7</strong><small>Sensitive</small></button>
-                      <button class="fallback-section-tile"><span>Search History</span><strong>5</strong></button>
-                    </div>
-                    <div class="fallback-record-controls">
-                      <label><span>Archive section</span><select><option>Profile Information (12)</option></select></label>
-                      <label class="fallback-query-label"><span>Search within this section</span><input placeholder="Search titles, text, or source paths…" /></label>
-                      <div class="fallback-query-actions"><button class="secondary-button">Search</button><button class="text-button">Clear</button></div>
-                    </div>
-                    <div class="fallback-record-list">
-                      <article class="fallback-record-card">
-                        <div class="fallback-record-heading"><strong>Profile summary</strong><span>HTML · standard</span></div>
-                        <details class="fallback-record-body">
-                          <summary>Basic profile information and account details…</summary>
-                          <p>Example profile description and exported account information are kept together in this record. Long text expands only when requested.</p>
-                        </details>
-                        <details class="fallback-record-payload">
-                          <summary>Inspect original HTML item data</summary>
-                          <pre>{
-  "section": "profile_information",
-  "title": "Profile summary",
-  "fields": {
-    "description": "Example text",
-    "export_format": "HTML"
-  }
-}</pre>
-                        </details>
-                        <div class="fallback-record-meta"><span>Date not provided</span><span>Source: personal_information/profile.html</span><span>Item 1</span></div>
-                      </article>
-                      <article class="fallback-record-card">
-                        <div class="fallback-record-heading"><strong>Contact information</strong><span>JSON · standard</span></div>
-                        <details class="fallback-record-body">
-                          <summary>Exported contact details and profile fields…</summary>
-                          <p>Another illustrative record. Extracted content and original source payload remain separate and independently expandable.</p>
-                        </details>
-                        <details class="fallback-record-payload">
-                          <summary>Inspect original JSON fields</summary>
-                          <pre>{
-  "section": "profile_information",
-  "record_type": "json_item",
-  "source_index": 2
-}</pre>
-                        </details>
-                        <div class="fallback-record-meta"><span>Date not provided</span><span>Source: personal_information/profile.json</span><span>Item 2</span></div>
-                      </article>
-                    </div>
-                    <div class="fallback-record-pagination">
-                      <span>Showing 1–2 of 12 records</span>
-                      <div><button class="secondary-button">Previous</button><span>Page 1 / 6</span><button class="secondary-button">Next</button></div>
-                    </div>
-                    <p class="fallback-record-note">Fallback records are preserved for local reference. Their field meanings and relationships are not inferred.</p>
-                  \`;
-                  outlet.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
-                    element.hidden = true;
-                    element.setAttribute('aria-hidden', 'true');
-                  });
-                  outlet.appendChild(panel);
-                  workspace.setAttribute('data-active-navigation', 'other');
-                  workspace.setAttribute('data-has-inspection', 'true');
-                  document.querySelectorAll('.workspace-nav .nav-item').forEach((item) => {
-                    const active = item.textContent?.trim() === 'Other data';
-                    item.classList.toggle('nav-item-active', active);
+                  const stage = document.querySelector('#workspace-content');
+                  const outlet = stage?.querySelector('.workspace-outlet');
+                  const shell = document.querySelector('.archive-desktop');
+                  if (!stage || !outlet || !shell) return false;
+                  const panel = document.createElement('div');
+                  panel.className = 'workspace-preview';
+                  panel.innerHTML = ${embeddedHtml};
+                  outlet.replaceChildren(panel);
+                  stage.className = 'workspace-stage workspace-other';
+                  stage.setAttribute('data-active-navigation', 'other');
+                  document.querySelectorAll('.rail-link').forEach((item) => {
+                    const active = item.getAttribute('title') === 'Other Data';
+                    item.classList.toggle('active', active);
                     if (active) item.setAttribute('aria-current', 'page');
                     else item.removeAttribute('aria-current');
                   });
-                  const pageHeading = document.querySelector('.topbar h1');
-                  if (pageHeading) pageHeading.textContent = 'Other data';
-                  const pageSubtitle = document.querySelector('.topbar .page-subtitle');
-                  if (pageSubtitle) pageSubtitle.textContent = 'Browse preserved archive records by section.';
                   return true;
                 })()
               `);
-              if (!previewReady) throw new Error('Other data preview could not be mounted.');
-            } else if (captureMediaPreview) {
+              if (!previewReady) throw new Error('other preview could not be mounted.');
+            } else             if (previewMode === 'media') {
+              const embeddedHtml = "<section class=\\"photomator-workspace\\"><aside class=\\"photo-library-sidebar\\"><div class=\\"photo-library-title\\"><span>▧</span><strong>Library</strong></div><button class=\\"photo-nav active\\">▦ All media <span>248</span></button><button class=\\"photo-nav\\">▧ Photos <span>164</span></button><button class=\\"photo-nav\\">▶ Videos <span>32</span></button><button class=\\"photo-nav\\">♫ Audio <span>28</span></button><button class=\\"photo-nav\\">✦ Stickers <span>24</span></button><div class=\\"photo-sidebar-divider\\"></div><div class=\\"photo-sidebar-label\\"><span>ALBUMS</span><span>VIEW ALL</span></div><button class=\\"photo-album-nav\\"><span class=\\"album-placeholder\\">▧</span><span><strong>Camera Roll</strong><small>74 photos</small></span></button><button class=\\"photo-album-nav\\"><span class=\\"album-placeholder\\">▧</span><span><strong>Shared with friends</strong><small>32 photos</small></span></button><div class=\\"photo-sidebar-bottom\\"><span>LOCAL LIBRARY</span><strong>248 items</strong></div></aside><div class=\\"photo-library-main\\"><header class=\\"photo-toolbar\\"><div><p class=\\"photo-eyebrow\\">YOUR ARCHIVE / MEDIA</p><h1>All media</h1><p>Every image, video, sticker and audio item across your export.</p></div><label class=\\"photo-search\\">⌕ <input placeholder=\\"Search media\\"/></label></header><div class=\\"media-filterbar\\"><div class=\\"media-filter-tabs\\"><button class=\\"active\\">All media</button><button>Photos</button><button>Videos</button><button>Audio</button><button>Stickers</button></div><span>248 items</span></div><div class=\\"photo-grid\\"><figure class=\\"photo-tile\\"><button class=\\"photo-image-button\\"><img src=\\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='640' height='480' fill='%237ea4c3'/%3E%3Cpath d='M0 350 150 190 260 310 405 130 640 325V480H0Z' fill='%233f5e6a'/%3E%3C/svg%3E\\" alt=\\"Sample landscape\\"/></button><figcaption><strong>coastline_sunset.jpg</strong><small>Photos · Oct 12, 2025</small></figcaption></figure><figure class=\\"photo-tile\\"><button class=\\"photo-image-button\\"><img src=\\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='640' height='480' fill='%23606a73'/%3E%3Ccircle cx='320' cy='230' r='160' fill='%23c7ad86'/%3E%3Crect x='100' y='170' width='440' height='160' rx='18' fill='%23313b47'/%3E%3Ccircle cx='320' cy='250' r='65' fill='%239aaab8'/%3E%3C/svg%3E\\" alt=\\"Sample camera\\"/></button><figcaption><strong>IMG_2025_0412.jpg</strong><small>Photos · Apr 12, 2025</small></figcaption></figure><figure class=\\"photo-tile\\"><button class=\\"photo-file-tile photo-file-video\\">▶ VIDEO</button><figcaption><strong>birthday_clip.mp4</strong><small>Videos · Mar 03, 2025</small></figcaption></figure><figure class=\\"photo-tile\\"><button class=\\"photo-file-tile photo-file-audio\\">♫ AUDIO</button><figcaption><strong>voice_message.mp3</strong><small>Audio · Feb 18, 2025</small></figcaption></figure><figure class=\\"photo-tile\\"><button class=\\"photo-image-button\\"><img src=\\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480'%3E%3Crect width='640' height='480' fill='%237e7870'/%3E%3Ccircle cx='320' cy='230' r='128' fill='%23d7b886'/%3E%3Cpath d='M200 300Q320 390 440 300' stroke='%233d4646' stroke-width='26' fill='none'/%3E%3C/svg%3E\\" alt=\\"Sample sticker\\"/></button><figcaption><strong>smile_sticker.png</strong><small>Stickers · Jan 14, 2025</small></figcaption></figure></div></div></section>";
               const previewReady = await window.webContents.executeJavaScript(`
                 (() => {
-                  const workspace = document.querySelector('#workspace-content');
-                  const outlet = workspace?.querySelector('.workspace-outlet');
-                  if (!workspace || !outlet) return false;
-                  const panel = document.createElement('section');
-                  panel.className = 'media-gallery-panel';
-                  panel.id = 'ui-screenshot-media-panel';
-                  panel.innerHTML = \`
-                    <div class="media-gallery-heading">
-                      <div>
-                        <p class="eyebrow">UI VISUAL PREVIEW · SAMPLE DATA</p>
-                        <h3>Media library</h3>
-                        <p>One library for photos, stickers, video and audio from across the backup, including message attachments.</p>
-                      </div>
-                      <span>248 sample files</span>
-                    </div>
-                    <div class="media-gallery-toolbar">
-                      <div class="media-gallery-filters">
-                        <button class="active">All media <strong>248</strong></button>
-                        <button >Photos <strong>164</strong></button>
-                        <button >Videos <strong>32</strong></button>
-                        <button>Audio <strong>28</strong></button>
-                        <button>Stickers <strong>24</strong></button>
-                      </div>
-                      <label class="media-gallery-search"><span>⌕</span><input aria-label="Search media" placeholder="Search file names, conversations or dates…" /></label>
-                    </div>
-                    <div class="media-gallery-list media-gallery-grid">
-                      <article class="media-gallery-item">
-                        <div class="media-gallery-thumbnail media-thumbnail-sample media-thumb-coast"><span aria-hidden="true"></span></div>
-                        <div class="media-gallery-copy"><strong>coastline_sunset.jpg</strong><span>Photo · Conversation with Mona</span><small>May 10, 2025</small></div>
-                        <button class="media-gallery-open secondary-button">Open</button>
-                      </article>
-                      <article class="media-gallery-item">
-                        <div class="media-gallery-thumbnail media-thumbnail-sample media-thumb-camera"><span aria-hidden="true"></span></div>
-                        <div class="media-gallery-copy"><strong>weekend_trip.jpeg</strong><span>Photo · Album · Weekend</span><small>April 22, 2025</small></div>
-                        <button class="media-gallery-open secondary-button">Open</button>
-                      </article>
-                      <article class="media-gallery-item">
-                        <div class="media-gallery-file-preview media-thumbnail-sample media-thumb-video"><span aria-hidden="true"></span><small>VIDEO</small></div>
-                        <div class="media-gallery-copy"><strong>birthday_clip.mp4</strong><span>Video · Family group</span><small>March 18, 2025</small></div>
-                        <button class="media-gallery-open secondary-button">Open</button>
-                      </article>
-                      <article class="media-gallery-item">
-                        <div class="media-gallery-file-preview media-thumbnail-sample media-thumb-audio"><span aria-hidden="true"></span><small>AUDIO</small></div>
-                        <div class="media-gallery-copy"><strong>voice_note.m4a</strong><span>Audio · Message attachment</span><small>February 6, 2025</small></div>
-                        <button class="media-gallery-open secondary-button">Open</button>
-                      </article>
-                      <article class="media-gallery-item">
-                        <div class="media-gallery-thumbnail media-thumbnail-sample media-thumb-sticker"><span aria-hidden="true"></span></div>
-                        <div class="media-gallery-copy"><strong>favorite_sticker.png</strong><span>Sticker · Messages</span><small>January 29, 2025</small></div>
-                        <button class="media-gallery-open secondary-button">Open</button>
-                      </article>
-                      <article class="media-gallery-item">
-                        <div class="media-gallery-thumbnail media-thumbnail-sample media-thumb-shared"><span aria-hidden="true"></span></div>
-                        <div class="media-gallery-copy"><strong>shared_reference.png</strong><span>Image · Work colleagues</span><small>January 14, 2025</small></div>
-                        <button class="media-gallery-open secondary-button">Open</button>
-                      </article>
-                    </div>
-                    <div class="media-gallery-pagination"><span>Showing 1–24 of 248 files</span><div><button class="secondary-button">Previous</button><span>Page 1 of 11</span><button class="secondary-button">Next</button></div></div>
-                  \`;
-                  outlet.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
-                    element.hidden = true;
-                    element.setAttribute('aria-hidden', 'true');
-                  });
-                  outlet.appendChild(panel);
-                  workspace.setAttribute('data-active-navigation', 'photos');
-                  workspace.setAttribute('data-has-inspection', 'true');
-                  document.querySelectorAll('.workspace-nav .nav-item').forEach((item) => {
-                    const active = item.textContent?.toLocaleLowerCase().includes('media library') ?? false;
-                    item.classList.toggle('nav-item-active', active);
+                  const stage = document.querySelector('#workspace-content');
+                  const outlet = stage?.querySelector('.workspace-outlet');
+                  const shell = document.querySelector('.archive-desktop');
+                  if (!stage || !outlet || !shell) return false;
+                  const panel = document.createElement('div');
+                  panel.className = 'workspace-preview';
+                  panel.innerHTML = ${embeddedHtml};
+                  outlet.replaceChildren(panel);
+                  stage.className = 'workspace-stage workspace-photos';
+                  stage.setAttribute('data-active-navigation', 'media');
+                  document.querySelectorAll('.rail-link').forEach((item) => {
+                    const active = item.getAttribute('title') === 'Media';
+                    item.classList.toggle('active', active);
                     if (active) item.setAttribute('aria-current', 'page');
                     else item.removeAttribute('aria-current');
                   });
-                  const pageHeading = document.querySelector('.topbar h1');
-                  if (pageHeading) pageHeading.textContent = 'Media Library';
-                  const pageSubtitle = document.querySelector('.topbar .page-subtitle');
-                  if (pageSubtitle) pageSubtitle.textContent = 'Browse photos, videos, audio and stickers across this backup.';
                   return true;
                 })()
               `);
-              if (!previewReady) throw new Error('Media Library preview could not be mounted.');
-            } else if (captureFilesPreview) {
+              if (!previewReady) throw new Error('media preview could not be mounted.');
+            } else             if (previewMode === 'files') {
+              const embeddedHtml = "<section class=\\"onecommander-workspace\\"><header class=\\"files-toolbar\\"><div class=\\"files-title\\"><p class=\\"eyebrow\\">UI VISUAL PREVIEW · SAMPLE DATA</p><h1>Archive files</h1><p>Browse the original backup as a read-only file system.</p></div><div class=\\"files-toolbar-actions\\"><button class=\\"subtle-button\\">Show details</button><button class=\\"primary-button\\">Refresh</button></div></header><div class=\\"file-pathbar\\">▰ <span>facebook-Alkbany1</span><b>›</b><strong>All files</strong><div class=\\"file-path-meta\\">1,284 files</div></div><div class=\\"file-browser with-inspector\\"><aside class=\\"file-tree\\"><div class=\\"file-tree-heading\\">BROWSE</div><button class=\\"tree-item active\\">▰ All files <span>1,284</span></button><div class=\\"file-tree-heading file-tree-subheading\\">ARCHIVE SECTIONS</div><button class=\\"tree-item\\"><i class=\\"tree-file-dot\\"></i> Messages <span>216</span></button><button class=\\"tree-item\\"><i class=\\"tree-file-dot\\"></i> Photos and videos <span>185</span></button><button class=\\"tree-item\\"><i class=\\"tree-file-dot\\"></i> Posts <span>24</span></button><button class=\\"tree-item\\"><i class=\\"tree-file-dot\\"></i> Friends <span>5</span></button><button class=\\"tree-item\\"><i class=\\"tree-file-dot\\"></i> Groups <span>16</span></button></aside><section class=\\"file-table-pane\\"><div class=\\"file-list-toolbar\\"><label class=\\"file-search\\">⌕ <input placeholder=\\"Search in this archive\\"/></label><select><option>Any status</option></select></div><div class=\\"file-table-head\\"><span>NAME</span><span>TYPE</span><span>SIZE</span><span>STATUS</span><span>RECORDS</span></div><div class=\\"file-table-scroll\\"><button class=\\"file-table-row selected\\"><span class=\\"file-name-cell\\"><span class=\\"file-format-icon format-html\\">HTML</span><span><strong>message_1.html</strong><small>messages/inbox/mona_hassan/message_1.html</small></span></span><span>HTML</span><span>42 KB</span><span><i class=\\"file-status status-completed\\">Completed</i></span><span>148</span></button><button class=\\"file-table-row\\"><span class=\\"file-name-cell\\"><span class=\\"file-format-icon format-json\\">JSON</span><span><strong>profile_information.json</strong><small>personal_information/profile_information.json</small></span></span><span>JSON</span><span>8 KB</span><span><i class=\\"file-status status-completed\\">Completed</i></span><span>1</span></button><button class=\\"file-table-row\\"><span class=\\"file-name-cell\\"><span class=\\"file-format-icon format-image\\">JPG</span><span><strong>coastline_sunset.jpg</strong><small>your_photos/album_1/coastline_sunset.jpg</small></span></span><span>JPG</span><span>2.4 MB</span><span><i class=\\"file-status status-processing\\">Not processed</i></span><span>—</span></button><button class=\\"file-table-row\\"><span class=\\"file-name-cell\\"><span class=\\"file-format-icon format-html\\">HTML</span><span><strong>posts_2024.html</strong><small>posts/your_posts_1.html</small></span></span><span>HTML</span><span>166 KB</span><span><i class=\\"file-status status-completed\\">Completed</i></span><span>32</span></button></div></div><aside class=\\"file-inspector\\"><div class=\\"inspector-heading\\"><span>FILE DETAILS</span><span class=\\"read-only-pill\\">READ ONLY</span></div><div class=\\"inspector-file-icon format-html\\">HTML</div><h2>message_1.html</h2><p class=\\"inspector-path\\">messages/inbox/mona_hassan/message_1.html</p><dl class=\\"metadata-list\\"><div><dt>Section</dt><dd>Messages</dd></div><div><dt>Format</dt><dd>HTML</dd></div><div><dt>Size</dt><dd>42 KB</dd></div><div><dt>Status</dt><dd>Completed</dd></div><div><dt>Records</dt><dd>148</dd></div></dl><div class=\\"inspector-note\\">Original files remain in their source folder. This is sample data.</div></aside></div></section>";
               const previewReady = await window.webContents.executeJavaScript(`
                 (() => {
-                  const workspace = document.querySelector('#workspace-content');
-                  const outlet = workspace?.querySelector('.workspace-outlet');
-                  if (!workspace || !outlet) return false;
-                  const panel = document.createElement('section');
-                  panel.className = 'archive-files-panel';
-                  panel.id = 'ui-screenshot-files-panel';
-                  panel.innerHTML = "<div class=\\"archive-files-heading\\">\\n  <div><p class=\\"eyebrow\\">UI VISUAL PREVIEW · SAMPLE DATA</p><h3>Archive files</h3><p>Read-only view of the selected backup · Illustrative file inventory</p></div>\\n  <span>1,284 items</span>\\n</div>\\n<div class=\\"archive-files-stats\\">\\n  <div><strong>936</strong><span>Completed</span></div><div><strong>214</strong><span>Not processed</span></div><div><strong>74</strong><span>Unsupported</span></div><div><strong>12</strong><span>Failed</span></div><div><strong>48</strong><span>Empty</span></div>\\n</div>\\n<div class=\\"archive-files-workbench\\">\\n  <aside class=\\"archive-files-sidebar\\">\\n    <div class=\\"files-sidebar-label\\">BROWSE</div>\\n    <button class=\\"file-section-link active\\"><span class=\\"file-section-icon\\">▦</span><span>All files</span><small>1,284</small></button>\\n    <div class=\\"files-sidebar-label files-sidebar-label-spaced\\">ARCHIVE SECTIONS</div>\\n    <button class=\\"file-section-link\\"><span class=\\"file-section-icon\\">▤</span><span>Messages</span></button>\\n    <button class=\\"file-section-link\\"><span class=\\"file-section-icon\\">▤</span><span>Photos and videos</span></button>\\n    <button class=\\"file-section-link\\"><span class=\\"file-section-icon\\">▤</span><span>Posts</span></button>\\n    <button class=\\"file-section-link\\"><span class=\\"file-section-icon\\">▤</span><span>Friends</span></button>\\n    <button class=\\"file-section-link\\"><span class=\\"file-section-icon\\">▤</span><span>Groups</span></button>\\n    <button class=\\"file-section-link\\"><span class=\\"file-section-icon\\">▤</span><span>Security and login</span></button>\\n  </aside>\\n  <section class=\\"archive-files-main\\">\\n    <div class=\\"archive-files-controls\\"><input placeholder=\\"Search files and folders…\\" /><select><option>All statuses</option></select><button class=\\"secondary-button\\">Refresh</button></div>\\n    <div class=\\"archive-files-list-header\\"><span></span><span>NAME</span><span>STATUS</span></div>\\n    <div class=\\"archive-files-list\\">\\n      <button class=\\"archive-file-row selected\\"><span class=\\"archive-file-format archive-file-format-html\\">HTML</span><span class=\\"archive-file-copy\\"><strong>message_1.html</strong><span>Messages · Individual conversations</span><small>messages/inbox/mona_hassan/message_1.html</small></span><span class=\\"archive-file-row-meta\\"><span class=\\"archive-file-status archive-file-status-completed\\">Completed</span><small>42 KB · 148 records</small></span></button>\\n      <button class=\\"archive-file-row\\"><span class=\\"archive-file-format archive-file-format-json\\">JSON</span><span class=\\"archive-file-copy\\"><strong>profile_information.json</strong><span>Personal information</span><small>personal_information/profile_information.json</small></span><span class=\\"archive-file-row-meta\\"><span class=\\"archive-file-status archive-file-status-completed\\">Completed</span><small>8 KB · 1 record</small></span></button>\\n      <button class=\\"archive-file-row\\"><span class=\\"archive-file-format archive-file-format-image\\">JPG</span><span class=\\"archive-file-copy\\"><strong>coastline_sunset.jpg</strong><span>Photos and videos</span><small>your_photos/album_1/coastline_sunset.jpg</small></span><span class=\\"archive-file-row-meta\\"><span class=\\"archive-file-status archive-file-status-processing\\">Not processed</span><small>2.4 MB · Media</small></span></button>\\n      <button class=\\"archive-file-row\\"><span class=\\"archive-file-format archive-file-format-html\\">HTML</span><span class=\\"archive-file-copy\\"><strong>posts_2024.html</strong><span>Posts and comments</span><small>posts/your_posts_1.html</small></span><span class=\\"archive-file-row-meta\\"><span class=\\"archive-file-status archive-file-status-completed\\">Completed</span><small>166 KB · 32 records</small></span></button>\\n      <button class=\\"archive-file-row\\"><span class=\\"archive-file-format archive-file-format-json\\">JSON</span><span class=\\"archive-file-copy\\"><strong>group_posts.json</strong><span>Groups</span><small>groups/your_posts.json</small></span><span class=\\"archive-file-row-meta\\"><span class=\\"archive-file-status archive-file-status-unsupported\\">Unsupported</span><small>12 KB · 0 records</small></span></button>\\n    </div>\\n    <div class=\\"archive-files-pagination\\"><span>Showing 1–50 of 1,284 files</span><div><button class=\\"secondary-button\\">Previous</button><span>Page 1 / 26</span><button class=\\"secondary-button\\">Next</button></div></div>\\n  </section>\\n  <aside class=\\"archive-files-preview\\">\\n    <div class=\\"files-preview-topline\\"><span>PREVIEW</span><span>READ ONLY</span></div>\\n    <div class=\\"files-preview-format archive-file-format-html\\">HTML</div><h4>message_1.html</h4>\\n    <p class=\\"files-preview-path\\">messages/inbox/mona_hassan/message_1.html</p><div class=\\"files-preview-divider\\"></div>\\n    <dl class=\\"files-preview-metadata\\">\\n      <div><dt>Section</dt><dd>Messages</dd></div><div><dt>Status</dt><dd>Completed</dd></div><div><dt>File size</dt><dd>42 KB</dd></div><div><dt>Records</dt><dd>148</dd></div><div><dt>Format</dt><dd>HTML</dd></div><div><dt>Processed</dt><dd>Dec 02, 2026</dd></div>\\n    </dl>\\n    <p class=\\"files-preview-note\\">Source metadata only. Original archive files are never modified.</p>\\n  </aside>\\n</div>";
-                  outlet.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
-                    element.hidden = true;
-                    element.setAttribute('aria-hidden', 'true');
-                  });
-                  outlet.appendChild(panel);
-                  workspace.setAttribute('data-active-navigation', 'files');
-                  workspace.setAttribute('data-has-inspection', 'true');
-                  document.querySelectorAll('.workspace-nav .nav-item').forEach((item) => {
-                    const active = item.getAttribute('title') === 'Archive files';
-                    item.classList.toggle('nav-item-active', active);
+                  const stage = document.querySelector('#workspace-content');
+                  const outlet = stage?.querySelector('.workspace-outlet');
+                  const shell = document.querySelector('.archive-desktop');
+                  if (!stage || !outlet || !shell) return false;
+                  const panel = document.createElement('div');
+                  panel.className = 'workspace-preview';
+                  panel.innerHTML = ${embeddedHtml};
+                  outlet.replaceChildren(panel);
+                  stage.className = 'workspace-stage workspace-files';
+                  stage.setAttribute('data-active-navigation', 'files');
+                  document.querySelectorAll('.rail-link').forEach((item) => {
+                    const active = item.getAttribute('title') === 'Files';
+                    item.classList.toggle('active', active);
                     if (active) item.setAttribute('aria-current', 'page');
                     else item.removeAttribute('aria-current');
                   });
-                  const pageHeading = document.querySelector('.topbar h1');
-                  if (pageHeading) pageHeading.textContent = 'Archive files';
-                  const pageSubtitle = document.querySelector('.topbar .page-subtitle');
-                  if (pageSubtitle) pageSubtitle.textContent = 'Browse the backup as a read-only file system.';
                   return true;
                 })()
               `);
-              if (!previewReady) throw new Error('Archive Files preview could not be mounted.');
+              if (!previewReady) throw new Error('files preview could not be mounted.');
             }
-
-            await new Promise((resolve) => setTimeout(resolve, 900));
+            await new Promise((resolve) => setTimeout(resolve, 700));
             const screenshot = await window.webContents.capturePage();
             if (screenshot.isEmpty()) throw new Error('Electron returned an empty UI screenshot.');
             await writeFile(captureUiPath, screenshot.toPNG());
@@ -499,7 +197,7 @@ function createMainWindow(): BrowserWindow {
       }
       app.exit(0);
     }).catch((error: unknown) => {
-      console.error('Renderer/Overview smoke test failed.', error);
+      console.error('Renderer smoke test failed.', error);
       app.exit(1);
     });
   });

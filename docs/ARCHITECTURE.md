@@ -29,9 +29,11 @@ src/
   renderer/
     index.html
     src/
-      App.tsx
+      App.tsx                 # state, import/search handlers and desktop API orchestration
+      desktop/
+        ArchiveDesktop.tsx    # new independent workspace UI
+      desktop.css             # complete visual system for the new desktop interface
       main.tsx
-      styles.css
       types/
   shared/
     archive/

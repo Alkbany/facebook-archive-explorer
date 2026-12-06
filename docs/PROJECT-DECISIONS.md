@@ -217,7 +217,7 @@ This section is deliberately a status snapshot, not a promise that every feature
 
 ## UI workspace organization
 
-The desktop shell uses a named sidebar navigation landmark, an accessible skip link, a visible current-workspace state, and destination-specific page headings. Only the active workspace is shown at a time; shared errors and media preview overlays remain available across workspaces. The sidebar adapts to narrow Windows windows instead of enforcing a desktop-width renderer. This is a navigation and hierarchy foundation; final visual review still requires a clean Windows device at common display-scaling settings.
+The Renderer uses an icon rail with accessible navigation labels and independent screen compositions. Messages, Media Library, Archive Files and Home do not share a generic page template. The current workspace is route-owned, while local media preview and renderer errors remain global overlays. The rail and individual workspaces adapt to narrower windows.
 
 
 ## Source-level privacy/security review (2026-12-02)
@@ -230,9 +230,9 @@ The desktop shell uses a named sidebar navigation landmark, an accessible skip l
 - [ ] Clean-device and full real-archive validation remain required before stable 1.0.0.
 
 
-## Desktop UI/UX rebuild decision (3 December 2026)
+## Renderer replacement decision (6 December 2026)
 
-The previous page composition and accumulated CSS overrides are rejected as a product experience. The Renderer is being reorganized around independent workspaces with a compact navigation rail and persistent header. Messages is a messenger-style three-pane workspace. Message-linked media is not a separate top-level gallery; it is included in the single full-backup Media Library. Existing local data services, SQLite/IPC boundaries, source provenance, pagination, read-only backup access and model features must be reused rather than reimplemented in the UI. No sample identity, profile photo, message or archive count may be presented as real data.
+The previous UI must be erased, not cosmetically refreshed. Replace the presentation layer with independent, reference-led workspaces: Equa-inspired Home, Messenger Desktop Messages, Photomator Media Library and OneCommander Archive Files. Delete old reusable shell components and old CSS files. Keep the existing controller, SQLite/IPC boundaries, source provenance, pagination, read-only backup access and local model features. Never present synthetic sample identities, profile photos, messages or archive counts as actual user data.
 
 ## UI/UX implementation status (4 December 2026)
 

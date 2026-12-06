@@ -1,4 +1,4 @@
-> **Current UI rebuild (4 December 2026):** Renderer commit `8e43b68` extracted the desktop frame. The follow-on workspace refactor is being validated on `main`; do not treat it as a verified Windows installer until CI and visual capture complete. The prior successful installer remains a historical test candidate, not evidence that the current UI redesign is complete.
+> **Current UI rebuild (6 December 2026):** The previous Renderer presentation is being replaced from scratch, not restyled. The new `ArchiveDesktop` component uses four independent references: Equa-inspired Home, Messenger-style three-pane Messages, Photomator-style dark Media Library, and OneCommander-style Archive Files. The old AppFrame/workspace wrapper components and the old `styles.css` / `theme.css` files are being removed. The existing controller, preload API, importers, SQLite services, media protocol and search/AI logic remain the source of truth. Wait for the matching CI and Windows installer runs before using a new installer; real-archive and owner-device acceptance remain open.
 
 > **Latest fully verified Windows build (3 December 2026):** Code commit [`e4d09f5`](https://github.com/Alkbany/facebook-archive-explorer/commit/e4d09f57d7a427313bce60e7ec30c9ecc252cbfe). [CI run 47044914607](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47044914607) and [Windows installer run 47044914550](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47044914550) passed. Validation includes TypeScript, **482 tests across 77 files**, Electron build, Windows NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests. Installer SHA-256: `b7d5bc74ede19a64ab5748553b3f5622689cde0ef11ccebe407ad927f73525f5`; personal-use test artifact [15689054516](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47044914550/artifacts/15689054516) digest: `223eb096947d0cf3c6c5930781177725c3903c3fb3553667b173514cd761ba6b`. This verifies the hosted Windows build only; real-backup and owner-device acceptance remain release gates.
 
@@ -10,7 +10,7 @@
 
 > **Versioning:** `v0.1.0-beta.1` and `v0.1.0-beta.2` are candidates for the same `0.1.0` milestone. The next feature milestone begins at `v0.2.0-beta.1`; later feature milestones advance the minor number. `.beta.n` counts repeated candidates for one target version. The current package version `0.2.4` is a personal-use UI test candidate, not a stable release. `v1.0.0` remains gated on the stable-release checklist.
 
-> **0.2.4 UI pass (3 December 2026):** The current `main` branch includes the first visual restructuring of conversations, preserved archive data, Archive Files, Activity feeds, and the Friends directory, plus a Windows smoke assertion for computed Overview layouts. These code changes are not counted as production-ready until the latest CI and Windows installer runs pass; the full UI/UX acceptance checklist below remains open.
+> **0.2.4 UI pass (3 December 2026):** Historical checkpoint only. It retained too much of the previous page composition and is superseded by the full Renderer replacement dated 6 December 2026 below.
 
 ## Milestone 0 — Foundation
 
@@ -334,13 +334,18 @@ See **Current build verification** above for the latest verified code commit, CI
 - [ ] Record measured RAM, dedicated/shared GPU memory, GPU engine use, indexing throughput, and assistant latency on the owner's hardware.
 - [ ] Complete visual acceptance across every workspace, with imported data, Arabic/English mixed-direction messages, and Windows 100%/125%/150% display scaling.
 
-## Full desktop UI/UX rebuild (3 December 2026)
+## Historical renderer pass (3 December 2026)
 
-- Replaced the legacy long sidebar with a compact product navigation: Home, Messages, Media Library, People, Activity, Search & AI and Archive Files, plus archive-specific sections when present.
-- Reworked Home into a backup-opening and active-backup overview, keeping import progress and the reviewed Import All action without showing the entire inventory report as the first thing users see.
-- Rebuilt Messages into a three-pane layout: conversation directory, chronological message timeline and conversation context (participants, counts and media found in the loaded message page).
-- Consolidated message-linked media into the full-archive Media Library using the existing listMediaForSelectedBackup query, avoiding a duplicate primary Message Attachments gallery.
-- Added actual locally served image/sticker thumbnails; video and audio assets retain their real type and open in the existing local viewer.
-- Replaced the previous accumulated CSS layers with a new component system and desktop shell stylesheet. The data/API/import/search implementation remains in place.
-- [ ] Confirm current CI and Windows installer pass after the UI replacement.
-- [ ] Review screenshots, every workspace, Arabic RTL/mixed direction, real archive content and Windows display scaling before treating this as accepted UI.
+The 3 December implementation was an incomplete intermediate pass: it changed the sidebar, styles and workspace panels but preserved too much of the previous visual structure. It is superseded by the fresh Renderer replacement of 6 December. Its successful CI/Windows checks remain historical evidence for that earlier code only.
+## Full Renderer replacement (6 December 2026)
+
+- Replace the old React presentation rather than extending its JSX or adding another CSS layer.
+- Keep `App.tsx` as the existing data/controller layer; mount a separate `ArchiveDesktop` Renderer component.
+- Delete the previous `AppFrame`, `WorkspaceTopbar`, `WorkspaceSurface`, `WorkspaceHeading`, `styles.css`, and `theme.css` files.
+- Build Home, Messages, Media Library and Archive Files as four different workspace compositions guided by Equa, Messenger Desktop, Photomator and OneCommander respectively.
+- Keep the People, Activity, Search & AI, Groups, Events, Marketplace, Saved Items and Other Data workflows accessible in the new navigation.
+- Preserve individual section import, Import All, backup comparison, local database backup/restore, message attachment loading, result export and return-to-search behavior.
+- Add Electron screenshot fixtures for all five visual review destinations; fixture content must remain explicitly sample data.
+- [ ] Confirm TypeScript, the full test suite, Electron build, five screenshots and Windows installer pass after the Renderer replacement.
+- [ ] Review all workspaces using a real imported archive, including Arabic/English mixed-direction content and 100%/125%/150% display scaling.
+- [ ] Obtain owner approval on the target Windows device.

@@ -69,6 +69,7 @@ describe('from-scratch archive workspace renderer', () => {
       'file-inspector'
     ]) expect(workspace).toContain('className="' + className + '"');
     expect(css).toContain('.home-dashboard');
+    expect(css).toContain('.search-workspace { display: grid;');
     expect(css).toContain('.messages-workspace { display: grid;');
     expect(css).toContain('.media-workspace { display: grid;');
     expect(css).toContain('.file-workbench { display: grid;');

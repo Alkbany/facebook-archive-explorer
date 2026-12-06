@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { ARCHIVE_SECTIONS } from '../../shared/archive/section-registry';
-import { getArchiveMediaUrl } from '../../shared/archive/media-url';
+import { ARCHIVE_SECTIONS } from '../../../shared/archive/section-registry';
+import { getArchiveMediaUrl } from '../../../shared/archive/media-url';
 
 const fileStatuses: Record<string, string> = {
   discovered: 'Not processed', queued: 'Queued', processing: 'Processing',
@@ -102,7 +102,6 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
   const [mediaPane, setMediaPane] = useState<'library' | 'albums'>('library');
   const [fileInspectorOpen, setFileInspectorOpen] = useState(true);
   const [fallbackTab, setFallbackTab] = useState('');
-  const [topSearchOpen, setTopSearchOpen] = useState(false);
 
   const active = m.activeNavigation === 'attachments' ? 'photos' : (m.activeNavigation || 'overview');
   const selectedConversation = m.selectedConversation;
@@ -178,8 +177,9 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
       <div className="privacy-caption"><span/> Local only <i/> ZIP read in place <i/> Originals remain unchanged</div>
     </section>;
 
-    const sections = Object.entries(m.inspection.sectionFileCounts ?? {})
-      .sort((a: any, b: any) => b[1] - a[1]).slice(0, 6);
+    const sectionCounts = (m.inspection.sectionFileCounts ?? {}) as Record<string, number>;
+    const sections = Object.entries(sectionCounts)
+      .sort((a, b) => b[1] - a[1]).slice(0, 6);
     const imports = [
       ['Friends', 'importFriends', 'isImportingFriends'],
       ['Messages', 'importMessages', 'isImportingMessages'],

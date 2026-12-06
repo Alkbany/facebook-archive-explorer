@@ -42,11 +42,11 @@ describe('from-scratch archive workspace renderer', () => {
       expect(css).not.toContain(legacyName);
       expect(main).not.toContain(legacyName);
     }
-    expect(workspace).toContain('className="archive-workspace"');
+    expect(workspace).toContain('className="archive-studio-app"');
     expect(workspace).toContain('className="app-sidebar"');
     expect(workspace).toContain('className="app-topbar"');
-    expect(css).toContain('.archive-workspace {');
-    expect(workspace).toContain('data-workspace="overview"');
+    expect(css).toContain('.archive-studio-app {');
+    expect(workspace).toContain('data-screen="overview"');
     expect(workspace).toContain('Items per media page');
     expect(workspace).toContain('m.retrySemanticIndexing()');
     expect(workspace).toContain('m.retryVisualSearchIndexing()');
@@ -102,7 +102,7 @@ describe('from-scratch archive workspace renderer', () => {
       'archive-files-layout-preview.png',
       'other-data-layout-preview.png'
     ]) expect(workflow).toContain(screenshot);
-    expect(main).toContain("document.querySelector('.archive-workspace')");
+    expect(main).toContain("document.querySelector('.archive-studio-app')");
     expect(main).toContain("document.querySelectorAll('.nav-item')");
     expect(main).toContain('outlet.replaceChildren(panel)');
     expect(main).not.toContain('.archive-desktop');

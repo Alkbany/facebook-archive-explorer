@@ -94,7 +94,7 @@ function Pagination({ page, total, pageSize, loading, onChange }: {
 function PageHeading({ eyebrow, title, description, action }: {
   eyebrow: string; title: string; description?: string; action?: ReactNode;
 }) {
-  return <header className="workspace-heading"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1>{description && <p>{description}</p>}</div>{action && <div className="heading-actions">{action}</div>}</header>;
+  return <header className="screen-heading"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1>{description && <p>{description}</p>}</div>{action && <div className="heading-actions">{action}</div>}</header>;
 }
 
 export function ArchiveWorkspace({ model: m }: { model: any }) {
@@ -746,7 +746,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
     marketplace: 'Marketplace', 'saved-items': 'Saved Items', groups: 'Groups', other: 'Other Data'
   };
 
-  return <div className="archive-workspace" data-active-navigation={active}>
+  return <div className="archive-studio-app" data-active-screen={active}>
     <aside className="app-sidebar">
       <div className="brand-lockup"><span className="brand-symbol">A</span><span><strong>Archive Studio</strong><small>Facebook Archive Explorer</small></span></div>
       <div className="sidebar-library">{m.inspection ? <><span className="sidebar-library-avatar">{initials(m.accountName)}</span><span><strong>{m.accountName}</strong><small>Local library</small></span><i/></> : <><span className="sidebar-library-avatar"><Icon name="folder"/></span><span><strong>No library open</strong><small>Choose an export to begin</small></span></>}</div>
@@ -775,8 +775,8 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
           {openArchiveButton}
         </div>
       </header>
-      <main id="workspace-content" className={'workspace-stage workspace-' + active} data-active-navigation={active}>
-        <div className="workspace-outlet">
+      <main id="screen-content" className={'content-stage screen-' + active} data-active-screen={active}>
+        <div className="screen-outlet">
           {m.error && <div className="app-alert" role="alert"><span>{m.error}</span><button onClick={() => m.setError(null)} aria-label="Dismiss error"><Icon name="close" size={14}/></button></div>}
           {active === 'overview' && renderHome()}
           {active === 'conversations' && renderMessages()}

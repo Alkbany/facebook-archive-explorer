@@ -2,25 +2,25 @@
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   font-size: 14px;
   color: #edf0e8;
-  background: #f3f5f9;
+  background: #14181d;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --canvas: #f4f6fa;
-  --surface: #fff;
-  --surface-soft: #f8f9fc;
-  --ink: #182238;
-  --ink-soft: #43516a;
-  --muted: #78859a;
-  --muted-soft: #a0aabd;
-  --line: #e5e9f1;
-  --line-strong: #d5dce8;
-  --accent: #5b57cf;
-  --accent-strong: #4944b5;
-  --accent-soft: #f0efff;
-  --green: #208768;
-  --amber: #a76d20;
-  --red: #b64f60;
+  --canvas: #14181d;
+  --surface: #1c2229;
+  --surface-soft: #222a33;
+  --ink: #edf0e8;
+  --ink-soft: #c2c8cf;
+  --muted: #8d98a4;
+  --muted-soft: #687480;
+  --line: #303943;
+  --line-strong: #424d59;
+  --accent: #c5ea63;
+  --accent-strong: #a8d342;
+  --accent-soft: rgba(197,234,99,.12);
+  --green: #9ccf69;
+  --amber: #e4b75e;
+  --red: #eb7777;
 }
 * { box-sizing: border-box; }
 html, body, #root { width: 100%; min-width: 900px; min-height: 100%; margin: 0; }

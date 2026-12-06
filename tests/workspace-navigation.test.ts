@@ -9,13 +9,18 @@ describe('preserved archive logic behind the new workspace UI', () => {
   const api = readFileSync(join(root, 'src/shared/desktop-api.ts'), 'utf8');
   const main = readFileSync(join(root, 'src/main/index.ts'), 'utf8');
   const entry = readFileSync(join(root, 'src/renderer/src/main.tsx'), 'utf8');
+  const zipArchive = readFileSync(join(root, 'src/main/import/discovery/zip-archive.ts'), 'utf8');
+  const archiveReader = readFileSync(join(root, 'src/main/import/discovery/read-archive-file.ts'), 'utf8');
 
   it('keeps archive selection, inspection and snapshot switching in the controller', () => {
     expect(app).toContain('window.desktopApi.selectBackupDirectory(accountName)');
     expect(app).toContain('window.desktopApi.inspectSelectedBackup()');
     expect(app).toContain('window.desktopApi.openSavedSnapshot(snapshotId)');
     expect(app).toContain('setSelectedFolder(selection.folderName)');
-    expect(app).toContain('ZIP archives are read in place; original files are not modified.');
+    expect(zipArchive).toContain('file contents are not decompressed during inventory.');
+    expect(archiveReader).toContain('openZipEntryReadStream');
+    expect(archiveReader).toContain("extname(archiveRoot).toLocaleLowerCase() === '.zip'");
+    expect(archiveReader).toContain('ZIP entries are streamed from');
     expect(workspace).toContain('m.chooseFolder()');
     expect(workspace).toContain('m.openSavedBackup(backup.id)');
   });

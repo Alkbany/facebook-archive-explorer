@@ -280,7 +280,8 @@ function createMainWindow(): BrowserWindow {
               const previewReady = await window.webContents.executeJavaScript(`
                 (() => {
                   const workspace = document.querySelector('#workspace-content');
-                  if (!workspace) return false;
+                  const outlet = workspace?.querySelector('.workspace-outlet');
+                  if (!workspace || !outlet) return false;
                   const panel = document.createElement('section');
                   panel.className = 'fallback-records-panel';
                   panel.id = 'ui-screenshot-other-data-panel';
@@ -371,7 +372,8 @@ function createMainWindow(): BrowserWindow {
               const previewReady = await window.webContents.executeJavaScript(`
                 (() => {
                   const workspace = document.querySelector('#workspace-content');
-                  if (!workspace) return false;
+                  const outlet = workspace?.querySelector('.workspace-outlet');
+                  if (!workspace || !outlet) return false;
                   const panel = document.createElement('section');
                   panel.className = 'media-gallery-panel';
                   panel.id = 'ui-screenshot-media-panel';

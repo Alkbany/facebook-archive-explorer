@@ -76,7 +76,7 @@ describe('reference-led desktop UI and screenshot capture', () => {
     expect(main).toContain('--capture-media-preview');
     expect(main).toContain('--capture-files-preview');
     expect(main).toContain('UI VISUAL PREVIEW · SAMPLE DATA');
-    expect(main).toContain('No personal archive data is loaded.');
+    expect(main).toContain('No personal archive is loaded');
   });
 
   it('captures only after the actual renderer and preload bridge are mounted', () => {

@@ -167,7 +167,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
   </button>;
 
   const renderHome = () => {
-    if (!m.inspection) return <section className="home-empty" data-workspace="overview">
+    if (!m.inspection) return <section className="home-empty" data-screen="overview">
       <div className="home-empty-art"><div className="archive-glyph"><Icon name="folder" size={46}/></div><span className="art-orbit orbit-one"/><span className="art-orbit orbit-two"/></div>
       <span className="eyebrow">YOUR PRIVATE ARCHIVE</span>
       <h1>Your Facebook history,<br/>in one place.</h1>
@@ -191,7 +191,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
       ['Marketplace', 'importMarketplace', 'isImportingMarketplace'],
       ['Saved Items', 'importSavedItems', 'isImportingSavedItems']
     ] as const;
-    return <div className="home-dashboard" data-workspace="overview">
+    return <div className="home-dashboard" data-screen="overview">
       <PageHeading eyebrow="YOUR ARCHIVE" title={'Welcome back, ' + m.accountName}
         description="Your export is open locally. Choose a workspace or continue building your searchable library."
         action={openArchiveButton}/>
@@ -315,7 +315,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
   };
 
   const renderMessages = () => (
-    <section className="messages-workspace" data-workspace="messages">
+    <section className="messages-workspace" data-screen="messages">
       <aside className="messages-inbox">
         <div className="inbox-heading"><div><span className="eyebrow">YOUR ARCHIVE</span><h1>Messages</h1><p>{m.conversationsTotal.toLocaleString()} conversations</p></div><span className="inbox-count">{m.conversationsTotal.toLocaleString()}</span></div>
         <label className="search-field"><Icon name="search"/><input value={m.conversationFilter}
@@ -408,7 +408,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
   );
 
   const renderMedia = () => (
-    <section className="media-workspace" data-workspace="media">
+    <section className="media-workspace" data-screen="media">
       <aside className="media-sidebar">
         <div className="media-brand"><span><Icon name="media"/></span><div><strong>Media Library</strong><small>From your archive</small></div></div>
         <button className={'media-nav-item' + (mediaPane === 'library' && m.mediaFilter === 'all' ? ' active' : '')}
@@ -494,7 +494,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
   );
 
   const renderFiles = () => (
-    <section className="files-workspace" data-workspace="files">
+    <section className="files-workspace" data-screen="files">
       <header className="files-header"><div><span className="eyebrow">SOURCE EXPLORER</span><h1>Archive Files</h1><p>Browse the original backup structure. Files are read-only.</p></div>
         <div className="files-header-actions">{m.openedFromSearch && <button className="button button-secondary" onClick={m.returnToSearchResults}>Back to results</button>}
           <button className="button button-secondary" onClick={() => setFileInspectorOpen((value) => !value)}>{fileInspectorOpen ? 'Hide inspector' : 'Show inspector'}</button>
@@ -559,7 +559,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
       { value: 'rejected', label: 'Rejected', count: counts.rejected },
       { value: 'removed', label: 'Removed', count: counts.removed }
     ];
-    return <section className="data-workspace" data-workspace="people">
+    return <section className="records-screen" data-screen="people">
       <PageHeading eyebrow="PEOPLE IN YOUR ARCHIVE" title="People" description="Friends and relationship requests preserved in this backup."/>
       <div className="data-toolbar"><div className="filter-pills">{filters.map((filter) => <button key={filter.value}
         className={m.friendTypeFilter === filter.value ? 'active' : ''}
@@ -603,7 +603,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
       else if (activityTab === 'reactions') void m.loadReactionActivity(next);
       else void m.loadOtherActivity(next);
     };
-    return <section className="data-workspace" data-workspace="activity">
+    return <section className="records-screen" data-screen="activity">
       <PageHeading eyebrow="YOUR TIMELINE" title="Activity" description="Posts, comments, reactions and other actions from your archive."/>
       <div className="activity-tabs">{tabs.map((tab) => <button key={tab.key} className={activityTab === tab.key ? 'active' : ''}
         onClick={() => setActivityTab(tab.key as typeof activityTab)}>{tab.label}<span>{tab.count.toLocaleString()}</span></button>)}</div>
@@ -629,7 +629,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
   };
 
   const renderSearch = () => (
-    <section className="search-workspace" data-workspace="search">
+    <section className="search-workspace" data-screen="search">
       <PageHeading eyebrow="SEARCH YOUR HISTORY" title="Search & AI" description="Exact matches, typo-tolerant results, semantic search and local visual AI."/>
       <div className="search-layout">
         <section className="search-main">
@@ -688,7 +688,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
   const renderFallback = () => {
     const visibleSections = active === 'groups' ? (m.groupsFallbackSection ? [m.groupsFallbackSection] : []) : (m.nonGroupFallbackSections ?? []);
     const activeFallback = fallbackTab || m.fallbackSectionKey || visibleSections[0]?.sectionKey || '';
-    return <section className="data-workspace" data-workspace={active}>
+    return <section className="records-screen" data-screen={active}>
       <PageHeading eyebrow="PRESERVED SOURCE DATA" title={active === 'groups' ? 'Groups' : 'Other Data'}
         description="Browse sections retained from the export. Unsupported content stays separate from verified importers."/>
       <div className="fallback-browser"><aside className="fallback-sections">
@@ -717,13 +717,13 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
   };
 
   const renderRecords = () => {
-    if (active === 'events') return <section className="data-workspace" data-workspace="events">
+    if (active === 'events') return <section className="records-screen" data-screen="events">
       <PageHeading eyebrow="ARCHIVE / EVENTS" title="Events" description="Events, dates and responses preserved from your export."/>
       {m.isLoadingEvents ? <p className="loading-note">Loading events…</p> : <div className="simple-record-list">{m.eventRecords.map((event: any) =>
         <article key={event.id}><span className="record-icon"><Icon name="calendar"/></span><div><strong>{event.title}</strong><p>{event.description ?? event.locationName ?? event.address ?? 'No description recorded'}</p>
           <small>{event.startDateRaw ?? 'Date not recorded'} · {event.rsvp}</small></div>{event.url && <button className="button button-secondary" onClick={() => void m.openExternalLink(event.url)}>Open event</button>}</article>)}
         {!m.eventRecords.length && <EmptyState title="No event records" detail="Import Events from the archive to see them here."/>}</div>}</section>;
-    if (active === 'marketplace') return <section className="data-workspace" data-workspace="marketplace">
+    if (active === 'marketplace') return <section className="records-screen" data-screen="marketplace">
       <PageHeading eyebrow="ARCHIVE / MARKETPLACE" title="Marketplace" description="Supported listings and their source records."/>
       {m.isLoadingMarketplace ? <p className="loading-note">Loading listings…</p> : <div className="records-table">
         <div className="records-table-head market-head"><span>LISTING</span><span>PRICE</span><span>CATEGORY</span><span>DATE</span></div>
@@ -731,7 +731,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
           <span><strong>{item.title}</strong><small>{item.description ?? item.locationName ?? item.address ?? ''}</small></span>
           <span>{item.price ?? 'Not recorded'}</span><span>{item.category ?? item.marketplace ?? '—'}</span><span>{item.listingDateRaw ?? '—'}</span></div>)}
         {!m.marketplaceListings.length && <EmptyState title="No listing records" detail="Import Marketplace to see supported listings."/>}</div>}</section>;
-    return <section className="data-workspace" data-workspace="saved-items">
+    return <section className="records-screen" data-screen="saved-items">
       <PageHeading eyebrow="ARCHIVE / SAVED" title="Saved items" description="Things saved in your account and their original context."/>
       {m.isLoadingSavedItems ? <p className="loading-note">Loading saved items…</p> : <div className="simple-record-list">{m.savedItems.map((item: any) =>
         <article key={item.id}><span className="record-icon"><Icon name="saved"/></span><div><strong>{item.title}</strong><p>{item.description ?? ''}</p>

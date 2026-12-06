@@ -107,5 +107,8 @@ describe('from-scratch archive workspace renderer', () => {
     expect(main).toContain('outlet.replaceChildren(panel)');
     expect(main).not.toContain('.archive-desktop');
     expect(main).not.toContain('.rail-link');
+    expect(main).not.toContain('workspace-stage');
+    expect(main).not.toContain('workspace-outlet');
+    expect(main).not.toContain('data-workspace');
   });
 });

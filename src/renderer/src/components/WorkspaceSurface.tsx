@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type WorkspaceKind = 'home' | 'inventory' | 'files' | 'search' | 'people' | 'messages' | 'media' | 'activity' | 'records';
+export type WorkspaceKind = 'home' | 'home-management' | 'home-footer' | 'inventory' | 'files' | 'search' | 'people' | 'messages' | 'media' | 'activity' | 'records';
 
 type WorkspaceSurfaceProps = {
   kind: WorkspaceKind;

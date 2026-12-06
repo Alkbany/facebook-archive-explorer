@@ -1,64 +1,60 @@
 # UI/UX Redesign
 
-Status: **Archive Studio visual rebuild in progress**. The earlier implementation changed the palette and spacing while retaining the old broad sidebar, top command bar, and card-heavy page composition. That did not meet the requested redesign. This revision changes the visual system and screen composition, using external product references as design inputs.
+Status: **Reference-led workspace rebuild implemented; visual acceptance still in progress.**
 
-## Design references
+The previous styling pass was not a genuine redesign: it preserved the same page skeleton and then added more CSS after it. That approach has been removed. The renderer now has a clean foundation stylesheet and one workspace design stylesheet. Legacy card-stack layouts and duplicate Home content are no longer part of the navigation flow.
 
-- Messenger desktop concept: conversation list, reading thread, and optional contact inspector. Reference: [Dribbble — Desktop Messenger Redesign](https://dribbble.com/shots/18076985-Desktop-Facebook-Messenger-Redesign-Lightmode) and [Daily UI messaging layout](https://dribbble.com/shots/27222252-Modern-Desktop-Messaging-App-UI-Daily-UI-013).
-- Photo library: Photomator's dark image-first canvas, dense thumbnail grid, library organization, and filtering. Reference: [MacStories — Photomator 3.4](https://www.macstories.net/news/photomator-3-4-adds-photo-flagging-rating-and-filtering/).
-- File navigation: OneCommander's compact explorer and preview approach. Reference: [OneCommander interface overview](https://windowsforum.com/threads/onecommander-best-free-windows-file-manager-for-power-users.397480/).
-- Product hierarchy: Equa's contrast in density and separation of information zones. Reference: [Dribbble — Equa productivity UI](https://dribbble.com/shots/27125776-Time-Tracking-Analytics-Dashboard-Web-Design).
+## Four design references and where they are used
 
-These are inspiration references, not assets to copy. Archive Studio must remain its own product and preserve read-only archive behavior.
+1. **Messenger desktop** — [Deuay Pham's Desktop Facebook Messenger redesign](https://dribbble.com/shots/18076985-Desktop-Facebook-Messenger-Redesign-Lightmode). Used for the compact left rail, conversation directory, central reading timeline, and right-side context inspector.
+2. **Photomator** — [Photomator library grid reference](https://www.dpreview.com/reviews/photomator-3-1-review-a-machine-learning-augmented-photo-editor-for-mac-iphone-and-ipad). Used for the dark, image-first media canvas, dense thumbnails, and type filters.
+3. **OneCommander** — [OneCommander navigation and preview panes](https://onecommander.com/help/1._One_Commander_Version_3/Finding_your_way_around_One_Commander.html). Used for the archive section tree, file list, and selected-file metadata inspector.
+4. **Equa dashboard** — [Equa productivity dashboard concept](https://dribbble.com/shots/26710131-Web-App-Design-Task-Tracker-AI-Dashboard). Used for Home's clear welcome area, separated information zones, and compact status summaries.
 
-## New visual direction
+The references are layout and hierarchy guidance, not copied assets. Archive Studio remains a local, read-only archive viewer.
 
-- Dark graphite canvas and quiet surfaces, with one citrus/lime accent and no violet/white dashboard palette.
-- A compact icon rail replaces the 220–244 px text sidebar.
-- A compact command bar replaces the tall title/search/action header.
-- Flat, information-dense surfaces replace repeated rounded cards.
-- Each workspace has its own composition rather than inheriting the same card layout.
+## Screen architecture
 
-## Workspace compositions
+- **Home / Equa** — one clear open-backup area, inventory summary, import status, and saved-backup management. Database comparison and diagnostics stay inside Home instead of appearing below other workspaces.
+- **Messages / Messenger** — full-height three-pane layout. The inbox heading and conversation search are inside the left pane; the selected conversation owns the center pane; participants and shared media occupy the inspector. The archived timeline remains read-only.
+- **Media Library / Photomator** — dark image-first canvas with media filters, real local image previews, video/audio tiles, search, grid/list modes, and pagination.
+- **Archive Files / OneCommander** — section navigator, searchable file list, and selected-file metadata inspector. The inspector shows archive inventory metadata only; original files are never modified.
+- **Other Data** — section switching and preserved source records remain distinct from verified importers.
+- **People, Activity, Search & AI, Events, Marketplace, Saved Items, and Groups** — retain their own data paths and filtering behavior.
 
-- **Home** — open/switch a backup, one high-contrast start area, import progress, compact inventory counters, and recent backups as rows.
-- **Messages** — Messenger-inspired conversation list, full-height read-only message timeline, and an optional contextual inspector. No fake message composer.
-- **Media Library** — image-first grid with real local previews, media-type filters, search, and paging. Includes message attachments.
-- **People** — directory rows with relationship/status context rather than generic tiles.
-- **Activity** — chronological records and section filters.
-- **Search & AI** — separate search controls/results and local assistant/evidence area.
-- **Archive Files** — read-only inventory with search/status/section filters and source metadata.
-- **Additional archive data** — Groups, Events, Marketplace, Saved Items, and Other Data only when present.
+## Clean stylesheet ownership
 
-## Renderer architecture and implementation status
+- `styles.css` owns only design tokens, reset rules, typography, and native controls.
+- `theme.css` owns the shell and all workspace-specific layout rules.
+- Old layout styles and old responsive overrides were replaced rather than appended.
+- The obsolete generic "Explore by what matters" card stack was removed.
+- Home-only backup controls and reports are scoped to the Home workspace.
+- Message, media, file, and other-data surfaces are route-owned and cannot sit underneath Home.
 
-- [x] Extract stable desktop frame, workspace boundaries, and reusable headings.
-- [x] Replace broad labeled sidebar with compact icon-first rail.
-- [x] Replace the violet/white UI palette with Archive Studio graphite/lime tokens.
-- [x] Recompose Home, Messages, Media Library, Files, People, Activity, Search & AI, and preserved-data screens as distinct spaces.
-- [x] Keep search, import actions, and preload calls wired to their existing local services.
-- [ ] Move remaining per-screen state/data orchestration out of the large `App.tsx` controller.
-- [x] Capture full-size Electron screenshots for Home, Messages, Media Library, and Other Data using the Archive Studio theme.
-- [ ] Review all workspaces at target-device size and with a real imported archive.
-- [ ] Review a real owner-provided archive without modifying original files.
+## Implementation status
+
+- [x] Replace both previous stylesheet files with a clean two-layer stylesheet architecture.
+- [x] Replace the broad labeled navigation with a narrow icon rail and accessible tooltips.
+- [x] Rebuild Home around a single start area and inventory summary.
+- [x] Rebuild Messages as a Messenger-style inbox / timeline / inspector.
+- [x] Rebuild Media Library as a dark Photomator-style image grid.
+- [x] Rebuild Archive Files as a OneCommander-style section tree / file list / inspector.
+- [x] Remove the duplicate generic feature-card section from the bottom of every page.
+- [x] Scope backup management, comparison, and diagnostics to Home.
+- [x] Preserve existing typed desktop API calls, import services, SQLite queries, and media streaming.
+- [x] Add a separate Electron screenshot fixture for Archive Files.
+- [ ] Review the new screenshots at actual laptop resolution and tune any density issues.
+- [ ] Open a real owner-provided archive and verify message, media, and file selection behavior.
+- [ ] Get user acceptance on the target Windows device.
 
 ## Functional and privacy constraints
 
-- Preserve original archive files as read-only.
-- Keep archive content local; no upload or telemetry.
-- Preserve multiple backups as distinct snapshots.
-- Preserve SQLite queries, IPC contracts, import operations, search, local AI, and media streaming.
-- Do not invent Facebook archive fields or relationships. Unsupported data remains clearly identified.
-- Keep sensitive content behavior aligned with project privacy/search decisions.
+- Original Facebook folders and ZIP archives remain read-only.
+- Archive content remains local. No upload or telemetry is added.
+- Multiple backups remain separate snapshots.
+- Search, semantic indexing, local AI, import operations, SQLite queries, and preload/IPC contracts must remain functional.
+- Unsupported archive sections remain clearly identified; no Facebook schemas or relationships are invented.
 
 ## Acceptance gates
 
-The redesign is not complete until:
-
-1. TypeScript checks, unit tests, and Electron build pass.
-2. Fresh Electron screenshots show the new composition at desktop and medium widths.
-3. Messages, Media Library, Home, Search & AI, People, Activity, Archive Files, and data-specific pages are visually reviewed.
-4. A real owner-provided archive opens and renders without modifying source files.
-5. The Windows installer launches and the owner accepts the experience on the target device.
-
-A successful build does not mean the user has approved the redesign.
+The redesign is not complete until type-check, tests, Electron build, five fresh workspace screenshots, and the Windows installer pass; then a real archive and the user's target device must be reviewed. A successful build alone is not user acceptance.

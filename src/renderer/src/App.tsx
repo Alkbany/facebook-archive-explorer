@@ -170,6 +170,7 @@ function App() {
   const [isCreatingDiagnosticSample, setIsCreatingDiagnosticSample] = useState(false);
   const [diagnosticSampleStatus, setDiagnosticSampleStatus] = useState('');
   const [archiveFileDirectory, setArchiveFileDirectory] = useState<ArchiveFileDirectoryView | null>(null);
+  const [selectedArchiveFile, setSelectedArchiveFile] = useState<ArchiveFileDirectoryView['records'][number] | null>(null);
   const [archiveFileStatus, setArchiveFileStatus] = useState<ArchiveFileStatus>('all');
   const [archiveFileSection, setArchiveFileSection] = useState('all');
   const [archiveFileQuery, setArchiveFileQuery] = useState('');
@@ -1340,6 +1341,7 @@ function App() {
     try {
       const result = await window.desktopApi.listArchiveFilesForSelectedBackup(status, sectionKey, query, page);
       setArchiveFileDirectory(result);
+      setSelectedArchiveFile(result.records[0] ?? null);
       setArchiveFilePage(result.page);
     } catch {
       setError('The archive file inventory could not be loaded. Inspect the backup again and retry.');
@@ -1946,7 +1948,7 @@ function App() {
       </WorkspaceSurface>
       
       {inspection && (
-        <WorkspaceSurface kind="inventory" className="inspection-panel" id="backup-inventory-panel" active={activeNavigation === 'overview' || activeNavigation === 'files'}>
+        <WorkspaceSurface kind="inventory" className="inspection-panel" id="backup-inventory-panel" active={activeNavigation === 'overview'}>
           <div className="inspection-heading">
             <div>
               <p className="eyebrow">FIRST LOOK</p>
@@ -2170,82 +2172,129 @@ function App() {
                 <div><strong>{archiveFileDirectory.counts.failed.toLocaleString()}</strong><span>Failed</span></div>
                 <div><strong>{archiveFileDirectory.counts.empty.toLocaleString()}</strong><span>Empty</span></div>
               </div>
-              <div className="archive-files-controls">
-                <input
-                  value={archiveFileQuery}
-                  onChange={(event) => setArchiveFileQuery(event.target.value)}
-                  onKeyDown={(event) => { if (event.key === 'Enter') void loadArchiveFiles(archiveFileStatus, archiveFileSection, archiveFileQuery, 1); }}
-                  maxLength={120}
-                  placeholder="Search names, paths, sections, or error codes…"
-                  aria-label="Search archive files"
-                />
-                <select
-                  value={archiveFileSection}
-                  onChange={(event) => void loadArchiveFiles(archiveFileStatus, event.target.value, archiveFileQuery, 1)}
-                  aria-label="Filter archive files by section"
-                >
-                  <option value="all">All sections</option>
+              <div className="archive-files-workbench">
+                <aside className="archive-files-sidebar" aria-label="Archive file sections">
+                  <div className="files-sidebar-label">BROWSE</div>
+                  <button
+                    type="button"
+                    className={archiveFileSection === 'all' ? 'file-section-link active' : 'file-section-link'}
+                    onClick={() => void loadArchiveFiles(archiveFileStatus, 'all', archiveFileQuery, 1)}
+                  >
+                    <span className="file-section-icon">▦</span>
+                    <span>All files</span>
+                    <small>{archiveFileDirectory.counts.all.toLocaleString()}</small>
+                  </button>
+                  <div className="files-sidebar-label files-sidebar-label-spaced">ARCHIVE SECTIONS</div>
                   {ARCHIVE_SECTIONS.map((section) => (
-                    <option key={section.key} value={section.key}>{section.title}</option>
+                    <button
+                      type="button"
+                      key={section.key}
+                      className={archiveFileSection === section.key ? 'file-section-link active' : 'file-section-link'}
+                      onClick={() => void loadArchiveFiles(archiveFileStatus, section.key, archiveFileQuery, 1)}
+                    >
+                      <span className="file-section-icon">▤</span>
+                      <span>{section.title}</span>
+                    </button>
                   ))}
-                </select>
-                <select
-                  value={archiveFileStatus}
-                  onChange={(event) => void loadArchiveFiles(event.target.value as ArchiveFileStatus, archiveFileSection, archiveFileQuery, 1)}
-                  aria-label="Filter archive files by status"
-                >
-                  <option value="all">All statuses</option>
-                  <option value="discovered">Not processed</option>
-                  <option value="queued">Queued</option>
-                  <option value="processing">Processing</option>
-                  <option value="completed">Completed</option>
-                  <option value="empty">Empty</option>
-                  <option value="unsupported">Unsupported</option>
-                  <option value="failed">Failed</option>
-                  <option value="skipped">Skipped</option>
-                </select>
-                <button className="secondary-button" onClick={() => void loadArchiveFiles(archiveFileStatus, archiveFileSection, archiveFileQuery, 1)} disabled={isLoadingArchiveFiles}>
-                  {isLoadingArchiveFiles ? 'Loading…' : 'Apply'}
-                </button>
-              </div>
-              {isLoadingArchiveFiles ? (
-                <p className="archive-files-empty">Loading file inventory…</p>
-              ) : archiveFileDirectory.records.length === 0 ? (
-                <p className="archive-files-empty">No files match these filters.</p>
-              ) : (
-                <div className="archive-files-list">
-                  {archiveFileDirectory.records.map((file) => (
-                    <article className="archive-file-row" key={file.id}>
-                      <div className={'archive-file-format archive-file-format-' + file.detectedFormat}>{file.detectedFormat.toUpperCase()}</div>
-                      <div className="archive-file-copy">
-                        <strong>{file.fileName}</strong>
-                        <span>{SECTION_TITLES.get(file.sectionKey) ?? file.sectionKey.replaceAll('_', ' ')} · {file.relativePath}</span>
-                        <small>
-                          {formatFileSize(file.fileSizeBytes)} · {file.recordCount.toLocaleString()} records
-                          {file.safeErrorCode ? ' · ' + file.safeErrorCode : ''}
-                          {file.processedAt ? ' · processed ' + file.processedAt : ''}
-                        </small>
-                      </div>
-                      <span className={'archive-file-status archive-file-status-' + file.status}>
-                        {ARCHIVE_FILE_STATUS_LABELS[file.status]}
-                      </span>
-                    </article>
-                  ))}
-                </div>
-              )}
-              <div className="archive-files-pagination">
-                <span>
-                  {archiveFileDirectory.total === 0
-                    ? '0 files'
-                    : 'Showing ' + (((archiveFileDirectory.page - 1) * archiveFileDirectory.pageSize) + 1) + '–' +
-                      Math.min(archiveFileDirectory.page * archiveFileDirectory.pageSize, archiveFileDirectory.total) +
-                      ' of ' + archiveFileDirectory.total.toLocaleString()}
-                </span>
-                <div>
-                  <button className="secondary-button" onClick={() => void loadArchiveFiles(archiveFileStatus, archiveFileSection, archiveFileQuery, archiveFilePage - 1)} disabled={isLoadingArchiveFiles || archiveFilePage <= 1}>Previous</button>
-                  <span>Page {archiveFileDirectory.page} / {Math.max(1, Math.ceil(archiveFileDirectory.total / archiveFileDirectory.pageSize))}</span>
-                  <button className="secondary-button" onClick={() => void loadArchiveFiles(archiveFileStatus, archiveFileSection, archiveFileQuery, archiveFilePage + 1)} disabled={isLoadingArchiveFiles || archiveFilePage >= Math.max(1, Math.ceil(archiveFileDirectory.total / archiveFileDirectory.pageSize))}>Next</button>
-                </div>
+                </aside>
+                <section className="archive-files-main" aria-label="File list">
+                  <div className="archive-files-controls">
+                    <input
+                      value={archiveFileQuery}
+                      onChange={(event) => setArchiveFileQuery(event.target.value)}
+                      onKeyDown={(event) => { if (event.key === 'Enter') void loadArchiveFiles(archiveFileStatus, archiveFileSection, archiveFileQuery, 1); }}
+                      maxLength={120}
+                      placeholder="Search files and folders…"
+                      aria-label="Search archive files"
+                    />
+                    <select
+                      value={archiveFileStatus}
+                      onChange={(event) => void loadArchiveFiles(event.target.value as ArchiveFileStatus, archiveFileSection, archiveFileQuery, 1)}
+                      aria-label="Filter archive files by status"
+                    >
+                      <option value="all">All statuses</option>
+                      <option value="discovered">Not processed</option>
+                      <option value="queued">Queued</option>
+                      <option value="processing">Processing</option>
+                      <option value="completed">Completed</option>
+                      <option value="empty">Empty</option>
+                      <option value="unsupported">Unsupported</option>
+                      <option value="failed">Failed</option>
+                      <option value="skipped">Skipped</option>
+                    </select>
+                    <button className="secondary-button" onClick={() => void loadArchiveFiles(archiveFileStatus, archiveFileSection, archiveFileQuery, 1)} disabled={isLoadingArchiveFiles}>
+                      {isLoadingArchiveFiles ? 'Loading…' : 'Refresh'}
+                    </button>
+                  </div>
+                  <div className="archive-files-list-header">
+                    <span>NAME</span><span>DETAILS</span><span>STATUS</span>
+                  </div>
+                  {isLoadingArchiveFiles ? (
+                    <p className="archive-files-empty">Loading file inventory…</p>
+                  ) : archiveFileDirectory.records.length === 0 ? (
+                    <p className="archive-files-empty">No files match these filters.</p>
+                  ) : (
+                    <div className="archive-files-list">
+                      {archiveFileDirectory.records.map((file) => (
+                        <button
+                          type="button"
+                          className={selectedArchiveFile?.id === file.id ? 'archive-file-row selected' : 'archive-file-row'}
+                          key={file.id}
+                          aria-pressed={selectedArchiveFile?.id === file.id}
+                          onClick={() => setSelectedArchiveFile(file)}
+                        >
+                          <span className={'archive-file-format archive-file-format-' + file.detectedFormat}>{file.detectedFormat.toUpperCase()}</span>
+                          <span className="archive-file-copy">
+                            <strong>{file.fileName}</strong>
+                            <span>{SECTION_TITLES.get(file.sectionKey) ?? file.sectionKey.replaceAll('_', ' ')}</span>
+                            <small>{file.relativePath}</small>
+                          </span>
+                          <span className="archive-file-row-meta">
+                            <span className={'archive-file-status archive-file-status-' + file.status}>{ARCHIVE_FILE_STATUS_LABELS[file.status]}</span>
+                            <small>{formatFileSize(file.fileSizeBytes)} · {file.recordCount.toLocaleString()} records</small>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div className="archive-files-pagination">
+                    <span>
+                      {archiveFileDirectory.total === 0
+                        ? '0 files'
+                        : 'Showing ' + (((archiveFileDirectory.page - 1) * archiveFileDirectory.pageSize) + 1) + '–' +
+                          Math.min(archiveFileDirectory.page * archiveFileDirectory.pageSize, archiveFileDirectory.total) +
+                          ' of ' + archiveFileDirectory.total.toLocaleString()}
+                    </span>
+                    <div>
+                      <button className="secondary-button" onClick={() => void loadArchiveFiles(archiveFileStatus, archiveFileSection, archiveFileQuery, archiveFilePage - 1)} disabled={isLoadingArchiveFiles || archiveFilePage <= 1}>Previous</button>
+                      <span>Page {archiveFileDirectory.page} / {Math.max(1, Math.ceil(archiveFileDirectory.total / archiveFileDirectory.pageSize))}</span>
+                      <button className="secondary-button" onClick={() => void loadArchiveFiles(archiveFileStatus, archiveFileSection, archiveFileQuery, archiveFilePage + 1)} disabled={isLoadingArchiveFiles || archiveFilePage >= Math.max(1, Math.ceil(archiveFileDirectory.total / archiveFileDirectory.pageSize))}>Next</button>
+                    </div>
+                  </div>
+                </section>
+                <aside className="archive-files-preview" aria-label="Selected file details">
+                  <div className="files-preview-topline"><span>PREVIEW</span><span>READ ONLY</span></div>
+                  {selectedArchiveFile ? (
+                    <>
+                      <div className={'files-preview-format archive-file-format-' + selectedArchiveFile.detectedFormat}>{selectedArchiveFile.detectedFormat.toUpperCase()}</div>
+                      <h4>{selectedArchiveFile.fileName}</h4>
+                      <p className="files-preview-path">{selectedArchiveFile.relativePath}</p>
+                      <div className="files-preview-divider" />
+                      <dl className="files-preview-metadata">
+                        <div><dt>Section</dt><dd>{SECTION_TITLES.get(selectedArchiveFile.sectionKey) ?? selectedArchiveFile.sectionKey}</dd></div>
+                        <div><dt>Status</dt><dd>{ARCHIVE_FILE_STATUS_LABELS[selectedArchiveFile.status]}</dd></div>
+                        <div><dt>File size</dt><dd>{formatFileSize(selectedArchiveFile.fileSizeBytes)}</dd></div>
+                        <div><dt>Records</dt><dd>{selectedArchiveFile.recordCount.toLocaleString()}</dd></div>
+                        <div><dt>Format</dt><dd>{selectedArchiveFile.detectedFormat.toUpperCase()}</dd></div>
+                        <div><dt>Processed</dt><dd>{selectedArchiveFile.processedAt ?? 'Not processed'}</dd></div>
+                      </dl>
+                      {selectedArchiveFile.safeErrorCode && <p className="files-preview-warning">Issue: {selectedArchiveFile.safeErrorCode}</p>}
+                      <p className="files-preview-note">Original archive files are never modified. This panel shows inventory metadata only.</p>
+                    </>
+                  ) : (
+                    <div className="files-preview-empty"><span>▤</span><strong>Select a file</strong><p>Choose any item in the list to inspect its source and import status.</p></div>
+                  )}
+                </aside>
               </div>
             </WorkspaceSurface>
           )}
@@ -3169,15 +3218,16 @@ function App() {
           )}
           {(messagesImport || conversationsTotal > 0 || conversations.length > 0 || conversationAppliedFilter !== '') && (
             <WorkspaceSurface kind="messages" className="conversation-workspace" id="conversation-explorer" active={activeNavigation === 'conversations'}>
-              <WorkspaceHeading
-                className="conversation-workspace-heading"
-                eyebrow="YOUR MESSAGES"
-                title="Messages"
-                description="Browse imported conversations locally. Message text is not included in global search."
-                meta={<span>{conversationsTotal.toLocaleString()} conversations</span>}
-              />
               <div className="conversation-browser">
-                  <aside className="conversation-list-panel">
+                <aside className="conversation-list-panel">
+                  <header className="conversation-list-heading">
+                      <div>
+                        <p className="eyebrow">YOUR INBOX</p>
+                        <h3>Messages</h3>
+                        <p>Conversations from this backup</p>
+                      </div>
+                      <span>{conversationsTotal.toLocaleString()}</span>
+                    </header>
                     <div className="conversation-list-search">
                       <label className="conversation-search">
                         <span>⌕</span>
@@ -3619,6 +3669,7 @@ function App() {
       )}
       
       
+      <WorkspaceSurface kind="home-management" className="home-management" active={activeNavigation === 'overview'}>
       <section className="saved-backups-panel">
         <div className="saved-backups-heading">
           <div>
@@ -3677,6 +3728,7 @@ function App() {
           </div>
           {databaseBackupStatus && <p className="database-safety-status">{databaseBackupStatus}</p>}
         </div>
+        {savedBackups.length >= 2 && (
         <div className="backup-compare-controls">
           <label><span>Older backup</span>
             <select value={comparisonBaselineId} onChange={(event) => {
@@ -3702,6 +3754,7 @@ function App() {
             {isComparingBackups ? 'Comparing…' : 'Compare backups'}
           </button>
         </div>
+        )}
         {inspection && (
           <section className="import-issues-panel">
             <div className="import-issues-heading">
@@ -3909,6 +3962,9 @@ function App() {
           </div>
         )}
       </section>
+      </WorkspaceSurface>
+      
+      
       
       {activeNavigation === 'marketplace' && (
         <WorkspaceSurface kind="records" className="archive-data-workspace marketplace-workspace" id="marketplace-workspace" active={activeNavigation === 'marketplace'}>
@@ -4207,46 +4263,13 @@ function App() {
         </WorkspaceSurface>
       )}
       
-      <section className="section-heading">
-        <div>
-          <p className="eyebrow">YOUR ARCHIVE, ORGANIZED</p>
-          <h2>Explore by what matters</h2>
-        </div>
-        <span className="section-caption">Use the left sidebar to jump between the available archive sections.</span>
-      </section>
-      
-      <section className="feature-grid">
-        <article className="feature-card">
-          <div className="feature-icon icon-violet">✉</div>
-          <h3>Conversations</h3>
-          <p>Messages, participants, attachments, and conversation timelines.</p>
-          <span className="feature-status">Available · sampled export structure</span>
-        </article>
-        <article className="feature-card">
-          <div className="feature-icon icon-blue">▧</div>
-          <h3>Photos &amp; videos</h3>
-          <p>Album browsing, captions, comments, and local media previews.</p>
-          <span className="feature-status">Available · sampled album pages</span>
-        </article>
-        <article className="feature-card">
-          <div className="feature-icon icon-amber">◷</div>
-          <h3>Activity history</h3>
-          <p>Posts, comments, reactions, and imported activity records.</p>
-          <span className="feature-status">Partially available</span>
-        </article>
-        <article className="feature-card">
-          <div className="feature-icon icon-green">⌕</div>
-          <h3>Unified search</h3>
-          <p>Search indexed local records by text and section, with JSON export of selected results.</p>
-          <span className="feature-status">Available</span>
-        </article>
-      </section>
-      
-      <footer className="page-footer">
-        <span>Built for local-first archive exploration.</span>
-        <span>No archive upload · No telemetry · No external content fetching</span>
-      </footer>
-      {activeMedia && (
+      <WorkspaceSurface kind="home-footer" className="home-footer" active={activeNavigation === 'overview'}>
+        <footer className="page-footer">
+          <span>Built for local-first archive exploration.</span>
+          <span>No archive upload · No telemetry · No external content fetching</span>
+        </footer>
+      </WorkspaceSurface>
+            {activeMedia && (
         <div className="media-viewer-backdrop" role="presentation" onClick={() => setActiveMedia(null)}>
           <section className="media-viewer" role="dialog" aria-modal="true" aria-label="Attachment viewer" onClick={(event) => event.stopPropagation()}>
             <header className="media-viewer-header">

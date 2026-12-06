@@ -22,6 +22,7 @@ const captureUiPath = captureUiArgument?.slice('--capture-ui='.length);
 const captureConversationPreview = process.argv.includes('--capture-conversation-preview');
 const captureOtherDataPreview = process.argv.includes('--capture-other-data-preview');
 const captureMediaPreview = process.argv.includes('--capture-media-preview');
+const captureFilesPreview = process.argv.includes('--capture-files-preview');
 const rendererCheckMode = smokeTestMode || Boolean(captureUiPath);
 
 function createMainWindow(): BrowserWindow {
@@ -31,7 +32,7 @@ function createMainWindow(): BrowserWindow {
     minWidth: 900,
     minHeight: 700,
     show: false,
-    backgroundColor: '#f4f6fa',
+    backgroundColor: '#f2f5fa',
     title: 'Facebook Archive Explorer',
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
@@ -124,21 +125,22 @@ function createMainWindow(): BrowserWindow {
               const previewReady = await window.webContents.executeJavaScript(`
                 (() => {
                   const workspace = document.querySelector('#workspace-content');
-                  if (!workspace) return false;
+                  const outlet = workspace?.querySelector('.workspace-outlet');
+                  if (!workspace || !outlet) return false;
                   const panel = document.createElement('section');
                   panel.className = 'conversation-workspace';
                   panel.id = 'ui-screenshot-preview-panel';
                   panel.innerHTML = \`
-                      <div class="conversation-workspace-heading">
-                        <div>
-                          <p class="eyebrow">UI VISUAL PREVIEW · SAMPLE DATA</p>
-                          <h3>Conversation explorer</h3>
-                          <p>Illustrative content to review layout only. No personal archive data is loaded.</p>
-                        </div>
-                        <span>3 conversations</span>
-                      </div>
                       <div class="conversation-browser">
                         <aside class="conversation-list-panel">
+                          <header class="conversation-list-heading">
+                            <div>
+                              <p class="eyebrow">UI VISUAL PREVIEW · SAMPLE DATA</p>
+                              <h3>Messages</h3>
+                              <p>Illustrative content only · No personal archive is loaded</p>
+                            </div>
+                            <span>3 conversations</span>
+                          </header>
                           <div class="conversation-list-search">
                             <label class="conversation-search"><span>⌕</span><input aria-label="Find a conversation" placeholder="Find a person or conversation…" /></label>
                             <button class="secondary-button">Find</button>
@@ -253,11 +255,11 @@ function createMainWindow(): BrowserWindow {
                         </aside>
                       </div>
                   \`;
-                  workspace.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
+                  outlet.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
                     element.hidden = true;
                     element.setAttribute('aria-hidden', 'true');
                   });
-                  workspace.appendChild(panel);
+                  outlet.appendChild(panel);
                   workspace.setAttribute('data-active-navigation', 'conversations');
                   workspace.setAttribute('data-has-inspection', 'true');
                   document.querySelectorAll('.workspace-nav .nav-item').forEach((item) => {
@@ -344,11 +346,11 @@ function createMainWindow(): BrowserWindow {
                     </div>
                     <p class="fallback-record-note">Fallback records are preserved for local reference. Their field meanings and relationships are not inferred.</p>
                   \`;
-                  workspace.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
+                  outlet.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
                     element.hidden = true;
                     element.setAttribute('aria-hidden', 'true');
                   });
-                  workspace.appendChild(panel);
+                  outlet.appendChild(panel);
                   workspace.setAttribute('data-active-navigation', 'other');
                   workspace.setAttribute('data-has-inspection', 'true');
                   document.querySelectorAll('.workspace-nav .nav-item').forEach((item) => {
@@ -383,54 +385,54 @@ function createMainWindow(): BrowserWindow {
                       <span>248 sample files</span>
                     </div>
                     <div class="media-gallery-toolbar">
-                      <div class="media-gallery-filter-row">
-                        <button class="nav-filter active">All media <strong>248</strong></button>
-                        <button class="nav-filter">Photos <strong>164</strong></button>
-                        <button class="nav-filter">Videos <strong>32</strong></button>
-                        <button class="nav-filter">Audio <strong>28</strong></button>
-                        <button class="nav-filter">Stickers <strong>24</strong></button>
+                      <div class="media-gallery-filters">
+                        <button class="active">All media <strong>248</strong></button>
+                        <button >Photos <strong>164</strong></button>
+                        <button >Videos <strong>32</strong></button>
+                        <button>Audio <strong>28</strong></button>
+                        <button>Stickers <strong>24</strong></button>
                       </div>
                       <label class="media-gallery-search"><span>⌕</span><input aria-label="Search media" placeholder="Search file names, conversations or dates…" /></label>
                     </div>
-                    <div class="media-gallery-grid">
+                    <div class="media-gallery-list media-gallery-grid">
                       <article class="media-gallery-item">
-                        <div class="media-gallery-thumbnail" style="background:linear-gradient(145deg,#9fc4e9,#6d83b5);"><span style="font-size:42px;">🏞️</span></div>
+                        <div class="media-gallery-thumbnail media-thumbnail-sample media-thumb-coast"><span aria-hidden="true"></span></div>
                         <div class="media-gallery-copy"><strong>coastline_sunset.jpg</strong><span>Photo · Conversation with Mona</span><small>May 10, 2025</small></div>
                         <button class="media-gallery-open secondary-button">Open</button>
                       </article>
                       <article class="media-gallery-item">
-                        <div class="media-gallery-thumbnail" style="background:linear-gradient(145deg,#e9c8a7,#c78379);"><span style="font-size:42px;">📷</span></div>
+                        <div class="media-gallery-thumbnail media-thumbnail-sample media-thumb-camera"><span aria-hidden="true"></span></div>
                         <div class="media-gallery-copy"><strong>weekend_trip.jpeg</strong><span>Photo · Album · Weekend</span><small>April 22, 2025</small></div>
                         <button class="media-gallery-open secondary-button">Open</button>
                       </article>
                       <article class="media-gallery-item">
-                        <div class="media-gallery-thumbnail" style="background:linear-gradient(145deg,#8ab9a7,#4d777d);"><span style="font-size:42px;">▶</span><small>VIDEO</small></div>
+                        <div class="media-gallery-file-preview media-thumbnail-sample media-thumb-video"><span aria-hidden="true"></span><small>VIDEO</small></div>
                         <div class="media-gallery-copy"><strong>birthday_clip.mp4</strong><span>Video · Family group</span><small>March 18, 2025</small></div>
                         <button class="media-gallery-open secondary-button">Open</button>
                       </article>
                       <article class="media-gallery-item">
-                        <div class="media-gallery-thumbnail" style="background:linear-gradient(145deg,#d4c2ed,#9a8aba);"><span style="font-size:42px;">♫</span><small>AUDIO</small></div>
+                        <div class="media-gallery-file-preview media-thumbnail-sample media-thumb-audio"><span aria-hidden="true"></span><small>AUDIO</small></div>
                         <div class="media-gallery-copy"><strong>voice_note.m4a</strong><span>Audio · Message attachment</span><small>February 6, 2025</small></div>
                         <button class="media-gallery-open secondary-button">Open</button>
                       </article>
                       <article class="media-gallery-item">
-                        <div class="media-gallery-thumbnail" style="background:linear-gradient(145deg,#f1d5a2,#ce956b);"><span style="font-size:42px;">✨</span></div>
+                        <div class="media-gallery-thumbnail media-thumbnail-sample media-thumb-sticker"><span aria-hidden="true"></span></div>
                         <div class="media-gallery-copy"><strong>favorite_sticker.png</strong><span>Sticker · Messages</span><small>January 29, 2025</small></div>
                         <button class="media-gallery-open secondary-button">Open</button>
                       </article>
                       <article class="media-gallery-item">
-                        <div class="media-gallery-thumbnail" style="background:linear-gradient(145deg,#a7b3d7,#64749d);"><span style="font-size:42px;">▧</span></div>
+                        <div class="media-gallery-thumbnail media-thumbnail-sample media-thumb-shared"><span aria-hidden="true"></span></div>
                         <div class="media-gallery-copy"><strong>shared_reference.png</strong><span>Image · Work colleagues</span><small>January 14, 2025</small></div>
                         <button class="media-gallery-open secondary-button">Open</button>
                       </article>
                     </div>
                     <div class="media-gallery-pagination"><span>Showing 1–24 of 248 files</span><div><button class="secondary-button">Previous</button><span>Page 1 of 11</span><button class="secondary-button">Next</button></div></div>
                   \`;
-                  workspace.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
+                  outlet.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
                     element.hidden = true;
                     element.setAttribute('aria-hidden', 'true');
                   });
-                  workspace.appendChild(panel);
+                  outlet.appendChild(panel);
                   workspace.setAttribute('data-active-navigation', 'photos');
                   workspace.setAttribute('data-has-inspection', 'true');
                   document.querySelectorAll('.workspace-nav .nav-item').forEach((item) => {
@@ -447,6 +449,97 @@ function createMainWindow(): BrowserWindow {
                 })()
               `);
               if (!previewReady) throw new Error('Media Library preview could not be mounted.');
+            } else if (captureFilesPreview) {
+              const previewReady = await window.webContents.executeJavaScript(\`
+                (() => {
+                  const workspace = document.querySelector('#workspace-content');
+                  if (!workspace) return false;
+                  const panel = document.createElement('section');
+                  panel.className = 'archive-files-panel';
+                  panel.id = 'ui-screenshot-files-panel';
+                  panel.innerHTML = \\\`
+                    <div class="archive-files-heading">
+                      <div>
+                        <p class="eyebrow">UI VISUAL PREVIEW · SAMPLE DATA</p>
+                        <h3>Archive files</h3>
+                        <p>Read-only view of the selected backup · Illustrative file inventory</p>
+                      </div>
+                      <span>1,284 items</span>
+                    </div>
+                    <div class="archive-files-stats">
+                      <div><strong>936</strong><span>Completed</span></div>
+                      <div><strong>214</strong><span>Not processed</span></div>
+                      <div><strong>74</strong><span>Unsupported</span></div>
+                      <div><strong>12</strong><span>Failed</span></div>
+                      <div><strong>48</strong><span>Empty</span></div>
+                    </div>
+                    <div class="archive-files-workbench">
+                      <aside class="archive-files-sidebar">
+                        <div class="files-sidebar-label">BROWSE</div>
+                        <button class="file-section-link active"><span class="file-section-icon">▦</span><span>All files</span><small>1,284</small></button>
+                        <div class="files-sidebar-label files-sidebar-label-spaced">ARCHIVE SECTIONS</div>
+                        <button class="file-section-link"><span class="file-section-icon">▤</span><span>Messages</span></button>
+                        <button class="file-section-link"><span class="file-section-icon">▤</span><span>Photos and videos</span></button>
+                        <button class="file-section-link"><span class="file-section-icon">▤</span><span>Posts</span></button>
+                        <button class="file-section-link"><span class="file-section-icon">▤</span><span>Friends</span></button>
+                        <button class="file-section-link"><span class="file-section-icon">▤</span><span>Groups</span></button>
+                        <button class="file-section-link"><span class="file-section-icon">▤</span><span>Security and login</span></button>
+                      </aside>
+                      <section class="archive-files-main">
+                        <div class="archive-files-controls">
+                          <input placeholder="Search files and folders…" />
+                          <select><option>All statuses</option></select>
+                          <button class="secondary-button">Refresh</button>
+                        </div>
+                        <div class="archive-files-list-header"><span></span><span>NAME</span><span>STATUS</span></div>
+                        <div class="archive-files-list">
+                          <button class="archive-file-row selected"><span class="archive-file-format archive-file-format-html">HTML</span><span class="archive-file-copy"><strong>message_1.html</strong><span>Messages · Individual conversations</span><small>messages/inbox/mona_hassan/message_1.html</small></span><span class="archive-file-row-meta"><span class="archive-file-status archive-file-status-completed">Completed</span><small>42 KB · 148 records</small></span></button>
+                          <button class="archive-file-row"><span class="archive-file-format archive-file-format-json">JSON</span><span class="archive-file-copy"><strong>profile_information.json</strong><span>Personal information</span><small>personal_information/profile_information.json</small></span><span class="archive-file-row-meta"><span class="archive-file-status archive-file-status-completed">Completed</span><small>8 KB · 1 record</small></span></button>
+                          <button class="archive-file-row"><span class="archive-file-format archive-file-format-image">JPG</span><span class="archive-file-copy"><strong>coastline_sunset.jpg</strong><span>Photos and videos</span><small>your_photos/album_1/coastline_sunset.jpg</small></span><span class="archive-file-row-meta"><span class="archive-file-status archive-file-status-processing">Not processed</span><small>2.4 MB · Media</small></span></button>
+                          <button class="archive-file-row"><span class="archive-file-format archive-file-format-html">HTML</span><span class="archive-file-copy"><strong>posts_2024.html</strong><span>Posts and comments</span><small>posts/your_posts_1.html</small></span><span class="archive-file-row-meta"><span class="archive-file-status archive-file-status-completed">Completed</span><small>166 KB · 32 records</small></span></button>
+                          <button class="archive-file-row"><span class="archive-file-format archive-file-format-json">JSON</span><span class="archive-file-copy"><strong>group_posts.json</strong><span>Groups</span><small>groups/your_posts.json</small></span><span class="archive-file-row-meta"><span class="archive-file-status archive-file-status-unsupported">Unsupported</span><small>12 KB · 0 records</small></span></button>
+                        </div>
+                        <div class="archive-files-pagination"><span>Showing 1–50 of 1,284 files</span><div><button class="secondary-button">Previous</button><span>Page 1 / 26</span><button class="secondary-button">Next</button></div></div>
+                      </section>
+                      <aside class="archive-files-preview">
+                        <div class="files-preview-topline"><span>PREVIEW</span><span>READ ONLY</span></div>
+                        <div class="files-preview-format archive-file-format-html">HTML</div>
+                        <h4>message_1.html</h4>
+                        <p class="files-preview-path">messages/inbox/mona_hassan/message_1.html</p>
+                        <div class="files-preview-divider"></div>
+                        <dl class="files-preview-metadata">
+                          <div><dt>Section</dt><dd>Messages</dd></div>
+                          <div><dt>Status</dt><dd>Completed</dd></div>
+                          <div><dt>File size</dt><dd>42 KB</dd></div>
+                          <div><dt>Records</dt><dd>148</dd></div>
+                          <div><dt>Format</dt><dd>HTML</dd></div>
+                          <div><dt>Processed</dt><dd>Dec 02, 2026</dd></div>
+                        </dl>
+                        <p class="files-preview-note">Source metadata only. Original archive files are never modified.</p>
+                      </aside>
+                    </div>
+                  \\\`;
+                  outlet.querySelectorAll('.workspace-surface, .saved-backups-panel, .page-footer').forEach((element) => {
+                    element.hidden = true;
+                    element.setAttribute('aria-hidden', 'true');
+                  });
+                  outlet.appendChild(panel);
+                  workspace.setAttribute('data-active-navigation', 'files');
+                  workspace.setAttribute('data-has-inspection', 'true');
+                  document.querySelectorAll('.workspace-nav .nav-item').forEach((item) => {
+                    const active = item.getAttribute('title') === 'Archive files';
+                    item.classList.toggle('nav-item-active', active);
+                    if (active) item.setAttribute('aria-current', 'page');
+                    else item.removeAttribute('aria-current');
+                  });
+                  const pageHeading = document.querySelector('.topbar h1');
+                  if (pageHeading) pageHeading.textContent = 'Archive files';
+                  const pageSubtitle = document.querySelector('.topbar .page-subtitle');
+                  if (pageSubtitle) pageSubtitle.textContent = 'Browse the backup as a read-only file system.';
+                  return true;
+                })()
+              \`);
+              if (!previewReady) throw new Error('Archive Files preview could not be mounted.');
             }
 
             await new Promise((resolve) => setTimeout(resolve, 900));

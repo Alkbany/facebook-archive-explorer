@@ -32,7 +32,7 @@ jobs:
         run: npm test
       - name: Build Electron application
         run: npm run build
-      - name: Capture current Overview and conversation UI
+      - name: Capture five reference-led workspace reviews
         shell: pwsh
         run: |
           $previewDirectory = Join-Path $env:RUNNER_TEMP 'facebook-archive-explorer-ui-preview'
@@ -60,6 +60,12 @@ jobs:
           & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$mediaScreenshot" --capture-media-preview
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $mediaScreenshot -PathType Leaf)) {
             throw 'The Media Library workspace screenshot could not be captured.'
+          }
+
+          $filesScreenshot = Join-Path $previewDirectory 'archive-files-layout-preview.png'
+          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$filesScreenshot" --capture-files-preview
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $filesScreenshot -PathType Leaf)) {
+            throw 'The Archive Files workspace screenshot could not be captured.'
           }
       - name: Upload current UI screenshots
         uses: actions/upload-artifact@v7

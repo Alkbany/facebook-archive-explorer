@@ -1,4 +1,4 @@
-> **Current UI rebuild (6 December 2026):** The previous Renderer presentation is being replaced from scratch, not restyled. The new `ArchiveDesktop` component uses four independent references: Equa-inspired Home, Messenger-style three-pane Messages, Photomator-style dark Media Library, and OneCommander-style Archive Files. The old AppFrame/workspace wrapper components and the old `styles.css` / `theme.css` files are being removed. The existing controller, preload API, importers, SQLite services, media protocol and search/AI logic remain the source of truth. Wait for the matching CI and Windows installer runs before using a new installer; real-archive and owner-device acceptance remain open.
+> **Current UI replacement (7 December 2026):** The former `ArchiveDesktop.tsx` presentation and `desktop.css` stylesheet are being deleted and replaced by a new `workspace/ArchiveWorkspace.tsx` root with a single new `workspace.css`. `App.tsx` remains the data/controller layer. The new UI has independent Overview, Messenger-style Messages, Photomator-inspired Media Library and OneCommander-inspired Archive Files compositions. Import, SQLite, IPC, source provenance, search, local AI and read-only archive behavior remain behind the existing API. Await the matching CI and Windows package results; real-archive and owner-device visual acceptance remain open.
 
 > **Latest fully verified Windows build (3 December 2026):** Code commit [`e4d09f5`](https://github.com/Alkbany/facebook-archive-explorer/commit/e4d09f57d7a427313bce60e7ec30c9ecc252cbfe). [CI run 47044914607](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47044914607) and [Windows installer run 47044914550](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47044914550) passed. Validation includes TypeScript, **482 tests across 77 files**, Electron build, Windows NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests. Installer SHA-256: `b7d5bc74ede19a64ab5748553b3f5622689cde0ef11ccebe407ad927f73525f5`; personal-use test artifact [15689054516](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47044914550/artifacts/15689054516) digest: `223eb096947d0cf3c6c5930781177725c3903c3fb3553667b173514cd761ba6b`. This verifies the hosted Windows build only; real-backup and owner-device acceptance remain release gates.
 
@@ -337,15 +337,16 @@ See **Current build verification** above for the latest verified code commit, CI
 ## Historical renderer pass (3 December 2026)
 
 The 3 December implementation was an incomplete intermediate pass: it changed the sidebar, styles and workspace panels but preserved too much of the previous visual structure. It is superseded by the fresh Renderer replacement of 6 December. Its successful CI/Windows checks remain historical evidence for that earlier code only.
-## Full Renderer replacement (6 December 2026)
+## Full Renderer replacement (7 December 2026)
 
-- Replace the old React presentation rather than extending its JSX or adding another CSS layer.
-- Keep `App.tsx` as the existing data/controller layer; mount a separate `ArchiveDesktop` Renderer component.
-- Delete the previous `AppFrame`, `WorkspaceTopbar`, `WorkspaceSurface`, `WorkspaceHeading`, `styles.css`, and `theme.css` files.
-- Build Home, Messages, Media Library and Archive Files as four different workspace compositions guided by Equa, Messenger Desktop, Photomator and OneCommander respectively.
-- Keep the People, Activity, Search & AI, Groups, Events, Marketplace, Saved Items and Other Data workflows accessible in the new navigation.
-- Preserve individual section import, Import All, backup comparison, local database backup/restore, message attachment loading, result export and return-to-search behavior.
-- Add Electron screenshot fixtures for all five visual review destinations; fixture content must remain explicitly sample data.
-- [ ] Confirm TypeScript, the full test suite, Electron build, five screenshots and Windows installer pass after the Renderer replacement.
-- [ ] Review all workspaces using a real imported archive, including Arabic/English mixed-direction content and 100%/125%/150% display scaling.
+- [x] Add a new `ArchiveWorkspace` React presentation root in `src/renderer/src/workspace/`.
+- [x] Add a new `workspace.css` as the sole renderer stylesheet.
+- [x] Delete the former `desktop/ArchiveDesktop.tsx` and `desktop.css` files rather than wrapping or extending them.
+- [x] Keep `App.tsx` as the controller and use its existing typed preload/IPC interactions.
+- [x] Rebuild Overview, Messages, Media Library and Archive Files as distinct compositions guided by Equa, Messenger Desktop, Photomator and OneCommander.
+- [x] Keep People, Activity, Search & AI, Groups, Events, Marketplace, Saved Items and Other Data accessible.
+- [x] Preserve import, comparison, local database backup/restore, message attachment, media streaming and search-source navigation behaviors in the new UI.
+- [x] Replace the Electron screenshot fixtures with fixtures matching the new class system and layout.
+- [ ] Confirm TypeScript, the full test suite, Electron build, five screenshots and Windows installer pass for this exact commit.
+- [ ] Review the app with a real imported archive, including Arabic/English mixed-direction content and 100%/125%/150% display scaling.
 - [ ] Obtain owner approval on the target Windows device.

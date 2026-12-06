@@ -2,8 +2,9 @@
 
 A local-first **Windows desktop application** for exploring personal Facebook data exports. It reads extracted export folders and ZIP backups in place, imports reviewed data into a local SQLite database, and provides browsing, search, media playback, backup comparison, and optional local AI.
 
-> **Current UI rebuild candidate:** The Renderer is being rebuilt around independent desktop workspaces, with a Messenger-style three-pane Conversations view and one archive-wide Media Library. This is an in-progress test candidate, not a stable 1.0 release. Only use the latest Windows test artifact after the matching CI and installer runs have passed.
-> - Windows automation checks installation, startup, preload/renderer loading, and computed Overview layout. It does not substitute for the complete real-archive, every-workspace, and owner-device acceptance listed in [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Current Renderer replacement:** The previous React presentation component and stylesheet have been deleted. The app now mounts a new `ArchiveWorkspace` component from `src/renderer/src/workspace/ArchiveWorkspace.tsx` with a new independent `workspace.css`. The new shell and screen compositions are designed separately for Overview, Messenger-style Messages, Photomator-inspired Media Library, and OneCommander-inspired Archive Files. TypeScript, tests, Electron captures, Windows packaging and real-archive/owner-device acceptance are tracked separately; this commit is not a stable 1.0 release.
+> - `App.tsx` remains the state and IPC controller; it no longer owns or renders the previous page composition.
+> - Original archives remain read-only and local. The UI change does not alter importers, SQLite, IPC or model execution.
 > - The latest published versioned release remains [v0.1.0-beta.2](https://github.com/Alkbany/facebook-archive-explorer/releases/tag/v0.1.0-beta.2).
 
 
@@ -13,7 +14,7 @@ A local-first **Windows desktop application** for exploring personal Facebook da
 - Reads a selected directory backup or ZIP backup without extracting or modifying the original export.
 - Imports reviewed Friends, Messages, Posts, Comments, Likes & Reactions, Photos & Videos, Groups, Events, Marketplace, Saved Items, and other sampled sections.
 - Preserves unsupported files in a bounded, local fallback browser instead of pretending their contents were fully understood.
-- Provides distinct Home, Messages, Media Library, People, Activity, Search & AI, Archive Files, and archive-section workspaces. The Renderer has been replaced from scratch: Equa-inspired Home, Messenger-style three-pane Messages, Photomator-style dark Media Library, and OneCommander-style Archive Files. The old AppFrame/workspace wrapper components and both old renderer CSS files have been removed; only the new ArchiveDesktop renderer and its independent desktop stylesheet remain.
+- Provides distinct Overview, Messages, Media Library, People, Activity, Search & AI, Archive Files, and archive-section workspaces. The previous `ArchiveDesktop` presentation and `desktop.css` are deleted; a new `ArchiveWorkspace` React root and `workspace.css` are the only renderer presentation entry. Home, Messages, Media Library and Archive Files use separate reference-led compositions.
 - Messages use a conversation directory, chronological timeline, and participant/media details pane. Unsupported archive entries remain grouped by section with expandable source payloads.
 - Streams local images, audio, and video from directory and ZIP backups; one unified media library includes full-backup assets and message attachments, paginated locally (100 items per page by default).
 - Compares two snapshots belonging to the same account and exports comparison results as CSV or JSON.

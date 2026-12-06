@@ -1,57 +1,64 @@
-# UI/UX: Fresh Renderer Replacement
+# Renderer Replacement — Fresh UI Architecture
 
-Status: **Old renderer presentation removed; new reference-led renderer implemented. CI and owner-device visual acceptance are the remaining gates.**
+Status: **Replacement code is implemented in the source tree; automated verification and owner acceptance are tracked independently.**
 
-This is a replacement of the previous presentation, not another pass of colors, cards, spacing or CSS overrides. The previous renderer shell and its reusable layout components are deleted. The old `styles.css` and `theme.css` are deleted. The new React Renderer has a separate `ArchiveDesktop` implementation and one fresh `desktop.css` stylesheet.
+The previous renderer component and its associated stylesheet have been removed rather than adapted. The new interface has a new React root, new screen compositions, new class vocabulary, and a separate stylesheet. It does not mount the former component inside a wrapper or layer new CSS on top of it.
 
 ## Visual direction
 
-The design takes substantial layout inspiration from four references the owner selected:
+The design follows four references selected by the owner:
 
-1. **Messenger Desktop** — [Desktop Facebook Messenger Redesign](https://dribbble.com/shots/18076985-Desktop-Facebook-Messenger-Redesign-Lightmode). Messages is an independent inbox: conversation list, central read-only history and a conversation details inspector.
-2. **Photomator** — [Photomator photo library review](https://www.dpreview.com/reviews/photomator-3-1-review-a-machine-learning-augmented-photo-editor-for-mac-iphone-and-ipad). Media is a separate dark, image-first library, with album navigation, density, local image thumbnails and media type controls.
-3. **OneCommander** — [OneCommander navigation and preview panes](https://onecommander.com/help/1._One_Commander_Version_3/Finding_your_way_around_One_Commander.html). Archive Files is a file manager: section tree, searchable sortable-style list, and a source metadata inspector.
-4. **Equa** — [Equa dashboard concept](https://dribbble.com/shots/27125776-Time-Tracking-Analytics-Dashboard-Web-Design). Home has a distinct archive overview, import activity, data summaries, section import actions and backup tools.
+1. **Overview / Home — Equa-inspired dashboard.** A dedicated archive overview for library identity, file inventory, import progress, shortcuts, snapshots, diagnostics and local database tools.
+2. **Messages — Messenger Desktop-inspired conversation workspace.** An inbox and conversation search on the left, a chronological read-only message timeline in the center, and participants / attachments / source details on the right.
+3. **Media Library — Photomator-inspired visual library.** A dark, image-first workspace with album navigation, unified photo/video/audio/sticker browsing, grid/list presentation and collection details.
+4. **Archive Files — OneCommander-inspired file manager.** A section tree, searchable file inventory, status and type information, plus a source metadata inspector.
 
-The application uses its own components and visual identity. Reference artwork is not copied into the application.
+The interface uses original components and styling. It does not copy reference artwork or use sample media as archive data.
 
-## Renderer architecture
+## New renderer architecture
 
-- `App.tsx` remains the controller for React state, IPC orchestration, imports, archive selection, search, local AI, pagination, media loading and request cancellation.
-- `desktop/ArchiveDesktop.tsx` owns the new workspace compositions and presentation.
-- `desktop.css` is the only renderer UI stylesheet.
-- The old `AppFrame`, `WorkspaceTopbar`, `WorkspaceSurface`, and `WorkspaceHeading` components are deleted.
-- The old `styles.css` and `theme.css` files are deleted.
-- The preload API, main-process IPC, SQLite repositories, archive read-only contract, local media protocol, model lifecycle and import pipeline are not reimplemented in the UI.
+- `src/renderer/src/App.tsx` remains the application controller: React state, IPC calls, imports, archive selection, search, local AI, pagination, media loading, and cancellation.
+- `src/renderer/src/workspace/ArchiveWorkspace.tsx` is the new presentation root and owns the screen compositions.
+- `src/renderer/src/workspace.css` is the sole renderer stylesheet.
+- `src/renderer/src/main.tsx` mounts the controller and imports only the new stylesheet.
+- The previous `desktop/ArchiveDesktop.tsx` and `desktop.css` files are deleted, not retained as compatibility shims.
 
-## Workspace behavior
+The renderer uses no old desktop component or old layout stylesheet. This is enforced by UI tests which fail if the removed file paths or old component names return.
 
-- **Home:** Equa-inspired dashboard with open/switch archive, archive inventory, Import All, individual import actions, saved snapshots, import health, database backup/restore and snapshot comparison.
-- **Messages:** Messenger-inspired three-pane layout. Messages remain read-only. Conversation search, message history pagination, participants, media and full message attachment browsing remain connected to local queries.
-- **Media Library:** Photomator-inspired dark library. It loads the full selected-backup media inventory and photo albums through the existing APIs. Image bytes are still streamed from the local archive-media protocol.
-- **Archive Files:** OneCommander-inspired file manager. It keeps paginated local inventory, section/status filtering, selected-file metadata and original source paths. It does not edit source files.
-- **People and Activity:** Separate directory and timeline presentations.
-- **Search & AI:** Search modes, date/section filters, result source navigation/export, semantic/visual controls and the local evidence-grounded assistant remain connected.
-- **Groups, Other Data, Events, Marketplace and Saved Items:** Dedicated record browsing remains available when the archive contains the corresponding records.
+## Preserved behavior
 
-## Privacy and provenance
+The presentation change keeps the existing controller and the current application services:
 
-- The selected Facebook directory or ZIP remains read-only.
-- Archive content is not uploaded.
-- Media previews use the existing scoped local protocol.
-- Original relative paths and source provenance remain visible.
-- Synthetic screenshot fixtures are explicitly labeled as sample data and must never be presented as the owner's real archive.
+- Folder and ZIP selection, source inspection, snapshot switching, and the original-archive read-only contract.
+- Import All and individual section imports, import pause/resume, progress, coverage, and safe diagnostics.
+- Snapshot comparison, paginated change browsing and CSV/JSON export.
+- Local SQLite backup and restore.
+- Conversation listing, in-conversation search, message pagination, participant display and attachment browsing.
+- Unified media browsing, album selection and local media streaming.
+- Exact, Fuzzy, Semantic and Visual Search, date/section filters, result export and source navigation.
+- Opt-in local AI Assistant with source citations.
+- People, Activity, Groups, Other Data, Events, Marketplace and Saved Items views.
 
-## Implementation checklist
+The renderer does not access filesystem paths directly. It continues to use the purpose-specific preload API.
 
-- [x] Replace the previous React presentation with a separate ArchiveDesktop component.
-- [x] Remove the old shell/workspace components and both old renderer CSS files.
-- [x] Add a single new renderer stylesheet.
-- [x] Build the Home, Messages, Media Library and Archive Files compositions from their selected references.
-- [x] Preserve the controller, typed desktop API and local data services.
-- [x] Keep individual import actions, snapshot comparison, database backup/restore, message attachment browsing and search export accessible.
-- [x] Update Electron screenshot fixtures to the new renderer.
-- [ ] Pass TypeScript, all unit tests, Electron build, and five new screenshot captures.
-- [ ] Pass Windows installer packaging and install/launch/uninstall smoke tests.
-- [ ] Review all screens against an actual owner-provided archive.
-- [ ] Obtain visual acceptance on the target Windows device, including Arabic RTL and mixed-direction messages.
+## Privacy and evidence
+
+- Selected directories and ZIP archives remain local, read-only inputs.
+- Original media is streamed from the local media protocol; the renderer does not copy archive assets.
+- Synthetic screenshot fixtures are explicitly sample data and must never be represented as the owner's data.
+- CI renderer captures validate mounting and layout in a controlled environment. They do not replace complete directory/ZIP backup tests or owner-device acceptance.
+- Real archive acceptance remains open until the owner tests the application with their own archive locally.
+- Arabic RTL, mixed-direction messages, and Windows scaling still need explicit visual acceptance.
+
+## Verification checklist
+
+- [x] Introduce a new React presentation root and a new visual stylesheet.
+- [x] Delete the old presentation component and its associated stylesheet.
+- [x] Rebuild Overview, Messages, Media Library and Archive Files as distinct compositions.
+- [x] Keep the archive controller and preload/IPC/data services separate from the new UI.
+- [x] Preserve import, comparison, database backup/restore, search, local AI, message and media actions in the new interface.
+- [x] Replace Electron screenshot fixtures so they target the new renderer.
+- [ ] Pass TypeScript, the full unit test suite, Electron build and all five screenshot captures.
+- [ ] Pass the Windows installer and install/launch/uninstall smoke test.
+- [ ] Review all screens against a real owner-provided archive.
+- [ ] Obtain owner visual acceptance on the target Windows device, including Arabic and scaling.

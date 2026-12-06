@@ -30,9 +30,9 @@ src/
     index.html
     src/
       App.tsx                 # state, import/search handlers and desktop API orchestration
-      desktop/
-        ArchiveDesktop.tsx    # new independent workspace UI
-      desktop.css             # complete visual system for the new desktop interface
+      workspace/
+        ArchiveWorkspace.tsx  # replacement React presentation root and workspace screens
+      workspace.css           # sole renderer stylesheet for the replacement interface
       main.tsx
       types/
   shared/
@@ -80,3 +80,19 @@ See [Local AI Features](LOCAL-AI.md) for model details, message privacy, and val
 ## Packaged preload
 
 The preload is intentionally emitted as a single CommonJS file at `out/preload/index.cjs`. The main process resolves that exact path relative to its bundled directory. Keep `contextIsolation: true`, `nodeIntegration: false`, and `sandbox: true`; do not switch to an unsandboxed ESM preload merely to work around a filename mismatch. The Windows installer smoke test checks that `window.desktopApi.onImportProgress` is available and that the React root has mounted.
+
+
+## Renderer presentation boundary
+
+The previous `src/renderer/src/desktop/ArchiveDesktop.tsx` component and
+`src/renderer/src/desktop.css` stylesheet are removed. The renderer entry
+imports only `workspace.css`; `App.tsx` retains application state and
+orchestration and mounts `workspace/ArchiveWorkspace.tsx`.
+
+The workspace root owns the visual shell and independent screen layouts:
+Overview, three-pane Messages, dark Media Library, file-manager Archive Files,
+People, Activity, Search & AI, and preserved-data screens. The replacement UI
+must not import or wrap the former component, retain its CSS class system, or
+add a compatibility stylesheet over it. UI tests assert that the old renderer
+paths remain absent. The screenshot fixtures use synthetic data only and are
+not evidence of correctness on a real personal archive.

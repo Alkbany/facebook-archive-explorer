@@ -2,71 +2,91 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-describe('from-scratch desktop renderer', () => {
+describe('from-scratch archive workspace renderer', () => {
   const root = process.cwd();
-  const css = readFileSync(join(root, 'src/renderer/src/desktop.css'), 'utf8');
+  const cssPath = join(root, 'src/renderer/src/workspace.css');
+  const componentPath = join(root, 'src/renderer/src/workspace/ArchiveWorkspace.tsx');
+  const css = readFileSync(cssPath, 'utf8');
   const rendererEntry = readFileSync(join(root, 'src/renderer/src/main.tsx'), 'utf8');
   const app = readFileSync(join(root, 'src/renderer/src/App.tsx'), 'utf8');
-  const desktop = readFileSync(join(root, 'src/renderer/src/desktop/ArchiveDesktop.tsx'), 'utf8');
+  const workspace = readFileSync(componentPath, 'utf8');
   const main = readFileSync(join(root, 'src/main/index.ts'), 'utf8');
   const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
 
-  it('loads one new renderer stylesheet and no legacy layout sheets', () => {
-    expect(rendererEntry).toContain("import './desktop.css';");
-    expect(rendererEntry).not.toContain("import './styles.css'");
-    expect(rendererEntry).not.toContain("import './theme.css'");
-    expect(existsSync(join(root, 'src/renderer/src/styles.css'))).toBe(false);
-    expect(existsSync(join(root, 'src/renderer/src/theme.css'))).toBe(false);
-  });
-
-  it('removes the previous reusable UI shell and workspace components', () => {
+  it('uses only the new workspace entry and stylesheet', () => {
+    expect(rendererEntry).toContain("import './workspace.css';");
+    expect(app).toContain("import { ArchiveWorkspace } from './workspace/ArchiveWorkspace';");
+    expect(app).toContain('return <ArchiveWorkspace model={model} />;');
+    expect(existsSync(cssPath)).toBe(true);
+    expect(existsSync(componentPath)).toBe(true);
     for (const path of [
-      'src/renderer/src/components/AppFrame.tsx',
-      'src/renderer/src/components/WorkspaceHeading.tsx',
-      'src/renderer/src/components/WorkspaceSurface.tsx',
-      'src/renderer/src/components/WorkspaceTopbar.tsx'
+      'src/renderer/src/desktop.css',
+      'src/renderer/src/desktop/ArchiveDesktop.tsx',
+      'src/renderer/src/styles.css',
+      'src/renderer/src/theme.css'
     ]) expect(existsSync(join(root, path))).toBe(false);
-    expect(app).not.toMatch(/AppFrame|WorkspaceSurface|WorkspaceHeading|WorkspaceTopbar/u);
-    expect(app).not.toMatch(/className="(?:sidebar|topbar|welcome-panel|conversation-explorer)"/u);
-    expect(app).toContain("import { ArchiveDesktop } from './desktop/ArchiveDesktop';");
-    expect(app).toContain('return <ArchiveDesktop model={model} />;');
   });
 
-  it('uses separate visual systems for Home, Messenger, Photomator, and OneCommander', () => {
+  it('contains no prior shell, page wrapper, or legacy renderer dependency', () => {
+    for (const legacyName of [
+      'ArchiveDesktop',
+      'archive-desktop',
+      'desktop.css',
+      'AppFrame',
+      'WorkspaceSurface',
+      'WorkspaceTopbar',
+      'WorkspaceHeading'
+    ]) {
+      expect(app).not.toContain(legacyName);
+      expect(workspace).not.toContain(legacyName);
+      expect(css).not.toContain(legacyName);
+      expect(main).not.toContain(legacyName);
+    }
+    expect(workspace).toContain('className="archive-workspace"');
+    expect(workspace).toContain('className="app-sidebar"');
+    expect(workspace).toContain('className="app-topbar"');
+    expect(css).toContain('.archive-workspace {');
+    expect(workspace).toContain('data-workspace="overview"');
+    expect(workspace).toContain('Items per media page');
+    expect(workspace).toContain('m.retrySemanticIndexing()');
+    expect(workspace).toContain('m.retryVisualSearchIndexing()');
+  });
+
+  it('builds four reference-led workspaces as independent compositions', () => {
     for (const className of [
-      'home-view',
-      'home-dashboard-grid',
-      'messenger-workspace',
-      'messenger-inbox',
-      'messenger-thread',
-      'messenger-inspector',
-      'photomator-workspace',
-      'photo-library-sidebar',
-      'photo-grid',
-      'onecommander-workspace',
-      'file-tree',
-      'file-table-pane',
+      'home-dashboard',
+      'home-library-card',
+      'messages-workspace',
+      'messages-inbox',
+      'message-thread',
+      'message-inspector',
+      'media-workspace',
+      'media-sidebar',
+      'media-grid',
+      'files-workspace',
+      'file-section-tree',
+      'file-list-pane',
       'file-inspector'
-    ]) expect(desktop).toContain('className="' + className + '"');
-    expect(css).toContain('Equa-inspired home');
-    expect(css).toContain('Messenger Desktop reference');
-    expect(css).toContain('Photomator library');
-    expect(css).toContain('OneCommander file workbench');
-    expect(css).toContain('.messenger-workspace { display: grid;');
-    expect(css).toContain('.photomator-workspace { display: grid;');
-    expect(css).toContain('.file-browser.with-inspector {');
+    ]) expect(workspace).toContain('className="' + className + '"');
+    expect(css).toContain('.home-dashboard');
+    expect(css).toContain('.messages-workspace { display: grid;');
+    expect(css).toContain('.media-workspace { display: grid;');
+    expect(css).toContain('.file-workbench { display: grid;');
+    expect(workspace).toContain('Messages');
+    expect(workspace).toContain('Media Library');
+    expect(workspace).toContain('Archive Files');
   });
 
-  it('keeps actual local media and read-only archive file browsing', () => {
-    expect(desktop).toContain('getArchiveMediaUrl(item.id)');
-    expect(desktop).toContain('getArchiveMediaUrl(media.id)');
-    expect(desktop).toContain('className="file-inspector"');
-    expect(desktop).toContain('Original files remain in their source folder');
+  it('keeps local media streams and read-only source file inspection', () => {
+    expect(workspace).toContain('getArchiveMediaUrl(item.id)');
+    expect(workspace).toContain('getArchiveMediaUrl(media.id)');
+    expect(workspace).toContain('className="file-inspector"');
+    expect(workspace).toContain('original archive file is not modified');
     expect(app).toContain('window.desktopApi.listMediaForSelectedBackup');
     expect(app).toContain('window.desktopApi.listArchiveFilesForSelectedBackup');
   });
 
-  it('captures five separate workspaces from the Electron renderer', () => {
+  it('captures the new workspace compositions in the real Electron renderer', () => {
     for (const flag of [
       '--capture-ui=',
       '--capture-conversation-preview',
@@ -81,9 +101,10 @@ describe('from-scratch desktop renderer', () => {
       'archive-files-layout-preview.png',
       'other-data-layout-preview.png'
     ]) expect(workflow).toContain(screenshot);
-    expect(main).toContain("document.querySelector('.archive-desktop')");
+    expect(main).toContain("document.querySelector('.archive-workspace')");
+    expect(main).toContain("document.querySelectorAll('.nav-item')");
     expect(main).toContain('outlet.replaceChildren(panel)');
-    expect(main).not.toContain("document.querySelector('.topbar h1')");
-    expect(main).not.toContain("'.workspace-nav .nav-item'");
+    expect(main).not.toContain('.archive-desktop');
+    expect(main).not.toContain('.rail-link');
   });
 });

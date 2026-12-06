@@ -217,7 +217,7 @@ This section is deliberately a status snapshot, not a promise that every feature
 
 ## UI workspace organization
 
-The Renderer uses an icon rail with accessible navigation labels and independent screen compositions. Messages, Media Library, Archive Files and Home do not share a generic page template. The current workspace is route-owned, while local media preview and renderer errors remain global overlays. The rail and individual workspaces adapt to narrower windows.
+The renderer presentation must be a true replacement, not a wrapper or CSS layer over the former UI. The current renderer mounts `workspace/ArchiveWorkspace.tsx` and imports `workspace.css` only. The previous `desktop/ArchiveDesktop.tsx` and `desktop.css` files are deleted. Overview, Messages, Media Library and Archive Files each own a different screen composition, while the controller, preload API, IPC, SQLite and local model services remain outside the presentation layer.
 
 
 ## Source-level privacy/security review (2026-12-02)
@@ -234,8 +234,8 @@ The Renderer uses an icon rail with accessible navigation labels and independent
 
 The previous UI must be erased, not cosmetically refreshed. Replace the presentation layer with independent, reference-led workspaces: Equa-inspired Home, Messenger Desktop Messages, Photomator Media Library and OneCommander Archive Files. Delete old reusable shell components and old CSS files. Keep the existing controller, SQLite/IPC boundaries, source provenance, pagination, read-only backup access and local model features. Never present synthetic sample identities, profile photos, messages or archive counts as actual user data.
 
-## UI/UX implementation status (4 December 2026)
+## UI/UX implementation status (7 December 2026)
 
-The renderer refactor now has separate `AppFrame`, `WorkspaceTopbar`, `WorkspaceSurface`, and `WorkspaceHeading` components. Major workspace roots have route-owned active state, and the new visual layer defines the desktop shell, navigation rail, Messages three-pane layout, unified media grid, data cards, and responsive behavior.
+The former renderer component and stylesheet are replaced by the new `ArchiveWorkspace` presentation root and `workspace.css`. The new component uses the existing controller model and introduces independent Overview, three-pane Messages, dark Media Library, file-manager Archive Files, People, Activity, Search & AI and record browsing layouts. Import, comparison, database tools, local media streaming and local AI actions remain connected through the existing controller.
 
-This is not yet the completed redesign. The remaining implementation work is to move state/data orchestration from `App.tsx` into dedicated workspace containers, remove the remaining CSS routing bridge for legacy import/search subpanels, and validate every workspace against real archive data and owner-device screenshots. A successful type-check or synthetic CI capture alone does not satisfy UI acceptance.
+Automated TypeScript, test, Electron capture and Windows installer results must be recorded against the exact commit before the interface is called verified. Screenshot fixtures use sample data only. Full real-archive testing, Arabic/mixed-direction review, display scaling and owner-device visual acceptance remain open until performed.

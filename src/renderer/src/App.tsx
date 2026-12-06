@@ -8,7 +8,7 @@ import { ARCHIVE_SEARCH_PAGE_SIZE, type ArchiveSearchMode, type ArchiveSearchRes
 import type { VisualSearchStatus } from '../../shared/archive/visual-search';
 import type { AiAssistantStatus, ArchiveAssistantAnswer, AiAssistantHistoryMessage } from '../../shared/archive/assistant';
 import type { ArchiveComparisonReport, ArchiveComparisonChangeKind, ArchiveComparisonChangesPage, ArchiveComparisonExportFormat } from '../../shared/archive/comparison';
-import { ArchiveDesktop } from './desktop/ArchiveDesktop';
+import { ArchiveWorkspace } from './workspace/ArchiveWorkspace';
 
 function App() {
 
@@ -2022,7 +2022,7 @@ function App() {
 
   };
 
-  return <ArchiveDesktop model={model} />;
+  return <ArchiveWorkspace model={model} />;
 }
 
 export default App;

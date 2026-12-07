@@ -47,6 +47,7 @@ describe('from-scratch archive workspace renderer', () => {
     expect(workspace).toContain('className="app-topbar"');
     expect(css).toContain('.archive-studio-app {');
     expect(workspace).toContain('data-screen="overview"');
+    expect(workspace).not.toContain('description="Your export is open locally. Choose a workspace or continue building your searchable library."\n        action={openArchiveButton}');
     expect(workspace).toContain('Items per media page');
     expect(workspace).toContain('m.retrySemanticIndexing()');
     expect(workspace).toContain('m.retryVisualSearchIndexing()');

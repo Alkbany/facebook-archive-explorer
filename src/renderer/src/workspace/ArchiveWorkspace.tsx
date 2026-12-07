@@ -193,8 +193,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
     ] as const;
     return <div className="home-dashboard" data-screen="overview">
       <PageHeading eyebrow="YOUR ARCHIVE" title={'Welcome back, ' + m.accountName}
-        description="Your export is open locally. Choose a workspace or continue building your searchable library."
-        action={openArchiveButton}/>
+        description="Your export is open locally. Choose a workspace or continue building your searchable library."/>
       <section className="home-overview-grid">
         <article className="home-library-card">
           <div className="card-label-row"><span className="eyebrow">ACTIVE LIBRARY</span><span className="local-status"><i/> On this device</span></div>

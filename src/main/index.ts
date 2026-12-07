@@ -210,8 +210,8 @@ function createMainWindow(): BrowserWindow {
                   panel.innerHTML = fixtureHtml;
                   outlet.replaceChildren(panel);
                   stage.className = 'content-stage screen-photos';
-                  stage.setAttribute('data-active-screen', 'media');
-                  shell.setAttribute('data-active-screen', 'media');
+                  stage.setAttribute('data-active-screen', 'photos');
+                  shell.setAttribute('data-active-screen', 'photos');
                   const breadcrumb = document.querySelector('.topbar-context strong');
                   if (breadcrumb) breadcrumb.textContent = 'Media Library';
                   document.querySelectorAll('.nav-item').forEach((item) => {

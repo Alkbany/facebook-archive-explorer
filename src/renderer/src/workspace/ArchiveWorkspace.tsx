@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ARCHIVE_SECTIONS } from '../../../shared/archive/section-registry';
 import { getArchiveMediaUrl } from '../../../shared/archive/media-url';
 
@@ -16,6 +16,17 @@ const dateLabel = (raw?: string | null): string => {
   if (!raw) return 'Date not recorded';
   const date = new Date(raw);
   return Number.isNaN(date.getTime()) ? raw : date.toLocaleString();
+};
+
+const messageDay = (raw?: string | null): { key: string; label: string } => {
+  if (!raw) return { key: 'unknown', label: 'Date not recorded' };
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return { key: `raw:${raw}`, label: raw };
+  const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return {
+    key,
+    label: date.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+  };
 };
 
 const initials = (value?: string | null): string =>
@@ -56,6 +67,7 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
     folder: <><path d="M3 7.5h7l2 2H21v10H3z"/><path d="M3 7.5V5h7l2 2.5"/></>,
     grid: <><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></>,
     close: <path d="m6 6 12 12M18 6 6 18"/>,
+    check: <path d="m5 12 4 4L19 6"/>,
     arrow: <path d="M4 12h15m-6-6 6 6-6 6"/>,
     download: <><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></>,
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></>,
@@ -98,10 +110,24 @@ function PageHeading({ eyebrow, title, description, action }: {
 }
 
 export function ArchiveWorkspace({ model: m }: { model: any }) {
+  const globalSearchRef = useRef<HTMLInputElement>(null);
+  const conversationSearchRef = useRef<HTMLInputElement>(null);
   const [activityTab, setActivityTab] = useState<'posts' | 'comments' | 'reactions' | 'other'>('posts');
   const [mediaPane, setMediaPane] = useState<'library' | 'albums'>('library');
   const [fileInspectorOpen, setFileInspectorOpen] = useState(true);
   const [fallbackTab, setFallbackTab] = useState('');
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        globalSearchRef.current?.focus();
+        globalSearchRef.current?.select();
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
 
   const active = m.activeNavigation === 'attachments' ? 'photos' : (m.activeNavigation || 'overview');
   const selectedConversation = m.selectedConversation;
@@ -110,6 +136,20 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
     : null;
   const recordsImported = currentSnapshot?.recordsImported ?? m.importAllSummary?.recordsImported ?? 0;
   const fileCount = m.archiveFileDirectory?.total ?? m.inspection?.totalFiles ?? 0;
+  const coverage = m.importCoverage?.totals ?? null;
+  const settledFiles = coverage ? Math.max(0, coverage.totalFiles - coverage.unprocessedFiles) : 0;
+  const coveragePercent = coverage?.totalFiles
+    ? Math.min(100, Math.round((settledFiles / coverage.totalFiles) * 100))
+    : 0;
+  const reviewFiles = coverage ? coverage.failedFiles + coverage.unsupportedFiles : 0;
+  const importHasStarted = Boolean(coverage && (settledFiles > 0 || recordsImported > 0));
+  const importIsComplete = Boolean(coverage && (coverage.totalFiles === 0 ? recordsImported > 0 : coverage.unprocessedFiles === 0));
+  const importStateLabel = m.isAnyImporting ? 'In progress' : importIsComplete ? 'Processed' : importHasStarted ? 'Continue' : 'Ready';
+  const importStateStep = m.isAnyImporting ? 'WORKING' : importIsComplete ? 'COMPLETE' : importHasStarted ? 'IN PROGRESS' : 'NEXT';
+  const conversationPageSize = Math.max(1, Number(m.conversationPageSize) || 50);
+  const conversationPageCount = Math.max(1, Math.ceil(m.conversationTotal / conversationPageSize));
+  const conversationPageStart = m.conversationTotal ? (m.conversationPage - 1) * conversationPageSize + 1 : 0;
+  const conversationPageEnd = Math.min(m.conversationPage * conversationPageSize, m.conversationTotal);
   const conversationMedia = (m.conversationMessages ?? []).flatMap((message: any) => message.media ?? []);
 
   const navigate = (section: string) => {
@@ -194,6 +234,24 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
     return <div className="home-dashboard" data-screen="overview">
       <PageHeading eyebrow="YOUR ARCHIVE" title={'Welcome back, ' + m.accountName}
         description="Your export is open locally. Choose a workspace or continue building your searchable library."/>
+      <section className="archive-journey" aria-label="Archive setup steps">
+        <div className="journey-heading"><div><span className="eyebrow">YOUR NEXT STEPS</span><h2>From export to searchable library</h2></div>
+          <span>{m.isAnyImporting ? 'Import in progress' : recordsImported > 0 ? 'Ready to explore' : 'Ready to import'}</span></div>
+        <div className="journey-steps">
+          <div className="journey-step journey-complete"><span className="journey-number">01</span><div><small>STEP 1 · COMPLETE</small><strong>Archive inspected</strong>
+            <p>{m.inspection.totalFiles.toLocaleString()} files · {m.inspection.totalDirectories?.toLocaleString?.() ?? '—'} folders</p></div><Icon name="check" size={16}/></div>
+          <div className={'journey-step ' + (m.isAnyImporting || (importHasStarted && !importIsComplete) ? 'journey-active' : importIsComplete ? 'journey-complete' : 'journey-current')}>
+            <span className="journey-number">02</span><div><small>STEP 2 · {importStateStep}</small><strong>Build your library</strong>
+              <p>{coverage ? `${settledFiles.toLocaleString()} of ${coverage.totalFiles.toLocaleString()} files processed` : 'Import the supported archive sections'}</p></div>
+            <span className="journey-state">{importStateLabel}</span>
+          </div>
+          <button className={'journey-step journey-action ' + (recordsImported > 0 ? 'journey-complete' : 'journey-pending')}
+            onClick={() => navigate('search')} disabled={recordsImported === 0}>
+            <span className="journey-number">03</span><div><small>STEP 3 · EXPLORE</small><strong>Search your history</strong>
+              <p>{recordsImported > 0 ? 'Search across your imported records' : 'Available after the first import'}</p></div><Icon name="arrow" size={16}/>
+          </button>
+        </div>
+      </section>
       <section className="home-overview-grid">
         <article className="home-library-card">
           <div className="card-label-row"><span className="eyebrow">ACTIVE LIBRARY</span><span className="local-status"><i/> On this device</span></div>
@@ -208,21 +266,32 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
         </article>
         <article className="home-import-card">
           <div className="card-label-row"><span className="eyebrow">BUILD YOUR LIBRARY</span><Icon name="spark" size={18}/></div>
-          <h2>{recordsImported ? 'Your archive is ready to explore.' : 'Bring your archive to life.'}</h2>
-          <p>Import supported sections into local, searchable workspaces.</p>
-          {m.importProgress ? <div className="import-progress">
+          <h2>{m.isAnyImporting ? 'Your library is being built.' : recordsImported ? 'Continue building your library.' : 'Create your searchable library.'}</h2>
+          <p>Supported records are processed on this device. The original export stays read-only.</p>
+          {m.isAnyImporting && m.importProgress ? <div className="import-progress">
             <div><strong>{sectionName(m.importProgress.sectionKey)}</strong><span>{m.importProgress.filesCompleted} / {m.importProgress.filesTotal} files</span></div>
             <div className="progress-track"><i style={{ width: (m.importProgress.filesTotal
               ? Math.min(100, m.importProgress.filesCompleted / m.importProgress.filesTotal * 100) : 0) + '%' }}/></div>
             <small>{m.importProgress.recordsImported.toLocaleString()} records imported</small>
-          </div> : <div className="import-idle">{recordsImported.toLocaleString()} records currently indexed in your local database.</div>}
+          </div> : <div className="import-idle">
+            <div className="import-coverage-head"><strong>{coverage ? `${settledFiles.toLocaleString()} / ${coverage.totalFiles.toLocaleString()} files processed` : `${recordsImported.toLocaleString()} records indexed`}</strong>
+              <span>{coverage ? `${coverage.unprocessedFiles.toLocaleString()} waiting` : 'Local database'}</span></div>
+            <div className="progress-track"><i style={{ width: coveragePercent + '%' }}/></div>
+            <small>{coverage ? `${reviewFiles.toLocaleString()} unsupported or failed · ${coverage.emptyFiles.toLocaleString()} empty files` : 'Import supported sections to make your data searchable.'}</small>
+          </div>}
+          {m.importProgress && coverage && <div className="import-overall-note">Overall inventory: {settledFiles.toLocaleString()} of {coverage.totalFiles.toLocaleString()} files processed</div>}
           <button className="button button-primary button-wide" onClick={() => void m.importAllSupportedData()}
             disabled={m.isAnyImporting || m.isChoosingFolder}>
             {m.isImportingAll ? 'Importing supported data…' : 'Import all supported data'} <Icon name="arrow" size={16}/>
           </button>
           {m.isImportingAll && <button className="button button-quiet" onClick={() => void m.toggleImportPause()}>
             {m.isImportPaused ? 'Resume import' : 'Pause import'}</button>}
-          {m.importAllSummary && <p className="success-note">{m.importAllSummary.recordsImported.toLocaleString()} records added · {m.importAllSummary.filesFailed.toLocaleString()} files need review</p>}
+          {m.importAllSummary && <div className="import-complete-actions">
+            <p className="success-note">{m.importAllSummary.recordsImported.toLocaleString()} records added · {m.importAllSummary.failedFiles.toLocaleString()} failed · {m.importAllSummary.unsupportedFiles.toLocaleString()} unsupported</p>
+            <div><button className="button button-secondary button-small" onClick={() => navigate('conversations')} disabled={!m.conversationsTotal}>Open messages</button>
+              <button className="button button-secondary button-small" onClick={() => navigate('search')}>Search archive</button>
+              {(m.importAllSummary.failedFiles + m.importAllSummary.unsupportedFiles) > 0 && <button className="text-action" onClick={() => navigate('files')}>Review source files</button>}</div>
+          </div>}
         </article>
       </section>
 
@@ -327,7 +396,7 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
             const title = conversationName(conversation);
             const isSelected = m.selectedConversationId === conversation.sourceFileId;
             return <button key={conversation.sourceFileId} className={'conversation-row' + (isSelected ? ' selected' : '')}
-              onClick={() => { m.setSelectedConversationSummary(conversation); void m.loadConversation(conversation.sourceFileId, 1, ''); }}>
+              onClick={() => m.openConversation(conversation)}>
               <Avatar value={title}/><span className="conversation-copy"><strong>{title}</strong>
                 <small>{conversation.relativePath.split(/[\\/]/u).at(-1)?.replaceAll('_', ' ') ?? 'Conversation'}</small>
                 <em>{conversation.messageCount.toLocaleString()} messages</em></span>
@@ -346,13 +415,26 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
           <header className="thread-heading"><div className="thread-person"><Avatar value={conversationName(selectedConversation)} large/>
             <div><strong>{conversationName(selectedConversation)}</strong><small>{selectedConversation.participants?.length ?? 0} participants · {selectedConversation.messageCount.toLocaleString()} messages</small></div></div>
             <span className="readonly-label">ARCHIVED · READ ONLY</span></header>
-          <div className="thread-search"><label className="search-field"><Icon name="search"/><input value={m.conversationSearchInput}
+          <div className="thread-search"><label className="search-field"><Icon name="search"/><input ref={conversationSearchRef} value={m.conversationSearchInput}
+            aria-label="Search within this conversation"
             onChange={(event) => m.setConversationSearchInput(event.target.value)}
             onKeyDown={(event) => { if (event.key === 'Enter') m.runConversationSearch(); }}
             placeholder="Find in this conversation"/><button onClick={() => m.runConversationSearch()}>Find</button></label>
             {m.conversationSearch && <button className="button button-quiet button-small" onClick={() => m.clearConversationSearch()}>Clear</button>}</div>
+          <div className="thread-search-summary" aria-live="polite">
+            {m.conversationSearch
+              ? `Found ${m.conversationTotal.toLocaleString()} matches for “${m.conversationSearch}” in this conversation`
+              : m.conversationTotal > 0
+                ? `Showing ${conversationPageStart.toLocaleString()}–${conversationPageEnd.toLocaleString()} of ${m.conversationTotal.toLocaleString()} messages`
+                : 'No messages in this conversation'}
+          </div>
           <div className="message-timeline">
-            {m.conversationMessages.map((message: any) => <article className="message-record" id={'message-record-' + message.id} key={message.id}>
+            {m.conversationMessages.map((message: any, index: number) => {
+              const day = messageDay(message.timestampRaw);
+              const previousDay = index > 0 ? messageDay(m.conversationMessages[index - 1]?.timestampRaw) : null;
+              return <Fragment key={message.id}>
+                {day.key !== previousDay?.key && <div className="message-day-divider"><span>{day.label}</span></div>}
+                <article className="message-record" id={'message-record-' + message.id}>
               <Avatar value={message.sender ?? 'Unknown sender'}/><div className="message-bubble"><div className="message-byline"><strong>{message.sender ?? 'Unknown sender'}</strong><time>{dateLabel(message.timestampRaw)}</time></div>
                 {message.body && <p dir="auto">{message.body}</p>}
                 {message.recordType !== 'message' && <span className="message-event">{message.recordType.replaceAll('_', ' ')}</span>}
@@ -362,16 +444,22 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
                   </button>)}</div>}
                 {message.reactions?.length > 0 && <div className="reaction-list">{message.reactions.map((reaction: string, index: number) => <span key={index}>{reaction}</span>)}</div>}
               </div>
-            </article>)}
+            </article>
+              </Fragment>;
+            })}
             {m.isLoadingConversation && <p className="loading-note">Opening conversation…</p>}
             {!m.isLoadingConversation && !m.conversationMessages.length && <EmptyState title="No messages on this page" detail="Try another page or clear the conversation filter."/>}
           </div>
-          <footer className="thread-pagination"><span>Archived messages cannot be edited or sent.</span><div>
-            <button onClick={() => void m.loadConversation(selectedConversation.sourceFileId, Math.max(1, m.conversationPage - 1))}
+          <footer className="thread-pagination"><span>{m.conversationSearch ? 'Search results · conversation only' : 'Archived messages are read-only'} </span><div>
+            <button aria-label="First message page" onClick={() => void m.loadConversation(selectedConversation.sourceFileId, 1, m.conversationSearch)}
+              disabled={m.conversationPage <= 1 || m.isLoadingConversation}>First</button>
+            <button onClick={() => void m.loadConversation(selectedConversation.sourceFileId, Math.max(1, m.conversationPage - 1), m.conversationSearch)}
               disabled={m.conversationPage <= 1 || m.isLoadingConversation}>Previous</button>
-            <span>Page {m.conversationPage} / {Math.max(1, Math.ceil(m.conversationTotal / m.conversationPageSize))}</span>
-            <button onClick={() => void m.loadConversation(selectedConversation.sourceFileId, m.conversationPage + 1)}
-              disabled={m.conversationPage * m.conversationPageSize >= m.conversationTotal || m.isLoadingConversation}>Next</button>
+            <span>Page {m.conversationPage} of {conversationPageCount}</span>
+            <button onClick={() => void m.loadConversation(selectedConversation.sourceFileId, Math.min(conversationPageCount, m.conversationPage + 1), m.conversationSearch)}
+              disabled={m.conversationPage >= conversationPageCount || m.isLoadingConversation}>Next</button>
+            <button aria-label="Last message page" onClick={() => void m.loadConversation(selectedConversation.sourceFileId, conversationPageCount, m.conversationSearch)}
+              disabled={m.conversationPage >= conversationPageCount || m.isLoadingConversation}>Last</button>
           </div></footer>
         </> : <div className="thread-empty"><span><Icon name="messages" size={32}/></span><h2>Your conversation history</h2><p>Select a conversation to read the original exported timeline.</p></div>}
       </section>
@@ -766,10 +854,11 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
       <header className="app-topbar">
         <div className="topbar-context"><span>ARCHIVE STUDIO</span><Icon name="chevron" size={13}/><strong>{pageTitle[active] ?? 'Workspace'}</strong></div>
         <div className="topbar-tools">
-          <label className="global-search"><Icon name="search"/><input value={m.searchQuery}
+          <label className="global-search"><Icon name="search"/><input ref={globalSearchRef} value={m.searchQuery}
+            aria-label="Search the entire archive"
             onChange={(event) => m.updateArchiveSearchQuery(event.target.value)}
             onKeyDown={(event) => { if (event.key === 'Enter') m.submitTopbarSearch(); }}
-            placeholder="Search this archive"/><kbd>Enter</kbd></label>
+            placeholder="Search the entire archive"/><kbd>Ctrl K</kbd></label>
           <button className="topbar-ai" onClick={m.openTopbarAssistant} disabled={!m.inspection}><Icon name="spark" size={15}/> Ask AI</button>
           {openArchiveButton}
         </div>

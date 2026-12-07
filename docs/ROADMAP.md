@@ -364,3 +364,15 @@ The owner reviewed the renderer replacement and rejected its visual quality: it 
 - [ ] Accept the result only after owner review on the target Windows device, Arabic/RTL review and 100%/125%/150% scaling checks.
 
 The depth-first style pass is committed as [`248f731`](https://github.com/Alkbany/facebook-archive-explorer/commit/248f7310c46817c700a14a650ac28f024e53cc66). CI run [47755724100](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47755724100) passed TypeScript, 489 tests across 78 files (3 skipped), Electron production build and five 1664×967 screenshot captures. Windows run [47755724123](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47755724123) passed NSIS packaging and install/launch/uninstall smoke tests. The screenshots were inspected and the visual structure is materially deeper than the rejected pale pass. Owner visual acceptance, real-archive content review, Arabic/RTL and 100%/125%/150% display scaling remain open. The installer is an unsigned 0.2.4 personal-use test build, not a stable release.
+
+
+## Functional UX pass — 7 December 2026
+
+- [x] Make the Overview a clear inspect → import → explore workflow with import coverage, pending-file and review counts.
+- [x] Distinguish archive-wide search from conversation-local search and add a Ctrl+K shortcut for the global search field.
+- [x] Add day separators, local-search result counts, and first / previous / next / last pagination to Messages.
+- [x] Clear thread-local search and stale message rows when the owner opens another conversation or changes the local search.
+- [ ] Complete TypeScript, automated tests, Electron screenshots and Windows packaging verification for this UX batch.
+- [ ] Review with real archive data, Arabic / mixed RTL content, and 100% / 125% / 150% display scaling on the target Windows device.
+
+This is a functional workflow pass, not a third visual theme redesign. It preserves the existing archive inventory, importer, paginated message API, local-only search, and read-only source contract.

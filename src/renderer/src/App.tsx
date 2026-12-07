@@ -1470,8 +1470,25 @@ function App() {
     void loadConversationDirectory(1, query);
   }
 
+  function openConversation(conversation: MessageConversationSummary) {
+    setSelectedConversationSummary(conversation);
+    setConversationSearchInput('');
+    setConversationSearch('');
+    setConversationMessages([]);
+    setConversationTotal(0);
+    setConversationPage(1);
+    setPendingMessageAnchorId(null);
+    setOpenedFromSearch(false);
+    void loadConversation(conversation.sourceFileId, 1, '');
+  }
+
   async function loadConversation(sourceFileId: number, page = 1, searchQuery = conversationSearch, anchorRecordId?: number) {
     const requestId = conversationRequestGate.current.begin();
+    if (selectedConversationId !== sourceFileId) {
+      setConversationMessages([]);
+      setConversationTotal(0);
+      setConversationPage(1);
+    }
     setSelectedConversationId(sourceFileId);
     setIsLoadingConversation(true);
     try {
@@ -1503,12 +1520,18 @@ function App() {
     if (selectedConversationId === null) return;
     const query = conversationSearchInput.trim();
     setConversationSearch(query);
+    setConversationMessages([]);
+    setConversationTotal(0);
+    setConversationPage(1);
     void loadConversation(selectedConversationId, 1, query);
   }
 
   function clearConversationSearch() {
     setConversationSearchInput('');
     setConversationSearch('');
+    setConversationMessages([]);
+    setConversationTotal(0);
+    setConversationPage(1);
     if (selectedConversationId !== null) void loadConversation(selectedConversationId, 1, '');
   }
 
@@ -1709,6 +1732,7 @@ function App() {
     nonGroupFallbackSections,
     openArchiveSearchResult,
     openAssistantSource,
+    openConversation,
     openMedia,
     openPhotoAlbum,
     openSavedBackup,

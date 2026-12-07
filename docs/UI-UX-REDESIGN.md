@@ -57,3 +57,15 @@ Code commit [`248f731`](https://github.com/Alkbany/facebook-archive-explorer/com
 - [Windows installer run 47755724123](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47755724123) passed TypeScript, tests, PowerShell release-script validation, NSIS packaging, packaged-output verification and hosted install / launch / uninstall smoke tests.
 - Personal-use installer artifact `16031029454`, package version 0.2.4.0, SHA-256 `2a3f40e67da190006063514947925b491f4bd0cdd97c4ae405fc4b9c0f0b29d6`. It is unsigned because no Authenticode certificate is configured, and is not a stable release.
 - CI preview fixture data is synthetic. No full real-archive, Arabic/RTL, display-scaling or owner-device visual acceptance is claimed.
+
+
+## Functional UX pass — 7 December 2026
+
+The next pass addresses workflow clarity rather than changing the newly accepted visual direction:
+
+- **Overview:** a three-step path makes inspection, local import and exploration explicit. The import panel reports the archive inventory's processed and waiting files, flags unsupported / failed content, and provides direct next actions after Import All.
+- **Messages:** the inbox action clears the previous thread's local query and content before opening the next one. The conversation timeline adds calendar-day separators and a result/range summary. Pagination now provides first, previous, next and last page controls while preserving the current conversation-local query.
+- **Search scope:** the top-bar field says it searches the entire archive; the thread search says it searches only the open conversation. Ctrl+K focuses the archive-wide field.
+- **State correctness:** stale message rows are cleared when switching threads or submitting / clearing an in-thread search. Import progress is shown only while an import is active; the completed inventory view remains visible afterward.
+
+This pass does not add date-range message retrieval or change the SQLite message query. Date grouping is a visual aid; page navigation remains backed by the existing paginated API. Technical verification and owner-device acceptance are recorded separately below.

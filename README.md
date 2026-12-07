@@ -137,3 +137,7 @@ The installer is currently **unsigned** because no trusted Authenticode certific
 
 
 > **Depth-first visual pass (7 December 2026):** Commit [`248f731`](https://github.com/Alkbany/facebook-archive-explorer/commit/248f7310c46817c700a14a650ac28f024e53cc66) replaces the flat pale styling with a layered graphite/deep-navy desktop system. [CI run 47755724100](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47755724100) passed TypeScript, 489 tests across 78 files (3 skipped), Electron build and five 1664×967 captures. [Windows run 47755724123](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47755724123) passed packaging and install/launch/uninstall smoke tests. Owner visual acceptance, Arabic/RTL and display-scaling checks remain open; screenshots use synthetic sample data. See [UI/UX redesign](docs/UI-UX-REDESIGN.md).
+
+## Current user-experience work
+
+The Overview guides the owner from archive inspection through local import and into archive-wide search. Message browsing separates conversation search from global search, groups the timeline by day, reports matching-message counts, and supports direct first/last-page navigation. The global archive search can be focused with **Ctrl+K**. See [UI/UX redesign](docs/UI-UX-REDESIGN.md) for the current implementation and remaining acceptance checks.

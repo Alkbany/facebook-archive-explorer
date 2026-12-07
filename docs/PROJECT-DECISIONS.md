@@ -250,3 +250,12 @@ The design record is corrected: "Equa" was a Dribbble dashboard concept rather t
 The new visual direction is a cohesive graphite/deep-navy desktop system with purposeful surface elevation, visible layering, restrained light and blur, higher text legibility, meaningful states and page-specific information hierarchy. This is not permission to add decorative shadows without improving grouping, focus or scanability.
 
 The depth-first CSS pass is implemented and committed in `248f7310c46817c700a14a650ac28f024e53cc66`. CI run `47755724100` passed TypeScript, 489 tests across 78 files (3 skipped), Electron production build and five 1664×967 captures. Windows run `47755724123` passed packaging and hosted install/launch/uninstall smoke testing. The full-resolution captures were inspected after download. The result is an improved design candidate, not final owner acceptance: Arabic/RTL, display scaling, real archive data and target-device review remain open. The generated 0.2.4 installer is an unsigned personal-use test build, not a stable release.
+
+
+## Functional UX decisions (7 December 2026)
+
+- Overview presents the user's primary path in order: inspect the selected export, import supported content into the local database, then explore and search imported records. Import coverage must report processed, waiting, unsupported, empty, and failed files without presenting synthetic totals as real archive data.
+- The top-bar search is explicitly archive-wide. Search inside Messages is explicitly scoped to the selected conversation; changing conversations clears that conversation-local query and prior message rows so results cannot be mistaken for content from the newly selected thread.
+- Message timelines are visually grouped by the local calendar day represented by each exported timestamp. Pagination must preserve the active conversation-local query and expose first / previous / next / last navigation.
+- Ctrl+K focuses the archive-wide search field. This shortcut must not change the search scope or trigger a search until the user submits the query.
+- These changes are presentation and navigation improvements only. They do not change import schemas, message ordering, SQLite pagination, search-index policy, or the read-only nature of original archive files.

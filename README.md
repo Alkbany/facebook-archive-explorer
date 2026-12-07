@@ -141,3 +141,13 @@ The installer is currently **unsigned** because no trusted Authenticode certific
 ## Current user-experience work
 
 The Overview guides the owner from archive inspection through local import and into archive-wide search. Message browsing separates conversation search from global search, groups the timeline by day, reports matching-message counts, and supports direct first/last-page navigation. The global archive search can be focused with **Ctrl+K**. See [UI/UX redesign](docs/UI-UX-REDESIGN.md) for the current implementation and remaining acceptance checks.
+
+
+## Functional UX verification — 7 December 2026
+
+The first functional pass is committed in [`414830e`](https://github.com/Alkbany/facebook-archive-explorer/commit/414830e8cd6eeabdd318541e48c4489a1defa6e1). The Overview now lays out archive inspection → local import → search, and reports processing coverage / files requiring review. Messages now separates archive-wide and conversation-local search, groups messages by calendar day, reports result ranges, and exposes first / previous / next / last navigation. Opening another conversation clears the prior thread-local query and stale rows; **Ctrl+K** focuses global archive search.
+
+- [CI run 47769988383](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988383) passed TypeScript, **490 tests across 78 files (3 skipped)**, Electron production build, and five 1664×967 preview captures. Screenshot artifact: [16037314026](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988383/artifacts/16037314026).
+- [Windows installer run 47769988425](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988425) passed TypeScript, tests, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install / launch / uninstall smoke tests. Personal-use test installer artifact: [16036859189](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988425/artifacts/16036859189). It is unsigned and is not a stable release.
+- The five images are synthetic Electron-hosted preview fixtures styled with the current workspace CSS. They are useful for reviewing hierarchy and layout, but are not live React interaction tests or evidence from a personal archive.
+- Real-archive review, Arabic / RTL, display scaling, and owner-device acceptance remain open. This pass does not complete the 1.0 release gates.

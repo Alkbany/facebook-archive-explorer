@@ -259,3 +259,10 @@ The depth-first CSS pass is implemented and committed in `248f7310c46817c700a14a
 - Message timelines are visually grouped by the local calendar day represented by each exported timestamp. Pagination must preserve the active conversation-local query and expose first / previous / next / last navigation.
 - Ctrl+K focuses the archive-wide search field. This shortcut must not change the search scope or trigger a search until the user submits the query.
 - These changes are presentation and navigation improvements only. They do not change import schemas, message ordering, SQLite pagination, search-index policy, or the read-only nature of original archive files.
+
+
+## Functional UX implementation verification (7 December 2026)
+
+The first functional UX pass is committed in `414830e8cd6eeabdd318541e48c4489a1defa6e1`. It adds an explicit inspect → import → search path in Overview, import inventory coverage and follow-up actions, scoped search labels and Ctrl+K global-search focus. Messages groups the visible timeline by calendar day, displays conversation-local match / page ranges, and preserves the local query across first / previous / next / last pagination. Switching conversations or changing the local search clears stale content and the previous thread query.
+
+Verification: CI run `47769988383` passed TypeScript, 490 tests across 78 files (3 skipped), Electron production build, and five 1664×967 preview captures. Windows run `47769988425` passed TypeScript, tests, PowerShell validation, NSIS packaging, packaged-output verification and hosted install / launch / uninstall smoke testing. The preview images are synthetic HTML fixtures mounted into Electron and styled with current workspace CSS; they are not live React interaction tests, real-archive screenshots, or owner-device acceptance. No import schema, database query, pagination contract, search-index policy, or original-archive write behavior changed.

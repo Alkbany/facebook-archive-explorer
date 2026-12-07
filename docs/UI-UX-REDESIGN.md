@@ -1,6 +1,6 @@
 # UI/UX Redesign — Owner-led visual acceptance
 
-Status: **Depth-first visual pass implemented and technically verified on 7 December 2026. Owner visual acceptance remains open.**
+Status: **Depth-first visual pass and first functional UX pass are implemented and technically verified (7 December 2026). Owner visual acceptance remains open.**
 
 ## What the owner rejected
 
@@ -61,7 +61,7 @@ Code commit [`248f731`](https://github.com/Alkbany/facebook-archive-explorer/com
 
 ## Functional UX pass — 7 December 2026
 
-The next pass addresses workflow clarity rather than changing the newly accepted visual direction:
+This functional pass addresses workflow clarity without introducing another visual theme:
 
 - **Overview:** a three-step path makes inspection, local import and exploration explicit. The import panel reports the archive inventory's processed and waiting files, flags unsupported / failed content, and provides direct next actions after Import All.
 - **Messages:** the inbox action clears the previous thread's local query and content before opening the next one. The conversation timeline adds calendar-day separators and a result/range summary. Pagination now provides first, previous, next and last page controls while preserving the current conversation-local query.
@@ -69,3 +69,14 @@ The next pass addresses workflow clarity rather than changing the newly accepted
 - **State correctness:** stale message rows are cleared when switching threads or submitting / clearing an in-thread search. Import progress is shown only while an import is active; the completed inventory view remains visible afterward.
 
 This pass does not add date-range message retrieval or change the SQLite message query. Date grouping is a visual aid; page navigation remains backed by the existing paginated API. Technical verification and owner-device acceptance are recorded separately below.
+
+
+## Functional UX verification (7 December 2026)
+
+Commit [`414830e`](https://github.com/Alkbany/facebook-archive-explorer/commit/414830e8cd6eeabdd318541e48c4489a1defa6e1).
+
+- [CI run 47769988383](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988383) passed TypeScript, **490 tests across 78 files (3 skipped)**, Electron production build and five 1664×967 captures. Preview artifact: [16037314026](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988383/artifacts/16037314026).
+- [Windows installer run 47769988425](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988425) passed TypeScript, tests, PowerShell validation, NSIS packaging, packaged-output verification and hosted install / launch / uninstall smoke tests. Personal-use test installer artifact: [16036859189](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988425/artifacts/16036859189). It is unsigned and is not a stable release.
+- The Overview preview shows the three-step path and coverage summary. The Messages preview shows day dividers, search scope/result range and first / previous / next / last controls.
+- **Capture limitation:** these five files are synthetic HTML preview fixtures mounted in the Electron shell and styled with current workspace CSS. They are not actual React interaction tests, are not populated from a real archive, and cannot prove dynamic state behavior. The automated suite separately checks implementation contracts and regression conditions.
+- Owner-device review, real-archive testing, Arabic / mixed-direction content, and 100% / 125% / 150% scaling remain open.

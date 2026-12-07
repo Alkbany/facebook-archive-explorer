@@ -372,7 +372,10 @@ The depth-first style pass is committed as [`248f731`](https://github.com/Alkban
 - [x] Distinguish archive-wide search from conversation-local search and add a Ctrl+K shortcut for the global search field.
 - [x] Add day separators, local-search result counts, and first / previous / next / last pagination to Messages.
 - [x] Clear thread-local search and stale message rows when the owner opens another conversation or changes the local search.
-- [ ] Complete TypeScript, automated tests, Electron screenshots and Windows packaging verification for this UX batch.
+- [x] Complete TypeScript, automated tests, Electron production build, five 1664×967 Electron-hosted preview captures, and Windows installer packaging / install / launch / uninstall verification for this UX batch.
 - [ ] Review with real archive data, Arabic / mixed RTL content, and 100% / 125% / 150% display scaling on the target Windows device.
 
 This is a functional workflow pass, not a third visual theme redesign. It preserves the existing archive inventory, importer, paginated message API, local-only search, and read-only source contract.
+
+
+Verification evidence for the functional UX pass: [CI run 47769988383](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988383) passed TypeScript, **490 tests across 78 files (3 skipped)**, Electron production build and five preview captures; [Windows run 47769988425](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988425) passed Windows NSIS packaging, packaged-output verification and install / launch / uninstall smoke tests. The screenshots are synthetic HTML preview fixtures mounted in Electron and styled with the current workspace CSS; they do not exercise live React behavior or a real backup. Real archive, Arabic / RTL, display scaling and owner-device review are still required.

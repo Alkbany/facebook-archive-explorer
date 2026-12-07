@@ -115,5 +115,9 @@ describe('from-scratch archive workspace renderer', () => {
     expect(main).toContain('atob(\'${fixtureBase64}\')');
     expect(main).toContain('return { ok: false, error: String(error), stack:');
     expect(main).toContain('records-screen');
+    expect(main).toContain('OVERVIEW · SAMPLE DATA');
+    expect(main).toContain('shell.setAttribute(\'data-active-screen\', \'conversations\')');
+    expect(main).toContain("breadcrumb.textContent = 'Media Library'");
+    expect(main).toContain("breadcrumb.textContent = 'Archive Files'");
   });
 });

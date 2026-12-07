@@ -84,8 +84,43 @@ function createMainWindow(): BrowserWindow {
               : captureOtherDataPreview ? 'other'
               : captureMediaPreview ? 'media'
               : captureFilesPreview ? 'files'
-              : null;
-                        if (previewMode === 'conversations') {
+              : 'overview';
+                        if (previewMode === 'overview') {
+              const embeddedHtml = "<section class=\"home-dashboard\" data-screen=\"overview\">\n  <header class=\"screen-heading\"><div><span class=\"eyebrow\">OVERVIEW · SAMPLE DATA</span><h1>Welcome back, My Archive</h1><p>A local preview of your archive dashboard. All figures and names below are illustrative sample data.</p></div><div class=\"heading-actions\"><button class=\"button button-primary\">Open archive</button></div></header>\n  <section class=\"home-overview-grid\">\n    <article class=\"home-library-card\">\n      <div class=\"card-label-row\"><span class=\"eyebrow\">ACTIVE LIBRARY</span><span class=\"local-status\"><i></i> Sample preview</span></div>\n      <div class=\"library-identity\"><span class=\"library-avatar\">MA</span><div><h2>My Archive</h2><p>facebook-export · sample data only</p></div></div>\n      <div class=\"metric-grid\">\n        <div><span>Files discovered</span><strong>1,284</strong></div><div><span>Directories</span><strong>94</strong></div><div><span>Records imported</span><strong>936</strong></div><div><span>Media assets</span><strong>248</strong></div>\n      </div>\n      <div class=\"card-footnote\">Synthetic dashboard content · no personal archive loaded</div>\n    </article>\n    <article class=\"home-import-card\">\n      <div class=\"card-label-row\"><span class=\"eyebrow\">BUILD YOUR LIBRARY</span><span>✦</span></div>\n      <h2>Your archive is ready to explore.</h2><p>Sample progress for the import dashboard.</p>\n      <div class=\"import-progress\"><div><strong>Messages</strong><span>18 / 20 files</span></div><div class=\"progress-track\"><i style=\"width:90%\"></i></div><small>642 records imported</small></div>\n      <button class=\"button button-primary button-wide\">Import all supported data <span>→</span></button>\n      <p class=\"success-note\">936 sample records indexed locally</p>\n    </article>\n  </section>\n  <section class=\"home-section\">\n    <div class=\"section-heading\"><div><span class=\"eyebrow\">QUICK ACCESS</span><h2>Explore your archive</h2></div><span class=\"muted-note\">Sample data</span></div>\n    <div class=\"quick-access-grid\">\n      <button><span class=\"quick-icon icon-blue\">☷</span><strong>Messages</strong><b>148</b><small>Conversations</small></button>\n      <button><span class=\"quick-icon icon-purple\">▧</span><strong>Media Library</strong><b>248</b><small>Photos, videos and audio</small></button>\n      <button><span class=\"quick-icon icon-green\">♙</span><strong>People</strong><b>214</b><small>Friends and requests</small></button>\n      <button><span class=\"quick-icon icon-orange\">▤</span><strong>Archive Files</strong><b>1,284</b><small>Source inventory</small></button>\n    </div>\n  </section>\n  <div class=\"home-bottom-grid\">\n    <section class=\"home-section section-panel\"><div class=\"section-heading\"><div><span class=\"eyebrow\">SOURCE CONTENT</span><h2>Archive sections</h2></div><span class=\"muted-note\">8 sections</span></div>\n      <div class=\"section-list\"><button><span>Messages</span><strong>216</strong><span class=\"section-bar\"><i style=\"width:100%\"></i></span></button><button><span>Photos and videos</span><strong>185</strong><span class=\"section-bar\"><i style=\"width:86%\"></i></span></button><button><span>Posts</span><strong>84</strong><span class=\"section-bar\"><i style=\"width:39%\"></i></span></button><button><span>Friends</span><strong>12</strong><span class=\"section-bar\"><i style=\"width:16%\"></i></span></button></div>\n    </section>\n    <section class=\"home-section section-panel\"><div class=\"section-heading\"><div><span class=\"eyebrow\">SAVED LIBRARIES</span><h2>Recent backups</h2></div><span class=\"muted-note\">2 saved</span></div>\n      <div class=\"backup-list\"><div class=\"backup-row\"><span class=\"backup-icon\">▰</span><div><strong>My Archive</strong><small>December export · 936 records</small></div><button class=\"button button-small\">Current</button></div><div class=\"backup-row\"><span class=\"backup-icon\">▰</span><div><strong>Previous export</strong><small>November export · 812 records</small></div><button class=\"button button-small\">Open</button></div></div>\n    </section>\n  </div>\n</section>";
+              const fixtureBase64 = Buffer.from(embeddedHtml, 'utf8').toString('base64');
+              const previewReady = await window.webContents.executeJavaScript(`
+                (() => {
+                  try {
+                    const stage = document.querySelector('#screen-content');
+                    const outlet = stage?.querySelector('.screen-outlet');
+                    const shell = document.querySelector('.archive-studio-app');
+                    if (!stage || !outlet || !shell) return false;
+                    const panel = document.createElement('div');
+                    panel.className = 'capture-panel';
+                    const fixtureHtml = new TextDecoder().decode(
+                      Uint8Array.from(atob('${fixtureBase64}'), (character) => character.charCodeAt(0))
+                    );
+                    panel.innerHTML = fixtureHtml;
+                    outlet.replaceChildren(panel);
+                    stage.className = 'content-stage screen-overview';
+                    stage.setAttribute('data-active-screen', 'overview');
+                    shell.setAttribute('data-active-screen', 'overview');
+                    const breadcrumb = document.querySelector('.topbar-context strong');
+                    if (breadcrumb) breadcrumb.textContent = 'Overview';
+                    document.querySelectorAll('.nav-item').forEach((item) => {
+                      const active = (item.textContent ?? '').includes('Overview');
+                      item.classList.toggle('active', active);
+                      if (active) item.setAttribute('aria-current', 'page');
+                      else item.removeAttribute('aria-current');
+                    });
+                    return true;
+                  } catch (error) {
+                    return { ok: false, error: String(error), stack: error instanceof Error ? error.stack : '' };
+                  }
+                })()
+              `);
+              if (previewReady !== true) throw new Error('overview preview could not be mounted: ' + JSON.stringify(previewReady));
+            } else if (previewMode === 'conversations') {
               const embeddedHtml = "<section class=\"messages-workspace\">\n  <aside class=\"messages-inbox\">\n    <div class=\"inbox-heading\"><div><span class=\"eyebrow\">YOUR ARCHIVE</span><h1>Messages</h1><p>3 sample conversations</p></div><span class=\"inbox-count\">3</span></div>\n    <label class=\"search-field\">⌕ <input placeholder=\"Search conversations\"/></label>\n    <div class=\"inbox-label\"><span>ALL MESSAGES</span><span>3 loaded</span></div>\n    <div class=\"conversation-list\">\n      <button class=\"conversation-row selected\"><span class=\"avatar\">MH</span><span class=\"conversation-copy\"><strong>Mona Hassan</strong><small>Did you get the documents?</small><em>148 messages</em></span><span class=\"conversation-kind\">Chat</span></button>\n      <button class=\"conversation-row\"><span class=\"avatar\">FG</span><span class=\"conversation-copy\"><strong>Family group</strong><small>Sunday lunch plans</small><em>326 messages</em></span><span class=\"conversation-kind\">Group</span></button>\n      <button class=\"conversation-row\"><span class=\"avatar\">WC</span><span class=\"conversation-copy\"><strong>Work colleagues</strong><small>Project notes</small><em>82 messages</em></span><span class=\"conversation-kind\">Group</span></button>\n    </div>\n  </aside>\n  <section class=\"message-thread\">\n    <header class=\"thread-heading\"><div class=\"thread-person\"><span class=\"avatar avatar-large\">MH</span><div><strong>Mona Hassan</strong><small>2 participants · 148 messages</small></div></div><span class=\"readonly-label\">ARCHIVED · READ ONLY</span></header>\n    <div class=\"thread-search\"><label class=\"search-field\">⌕ <input placeholder=\"Find in this conversation\"/><button>Find</button></label></div>\n    <div class=\"message-timeline\">\n      <article class=\"message-record\"><span class=\"avatar\">MH</span><div class=\"message-bubble\"><div class=\"message-byline\"><strong>Mona Hassan</strong><time>Yesterday · 10:24 AM</time></div><p>Did you get the documents I sent yesterday? I added the notes to the shared folder.</p></div></article>\n      <article class=\"message-record\"><span class=\"avatar\">A</span><div class=\"message-bubble\"><div class=\"message-byline\"><strong>You</strong><time>Yesterday · 10:28 AM</time></div><p>Yes, everything is clear now. I’ll review the last section and get back to you.</p></div></article>\n      <article class=\"message-record\"><span class=\"avatar\">MH</span><div class=\"message-bubble\"><div class=\"message-byline\"><strong>Mona Hassan</strong><time>Yesterday · 10:31 AM</time></div><p>Perfect. I also attached the reference image here.</p><div class=\"message-attachments\"><button>▧ Image</button></div></div></article>\n    </div>\n    <footer class=\"thread-pagination\"><span>Archived messages cannot be edited or sent.</span><div><button>Previous</button><span>Page 1 / 12</span><button>Next</button></div></footer>\n  </section>\n  <aside class=\"message-inspector\"><div class=\"inspector-heading\"><span class=\"eyebrow\">DETAILS</span><strong>Conversation</strong></div>\n    <div class=\"profile-card\"><span class=\"avatar avatar-large\">MH</span><h2>Mona Hassan</h2><span>Individual conversation</span></div>\n    <div class=\"inspector-metrics\"><div><strong>148</strong><span>Messages</span></div><div><strong>2</strong><span>People</span></div></div>\n    <div class=\"inspector-section\"><div class=\"inspector-section-title\"><strong>Participants</strong><span>2</span></div><div class=\"participant-row\"><span class=\"avatar\">MH</span><strong>Mona Hassan</strong></div><div class=\"participant-row\"><span class=\"avatar\">A</span><strong>You</strong></div></div>\n    <div class=\"inspector-section\"><div class=\"inspector-section-title\"><strong>Shared in this conversation</strong><span>3</span></div><div class=\"shared-media\"><button>▧</button><button>▶</button><button>♫</button></div></div>\n    <div class=\"source-path\"><span>ARCHIVE SOURCE</span><p>messages/inbox/mona_hassan/message_1.html</p></div>\n  </aside>\n</section>";
               const fixtureBase64 = Buffer.from(embeddedHtml, 'utf8').toString('base64');
               const previewReady = await window.webContents.executeJavaScript(`
@@ -104,6 +139,9 @@ function createMainWindow(): BrowserWindow {
                   outlet.replaceChildren(panel);
                   stage.className = 'content-stage screen-conversations';
                   stage.setAttribute('data-active-screen', 'conversations');
+                  shell.setAttribute('data-active-screen', 'conversations');
+                  const breadcrumb = document.querySelector('.topbar-context strong');
+                  if (breadcrumb) breadcrumb.textContent = 'Messages';
                   document.querySelectorAll('.nav-item').forEach((item) => {
                     const active = (item.textContent ?? '').includes('Messages');
                     item.classList.toggle('active', active);
@@ -137,6 +175,9 @@ function createMainWindow(): BrowserWindow {
                   outlet.replaceChildren(panel);
                   stage.className = 'content-stage screen-other';
                   stage.setAttribute('data-active-screen', 'other');
+                  shell.setAttribute('data-active-screen', 'other');
+                  const breadcrumb = document.querySelector('.topbar-context strong');
+                  if (breadcrumb) breadcrumb.textContent = 'Other Data';
                   document.querySelectorAll('.nav-item').forEach((item) => {
                     const active = (item.textContent ?? '').includes('Other Data');
                     item.classList.toggle('active', active);
@@ -170,6 +211,9 @@ function createMainWindow(): BrowserWindow {
                   outlet.replaceChildren(panel);
                   stage.className = 'content-stage screen-photos';
                   stage.setAttribute('data-active-screen', 'media');
+                  shell.setAttribute('data-active-screen', 'media');
+                  const breadcrumb = document.querySelector('.topbar-context strong');
+                  if (breadcrumb) breadcrumb.textContent = 'Media Library';
                   document.querySelectorAll('.nav-item').forEach((item) => {
                     const active = (item.textContent ?? '').includes('Media Library');
                     item.classList.toggle('active', active);
@@ -203,6 +247,9 @@ function createMainWindow(): BrowserWindow {
                   outlet.replaceChildren(panel);
                   stage.className = 'content-stage screen-files';
                   stage.setAttribute('data-active-screen', 'files');
+                  shell.setAttribute('data-active-screen', 'files');
+                  const breadcrumb = document.querySelector('.topbar-context strong');
+                  if (breadcrumb) breadcrumb.textContent = 'Archive Files';
                   document.querySelectorAll('.nav-item').forEach((item) => {
                     const active = (item.textContent ?? '').includes('Archive Files');
                     item.classList.toggle('active', active);

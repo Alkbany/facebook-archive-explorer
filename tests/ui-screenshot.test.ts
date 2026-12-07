@@ -110,5 +110,9 @@ describe('from-scratch archive workspace renderer', () => {
     expect(main).not.toContain('workspace-stage');
     expect(main).not.toContain('workspace-outlet');
     expect(main).not.toContain('data-workspace');
+    expect(main).toContain("Buffer.from(embeddedHtml, 'utf8').toString('base64')");
+    expect(main).toContain('new TextDecoder().decode(');
+    expect(main).toContain('atob(\'${fixtureBase64}\')');
+    expect(main).toContain('return { ok: false, error: String(error), stack:');
   });
 });

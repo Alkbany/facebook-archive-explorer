@@ -2,9 +2,13 @@
 
 A local-first **Windows desktop application** for exploring personal Facebook data exports. It reads extracted export folders and ZIP backups in place, imports reviewed data into a local SQLite database, and provides browsing, search, media playback, backup comparison, and optional local AI.
 
-> **Current Renderer replacement:** The previous React presentation component and stylesheet have been deleted. The app now mounts a new `ArchiveWorkspace` component from `src/renderer/src/workspace/ArchiveWorkspace.tsx` with a new independent `workspace.css`. The new shell and screen compositions are designed separately for Overview, Messenger-style Messages, Photomator-inspired Media Library, and OneCommander-inspired Archive Files. TypeScript, tests, Electron captures, Windows packaging and real-archive/owner-device acceptance are tracked separately; this commit is not a stable 1.0 release.
-> - `App.tsx` remains the state and IPC controller; it no longer owns or renders the previous page composition.
-> - Original archives remain read-only and local. The UI change does not alter importers, SQLite, IPC or model execution.
+> **Current Renderer replacement — verified hosted build (7 December 2026):** The previous React presentation component and stylesheet have been deleted. The app mounts `src/renderer/src/workspace/ArchiveWorkspace.tsx` with the sole renderer stylesheet `workspace.css`. Overview, three-pane Messages, dark Media Library, and file-manager Archive Files are separate compositions.
+> - Verified code commit: [`d84e80d`](https://github.com/Alkbany/facebook-archive-explorer/commit/d84e80d5b73026f5856aab8d42732c4480bc9dee).
+> - [CI run 47728061861](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47728061861) passed TypeScript, **489 tests across 78 files (3 skipped)**, Electron build, and five full-desktop Electron screenshots (1664×967).
+> - [Windows installer run 47728061898](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47728061898) passed TypeScript, the same unit-test suite, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests.
+> - Personal-use test installer: `Facebook Archive Explorer Setup 0.2.4.exe`, SHA-256 `348353641f69d19e84ec6591a80523cee9db5032089c9f7494a9066c498d5902`; artifact [16020043937](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47728061898/artifacts/16020043937). It is unsigned because no Authenticode certificate is configured, and it is not a stable 1.0 release.
+> - [Five-screen preview artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47728061861/artifacts/16020965074) uses synthetic sample data only. Real-archive and owner-device acceptance remain open.
+> - `App.tsx` remains the state and IPC controller; original archives remain read-only and local; the UI replacement did not alter importers, SQLite, IPC, or local model execution.
 > - The latest published versioned release remains [v0.1.0-beta.2](https://github.com/Alkbany/facebook-archive-explorer/releases/tag/v0.1.0-beta.2).
 
 

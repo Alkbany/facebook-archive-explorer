@@ -1,6 +1,6 @@
 # Renderer Replacement — Fresh UI Architecture
 
-Status: **Replacement code is implemented in the source tree; automated verification and owner acceptance are tracked independently.**
+Status: **Hosted CI and Windows installer verification passed on commit `d84e80d` (7 December 2026); real-archive and owner-device acceptance remain open.**
 
 The previous renderer component and its associated stylesheet have been removed rather than adapted. The new interface has a new React root, new screen compositions, new class vocabulary, and a separate stylesheet. It does not mount the former component inside a wrapper or layer new CSS on top of it.
 
@@ -58,7 +58,7 @@ The renderer does not access filesystem paths directly. It continues to use the 
 - [x] Keep the archive controller and preload/IPC/data services separate from the new UI.
 - [x] Preserve import, comparison, database backup/restore, search, local AI, message and media actions in the new interface.
 - [x] Replace Electron screenshot fixtures so they target the new renderer.
-- [ ] Pass TypeScript, the full unit test suite, Electron build and all five screenshot captures.
-- [ ] Pass the Windows installer and install/launch/uninstall smoke test.
+- [x] Pass TypeScript, 489 tests across 78 files (3 skipped), Electron build, and all five 1664×967 screenshot captures on commit `d84e80d` (CI run `47728061861`).
+- [x] Pass Windows NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke test on the same commit (Windows run `47728061898`). The personal-use installer is unsigned because no Authenticode certificate is configured.
 - [ ] Review all screens against a real owner-provided archive.
 - [ ] Obtain owner visual acceptance on the target Windows device, including Arabic and scaling.

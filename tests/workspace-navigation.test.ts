@@ -48,9 +48,24 @@ describe('preserved archive logic behind the new workspace UI', () => {
     expect(app).toContain('window.desktopApi.getMessagesForSelectedConversation(sourceFileId, page, searchQuery, anchorRecordId)');
     expect(app).toContain('window.desktopApi.listMessageMediaForSelectedBackup(page, filter, boundedQuery)');
     expect(workspace).toContain("m.loadConversationDirectory(1, '')");
-    expect(workspace).toContain("m.loadConversation(conversation.sourceFileId, 1, '')");
+    expect(app).toContain('function openConversation(conversation: MessageConversationSummary)');
+    expect(app).toContain("setConversationSearch('')");
+    expect(app).toContain("void loadConversation(conversation.sourceFileId, 1, '')");
+    expect(workspace).toContain('m.openConversation(conversation)');
+    expect(workspace).toContain('message-day-divider');
+    expect(workspace).toContain('First message page');
+    expect(workspace).toContain('Last message page');
     expect(workspace).toContain('m.loadMessageAttachments(1, filter,');
     expect(workspace).toContain('getArchiveMediaUrl(media.id)');
+  });
+
+  it('guides archive setup and keeps global and conversation search scopes distinct', () => {
+    expect(workspace).toContain('archive-journey');
+    expect(workspace).toContain('Build your library');
+    expect(workspace).toContain('Search the entire archive');
+    expect(workspace).toContain('Search within this conversation');
+    expect(workspace).toContain('Ctrl K');
+    expect(app).toContain('setConversationMessages([])');
   });
 
   it('preserves exact, fuzzy, semantic, visual search and source navigation', () => {

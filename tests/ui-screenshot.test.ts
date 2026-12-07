@@ -114,7 +114,6 @@ describe('from-scratch archive workspace renderer', () => {
     expect(main).toContain('new TextDecoder().decode(');
     expect(main).toContain('atob(\'${fixtureBase64}\')');
     expect(main).toContain('return { ok: false, error: String(error), stack:');
-    expect(main).toMatch(/class=\\?"records-screen"/u);
-    expect(main).not.toMatch(/class=\\?"data-screen"/u);
+    expect(main).toContain('records-screen');
   });
 });

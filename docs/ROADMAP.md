@@ -358,8 +358,9 @@ The owner reviewed the renderer replacement and rejected its visual quality: it 
 - [x] Record the owner's visual rejection as a real release/acceptance blocker.
 - [x] Correct the reference notes: "Equa" was a Dribbble dashboard concept, not a shipping desktop application; retain it as moodboard only.
 - [x] Implement a new depth-first design-system pass in `workspace.css`, preserving the React controller, IPC, import/search/AI behavior, and source-read-only rules.
-- [ ] Generate and inspect all post-change Electron screenshots at full size; fix contrast, clipping, spacing, density and responsive regressions.
-- [ ] Re-run TypeScript, all tests and the Electron production build on the final CSS commit.
+- [x] Capture and inspect all five post-change Electron screenshots at full size (1664×967); verify contrast, clipping and primary workspace layouts.
+- [x] Re-run TypeScript, all tests and the Electron production build on the visual-pass commit.
+- [x] Pass Windows NSIS packaging, packaged-output verification and hosted install/launch/uninstall smoke testing.
 - [ ] Accept the result only after owner review on the target Windows device, Arabic/RTL review and 100%/125%/150% scaling checks.
 
-The current direction is a cohesive graphite/deep-navy desktop shell with clear elevation, layered surfaces, restrained edge lighting, readable type and purposeful motion. Messages, Media Library and Archive Files retain distinct workflow-specific compositions based on actual Messenger Desktop, Photomator and OneCommander interfaces rather than one generic card system. This is still in progress until screenshots and owner acceptance support completion.
+The depth-first style pass is committed as [`248f731`](https://github.com/Alkbany/facebook-archive-explorer/commit/248f7310c46817c700a14a650ac28f024e53cc66). CI run [47755724100](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47755724100) passed TypeScript, 489 tests across 78 files (3 skipped), Electron production build and five 1664×967 screenshot captures. Windows run [47755724123](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47755724123) passed NSIS packaging and install/launch/uninstall smoke tests. The screenshots were inspected and the visual structure is materially deeper than the rejected pale pass. Owner visual acceptance, real-archive content review, Arabic/RTL and 100%/125%/150% display scaling remain open. The installer is an unsigned 0.2.4 personal-use test build, not a stable release.

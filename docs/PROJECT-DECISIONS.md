@@ -239,3 +239,14 @@ The previous UI must be erased, not cosmetically refreshed. Replace the presenta
 The former renderer component and stylesheet are replaced by the new `ArchiveWorkspace` presentation root and `workspace.css`. The new component uses the existing controller model and introduces independent Overview, three-pane Messages, dark Media Library, file-manager Archive Files, People, Activity, Search & AI and record browsing layouts. Import, comparison, database tools, local media streaming and local AI actions remain connected through the existing controller.
 
 Hosted verification is recorded against commit `d84e80d5b73026f5856aab8d42732c4480bc9dee`: CI run `47728061861` passed TypeScript, 489 tests across 78 files (3 skipped), Electron build and five 1664×967 screenshot captures; Windows run `47728061898` passed TypeScript, tests, PowerShell validation, NSIS packaging, packaged-output verification and hosted install/launch/uninstall smoke testing. The personal-use installer (artifact `16020043937`) is unsigned because no Authenticode certificate is configured. Screenshot fixtures use synthetic data only. Full real-archive testing, Arabic/mixed-direction review, display scaling and owner-device visual acceptance remain open.
+
+
+## Owner visual rejection and revised UI quality gate (7 December 2026)
+
+The initial 7 December renderer replacement is not accepted visually. Although its code passed CI and its screens mounted in Electron screenshots, the owner judged the interface flat, dated, too pale and too similar to Windows XP-era software. Technical verification must not be described as design acceptance.
+
+The design record is corrected: "Equa" was a Dribbble dashboard concept rather than an actual desktop application. It may be used only as a loose moodboard. Reference research for actual workspace behavior must use real product interfaces, including Messenger Desktop, Photomator and OneCommander.
+
+The new visual direction is a cohesive graphite/deep-navy desktop system with purposeful surface elevation, visible layering, restrained light and blur, higher text legibility, meaningful states and page-specific information hierarchy. This is not permission to add decorative shadows without improving grouping, focus or scanability.
+
+The current depth-first CSS pass is implementation work in progress. Do not mark the UI accepted or produce a stable release until full-resolution Electron captures have been reviewed, regressions are fixed, Arabic/RTL and display scaling are checked, and the owner accepts it on the target Windows device.

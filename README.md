@@ -134,3 +134,6 @@ The installer is currently **unsigned** because no trusted Authenticode certific
 - [Release Candidate Validation](docs/RELEASE-CANDIDATE-VALIDATION.md) — real-device and real-archive checklist
 - [Windows Code Signing](docs/CODE-SIGNING.md) — unsigned builds, Smart App Control, and certificate setup
 - [Security Policy](SECURITY.md) — reporting security issues
+
+
+> **Visual quality correction (7 December 2026):** The first renderer replacement passed automated checks, but the owner's visual review rejected the result as too flat, pale and dated. A new depth-first visual overhaul is in progress; technical test success is not visual acceptance. See [UI/UX redesign](docs/UI-UX-REDESIGN.md).

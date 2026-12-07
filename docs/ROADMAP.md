@@ -350,3 +350,16 @@ The 3 December implementation was an incomplete intermediate pass: it changed th
 - [x] Confirm TypeScript, the full test suite (489 passed, 3 skipped across 78 files), Electron build, five 1664×967 screenshot captures, Windows NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke test on commit `d84e80d`.
 - [ ] Review the app with a real imported archive, including Arabic/English mixed-direction content and 100%/125%/150% display scaling.
 - [ ] Obtain owner approval on the target Windows device.
+
+## Owner visual review correction and depth-first redesign (7 December 2026)
+
+The owner reviewed the renderer replacement and rejected its visual quality: it looked flat and dated, had insufficient depth, relied on similar pale cards, used undersized text, and did not convincingly translate the reference applications' interface patterns. The prior CI screenshot checks established rendering and layout only; they did not establish visual quality. Do not describe that visual pass as accepted.
+
+- [x] Record the owner's visual rejection as a real release/acceptance blocker.
+- [x] Correct the reference notes: "Equa" was a Dribbble dashboard concept, not a shipping desktop application; retain it as moodboard only.
+- [x] Implement a new depth-first design-system pass in `workspace.css`, preserving the React controller, IPC, import/search/AI behavior, and source-read-only rules.
+- [ ] Generate and inspect all post-change Electron screenshots at full size; fix contrast, clipping, spacing, density and responsive regressions.
+- [ ] Re-run TypeScript, all tests and the Electron production build on the final CSS commit.
+- [ ] Accept the result only after owner review on the target Windows device, Arabic/RTL review and 100%/125%/150% scaling checks.
+
+The current direction is a cohesive graphite/deep-navy desktop shell with clear elevation, layered surfaces, restrained edge lighting, readable type and purposeful motion. Messages, Media Library and Archive Files retain distinct workflow-specific compositions based on actual Messenger Desktop, Photomator and OneCommander interfaces rather than one generic card system. This is still in progress until screenshots and owner acceptance support completion.

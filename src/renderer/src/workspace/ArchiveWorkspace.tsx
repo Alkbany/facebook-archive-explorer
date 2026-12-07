@@ -242,7 +242,9 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
             <p>{m.inspection.totalFiles.toLocaleString()} files · {m.inspection.totalDirectories?.toLocaleString?.() ?? '—'} folders</p></div><Icon name="check" size={16}/></div>
           <div className={'journey-step ' + (m.isAnyImporting || (importHasStarted && !importIsComplete) ? 'journey-active' : importIsComplete ? 'journey-complete' : 'journey-current')}>
             <span className="journey-number">02</span><div><small>STEP 2 · {importStateStep}</small><strong>Build your library</strong>
-              <p>{coverage ? `${settledFiles.toLocaleString()} of ${coverage.totalFiles.toLocaleString()} files processed` : 'Import the supported archive sections'}</p></div>
+              <p>{m.isAnyImporting && m.importProgress
+                ? `${sectionName(m.importProgress.sectionKey)} · ${m.importProgress.filesCompleted.toLocaleString()} / ${m.importProgress.filesTotal.toLocaleString()} files`
+                : coverage ? `${settledFiles.toLocaleString()} of ${coverage.totalFiles.toLocaleString()} files processed` : 'Import the supported archive sections'}</p></div>
             <span className="journey-state">{importStateLabel}</span>
           </div>
           <button className={'journey-step journey-action ' + (recordsImported > 0 ? 'journey-complete' : 'journey-pending')}
@@ -279,7 +281,6 @@ export function ArchiveWorkspace({ model: m }: { model: any }) {
             <div className="progress-track"><i style={{ width: coveragePercent + '%' }}/></div>
             <small>{coverage ? `${reviewFiles.toLocaleString()} unsupported or failed · ${coverage.emptyFiles.toLocaleString()} empty files` : 'Import supported sections to make your data searchable.'}</small>
           </div>}
-          {m.importProgress && coverage && <div className="import-overall-note">Overall inventory: {settledFiles.toLocaleString()} of {coverage.totalFiles.toLocaleString()} files processed</div>}
           <button className="button button-primary button-wide" onClick={() => void m.importAllSupportedData()}
             disabled={m.isAnyImporting || m.isChoosingFolder}>
             {m.isImportingAll ? 'Importing supported data…' : 'Import all supported data'} <Icon name="arrow" size={16}/>

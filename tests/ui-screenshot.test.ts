@@ -117,6 +117,12 @@ describe('from-scratch archive workspace renderer', () => {
     expect(main).toContain('return { ok: false, error: String(error), stack:');
     expect(main).toContain('records-screen');
     expect(main).toContain('OVERVIEW · SAMPLE DATA');
+    expect(main).toContain('From export to searchable library');
+    expect(main).toContain('936 / 1,284 files processed');
+    expect(main).toContain('Showing 1–50 of 148 messages');
+    expect(main).toContain('message-day-divider');
+    expect(main).toContain('First message page');
+    expect(main).toContain('Last');
     expect(main).not.toContain('heading-actions');
     expect(workflow).toContain('Set-DisplayResolution -Width 1920 -Height 1080 -Force');
     expect(main).toContain("stage.setAttribute('data-active-screen', 'photos')");

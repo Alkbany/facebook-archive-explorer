@@ -23,6 +23,12 @@ const captureConversationPreview = process.argv.includes('--capture-conversation
 const captureOtherDataPreview = process.argv.includes('--capture-other-data-preview');
 const captureMediaPreview = process.argv.includes('--capture-media-preview');
 const captureFilesPreview = process.argv.includes('--capture-files-preview');
+const captureScreen = process.argv.find((argument) => argument.startsWith('--capture-screen='))?.split('=')[1];
+const captureTheme = process.argv.find((argument) => argument.startsWith('--capture-theme='))?.split('=')[1] ?? 'dark';
+const captureSize = process.argv.find((argument) => argument.startsWith('--capture-size='))?.split('=')[1] ?? '1664x967';
+const captureDimensions = captureSize.match(/^(\\d{3,4})x(\\d{3,4})$/);
+const captureWidth = captureDimensions ? Number(captureDimensions[1]) : 1664;
+const captureHeight = captureDimensions ? Number(captureDimensions[2]) : 967;
 const rendererCheckMode = smokeTestMode || Boolean(captureUiPath);
 
 function createMainWindow(): BrowserWindow {
@@ -108,14 +114,14 @@ function createMainWindow(): BrowserWindow {
       if (captureUiPath) {
         void (async () => {
           try {
-            const previewScreen = captureConversationPreview ? 'conversations'
+            const previewScreen = captureScreen ?? (captureConversationPreview ? 'conversations'
               : captureOtherDataPreview ? 'other'
               : captureMediaPreview ? 'photos'
               : captureFilesPreview ? 'files'
-              : 'overview';
+              : 'overview');
             if (previewScreen !== 'overview') {
               await window.webContents.executeJavaScript(
-                `window.location.hash = '#/preview/${previewScreen}'; true;`
+                `window.location.hash = '#/preview/${captureTheme}/${previewScreen}'; true;`
               );
             }
             await new Promise((resolve) => setTimeout(resolve, 700));

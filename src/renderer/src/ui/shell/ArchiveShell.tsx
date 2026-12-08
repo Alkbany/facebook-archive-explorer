@@ -12,9 +12,9 @@ type Direction='auto'|'ltr'|'rtl';
 function readChoice<T extends string>(key:string,fallback:T,choices:readonly T[]):T{
  try{const v=localStorage.getItem(key) as T|null;return v&&choices.includes(v)?v:fallback;}catch{return fallback;}
 }
-export function ArchiveShell({model}:{model:ArchiveModel}){
+export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialTheme?:Theme}){
  const [screen,setScreen]=useState<NavigationKey>((model.activeNavigation as NavigationKey)||'overview');
- const [theme,setTheme]=useState<Theme>(()=>readChoice('fae.theme','system',['system','light','dark'] as const));
+ const [theme,setTheme]=useState<Theme>(()=>initialTheme??readChoice('fae.theme','system',['system','light','dark'] as const));
  const [glass,setGlass]=useState(()=>readChoice('fae.glass','on',['on','off'] as const)==='on');
  const [animated,setAnimated]=useState(()=>readChoice('fae.animated','on',['on','off'] as const)==='on');
  const [textSize,setTextSize]=useState<'100'|'110'|'125'>(()=>readChoice('fae.text-size','100',['100','110','125'] as const));

@@ -57,6 +57,7 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
  it('captures the live React renderer and contains no injected screenshot fixture markup',()=>{
   for(const flag of ['--capture-ui=','--capture-conversation-preview','--capture-other-data-preview','--capture-media-preview','--capture-files-preview'])expect(main+workflow).toContain(flag);
   expect(main).toContain("document.querySelector('.aurora-app-shell')");
+  expect(main).toContain("outlet?.matches('[data-screen=\"overview\"]')");
   expect(main).toContain("window.location.hash = '#/preview/${captureTheme}/${previewScreen}'");
   expect(main).toContain('window.webContents.capturePage()');
   expect(main).not.toContain('embeddedHtml');

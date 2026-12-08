@@ -80,7 +80,7 @@ function createMainWindow(): BrowserWindow {
           const stage = document.querySelector('#screen-content');
           const outlet = stage?.querySelector('.screen-outlet');
           const shell = document.querySelector('.aurora-app-shell');
-          const home = outlet?.querySelector('[data-screen="overview"]');
+          const home = outlet?.matches('[data-screen="overview"]') ? outlet : outlet?.querySelector('[data-screen="overview"]');
           if (bridgeReady && rootReady && stage && outlet && shell && home) {
             const layoutReady = getComputedStyle(shell).display === 'grid'
               && getComputedStyle(stage).display !== 'none'
@@ -100,7 +100,7 @@ function createMainWindow(): BrowserWindow {
             stageReady: Boolean(stage),
             outletReady: Boolean(outlet),
             shellReady: Boolean(document.querySelector('.aurora-app-shell')),
-            homeReady: Boolean(outlet?.querySelector('[data-screen="overview"]')),
+            homeReady: Boolean(outlet?.matches('[data-screen="overview"]') || outlet?.querySelector('[data-screen="overview"]')),
             title: document.title
           })
         };
@@ -119,7 +119,7 @@ function createMainWindow(): BrowserWindow {
               : captureMediaPreview ? 'photos'
               : captureFilesPreview ? 'files'
               : 'overview');
-            if (previewScreen !== 'overview') {
+            {
               await window.webContents.executeJavaScript(
                 `window.location.hash = '#/preview/${captureTheme}/${previewScreen}'; true;`
               );

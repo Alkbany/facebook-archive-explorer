@@ -67,7 +67,11 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(controller).toContain('window.desktopApi.getSemanticSearchStatus()');
   expect(controller).toContain('window.desktopApi.getVisualSearchStatus()');
   expect(controller).toContain('window.desktopApi.openExternalUrl(url)');
-  expect(screens).toContain('model.runArchiveSearch()');
+  expect(screens).toContain('model.runArchiveSearch(1, { mode })');
+  expect(screens).toContain('model.searchDateFrom');
+  expect(screens).toContain('model.searchDateTo');
+  expect(screens).toContain('model.updateSemanticSearchSetting(true)');
+  expect(screens).toContain('model.updateVisualSearchSetting(true)');
   expect(screens).toContain('model.askArchiveAssistant()');
   expect(screens).toContain('model.openArchiveSearchResult(result)');
   expect(screens).toContain('model.openAssistantSource(citation)');

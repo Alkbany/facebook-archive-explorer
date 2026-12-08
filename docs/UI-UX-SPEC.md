@@ -1,47 +1,381 @@
-# Aurora Glass UI/UX specification
+# Aurora Glass — UI/UX Specification
 
-Status: **Phases 0–7 implemented on `redesign/aurora-glass`; Phase 8 documentation and pull request.** This branch is not merged into `main`. The app code and tests are verified by the hosted Windows workflows listed below. Owner-device and real-archive acceptance remain open.
+Status: **Phases 0–7 implemented on `redesign/aurora-glass`; Phase 8 documentation and PR #48 are open.** The branch is being synchronized with the latest `main` history without force-pushing. Not merged and not a stable 1.0 release.
 
-## Phase 0 baseline and latest verification
+## Latest verification
 
-- Product version: `0.2.4`.
-- Baseline commit: `cfb2ec8958bcf0db475b47dfaf5f9d405143751b`.
-- Current implementation commit before this documentation update: `be10a2c2965b310ae9710cec1dff5fbbe2d0b202`.
-- [Windows CI run 48013681668](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668) passed TypeScript, the Aurora design audit, **489 tests across 78 files (3 skipped)**, the Electron production build, and the complete 36-image screenshot suite.
-- [Windows installer run 48013681679](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681679) passed TypeScript, tests, PowerShell validation, NSIS packaging, packaged-output verification, and install / launch / uninstall smoke tests.
-- [Screenshot artifact 16145174812](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668/artifacts/16145174812) contains 16 screens in Night and Day at 1664×967 plus Messages and Media at 1024×700 in both themes (36 screenshots total). Preview content is synthetic.
-- The installer is unsigned because no Authenticode signing certificate is configured. The hosted installer smoke test does not replace installation and visual review on the owner's Windows device.
-- Local commands were not run in this remote editing session; the hosted Windows CI is the verification evidence for this branch.
+- Code commit verified: `be10a2c2965b310ae9710cec1dff5fbbe2d0b202`.
+- Documentation commit verified by [Windows CI run 48014668690](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48014668690).
+- [Windows CI run 48013681668](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668): TypeScript, Aurora design audit, **489 tests passed / 3 skipped across 78 files**, Electron build and 36 screenshots all passed.
+- [Windows installer run 48013681679](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681679): NSIS packaging, package verification, install / launch / uninstall smoke tests passed.
+- [Screenshot artifact 16145174812](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668/artifacts/16145174812): 16 screens in Night and Day at 1664×967 plus Messages and Media at 1024×700 in both themes (36 images total); synthetic data only.
+- Installer is unsigned because no Authenticode certificate is configured. Real-archive and owner-device acceptance remain open.
 
-## Phase 0 feature map
+## Phase 0 source inventory
 
-## Feature map
+### Source inventory
 
-The renderer controller is currently concentrated in `src/renderer/src/App.tsx` (2,053 lines, React state plus IPC orchestration). The current presentation uses `ArchiveWorkspace.tsx` and `workspace.css`. The following map was made from the controller's state, functions, preload contract, and existing workspaces.
+- `src/renderer/src/App.tsx`: 2053 lines; 172 React state declarations and 68 named functions (including `App`).
+- `src/renderer/src/workspace/ArchiveWorkspace.tsx`: 899 lines; currently owns the entire visible shell and screen rendering. Its model prop is `any`.
+- `src/renderer/src/workspace.css`: 120,131 characters; legacy renderer stylesheet to be removed in Phase 1.
+- `src/shared/desktop-api.ts`, `src/preload/index.ts`, `src/main/index.ts`, SQLite repositories and import/parser modules are existing functionality boundaries. Phase 1–6 should not change their contracts or behavior.
+- Current route keys observed in the workspace: `overview`, `conversations`, `photos`, `files`, `friends`, `activity`, `search`, `groups`, `other`, `events`, `marketplace`, `saved-items`. Imports, Compare, Backups, and Settings do not currently exist as separate navigation routes.
+- Renderer screenshot tests are source-oriented and the existing CI captures five actual Electron renderer compositions. Phase 7 will replace/update those assertions to test the new route and responsive/theme matrix.
 
-| Product capability | New destination | Existing controller path(s) |
-|---|---|---|
-| Choose folder / ZIP; inspect source | Home / Backups | `chooseFolder`, `selectBackupDirectory`, `inspectSelectedBackup` |
-| Saved accounts and snapshots | Backups | `savedBackups`, `openSavedBackup`, `listArchiveSnapshots` |
-| Import all; import one section; pause/resume | Imports | `importAllSupportedData`, `importFriends`, `importMessages`, `importPosts`, `importComments`, `importReactions`, `importPhotosAndVideos`, `importEvents`, `importMarketplace`, `importSavedItems`, `toggleImportPause` |
-| Import progress, coverage, issues | Home / Imports | `importProgress`, `importCoverage`, `importIssueReport`, `refreshImportCoverage`, `refreshImportIssues` |
-| Diagnostics and diagnostic sample | Imports / Settings | `exportDiagnosticSample`, `diagnosticSampleStatus` |
-| Database integrity, export and restore | Settings | `exportLocalDatabaseBackup`, `restoreLocalDatabaseBackup`, database backup state |
-| Snapshot comparison and CSV/JSON export | Compare | `compareBackups`, `loadComparisonChanges`, `exportComparisonChanges` |
-| Exact and fuzzy global search | Search | `runArchiveSearch`, `searchQuery`, `searchMode`, `searchSection`, date-range state, `exportArchiveSearch` |
-| Semantic and visual search | Search / Settings | `updateSemanticSearchSetting`, `retrySemanticIndexing`, `updateVisualSearchSetting`, `retryVisualSearchIndexing` |
-| Local AI assistant | Search / Home / Settings | `askArchiveAssistant`, `updateAiAssistantSetting`, `retryAiAssistantModel`, `openAssistantSource` |
-| Conversation directory, timeline, scoped search, attachment pages | Messages | `loadConversationDirectory`, `applyConversationFilter`, `openConversation`, `loadConversation`, `runConversationSearch`, `clearConversationSearch`, `loadMessageAttachments`, `openArchiveMessage` |
-| Unified media library, albums, previews and playback | Media | `loadMediaGallery`, `refreshMediaGallery`, `loadPhotoAlbums`, `openPhotoAlbum`, `loadPhotoAlbumDetail`, `openMedia` |
-| Friends and relationship states | People | `loadFriendsDirectory`, `friendTypeFilter`, `friendQuery` |
-| Posts, comments, reactions and other activity | Activity | `loadPostActivity`, `loadCommentActivity`, `loadReactionActivity`, `loadOtherActivity` and corresponding filter functions |
-| Archive file inventory, source path and status | Files | `loadArchiveFiles`, `selectedArchiveFile`, `archiveFileStatus`, `archiveFileSection` |
-| Groups, events, marketplace, saved items and fallback records | Sections | `groupsFallbackSection`, `loadEvents`, `loadMarketplace`, `loadSavedItems`, `loadFallbackArchiveRecords` |
-| Global navigation and source-to-screen routing | Shell / Search / Messages | `activeNavigation`, `navigateToSection`, `openArchiveSearchResult`, `returnToSearchResults` |
+## Phase 0 feature, state and controller inventory
 
-### Reachability commitments
+The inventory below is the full Phase 0 map made against the original controller before the presentation replacement. State names and file line numbers are historical references to that baseline; they are retained so no controller capability disappears from the redesign record.
 
-Every capability in the table remains reachable from the new navigation. A screen may show an empty state or an explicitly disabled action when the active backup does not contain the required data. The redesign must not create new IPC methods or infer unsupported Facebook record shapes. The original archive remains read-only; media remains streamed from the original folder or ZIP; no export content is sent to a network service.
+## Feature map — every existing controller workflow
+
+| Workflow / screen destination | Current controller functions and visible entry point |
+|---|---|
+| First run / archive selection | `chooseFolder`; Home's Open archive button; the same existing selection flow supports the currently inspected folder or ZIP source. |
+| Existing backups / snapshots | `openSavedBackup`; Home's Recent backups list; `savedBackups`, `inspection`, `accountName`, `selectedFolder`. No separate Backups workspace yet. |
+| Import all / pause / resume | `importAllSupportedData`, `toggleImportPause`; Home's build-library panel and import progress display. |
+| Import individual sections | `importFriends`, `importMessages`, `importPosts`, `importComments`, `importReactions`, `importPhotosAndVideos`, `importEvents`, `importMarketplace`, `importSavedItems`; Home's import grid dispatches these dynamically from its action table. |
+| Coverage, issues, diagnostics and integrity | `refreshImportCoverage`, `refreshImportIssues`, `exportDiagnosticSample`; Home's Import health utility area; `importCoverage`, `importIssueReport`, `diagnosticSampleStatus`. No dedicated Imports workspace yet. |
+| Database export / restore | `exportLocalDatabaseBackup`, `restoreLocalDatabaseBackup`; Home's Local database utility area and `databaseBackupStatus`. No dedicated Settings route yet. |
+| Snapshot comparison and CSV/JSON export | `compareBackups`, `loadComparisonChanges`, `exportComparisonChanges`; collapsible Compare backups section on Home; baseline/target selectors, change filters and export format. No separate Compare workspace yet. |
+| Global search | `updateArchiveSearchQuery`, `submitTopbarSearch`, `runArchiveSearch`, `openArchiveSearchResult`, `returnToSearchResults`, `exportArchiveSearch`; top-bar search plus Search & AI workspace. Preserve current search settings and privacy choices. |
+| Local AI / semantic / visual | `openTopbarAssistant`, `askArchiveAssistant`, `updateSemanticSearchSetting`, `retrySemanticIndexing`, `updateVisualSearchSetting`, `retryVisualSearchIndexing`, `updateAiAssistantSetting`, `retryAiAssistantModel`, `openAssistantSource`; Search & AI workspace. |
+| Messages and conversation-scoped search | `loadConversationDirectory`, `applyConversationFilter`, `openConversation`, `loadConversation`, `runConversationSearch`, `clearConversationSearch`, `loadMessageAttachments`, `openArchiveMessage`; Messages workspace and global-search source navigation. |
+| Media gallery, albums and playback | `loadMediaGallery`, `loadPhotoAlbums`, `loadPhotoAlbumDetail`, `openPhotoAlbum`, `closePhotoAlbum`, `openMedia`; Media workspace and message attachments. `refreshMediaGallery` exists in the controller but is not called by a visible control in the current workspace. |
+| People | `loadFriendsDirectory`; People workspace with relationship filters and search. |
+| Activity | `loadPostActivity`, `applyPostFilter`, `loadCommentActivity`, `applyCommentFilter`, `loadReactionActivity`, `applyReactionFilter`, `loadOtherActivity`, `applyOtherActivityFilter`; Activity tabs. |
+| Archive Files | `loadArchiveFiles`; Files workspace, source inventory, status filter, selected-file inspector, and return to search results. |
+| Groups and preserved records | `loadFallbackArchiveRecords`; Groups and Other Data workspaces, section selector, search, pagination and preserved payload preview. |
+| Events / Marketplace / Saved items | `loadEvents`, `loadMarketplace`, `loadSavedItems`, `openExternalLink`; their respective data screens. Imports for these sections are dispatched from Home's section import grid. |
+| Shell and navigation | `navigateToSection`; sidebar route changes, keyboard shortcut behavior and initial data loading. |
+
+### State map — all 172 `useState` declarations
+
+The line numbers refer to the current Phase 0 `src/renderer/src/App.tsx`. A state with more than one visible owner is listed with the first screen as its primary owner; shared shell references are noted separately in the feature map. States marked internal are currently consumed by controller transitions, request paging, derived views or importer bookkeeping rather than a direct visible control. Import busy flags are selected dynamically by the Home importer action table.
+
+### Shared shell / navigation
+
+- version (App.tsx:15)
+- activeNavigation (App.tsx:100)
+- conversationPageSize (App.tsx:144)
+- error (App.tsx:199)
+
+### Home, import controls, backup list, comparison, database & diagnostics
+
+- accountName (App.tsx:16)
+- selectedFolder (App.tsx:17)
+- inspection (App.tsx:18)
+- savedBackups (App.tsx:19)
+- importIssueReport (App.tsx:20)
+- isRefreshingImportIssues (App.tsx:21)
+- importCoverage (App.tsx:22)
+- isRefreshingImportCoverage (App.tsx:23)
+- isCreatingDiagnosticSample (App.tsx:24)
+- diagnosticSampleStatus (App.tsx:25)
+- importProgress (App.tsx:33)
+- isImportPaused (App.tsx:34)
+- comparisonBaselineId (App.tsx:72)
+- comparisonTargetId (App.tsx:73)
+- comparisonReport (App.tsx:74)
+- comparisonChanges (App.tsx:75)
+- comparisonChangeFilter (App.tsx:76)
+- comparisonChangeSection (App.tsx:77)
+- comparisonChangeQuery (App.tsx:78)
+- isLoadingComparisonChanges (App.tsx:81)
+- comparisonExportFormat (App.tsx:82)
+- comparisonExportStatus (App.tsx:83)
+- isComparingBackups (App.tsx:84)
+- friendsImport (App.tsx:85)
+- friendDirectory (App.tsx:86)
+- isImportingEvents (App.tsx:93)
+- isImportingMarketplace (App.tsx:96)
+- isImportingSavedItems (App.tsx:99)
+- postsImport (App.tsx:101)
+- commentsImport (App.tsx:110)
+- isImportingComments (App.tsx:119)
+- isImportingPosts (App.tsx:120)
+- messagesImport (App.tsx:121)
+- reactionsImport (App.tsx:122)
+- photosImport (App.tsx:123)
+- isImportingReactions (App.tsx:138)
+- isImportingPhotos (App.tsx:139)
+- isImportingMessages (App.tsx:140)
+- mediaTotal (App.tsx:155)
+- conversationsTotal (App.tsx:176)
+- isImportingFriends (App.tsx:192)
+- isImportingAll (App.tsx:193)
+- importAllSummary (App.tsx:194)
+- isChoosingFolder (App.tsx:195)
+- isExportingDatabase (App.tsx:196)
+- isRestoringDatabase (App.tsx:197)
+- databaseBackupStatus (App.tsx:198)
+
+### Files
+
+- archiveFileDirectory (App.tsx:26)
+- selectedArchiveFile (App.tsx:27)
+- archiveFileStatus (App.tsx:28)
+- archiveFileSection (App.tsx:29)
+- archiveFileQuery (App.tsx:30)
+- isLoadingArchiveFiles (App.tsx:32)
+- openedFromSearch (App.tsx:183)
+
+### Internal controller state (no direct workspace binding)
+
+- archiveFilePage (App.tsx:31)
+- fallbackSections (App.tsx:35)
+- searchPage (App.tsx:44)
+- searchedDateFrom (App.tsx:49)
+- searchedDateTo (App.tsx:50)
+- assistantSection (App.tsx:58)
+- assistantCompareMode (App.tsx:59)
+- searchedMode (App.tsx:66)
+- searchedThreshold (App.tsx:67)
+- searchExportStatus (App.tsx:69)
+- searchedSection (App.tsx:71)
+- comparisonAppliedQuery (App.tsx:79)
+- comparisonChangePage (App.tsx:80)
+- friendPage (App.tsx:89)
+- postAppliedFilter (App.tsx:105)
+- commentAppliedFilter (App.tsx:114)
+- reactionAppliedFilter (App.tsx:127)
+- otherActivityAppliedFilter (App.tsx:135)
+- photoAlbumCoverFailures (App.tsx:167)
+- selectedConversationSummary (App.tsx:174)
+- pendingMessageAnchorId (App.tsx:184)
+
+### Groups and Other records
+
+- fallbackSectionKey (App.tsx:36)
+- fallbackQuery (App.tsx:37)
+- fallbackAppliedQuery (App.tsx:38)
+- fallbackRecords (App.tsx:39)
+- isLoadingFallbackRecords (App.tsx:40)
+
+### Search & AI
+
+- searchQuery (App.tsx:41)
+- searchSection (App.tsx:42)
+- searchResults (App.tsx:43)
+- searchMode (App.tsx:45)
+- searchThreshold (App.tsx:46)
+- searchDateFrom (App.tsx:47)
+- searchDateTo (App.tsx:48)
+- semanticSearchStatus (App.tsx:51)
+- isUpdatingSemanticSearch (App.tsx:52)
+- visualSearchStatus (App.tsx:53)
+- isUpdatingVisualSearch (App.tsx:54)
+- aiAssistantStatus (App.tsx:55)
+- isUpdatingAiAssistant (App.tsx:56)
+- assistantQuestion (App.tsx:57)
+- isAskingAssistant (App.tsx:64)
+- isSearching (App.tsx:68)
+- searchedQuery (App.tsx:70)
+
+### People
+
+- friendTypeFilter (App.tsx:87)
+- friendQuery (App.tsx:88)
+- isLoadingFriends (App.tsx:90)
+
+### Events, Marketplace and Saved items
+
+- eventRecords (App.tsx:91)
+- isLoadingEvents (App.tsx:92)
+- marketplaceListings (App.tsx:94)
+- isLoadingMarketplace (App.tsx:95)
+- savedItems (App.tsx:97)
+- isLoadingSavedItems (App.tsx:98)
+
+### Activity
+
+- postRecords (App.tsx:102)
+- postPage (App.tsx:103)
+- postTotal (App.tsx:104)
+- isLoadingPosts (App.tsx:106)
+- postFilter (App.tsx:107)
+- postDateFrom (App.tsx:108)
+- postDateTo (App.tsx:109)
+- commentRecords (App.tsx:111)
+- commentPage (App.tsx:112)
+- commentTotal (App.tsx:113)
+- isLoadingComments (App.tsx:115)
+- commentFilter (App.tsx:116)
+- commentDateFrom (App.tsx:117)
+- commentDateTo (App.tsx:118)
+- reactionRecords (App.tsx:124)
+- reactionPage (App.tsx:125)
+- reactionTotal (App.tsx:126)
+- isLoadingReactions (App.tsx:128)
+- reactionFilter (App.tsx:129)
+- reactionDateFrom (App.tsx:130)
+- reactionDateTo (App.tsx:131)
+- otherActivityRecords (App.tsx:132)
+- otherActivityPage (App.tsx:133)
+- otherActivityTotal (App.tsx:134)
+- otherActivityFilter (App.tsx:136)
+- isLoadingOtherActivity (App.tsx:137)
+
+### Messages
+
+- conversations (App.tsx:141)
+- conversationMessages (App.tsx:142)
+- conversationPage (App.tsx:143)
+- conversationTotal (App.tsx:145)
+- messageAttachments (App.tsx:146)
+- messageAttachmentPage (App.tsx:147)
+- messageAttachmentTotal (App.tsx:148)
+- messageAttachmentFilter (App.tsx:149)
+- messageAttachmentQueryInput (App.tsx:150)
+- messageAttachmentQuery (App.tsx:151)
+- isLoadingMessageAttachments (App.tsx:152)
+- selectedConversationId (App.tsx:173)
+- conversationsPage (App.tsx:175)
+- conversationFilter (App.tsx:177)
+- conversationAppliedFilter (App.tsx:178)
+- isLoadingConversations (App.tsx:179)
+- conversationSearchInput (App.tsx:181)
+- conversationSearch (App.tsx:182)
+- isLoadingConversation (App.tsx:185)
+
+### Media
+
+- mediaGallery (App.tsx:154)
+- mediaPage (App.tsx:156)
+- mediaPageSize (App.tsx:157)
+- mediaQuery (App.tsx:158)
+- mediaQueryInput (App.tsx:159)
+- isLoadingMedia (App.tsx:160)
+- photoAlbums (App.tsx:161)
+- photoAlbumPage (App.tsx:162)
+- photoAlbumTotal (App.tsx:163)
+- isLoadingPhotoAlbums (App.tsx:164)
+- albumFilter (App.tsx:165)
+- photoAlbumCovers (App.tsx:166)
+- selectedPhotoAlbum (App.tsx:168)
+- photoAlbumDetail (App.tsx:169)
+- isLoadingPhotoAlbum (App.tsx:170)
+- mediaFilter (App.tsx:171)
+- mediaViewMode (App.tsx:172)
+
+### Current UI gaps to carry into the redesign
+
+1. The visible renderer is a single `ArchiveWorkspace` presentation root and one legacy stylesheet. The screen compositions are selected inside that component.
+2. Home currently contains unrelated management tools: imports, backups, database recovery, import diagnostics and backup comparison. The new shell should give these workflows dedicated routes as required by the prompt.
+3. There is no Settings workspace, no theme/transparency/text-size/direction/sidebar preference UI, and no pre-paint theme persistence.
+4. The top-bar `Ctrl+K` behavior focuses the global search input; it is not the required command palette.
+5. `refreshMediaGallery` has no visible caller. It should not be silently dropped; determine whether the new Media screen should expose a refresh action.
+6. Several states are controller/internal-only today (including search snapshot fields, import result bookkeeping and request-anchor fields). Preserve any behavior they support; do not expose them as fake controls.
+7. Existing renderer presentation uses `any` for the workspace model and record callbacks. Phase 3 must replace this with a complete typed `ArchiveModel` while leaving the desktop API and data contracts intact.
+8. The current route set has no separate Imports, Compare, Backups or Settings route. The requested routes will be added without renaming the existing keys.
+9. Groups and Other records are fallback-preserved archive data; keep their provenance and avoid presenting fallback records as verified parsed sections.
+10. No changes to importers, parsers, SQLite schema/migrations, IPC handlers, preload contract, or local-model code are part of the UI rewrite.
+
+## Controller function inventory — every named function
+
+### App lifecycle and shared navigation
+
+- `App` (App.tsx:13)
+- `navigateToSection` (App.tsx:1223)
+- `submitTopbarSearch` (App.tsx:721)
+- `updateArchiveSearchQuery` (App.tsx:714)
+- `openTopbarAssistant` (App.tsx:730)
+
+### Home — archive choice, snapshots, import and local diagnostics
+
+- `chooseFolder` (App.tsx:300)
+- `openSavedBackup` (App.tsx:444)
+- `importAllSupportedData` (App.tsx:1261)
+- `toggleImportPause` (App.tsx:1250)
+- `importFriends` (App.tsx:1232)
+- `importMessages` (App.tsx:1590)
+- `importPosts` (App.tsx:1062)
+- `importComments` (App.tsx:1080)
+- `importReactions` (App.tsx:1552)
+- `importPhotosAndVideos` (App.tsx:1570)
+- `importEvents` (App.tsx:1133)
+- `importMarketplace` (App.tsx:1156)
+- `importSavedItems` (App.tsx:1176)
+- `refreshImportCoverage` (App.tsx:697)
+- `refreshImportIssues` (App.tsx:686)
+- `exportDiagnosticSample` (App.tsx:1207)
+
+### Home — snapshot comparison and local database recovery
+
+- `compareBackups` (App.tsx:1040)
+- `loadComparisonChanges` (App.tsx:991)
+- `exportComparisonChanges` (App.tsx:1020)
+- `exportLocalDatabaseBackup` (App.tsx:958)
+- `restoreLocalDatabaseBackup` (App.tsx:974)
+
+### Messages
+
+- `loadConversationDirectory` (App.tsx:1448)
+- `applyConversationFilter` (App.tsx:1467)
+- `openConversation` (App.tsx:1473)
+- `loadConversation` (App.tsx:1485)
+- `runConversationSearch` (App.tsx:1519)
+- `clearConversationSearch` (App.tsx:1529)
+- `loadMessageAttachments` (App.tsx:1420)
+- `openMedia` (App.tsx:1538)
+
+### Media
+
+- `loadMediaGallery` (App.tsx:658)
+- `refreshMediaGallery` (App.tsx:682) — defined and exposed in the model, but no current visible workspace control calls it
+- `loadPhotoAlbums` (App.tsx:598)
+- `loadPhotoAlbumDetail` (App.tsx:614)
+- `openPhotoAlbum` (App.tsx:626)
+- `closePhotoAlbum` (App.tsx:632)
+- `openMedia` (App.tsx:1538)
+
+### People
+
+- `loadFriendsDirectory` (App.tsx:1098)
+
+### Activity
+
+- `loadPostActivity` (App.tsx:1341)
+- `applyPostFilter` (App.tsx:1358)
+- `loadCommentActivity` (App.tsx:1360)
+- `applyCommentFilter` (App.tsx:1377)
+- `loadReactionActivity` (App.tsx:1379)
+- `applyReactionFilter` (App.tsx:1396)
+- `loadOtherActivity` (App.tsx:1398)
+- `applyOtherActivityFilter` (App.tsx:1417)
+
+### Search and local AI
+
+- `runArchiveSearch` (App.tsx:735)
+- `updateSemanticSearchSetting` (App.tsx:771)
+- `retrySemanticIndexing` (App.tsx:789)
+- `updateVisualSearchSetting` (App.tsx:802)
+- `retryVisualSearchIndexing` (App.tsx:821)
+- `updateAiAssistantSetting` (App.tsx:833)
+- `retryAiAssistantModel` (App.tsx:849)
+- `askArchiveAssistant` (App.tsx:862)
+- `openArchiveSearchResult` (App.tsx:915)
+- `returnToSearchResults` (App.tsx:925)
+- `openAssistantSource` (App.tsx:930)
+- `exportArchiveSearch` (App.tsx:941)
+
+### Files
+
+- `loadArchiveFiles` (App.tsx:1189)
+- `returnToSearchResults` (App.tsx:925)
+
+### Groups, Other records, Events, Marketplace and Saved items
+
+- `loadFallbackArchiveRecords` (App.tsx:638)
+- `loadEvents` (App.tsx:1122)
+- `openExternalLink` (App.tsx:1114)
+- `loadMarketplace` (App.tsx:1149)
+- `loadSavedItems` (App.tsx:1169)
+
+### Controller helper / not directly rendered as a standalone action
+
+- `openArchiveMessage` (App.tsx:899) — controller helper used by search-result navigation, not a separate visible action
+
+## Phases 0–8 implementation record
 
 ## Current renderer architecture
 
@@ -92,7 +426,7 @@ These items are intentionally disclosed rather than represented as complete:
 
 The redesign does not change parsers, the import pipeline, SQLite schema/migrations, IPC handlers, preload API or local model execution. Original exports remain read-only. Archive-origin URLs remain inert until the user explicitly activates a validated external-link action.
 
-## Owner-supplied design specification (verbatim)
+## Original owner-supplied A–M design specification (verbatim)
 
 The following A–M specification is reproduced from the project brief, including its numeric values and requirements.
 

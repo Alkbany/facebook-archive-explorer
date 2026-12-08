@@ -26,6 +26,10 @@ export function SearchScreen({ model }: { model: ArchiveModel }) {
   const isMeaningReady = model.semanticSearchStatus?.enabled && model.semanticSearchStatus.phase === 'ready';
   const isPicturesReady = model.visualSearchStatus?.enabled && model.visualSearchStatus.phase === 'ready';
   const dateRangeValid = !model.searchDateFrom || !model.searchDateTo || model.searchDateFrom <= model.searchDateTo;
+  const activeMode = tab === 'meaning' ? 'semantic' : tab === 'pictures' ? 'visual' : model.searchMode === 'fuzzy' ? 'fuzzy' : 'exact';
+  const canRunSearch = Boolean(model.searchQuery.trim()) && dateRangeValid
+    && (tab !== 'meaning' || Boolean(isMeaningReady))
+    && (tab !== 'pictures' || Boolean(isPicturesReady));
 
   const run = (mode: 'exact' | 'fuzzy' | 'semantic' | 'visual') => {
     model.setSearchMode(mode);
@@ -53,7 +57,7 @@ export function SearchScreen({ model }: { model: ArchiveModel }) {
           onChange={model.setSearchQuery}
           placeholder="Search messages, people, photos, places…"
           onKeyDown={event => {
-            if (event.key === 'Enter') run(model.searchMode);
+            if (event.key === 'Enter' && canRunSearch) run(activeMode);
           }}
         />
         <div className="search-controls">
@@ -89,8 +93,8 @@ export function SearchScreen({ model }: { model: ArchiveModel }) {
             variant="primary"
             leading={<Search />}
             loading={searchState.isSearching}
-            disabled={!model.searchQuery.trim() || !dateRangeValid || (tab === 'meaning' && !isMeaningReady) || (tab === 'pictures' && !isPicturesReady)}
-            onClick={() => run(tab === 'meaning' ? 'semantic' : tab === 'pictures' ? 'visual' : (model.searchMode === 'fuzzy' ? 'fuzzy' : 'exact'))}
+            disabled={!canRunSearch}
+            onClick={() => run(activeMode)}
           >
             Search
           </Button>

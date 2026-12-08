@@ -298,3 +298,14 @@ html[dir="rtl"] .switch.is-on span { transform:translateX(calc(-1 * var(--dimens
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important; }
 }
+
+/* Search workspace controls */
+.search-date-range { display:flex;align-items:end;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-4); }
+.search-date-range .field { flex:1 1 var(--dimension-220); }
+.search-date-range .button { flex:0 0 auto; }
+.field-error { flex:1 0 100%;color:var(--semantic-danger);font-size:var(--text-caption); }
+.search-opt-in { display:grid;gap:var(--space-4); }
+.search-opt-in p { margin:0;color:var(--text-2); }
+.search-opt-in .panel-heading { align-items:center; }
+.search-opt-in .panel-heading>div { display:grid;gap:var(--space-1); }
+.search-opt-in .panel-heading span:not(.ai-mark) { color:var(--text-2);font-size:var(--text-caption); }

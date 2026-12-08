@@ -42,45 +42,21 @@ jobs:
             throw 'Could not set the Windows runner display resolution to 1920x1080.'
           }
           Start-Sleep -Seconds 2
-      - name: Capture five from-scratch Renderer workspaces
+      - name: Capture the real React transition screen
         shell: pwsh
         run: |
-          $previewDirectory = Join-Path $env:RUNNER_TEMP 'facebook-archive-explorer-ui-preview'
+          $previewDirectory = Join-Path $env:RUNNER_TEMP 'facebook-archive-explorer-phase-1'
           New-Item -ItemType Directory -Path $previewDirectory -Force | Out-Null
 
-          $overviewScreenshot = Join-Path $previewDirectory 'overview-current.png'
-          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$overviewScreenshot"
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $overviewScreenshot -PathType Leaf)) {
-            throw 'The actual Overview renderer screenshot could not be captured.'
-          }
-
-          $conversationScreenshot = Join-Path $previewDirectory 'conversations-layout-preview.png'
-          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$conversationScreenshot" --capture-conversation-preview
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $conversationScreenshot -PathType Leaf)) {
-            throw 'The conversation workspace screenshot could not be captured.'
-          }
-
-          $otherDataScreenshot = Join-Path $previewDirectory 'other-data-layout-preview.png'
-          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$otherDataScreenshot" --capture-other-data-preview
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $otherDataScreenshot -PathType Leaf)) {
-            throw 'The Other Data workspace screenshot could not be captured.'
-          }
-
-          $mediaScreenshot = Join-Path $previewDirectory 'media-gallery-layout-preview.png'
-          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$mediaScreenshot" --capture-media-preview
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $mediaScreenshot -PathType Leaf)) {
-            throw 'The Media Library workspace screenshot could not be captured.'
-          }
-
-          $filesScreenshot = Join-Path $previewDirectory 'archive-files-layout-preview.png'
-          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$filesScreenshot" --capture-files-preview
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $filesScreenshot -PathType Leaf)) {
-            throw 'The Archive Files workspace screenshot could not be captured.'
+          $transitionScreenshot = Join-Path $previewDirectory 'phase-1-transition.png'
+          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$transitionScreenshot"
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $transitionScreenshot -PathType Leaf)) {
+            throw 'The mounted React transition screen could not be captured.'
           }
       - name: Upload current UI screenshots
         uses: actions/upload-artifact@v7
         with:
-          name: facebook-archive-explorer-current-ui
-          path: ${{ runner.temp }}/facebook-archive-explorer-ui-preview/*.png
+          name: facebook-archive-explorer-phase-1
+          path: ${{ runner.temp }}/facebook-archive-explorer-phase-1/*.png
           if-no-files-found: error
           retention-days: 7

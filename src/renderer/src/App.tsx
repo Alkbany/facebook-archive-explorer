@@ -8,7 +8,6 @@ import { ARCHIVE_SEARCH_PAGE_SIZE, type ArchiveSearchMode, type ArchiveSearchRes
 import type { VisualSearchStatus } from '../../shared/archive/visual-search';
 import type { AiAssistantStatus, ArchiveAssistantAnswer, AiAssistantHistoryMessage } from '../../shared/archive/assistant';
 import type { ArchiveComparisonReport, ArchiveComparisonChangeKind, ArchiveComparisonChangesPage, ArchiveComparisonExportFormat } from '../../shared/archive/comparison';
-import { ArchiveWorkspace } from './workspace/ArchiveWorkspace';
 
 function App() {
 
@@ -2046,7 +2045,22 @@ function App() {
 
   };
 
-  return <ArchiveWorkspace model={model} />;
+  return (
+    <main data-renderer-phase="1" aria-labelledby="phase-title">
+      <h1 id="phase-title">Facebook Archive Explorer</h1>
+      <p>The Aurora Glass interface is being rebuilt in verified phases.</p>
+      {model.inspection
+        ? <p>Archive open: {model.accountName}. Your original files remain read-only.</p>
+        : <p>No archive is open. Your archive controller and local data remain available.</p>}
+      <button
+        type="button"
+        onClick={() => void model.chooseFolder()}
+        disabled={model.isChoosingFolder || model.isAnyImporting}
+      >
+        {model.isChoosingFolder ? 'Opening archive…' : 'Open archive'}
+      </button>
+    </main>
+  );
 }
 
 export default App;

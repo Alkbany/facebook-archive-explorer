@@ -1,7 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import './workspace.css';
 
 class RendererErrorBoundary extends React.Component<
   React.PropsWithChildren,
@@ -21,8 +20,8 @@ class RendererErrorBoundary extends React.Component<
   render(): React.ReactNode {
     if (this.state.hasError) {
       return (
-        <main className="fatal-screen" role="alert">
-          <section className="fatal-card">
+        <main role="alert">
+          <section>
             <h1>The archive view could not be displayed</h1>
             <p>The application encountered a display error. Your original Facebook backup was not modified.</p>
             <p>Close and reopen the application. If this happens again, share the error details from the local application log, not your backup files.</p>

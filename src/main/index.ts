@@ -43,6 +43,18 @@ function createMainWindow(): BrowserWindow {
   });
 
   nativeTheme.on('updated', () => { window.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#0A0620' : '#F4F1FF'); });
+  window.webContents.on('console-message', (_event, details) => {
+    console.error('[renderer console]', details.message);
+  });
+  window.webContents.on('preload-error', (_event, preloadPath, error) => {
+    console.error('[preload error]', preloadPath, error);
+  });
+  window.webContents.on('render-process-gone', (_event, details) => {
+    console.error('[renderer process gone]', details.reason, details.exitCode);
+  });
+  window.webContents.on('did-fail-load', (_event, code, description, url) => {
+    console.error('[renderer load failed]', code, description, url);
+  });
 
   window.once('ready-to-show', () => {
     if (!smokeTestMode) window.show();
@@ -71,7 +83,21 @@ function createMainWindow(): BrowserWindow {
           }
           await new Promise(resolve => setTimeout(resolve, 100));
         }
-        return { ok: false, reason: 'The new renderer or desktopApi preload bridge did not become ready.' };
+        const root = document.querySelector('#root');
+        const stage = document.querySelector('#screen-content');
+        const outlet = stage?.querySelector('.screen-outlet');
+        return {
+          ok: false,
+          reason: JSON.stringify({
+            bridgeReady: Boolean(window.desktopApi && typeof window.desktopApi.onImportProgress === 'function'),
+            rootChildren: root?.childElementCount ?? 0,
+            stageReady: Boolean(stage),
+            outletReady: Boolean(outlet),
+            shellReady: Boolean(document.querySelector('.aurora-app-shell')),
+            homeReady: Boolean(outlet?.querySelector('[data-screen="overview"]')),
+            title: document.title
+          })
+        };
       })()`
     ).then((result) => {
       if (!result?.ok) {

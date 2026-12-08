@@ -21,24 +21,24 @@ async function walk(directory) {
 for (const file of await walk(rendererRoot)) {
   const extension = extname(file).toLowerCase();
   if (!['.css', '.ts', '.tsx', '.html'].includes(extension)) continue;
-  const path = relative(root, file).replaceAll('\\\\', '/');
+  const path = relative(root, file).split(String.fromCharCode(92)).join('/');
   const source = await readFile(file, 'utf8');
 
   for (const match of source.matchAll(/https?:\/\/[^\s'"\`)>]+/gi)) {
     const developmentCsp = path === 'src/renderer/index.html'
       && match[0] === 'http://localhost:*'
       && source.includes("connect-src 'self' ws://localhost:* http://localhost:*");
-    if (!developmentCsp) errors.push(\`\${path}: external URL is not allowed: \${match[0]}\`);
+    if (!developmentCsp) errors.push(path + ': external URL is not allowed: ' + match[0]);
   }
 
   if (extension !== '.css') continue;
   const isTokenFile = tokenFiles.has(path.split('/').at(-1));
   if (!isTokenFile) {
     for (const match of source.matchAll(/#[0-9a-f]{3,8}\b|\brgba?\(/gi)) {
-      errors.push(\`\${path}: raw color value outside token files: \${match[0]}\`);
+      errors.push(path + ': raw color value outside token files: ' + match[0]);
     }
     for (const match of source.matchAll(/\b\d+(?:\.\d+)?px\b/g)) {
-      errors.push(\`\${path}: raw pixel value outside token files: \${match[0]}\`);
+      errors.push(path + ': raw pixel value outside token files: ' + match[0]);
     }
   }
 
@@ -48,11 +48,11 @@ for (const file of await walk(rendererRoot)) {
     /\btext-align\s*:\s*(?:left|right)\b/gi
   ];
   for (const pattern of physicalRules) {
-    for (const match of source.matchAll(pattern)) errors.push(\`\${path}: physical CSS property: \${match[0]}\`);
+    for (const match of source.matchAll(pattern)) errors.push(path + ': physical CSS property: ' + match[0]);
   }
 
   for (const match of source.matchAll(/font-size\s*:\s*(\d+(?:\.\d+)?)px/gi)) {
-    if (Number(match[1]) < 12) errors.push(\`\${path}: font size below 12px: \${match[0]}\`);
+    if (Number(match[1]) < 12) errors.push(path + ': font size below 12px: ' + match[0]);
   }
 
   if (/(?:-webkit-)?backdrop-filter\s*:/i.test(source)) {
@@ -61,14 +61,14 @@ for (const file of await walk(rendererRoot)) {
     for (const [, selector, declarations] of rules) {
       if (/(?:-webkit-)?backdrop-filter\s*:/i.test(declarations)) {
         const allowed = allowedFile && /\.glass-(?:2|3)/.test(selector);
-        if (!allowed) errors.push(\`\${path}: backdrop-filter outside G5 glass surfaces: \${selector.trim()}\`);
+        if (!allowed) errors.push(path + ': backdrop-filter outside G5 glass surfaces: ' + selector.trim());
       }
     }
   }
 }
 
 if (errors.length) {
-  process.stderr.write('Aurora design audit failed:\n' + errors.map((item) => \`- \${item}\`).join('\n') + '\n');
+  process.stderr.write('Aurora design audit failed:\n' + errors.map((item) => '- ' + item).join('\n') + '\n');
   process.exitCode = 1;
 } else {
   process.stdout.write('Aurora design audit passed.\n');

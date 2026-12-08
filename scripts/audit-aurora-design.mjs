@@ -33,7 +33,7 @@ for (const file of await walk(rendererRoot)) {
   }
 
   if (extension === '.ts' || extension === '.tsx') {
-    for (const match of source.matchAll(/:\\s*any\\b|\\bas\\s+any\\b|\\bany\\[\\]/g)) {
+    for (const match of source.matchAll(/:\s*any\b|\bas\s+any\b|\bany\[\]/g)) {
       errors.push(path + ': untyped any is not allowed: ' + match[0]);
     }
   }

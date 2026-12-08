@@ -20,6 +20,7 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
   expect(entry).toContain("@fontsource-variable/noto-sans-arabic");
   expect(entry).toContain("./ui/styles/base.css");
   expect(app).toContain("import { ArchiveShell } from './ui/shell/ArchiveShell';");
+  expect(app).toContain("key={preview.theme + '-' + preview.screen}");
   expect(existsSync(join(root,'src/renderer/src/workspace.css'))).toBe(false);
   expect(existsSync(join(root,'src/renderer/src/workspace/ArchiveWorkspace.tsx'))).toBe(false);
  });

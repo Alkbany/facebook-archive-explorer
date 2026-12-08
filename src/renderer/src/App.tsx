@@ -22,7 +22,7 @@ export default function App() {
   }, []);
 
   if (import.meta.env.DEV && window.location.hash === '#/kit') return <UiKit />;
-  if (preview) return <ArchiveShell model={createPreviewModel(preview.screen)} initialTheme={preview.theme} />;
+  if (preview) return <ArchiveShell key={preview.theme + '-' + preview.screen} model={createPreviewModel(preview.screen)} initialTheme={preview.theme} />;
   return <LiveArchiveApp />;
 }
 

@@ -26,7 +26,7 @@ const captureFilesPreview = process.argv.includes('--capture-files-preview');
 const captureScreen = process.argv.find((argument) => argument.startsWith('--capture-screen='))?.split('=')[1];
 const captureTheme = process.argv.find((argument) => argument.startsWith('--capture-theme='))?.split('=')[1] ?? 'dark';
 const captureSize = process.argv.find((argument) => argument.startsWith('--capture-size='))?.split('=')[1] ?? '1664x967';
-const captureDimensions = captureSize.match(/^(\\d{3,4})x(\\d{3,4})$/);
+const captureDimensions = captureSize.match(/^(\d{3,4})x(\d{3,4})$/);
 const captureWidth = captureDimensions ? Number(captureDimensions[1]) : 1664;
 const captureHeight = captureDimensions ? Number(captureDimensions[2]) : 967;
 const rendererCheckMode = smokeTestMode || Boolean(captureUiPath);

@@ -7,7 +7,14 @@ describe('Aurora Glass archive feature reachability',()=>{
  const controller=readFileSync(join(root,'src/renderer/src/state/useArchive.ts'),'utf8');
  const app=readFileSync(join(root,'src/renderer/src/App.tsx'),'utf8');
  const shell=readFileSync(join(root,'src/renderer/src/ui/shell/ArchiveShell.tsx'),'utf8');
- const screens=readFileSync(join(root,'src/renderer/src/screens/ScreenRouter.tsx'),'utf8');
+ const screenPaths=[
+  'Home/HomeScreen.tsx','Messages/MessagesScreen.tsx','Media/MediaScreen.tsx',
+  'People/PeopleScreen.tsx','Activity/ActivityScreen.tsx','Search/SearchScreen.tsx',
+  'Files/FilesScreen.tsx','Sections/SectionsScreen.tsx','Imports/ImportsScreen.tsx',
+  'Compare/CompareScreen.tsx','Backups/BackupsScreen.tsx','Settings/SettingsScreen.tsx',
+  'ScreenRouter.tsx'
+ ];
+ const screens=screenPaths.map(path=>readFileSync(join(root,'src/renderer/src/screens',path),'utf8')).join('\n');
  const api=readFileSync(join(root,'src/shared/desktop-api.ts'),'utf8');
  const main=readFileSync(join(root,'src/main/index.ts'),'utf8');
  const zip=readFileSync(join(root,'src/main/import/discovery/zip-archive.ts'),'utf8');
@@ -21,7 +28,7 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(zip).toContain('file contents are not decompressed during inventory.');
   expect(reader).toContain('openZipEntryReadStream');
   expect(reader).toContain("extname(archiveRoot).toLocaleLowerCase() === '.zip'");
-  expect(screens).toContain('model.chooseFolder()');
+  expect(screens).toContain('backupState.chooseFolder()');
   expect(screens).toContain('model.openSavedBackup(item.id)');
  });
 
@@ -29,7 +36,7 @@ describe('Aurora Glass archive feature reachability',()=>{
   for(const name of ['importAllSupportedData','importFriends','importMessages','importPosts','importComments','importReactions','importPhotosAndVideos','importEvents','importMarketplace','importSavedItems'])expect(controller).toContain('function '+name+'(');
   expect(api).toContain('importAllSupportedData');
   expect(api).toContain('importMessagesForSelectedBackup');
-  expect(screens).toContain('model.importAllSupportedData()');
+  expect(screens).toContain('importState.importAllSupportedData()');
   for(const label of ['Friends','Messages','Posts','Comments','Likes and reactions','Photos and videos','Events','Marketplace','Saved items'])expect(screens).toContain(label);
   expect(screens).toContain('model.toggleImportPause()');
  });
@@ -73,9 +80,9 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(api).toContain('restoreLocalDatabaseBackup');
   expect(screens).toContain('model.compareBackups()');
   expect(screens).toContain('model.exportComparisonChanges()');
-  expect(screens).toContain('model.exportLocalDatabaseBackup()');
-  expect(screens).toContain('model.restoreLocalDatabaseBackup()');
-  expect(screens).toContain('model.loadArchiveFiles');
+  expect(screens).toContain('settingsState.exportLocalDatabaseBackup()');
+  expect(screens).toContain('settingsState.restoreLocalDatabaseBackup()');
+  expect(screens).toContain('filesState.loadArchiveFiles');
   expect(controller).toContain('window.desktopApi.exportLocalDatabaseBackup()');
   expect(controller).toContain('window.desktopApi.restoreLocalDatabaseBackup()');
  });

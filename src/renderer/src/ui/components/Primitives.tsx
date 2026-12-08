@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
-import { ChevronLeft,ChevronRight,CircleAlert,Check,LoaderCircle } from 'lucide-react';
+import { ChevronLeft,ChevronRight,CircleAlert,LoaderCircle } from 'lucide-react';
 
 type Variant='primary'|'glass'|'ghost'|'danger';
 export function Button({variant='glass',size='normal',loading=false,leading,trailing,className='',children,disabled,...props}:ButtonHTMLAttributes<HTMLButtonElement>&{variant?:Variant;size?:'normal'|'small';loading?:boolean;leading?:ReactNode;trailing?:ReactNode}){
@@ -19,7 +19,7 @@ export function Avatar({name,size='normal'}:{name:string;size?:'small'|'normal'|
  const initials=name.trim().split(/\s+/).slice(0,2).map(part=>part[0]??'').join('').toLocaleUpperCase()||'?';
  return <span aria-hidden="true" className={'avatar avatar-'+size+' avatar-palette-'+(seed%6)}>{initials}</span>;
 }
-export function Field({value,onChange,placeholder,label,type='text',className='',onKeyDown}:InputHTMLAttributes<HTMLInputElement>&{label:string;value:string;onChange:(value:string)=>void}){
+export function Field({value,onChange,placeholder,label,type='text',className='',onKeyDown}:Omit<InputHTMLAttributes<HTMLInputElement>,'value'|'onChange'>&{label:string;value:string;onChange:(value:string)=>void}){
  return <label className={['field',className].filter(Boolean).join(' ')}><span className="sr-only">{label}</span><input type={type} value={value} onChange={event=>onChange(event.currentTarget.value)} placeholder={placeholder} aria-label={label} onKeyDown={onKeyDown}/></label>;
 }
 export function EmptyState({title='Nothing to show yet',description='Open a backup and import its contents to explore this section.',action}:{title?:string;description?:string;action?:ReactNode}){

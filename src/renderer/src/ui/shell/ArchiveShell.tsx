@@ -2,7 +2,7 @@ import { useCallback,useEffect,useMemo,useState } from 'react';
 import { Archive,House,MessagesSquare,Images,Users,Activity,Search,FolderTree,UsersRound,CalendarDays,Store,Bookmark,Layers3,ArrowDownToLine,GitCompareArrows,Settings2,Command,Sun,Moon,Monitor,PanelLeftClose,PanelLeftOpen,PauseCircle,CircleAlert,ArrowRight,Upload,Keyboard } from 'lucide-react';
 import type { ArchiveModel } from '../../state/useArchive';
 import { navigationGroups,screenTitles,type NavigationKey } from '../strings.en';
-import { Button,Avatar,IconButton,Panel } from '../components/Primitives';
+import { Avatar,IconButton,Panel } from '../components/Primitives';
 import { ScreenRouter } from '../../screens/ScreenRouter';
 import { AuroraBackground } from './AuroraBackground';
 
@@ -59,8 +59,12 @@ export function ArchiveShell({model}:{model:ArchiveModel}){
   return()=>{window.removeEventListener('keydown',onKey);window.removeEventListener('archive:navigate',onNavigate);};
  },[navigate]);
  const themeIcon=theme==='system'?<Monitor/>:theme==='light'?<Sun/>:<Moon/>;
- const groups=useMemo(()=>navigationGroups.map(group=>({...group,items:group.items.filter(([key])=>Boolean(model.inspection)||['overview','backups','settings'].includes(key))})),[model.inspection]);
- const filteredRoutes=navigationGroups.flatMap(group=>group.items).filter(([key,label])=>label.toLowerCase().includes(paletteQuery.toLowerCase())&& (model.inspection||['overview','backups','settings'].includes(key)));
+ const groups: Array<{label:string;items:Array<[NavigationKey,string]>}> = navigationGroups.map(group=>({
+  label:group.label,
+  items:group.items.filter(item=>Boolean(model.inspection)||['overview','backups','settings'].includes(item[0])).map(item=>[item[0],item[1]] as [NavigationKey,string])
+ }));
+ const allRoutes:Array<[NavigationKey,string]>=navigationGroups.flatMap(group=>group.items.map(item=>[item[0],item[1]] as [NavigationKey,string]));
+ const filteredRoutes=allRoutes.filter(([key,label])=>label.toLowerCase().includes(paletteQuery.toLowerCase())&& (model.inspection||['overview','backups','settings'].includes(key)));
  const openRoute=(key:NavigationKey)=>{if(key==='search'&&paletteQuery.trim())model.setSearchQuery(paletteQuery.trim());navigate(key);setPaletteOpen(false);};
  return <div className="archive-app-shell">
   <AuroraBackground animated={animated}/>

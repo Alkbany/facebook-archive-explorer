@@ -89,8 +89,8 @@ export function SearchScreen({ model }: { model: ArchiveModel }) {
             variant="primary"
             leading={<Search />}
             loading={searchState.isSearching}
-            disabled={!model.searchQuery.trim() || !dateRangeValid}
-            onClick={() => run(model.searchMode === 'semantic' || model.searchMode === 'visual' ? 'exact' : model.searchMode)}
+            disabled={!model.searchQuery.trim() || !dateRangeValid || (tab === 'meaning' && !isMeaningReady) || (tab === 'pictures' && !isPicturesReady)}
+            onClick={() => run(tab === 'meaning' ? 'semantic' : tab === 'pictures' ? 'visual' : (model.searchMode === 'fuzzy' ? 'fuzzy' : 'exact'))}
           >
             Search
           </Button>
@@ -164,7 +164,7 @@ export function SearchScreen({ model }: { model: ArchiveModel }) {
               <Badge tone={model.visualSearchStatus.phase === 'error' ? 'danger' : 'info'}>{model.visualSearchStatus.phase}</Badge>
               {model.visualSearchStatus.progressPercent !== null && <ProgressBar value={model.visualSearchStatus.progressPercent ?? 0} label="Picture index progress" />}
               {model.visualSearchStatus.phase === 'error'
-                ? <Button variant="primary" loading={model.isUpdatingVisualSearch} onClick={() => void model.retryVisualIndexing()}>Retry setup</Button>
+                ? <Button variant="primary" loading={model.isUpdatingVisualSearch} onClick={() => void model.retryVisualSearchIndexing()}>Retry setup</Button>
                 : <p>Preparing the local picture index. Nothing is sent over the internet.</p>}
             </>
           ) : (

@@ -21,6 +21,8 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
   expect(entry).toContain("./ui/styles/base.css");
   expect(app).toContain("import { ArchiveShell } from './ui/shell/ArchiveShell';");
   expect(app).toContain("key={preview.theme + '-' + preview.screen}");
+  const messages=readFileSync(join(root,'src/renderer/src/screens/Messages/MessagesScreen.tsx'),'utf8');
+  expect(messages).toContain('window.innerWidth>1279');
   expect(existsSync(join(root,'src/renderer/src/workspace.css'))).toBe(false);
   expect(existsSync(join(root,'src/renderer/src/workspace/ArchiveWorkspace.tsx'))).toBe(false);
  });

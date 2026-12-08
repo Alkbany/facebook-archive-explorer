@@ -8,7 +8,7 @@ import { Avatar, Badge, Button, EmptyState, Field, IconButton, Pagination, Panel
 
 export function MessagesScreen({model}:{model:ArchiveModel}){
  const messageState=useMessages(model);
- const [details,setDetails]=useState(true);
+ const [details,setDetails]=useState(()=>window.innerWidth>1279);
  if(!model.inspection)return <EmptyState title="Open a backup to read messages"/>;
  const selected=messageState.selectedConversation,name=selected?.participants.join(', ')||'Conversation';
  return <div className="messages-layout">

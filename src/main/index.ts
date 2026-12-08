@@ -19,6 +19,8 @@ let database: DatabaseSync | null = null;
 const smokeTestMode = process.argv.includes('--smoke-test');
 const captureUiArgument = process.argv.find((argument) => argument.startsWith('--capture-ui='));
 const captureUiPath = captureUiArgument?.slice('--capture-ui='.length);
+const captureSuiteArgument = process.argv.find((argument) => argument.startsWith('--capture-suite='));
+const captureSuiteDirectory = captureSuiteArgument?.slice('--capture-suite='.length);
 const captureConversationPreview = process.argv.includes('--capture-conversation-preview');
 const captureOtherDataPreview = process.argv.includes('--capture-other-data-preview');
 const captureMediaPreview = process.argv.includes('--capture-media-preview');
@@ -29,12 +31,12 @@ const captureSize = process.argv.find((argument) => argument.startsWith('--captu
 const captureDimensions = captureSize.match(/^(\d{3,4})x(\d{3,4})$/);
 const captureWidth = captureDimensions ? Number(captureDimensions[1]) : 1664;
 const captureHeight = captureDimensions ? Number(captureDimensions[2]) : 967;
-const rendererCheckMode = smokeTestMode || Boolean(captureUiPath);
+const rendererCheckMode = smokeTestMode || Boolean(captureUiPath || captureSuiteDirectory);
 
 function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
-    width: captureUiPath ? captureWidth : 1440,
-    height: captureUiPath ? captureHeight : 900,
+    width: captureUiPath || captureSuiteDirectory ? captureWidth : 1440,
+    height: captureUiPath || captureSuiteDirectory ? captureHeight : 900,
     minWidth: 1024,
     minHeight: 640,
     show: false,
@@ -112,24 +114,59 @@ function createMainWindow(): BrowserWindow {
         app.exit(1);
         return;
       }
-      if (captureUiPath) {
+      if (captureUiPath || captureSuiteDirectory) {
         void (async () => {
           try {
-            const previewScreen = captureScreen ?? (captureConversationPreview ? 'conversations'
-              : captureOtherDataPreview ? 'other'
-              : captureMediaPreview ? 'photos'
-              : captureFilesPreview ? 'files'
-              : 'overview');
-            {
+            if (captureSuiteDirectory) {
+              const screens = [
+                'overview', 'conversations', 'photos', 'friends', 'activity', 'search',
+                'files', 'groups', 'events', 'marketplace', 'saved-items', 'other',
+                'imports', 'compare', 'backups', 'settings'
+              ] as const;
+              const captureCases = [
+                ...(['dark', 'light'] as const).flatMap((theme) =>
+                  screens.map((screen) => ({ theme, screen, width: 1664, height: 967 }))
+                ),
+                ...(['dark', 'light'] as const).flatMap((theme) =>
+                  (['conversations', 'photos'] as const).map((screen) => ({
+                    theme, screen, width: 1024, height: 700
+                  }))
+                )
+              ];
+
+              for (const item of captureCases) {
+                window.setSize(item.width, item.height);
+                window.center();
+                await window.webContents.executeJavaScript(
+                  `window.location.hash = '#/preview/${item.theme}/${item.screen}'; true;`
+                );
+                await new Promise((resolve) => setTimeout(resolve, 700));
+                const routeReady = await window.webContents.executeJavaScript(
+                  `document.querySelector('#screen-content')?.getAttribute('data-active-screen') === '${item.screen}'`
+                );
+                if (!routeReady) throw new Error('Preview route did not become ready: ' + item.screen);
+                const screenshot = await window.webContents.capturePage();
+                if (screenshot.isEmpty()) throw new Error('Electron returned an empty screenshot: ' + item.screen);
+                const output = join(captureSuiteDirectory, `${item.screen}-${item.theme}-${item.width}x${item.height}.png`);
+                await writeFile(output, screenshot.toPNG());
+                console.log('Synthetic React screenshot saved: ' + output);
+              }
+              console.log('Complete Aurora screenshot suite saved: ' + captureCases.length + ' images.');
+            } else if (captureUiPath) {
+              const previewScreen = captureScreen ?? (captureConversationPreview ? 'conversations'
+                : captureOtherDataPreview ? 'other'
+                : captureMediaPreview ? 'photos'
+                : captureFilesPreview ? 'files'
+                : 'overview');
               await window.webContents.executeJavaScript(
                 `window.location.hash = '#/preview/${captureTheme}/${previewScreen}'; true;`
               );
+              await new Promise((resolve) => setTimeout(resolve, 700));
+              const screenshot = await window.webContents.capturePage();
+              if (screenshot.isEmpty()) throw new Error('Electron returned an empty renderer screenshot.');
+              await writeFile(captureUiPath, screenshot.toPNG());
+              console.log('Synthetic React screenshot saved: ' + captureUiPath);
             }
-            await new Promise((resolve) => setTimeout(resolve, 700));
-            const screenshot = await window.webContents.capturePage();
-            if (screenshot.isEmpty()) throw new Error('Electron returned an empty renderer screenshot.');
-            await writeFile(captureUiPath, screenshot.toPNG());
-            console.log('Synthetic React screenshot saved: ' + captureUiPath);
             app.exit(0);
           } catch (error) {
             console.error('UI screenshot capture failed.', error);

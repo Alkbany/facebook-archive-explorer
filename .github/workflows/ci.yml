@@ -42,40 +42,32 @@ jobs:
             throw 'Could not set the Windows runner display resolution to 1920x1080.'
           }
           Start-Sleep -Seconds 2
-      - name: Capture five from-scratch Renderer workspaces
+      - name: Capture all 16 screens in Night and Day, plus compact Messages and Media
         shell: pwsh
         run: |
           $previewDirectory = Join-Path $env:RUNNER_TEMP 'facebook-archive-explorer-ui-preview'
           New-Item -ItemType Directory -Path $previewDirectory -Force | Out-Null
 
-          $overviewScreenshot = Join-Path $previewDirectory 'overview-current.png'
-          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$overviewScreenshot"
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $overviewScreenshot -PathType Leaf)) {
-            throw 'The actual Overview renderer screenshot could not be captured.'
+          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-suite=$previewDirectory" --capture-size=1664x967
+          if ($LASTEXITCODE -ne 0) {
+            throw 'The complete Aurora screenshot suite failed.'
           }
 
-          $conversationScreenshot = Join-Path $previewDirectory 'conversations-layout-preview.png'
-          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$conversationScreenshot" --capture-conversation-preview
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $conversationScreenshot -PathType Leaf)) {
-            throw 'The conversation workspace screenshot could not be captured.'
+          $expectedCount = 36
+          $screenshots = @(Get-ChildItem -LiteralPath $previewDirectory -Filter '*.png' -File)
+          if ($screenshots.Count -ne $expectedCount) {
+            throw "Expected $expectedCount renderer screenshots, found $($screenshots.Count)."
           }
-
-          $otherDataScreenshot = Join-Path $previewDirectory 'other-data-layout-preview.png'
-          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$otherDataScreenshot" --capture-other-data-preview
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $otherDataScreenshot -PathType Leaf)) {
-            throw 'The Other Data workspace screenshot could not be captured.'
-          }
-
-          $mediaScreenshot = Join-Path $previewDirectory 'media-gallery-layout-preview.png'
-          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$mediaScreenshot" --capture-media-preview
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $mediaScreenshot -PathType Leaf)) {
-            throw 'The Media Library workspace screenshot could not be captured.'
-          }
-
-          $filesScreenshot = Join-Path $previewDirectory 'archive-files-layout-preview.png'
-          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$filesScreenshot" --capture-files-preview
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $filesScreenshot -PathType Leaf)) {
-            throw 'The Archive Files workspace screenshot could not be captured.'
+          $expectedCompact = @(
+            'conversations-dark-1024x700.png',
+            'conversations-light-1024x700.png',
+            'photos-dark-1024x700.png',
+            'photos-light-1024x700.png'
+          )
+          foreach ($name in $expectedCompact) {
+            if (-not (Test-Path -LiteralPath (Join-Path $previewDirectory $name) -PathType Leaf)) {
+              throw "Missing compact layout screenshot: $name"
+            }
           }
       - name: Upload current UI screenshots
         uses: actions/upload-artifact@v7

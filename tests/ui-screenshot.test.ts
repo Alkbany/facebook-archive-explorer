@@ -55,7 +55,15 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
  });
 
  it('captures the live React renderer and contains no injected screenshot fixture markup',()=>{
-  for(const flag of ['--capture-ui=','--capture-conversation-preview','--capture-other-data-preview','--capture-media-preview','--capture-files-preview'])expect(main+workflow).toContain(flag);
+  expect(main).toContain('--capture-suite=');
+  expect(main).toContain('const captureCases =');
+  expect(main).toContain("width: 1664, height: 967");
+  expect(main).toContain("width: 1024, height: 700");
+  for(const screen of ['overview','conversations','photos','friends','activity','search','files','groups','events','marketplace','saved-items','other','imports','compare','backups','settings'])expect(main).toContain("'" + screen + "'");
+  expect(workflow).toContain('Expected 36 renderer screenshots');
+  expect(workflow).toContain('conversations-dark-1024x700.png');
+  expect(workflow).toContain('photos-light-1024x700.png');
+  expect(main+workflow).toContain('--capture-ui=');
   expect(main).toContain("document.querySelector('.aurora-app-shell')");
   expect(main).toContain("outlet?.matches('[data-screen=\"overview\"]')");
   expect(main).toContain("shell?.querySelector('.app-shell-content')");
@@ -64,6 +72,7 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
   expect(main).not.toContain('embeddedHtml');
   expect(main).not.toContain('outlet.replaceChildren(panel)');
   expect(main).not.toContain('fixtureBase64');
-  for(const name of ['overview-current.png','conversations-layout-preview.png','media-gallery-layout-preview.png','archive-files-layout-preview.png','other-data-layout-preview.png'])expect(workflow).toContain(name);
+  expect(workflow).toContain("$expectedCount = 36");
+  expect(workflow).toContain('name: Capture all 16 screens in Night and Day');
  });
 });

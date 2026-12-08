@@ -196,7 +196,7 @@ html[dir="rtl"] .switch.is-on span { transform:translateX(calc(-1 * var(--dimens
 .ring-row { display:grid;grid-template-columns:var(--size-progress-ring) minmax(0,1fr);align-items:center;gap:var(--space-4);min-width:0; }
 .progress-ring { display:grid;place-items:center;width:var(--size-progress-ring);aspect-ratio:1;border-radius:50%;background:conic-gradient(from -90deg,var(--violet-500),var(--pink-500) calc(var(--progress) * 1%),var(--progress-track) 0);box-shadow:0 0 var(--dimension-40) var(--progress-ring-glow); }
 .progress-ring>div { display:grid;align-content:center;justify-items:center;width:calc(var(--size-progress-ring) - var(--space-6));aspect-ratio:1;border:var(--dimension-1) solid var(--glass-border-inner);border-radius:50%;background:var(--progress-ring-inner); }
-.progress-ring strong { font-size:var(--text-h1);font-weight:800;font-variant-numeric:tabular-nums; }
+.progress-ring strong { color:var(--text-1);font-size:var(--text-h1);font-weight:800;font-variant-numeric:tabular-nums; }
 .progress-ring small,.ring-row>div:last-child span,.ring-row>div:last-child small { display:block;color:var(--text-2);font-size:var(--text-caption); }
 .ring-row>div:last-child { display:grid;gap:var(--space-2);min-width:0; }
 .ring-row>div:last-child strong { font-size:var(--text-body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }

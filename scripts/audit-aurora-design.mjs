@@ -32,6 +32,12 @@ for (const file of await walk(rendererRoot)) {
     if (!developmentCsp) errors.push(path + ': external URL is not allowed: ' + match[0]);
   }
 
+  if (extension === '.ts' || extension === '.tsx') {
+    for (const match of source.matchAll(/:\\s*any\\b|\\bas\\s+any\\b|\\bany\\[\\]/g)) {
+      errors.push(path + ': untyped any is not allowed: ' + match[0]);
+    }
+  }
+
   if (extension !== '.css') continue;
   const isTokenFile = tokenFiles.has(path.split('/').at(-1));
   if (!isTokenFile) {

@@ -37,6 +37,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
   if(next==='friends')void model.loadFriendsDirectory('all','',1);
   if(next==='activity'){void model.loadPostActivity(1,'');void model.loadCommentActivity(1,'');void model.loadReactionActivity(1,'');void model.loadOtherActivity(1,'');}
   if(next==='files')void model.loadArchiveFiles('all','all','',1);
+  if(next==='groups')void model.loadFallbackArchiveRecords('groups',1,'');
   if(next==='events')void model.loadEvents();
   if(next==='marketplace')void model.loadMarketplace();
   if(next==='saved-items')void model.loadSavedItems();

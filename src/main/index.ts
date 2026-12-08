@@ -115,14 +115,14 @@ function createMainWindow(): BrowserWindow {
               : 'overview';
             if (previewScreen !== 'overview') {
               await window.webContents.executeJavaScript(
-                `window.dispatchEvent(new CustomEvent('archive:navigate', { detail: '${previewScreen}' })); true;`
+                `window.location.hash = '#/preview/${previewScreen}'; true;`
               );
             }
             await new Promise((resolve) => setTimeout(resolve, 700));
             const screenshot = await window.webContents.capturePage();
             if (screenshot.isEmpty()) throw new Error('Electron returned an empty renderer screenshot.');
             await writeFile(captureUiPath, screenshot.toPNG());
-            console.log('Live React screenshot saved: ' + captureUiPath);
+            console.log('Synthetic React screenshot saved: ' + captureUiPath);
             app.exit(0);
           } catch (error) {
             console.error('UI screenshot capture failed.', error);

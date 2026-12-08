@@ -178,8 +178,7 @@ export function createPreviewModel(screen: NavigationKey): ArchiveModel {
     isUpdatingVisualSearch: false,
     isUpdatingAiAssistant: false,
     isExportingDatabase: false,
-    isRestoringDatabase: false,
-    databaseBackupStatus: null
+    isRestoringDatabase: false
   };
   const methods: Record<string, (...args: unknown[]) => Promise<void>> = {};
   const methodNames = [

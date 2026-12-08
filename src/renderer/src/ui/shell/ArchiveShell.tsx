@@ -66,7 +66,7 @@ export function ArchiveShell({model}:{model:ArchiveModel}){
  const allRoutes:Array<[NavigationKey,string]>=navigationGroups.flatMap(group=>group.items.map(item=>[item[0],item[1]] as [NavigationKey,string]));
  const filteredRoutes=allRoutes.filter(([key,label])=>label.toLowerCase().includes(paletteQuery.toLowerCase())&& (model.inspection||['overview','backups','settings'].includes(key)));
  const openRoute=(key:NavigationKey)=>{if(key==='search'&&paletteQuery.trim())model.setSearchQuery(paletteQuery.trim());navigate(key);setPaletteOpen(false);};
- return <div className="archive-app-shell">
+ return <div className="aurora-app-shell">
   <AuroraBackground animated={animated}/>
   <div className="app-shell-content">
    <aside className="app-sidebar glass-2" data-collapsed={collapsed} aria-label="Main navigation">

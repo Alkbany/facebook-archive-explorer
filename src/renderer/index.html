@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' archive-media: data: blob:; media-src 'self' archive-media: data: blob:; font-src 'self'; connect-src 'self' ws://localhost:* http://localhost:*; object-src 'none'; base-uri 'self'; form-action 'self'"
+      content="default-src 'self'; script-src 'self' 'sha256-cQns/bx5/p5m8l2yDFiVwN85wQEL9Y3lbAPrfi6M5Os='; style-src 'self' 'unsafe-inline'; img-src 'self' archive-media: data: blob:; media-src 'self' archive-media: data: blob:; font-src 'self'; connect-src 'self' ws://localhost:* http://localhost:*; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
-    <title>Archive Studio — Facebook Archive Explorer</title>
+    <script>(()=>{try{const saved=localStorage.getItem('fae.theme')||'system';const dark=saved==='dark'||(saved==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.dataset.glass=localStorage.getItem('fae.glass')==='off'?'off':'on'}catch{document.documentElement.dataset.theme='dark';document.documentElement.dataset.glass='on'}})();</script>
+    <title>Facebook Archive Explorer</title>
   </head>
   <body>
     <div id="root"></div>

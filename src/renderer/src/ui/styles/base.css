@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @keyframes drift-amber { to { transform:translate(26px,-40px); } }
 [data-glass="off"] .aurora-orb { display:none; }
 .app-shell-content { position:relative;z-index:1;display:grid;grid-template-columns:var(--sidebar-width) minmax(0,1fr);gap:var(--panel-gap);width:100%;height:100%;padding:var(--panel-gap); }
-.archive-app-shell { position:relative;width:100%;height:100%; }
+.aurora-app-shell { position:relative;width:100%;height:100%; }
 .app-sidebar { display:flex;min-height:0;flex-direction:column;padding:var(--space-5) var(--space-3);contain:paint; }
 .sidebar-brand { display:flex;align-items:center;gap:var(--space-3);min-height:48px;padding:0 var(--space-2); }
 .brand-mark { display:grid;place-items:center;flex:0 0 auto;width:40px;height:40px;border-radius:var(--radius-3);color:white;background:linear-gradient(135deg,#6D4DFF,#C9248E);box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45); }

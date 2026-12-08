@@ -43,8 +43,8 @@ function createMainWindow(): BrowserWindow {
   });
 
   nativeTheme.on('updated', () => { window.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#0A0620' : '#F4F1FF'); });
-  window.webContents.on('console-message', (_event, details) => {
-    console.error('[renderer console]', details.message);
+  window.webContents.on('console-message', (_event, level, message, line, sourceId) => {
+    console.error('[renderer console]', { level, message, line, sourceId });
   });
   window.webContents.on('preload-error', (_event, preloadPath, error) => {
     console.error('[preload error]', preloadPath, error);

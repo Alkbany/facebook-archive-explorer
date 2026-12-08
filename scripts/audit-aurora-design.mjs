@@ -25,8 +25,9 @@ for (const file of await walk(rendererRoot)) {
   const source = await readFile(file, 'utf8');
 
   for (const match of source.matchAll(/https?:\/\/[^\s'"\`)>]+/gi)) {
+    const normalizedUrl = match[0].replace(/[;,.]+$/, '');
     const developmentCsp = path === 'src/renderer/index.html'
-      && match[0] === 'http://localhost:*'
+      && normalizedUrl === 'http://localhost:*'
       && source.includes("connect-src 'self' ws://localhost:* http://localhost:*");
     if (!developmentCsp) errors.push(path + ': external URL is not allowed: ' + match[0]);
   }

@@ -1,6 +1,6 @@
 import type { ArchiveModel } from '../../state/useArchive';
 import { useFiles } from '../../state/useFiles';
-import { Copy, File, Search } from 'lucide-react';
+import { Copy, File } from 'lucide-react';
 import { Badge, Button, EmptyState, Field, Pagination, Panel } from '../../ui/components/Primitives';
 
 export function FilesScreen({model}:{model:ArchiveModel}){

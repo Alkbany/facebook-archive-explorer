@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ArchiveModel } from '../../state/useArchive';
 import { useMessages } from '../../state/useMessages';
 import { dateText } from '../shared';
-import { Copy, Music2, Search, Video, X, CircleAlert } from 'lucide-react';
+import { Copy, Image as ImageIcon, Music2, Search, Video, X, CircleAlert } from 'lucide-react';
 import { Avatar, Badge, Button, EmptyState, Field, IconButton, Pagination, Panel } from '../../ui/components/Primitives';
 
 export function MessagesScreen({model}:{model:ArchiveModel}){

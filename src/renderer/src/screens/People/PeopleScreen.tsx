@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { ArchiveModel } from '../../state/useArchive';
 import { usePeople } from '../../state/usePeople';
 import { dateText } from '../shared';
-import { Search } from 'lucide-react';
 import { Avatar, Badge, Button, EmptyState, Field, Pagination, Panel } from '../../ui/components/Primitives';
 
 export function PeopleScreen({model}:{model:ArchiveModel}){

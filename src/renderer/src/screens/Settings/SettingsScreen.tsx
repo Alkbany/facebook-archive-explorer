@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 import type { ArchiveModel } from '../../state/useArchive';
 import { useSettings } from '../../state/useSettings';
 import type { SettingsProps } from '../shared';
-import { Archive, BrainCircuit, Database, Download, Pause, Search, ShieldCheck, Sun } from 'lucide-react';
-import { Button, Panel } from '../../ui/components/Primitives';
+import { BrainCircuit, Database, Download, ShieldCheck, Sun } from 'lucide-react';
+import { Badge, Button, Panel } from '../../ui/components/Primitives';
 
 export function SettingsScreen({model,settings}:{model:ArchiveModel;settings:SettingsProps}){
  const settingsState=useSettings(model);
@@ -14,4 +15,14 @@ export function SettingsScreen({model,settings}:{model:ArchiveModel;settings:Set
   <Panel id="privacy" className="settings-card"><div className="settings-title"><ShieldCheck/><div><h3>Privacy</h3><p>How the app handles your archive.</p></div></div><ul className="privacy-list"><li>Your original files are never changed.</li><li>Nothing is sent over the internet.</li><li>Search can show sensitive text from your archive. Protect your Windows account.</li><li>AI features download models only after you enable them.</li></ul></Panel>
   <Panel id="about" className="settings-card"><h3>About Facebook Archive Explorer</h3><div className="about-grid"><span>Version</span><strong>{settingsState.version}</strong><span>Icons</span><strong>Lucide · ISC</strong><span>Latin font</span><strong>Plus Jakarta Sans · OFL</strong><span>Arabic font</span><strong>Noto Sans Arabic · OFL</strong></div></Panel>
  </div></div>;
+}
+
+function SettingRow({label,description,children}:{label:string;description:string;children:ReactNode}){
+ return <div className="setting-row"><div><strong>{label}</strong><small>{description}</small></div>{children}</div>;
+}
+function Toggle({value,onChange}:{value:boolean;onChange:(value:boolean)=>void}){
+ return <button type="button" role="switch" aria-checked={value} className={'switch'+(value?' is-on':'')} onClick={()=>onChange(!value)}><span/></button>;
+}
+function AiRow({label,enabled,busy,onToggle,onRetry}:{label:string;enabled:boolean;busy:boolean;onToggle:()=>void;onRetry:()=>void}){
+ return <div className="setting-row"><div><strong>{label}</strong><small>Local processing and retrieval.</small></div><Badge tone={enabled?'success':'neutral'}>{busy?'Updating':enabled?'On':'Off'}</Badge><Toggle value={enabled} onChange={onToggle}/><Button size="small" variant="ghost" onClick={onRetry}>Retry</Button></div>;
 }

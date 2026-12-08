@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import type { ArchiveModel } from '../../state/useArchive';
 import { useMedia } from '../../state/useMedia';
 import { dateText } from '../shared';
 import { getArchiveMediaUrl } from '../../../../shared/archive/media-url';
-import { Archive, Images, Music2, Search, Video, X } from 'lucide-react';
+import { Images, Image as ImageIcon, Music2, Search, Video, X } from 'lucide-react';
 import { Button, EmptyState, Field, IconButton, Pagination, Panel } from '../../ui/components/Primitives';
 
 export function MediaScreen({model}:{model:ArchiveModel}){

@@ -4,7 +4,7 @@ import type { ArchiveModel } from '../../state/useArchive';
 import { useBackups } from '../../state/useBackups';
 import type { NavigationKey } from '../../ui/strings.en';
 import { getArchiveMediaUrl } from '../../../../shared/archive/media-url';
-import { Archive, ArrowRight, File, FileArchive, FolderOpen, Images, MessagesSquare, Search, Sparkles, Users, Video } from 'lucide-react';
+import { ArrowRight, File, FileArchive, FolderOpen, Images, MessagesSquare, Sparkles, Users, Video } from 'lucide-react';
 import { Avatar, Badge, Button, EmptyState, Field, Panel } from '../../ui/components/Primitives';
 
 export function HomeScreen({model,onNavigate}:{model:ArchiveModel;onNavigate:(key:NavigationKey)=>void}){

@@ -58,6 +58,7 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
   for(const flag of ['--capture-ui=','--capture-conversation-preview','--capture-other-data-preview','--capture-media-preview','--capture-files-preview'])expect(main+workflow).toContain(flag);
   expect(main).toContain("document.querySelector('.aurora-app-shell')");
   expect(main).toContain("outlet?.matches('[data-screen=\"overview\"]')");
+  expect(main).toContain("shell?.querySelector('.app-shell-content')");
   expect(main).toContain("window.location.hash = '#/preview/${captureTheme}/${previewScreen}'");
   expect(main).toContain('window.webContents.capturePage()');
   expect(main).not.toContain('embeddedHtml');

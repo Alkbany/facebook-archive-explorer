@@ -82,7 +82,8 @@ function createMainWindow(): BrowserWindow {
           const shell = document.querySelector('.aurora-app-shell');
           const home = outlet?.matches('[data-screen="overview"]') ? outlet : outlet?.querySelector('[data-screen="overview"]');
           if (bridgeReady && rootReady && stage && outlet && shell && home) {
-            const layoutReady = getComputedStyle(shell).display === 'grid'
+            const layout = shell?.querySelector('.app-shell-content');
+            const layoutReady = Boolean(layout) && getComputedStyle(layout).display === 'grid'
               && getComputedStyle(stage).display !== 'none'
               && stage.getAttribute('data-active-screen') === 'overview';
             return { ok: layoutReady, reason: layoutReady ? '' : 'The new desktop workspace did not initialize correctly.' };

@@ -22,7 +22,7 @@ describe('archive controller and native boundary remain intact during renderer e
     expect(archiveReader).toContain('openZipEntryReadStream');
     expect(archiveReader).toContain("extname(archiveRoot).toLocaleLowerCase() === '.zip'");
     expect(app).toContain('model.chooseFolder()');
-    expect(app).toContain('model.openSavedBackup');
+    expect(app).toContain('  openSavedBackup,');
   });
 
   it('keeps every supported importer and pause/resume controller method', () => {

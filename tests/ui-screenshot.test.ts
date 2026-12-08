@@ -25,7 +25,7 @@ describe('Phase 1 renderer erasure and real Electron screenshot capture', () => 
     expect(main).not.toContain('fixtureBase64');
     expect(main).not.toContain('outlet.replaceChildren');
     expect(main).toContain('window.webContents.capturePage()');
-    expect(main).toContain("document.querySelector('[data-renderer-phase=\"1\"]')");
+    expect(main).toContain("root?.querySelector('[data-renderer-phase=\"1\"]')");
     expect(main).toContain('window.desktopApi.onImportProgress');
     expect(html).toContain("script-src 'self'");
     expect(html).not.toContain("script-src 'self' 'unsafe-inline'");

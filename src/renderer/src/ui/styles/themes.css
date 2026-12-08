@@ -22,6 +22,8 @@
   --grad-hero-text: linear-gradient(90deg,#FFFFFF,#C9B8FF 45%,#FF9BC4);
   --progress-track: rgba(255,255,255,.14); --progress-ring-inner: #150E3A;
   --progress-ring-glow: rgba(255,77,141,.18);
+  --overlay-scrim: rgba(5,3,20,.6); --lightbox-scrim: rgba(5,3,20,.88);
+  --message-received-fill: rgba(255,255,255,.13);
   --bg-orb-violet: #7C5CFF; --bg-orb-cyan: #22D3EE; --bg-orb-magenta: #FF4D8D; --bg-orb-amber: #FFB547;
 }
 [data-theme="light"] {
@@ -45,5 +47,7 @@
   --grad-hero-text: linear-gradient(90deg,#FFFFFF,#C9B8FF 45%,#FF9BC4);
   --progress-track: rgba(26,18,64,.12); --progress-ring-inner: #FFFFFF;
   --progress-ring-glow: rgba(109,77,255,.14);
+  --overlay-scrim: rgba(26,18,64,.6); --lightbox-scrim: rgba(26,18,64,.6);
+  --message-received-fill: rgba(255,255,255,.80);
   --bg-orb-violet: #B9A8FF; --bg-orb-cyan: #8BE9F5; --bg-orb-magenta: #FFB3D1; --bg-orb-amber: #FFD58A;
 }

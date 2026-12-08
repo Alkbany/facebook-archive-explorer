@@ -60,7 +60,7 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
   expect(main).toContain("width: 1664, height: 967");
   expect(main).toContain("width: 1024, height: 700");
   for(const screen of ['overview','conversations','photos','friends','activity','search','files','groups','events','marketplace','saved-items','other','imports','compare','backups','settings'])expect(main).toContain("'" + screen + "'");
-  expect(workflow).toContain('Expected 36 renderer screenshots');
+  expect(workflow).toContain('Expected $expectedCount renderer screenshots');
   expect(workflow).toContain('conversations-dark-1024x700.png');
   expect(workflow).toContain('photos-light-1024x700.png');
   expect(main+workflow).toContain('--capture-ui=');

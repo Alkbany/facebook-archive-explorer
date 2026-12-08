@@ -29,7 +29,7 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(reader).toContain('openZipEntryReadStream');
   expect(reader).toContain("extname(archiveRoot).toLocaleLowerCase() === '.zip'");
   expect(screens).toContain('backupState.chooseFolder()');
-  expect(screens).toContain('model.openSavedBackup(item.id)');
+  expect(screens).toContain('backupState.openSavedBackup(item.id)');
  });
 
  it('keeps supported importers and exposes individual import actions',()=>{

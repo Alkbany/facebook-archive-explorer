@@ -33,8 +33,8 @@ const rendererCheckMode = smokeTestMode || Boolean(captureUiPath);
 
 function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
-    width: captureUiPath ? 1664 : 1440,
-    height: captureUiPath ? 967 : 900,
+    width: captureUiPath ? captureWidth : 1440,
+    height: captureUiPath ? captureHeight : 900,
     minWidth: 1024,
     minHeight: 640,
     show: false,

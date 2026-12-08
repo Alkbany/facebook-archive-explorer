@@ -1,4 +1,4 @@
-import { useCallback,useEffect,useMemo,useState } from 'react';
+import { useCallback,useEffect,useState } from 'react';
 import { Archive,House,MessagesSquare,Images,Users,Activity,Search,FolderTree,UsersRound,CalendarDays,Store,Bookmark,Layers3,ArrowDownToLine,GitCompareArrows,Settings2,Command,Sun,Moon,Monitor,PanelLeftClose,PanelLeftOpen,PauseCircle,CircleAlert,ArrowRight,Upload,Keyboard } from 'lucide-react';
 import type { ArchiveModel } from '../../state/useArchive';
 import { navigationGroups,screenTitles,type NavigationKey } from '../strings.en';

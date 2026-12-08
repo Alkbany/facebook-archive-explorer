@@ -20,6 +20,8 @@
   --search-highlight: rgba(255,210,122,.40); --grad-primary: linear-gradient(90deg,#6D4DFF,#C9248E);
   --grad-nav-active: linear-gradient(90deg,rgba(109,77,255,.8),rgba(201,36,142,.55));
   --grad-hero-text: linear-gradient(90deg,#FFFFFF,#C9B8FF 45%,#FF9BC4);
+  --progress-track: rgba(255,255,255,.14); --progress-ring-inner: #150E3A;
+  --progress-ring-glow: rgba(255,77,141,.18);
   --bg-orb-violet: #7C5CFF; --bg-orb-cyan: #22D3EE; --bg-orb-magenta: #FF4D8D; --bg-orb-amber: #FFB547;
 }
 [data-theme="light"] {
@@ -41,5 +43,7 @@
   --search-highlight: rgba(138,90,0,.20); --grad-primary: linear-gradient(90deg,#6D4DFF,#C9248E);
   --grad-nav-active: linear-gradient(90deg,rgba(109,77,255,.8),rgba(201,36,142,.55));
   --grad-hero-text: linear-gradient(90deg,#FFFFFF,#C9B8FF 45%,#FF9BC4);
+  --progress-track: rgba(26,18,64,.12); --progress-ring-inner: #FFFFFF;
+  --progress-ring-glow: rgba(109,77,255,.14);
   --bg-orb-violet: #B9A8FF; --bg-orb-cyan: #8BE9F5; --bg-orb-magenta: #FFB3D1; --bg-orb-amber: #FFD58A;
 }

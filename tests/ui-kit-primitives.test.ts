@@ -104,6 +104,17 @@ describe('Aurora Glass selection and feedback primitives',()=>{
   expect(source).toContain('focusItem(enabledIndexes[0])');
  });
 
+ it('closes when a pointer interaction happens outside the menu root',()=>{
+  const start=primitives.indexOf('export function Menu(');
+  const end=primitives.indexOf('export function Tooltip(',start);
+  const source=primitives.slice(start,end);
+  expect(source).toContain('const rootRef=useRef<HTMLDivElement>(null)');
+  expect(source).toContain('ref={rootRef}');
+  expect(source).toContain("document.addEventListener('pointerdown',handleOutsidePointer)");
+  expect(source).toContain("document.removeEventListener('pointerdown',handleOutsidePointer)");
+  expect(source).toContain('!rootRef.current?.contains(target)');
+ });
+
  it('styles the menu surface and visible keyboard focus states',()=>{
   for(const selector of ['.menu-root','.menu-trigger:focus-visible','.menu-surface','.menu-item:focus-visible','.menu-item:disabled','.menu-item-danger'])expect(css).toContain(selector);
   expect(css).toContain('var(--text-link)');

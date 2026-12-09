@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Archive,Sparkles } from 'lucide-react';
-import { Button,Badge,Panel,Field,ProgressBar,Avatar,EmptyState,Select,Switch,Tabs,TabPanel,Toast } from '../components/Primitives';
+import { Button,Badge,Panel,Field,ProgressBar,Avatar,EmptyState,Select,Switch,Tabs,TabPanel,Toast,Tooltip,Skeleton } from '../components/Primitives';
 
 const kitTabs=[{value:'overview',label:'Overview'},{value:'details',label:'Details'},{value:'unavailable',label:'Unavailable',disabled:true}] as const;
 export function UiKit(){
@@ -39,6 +39,12 @@ export function UiKit(){
     <Toast tone="info" title="Working">Your archive is being indexed.</Toast>
     <Toast tone="warning" title="Needs review">Some archive files use unsupported formats.</Toast>
     <Toast tone="error" title="Could not open backup">Check the selected folder and try again.</Toast>
+   </Panel>
+   <Panel>
+    <h2>Helpful hints and loading</h2>
+    <Tooltip content="This description is connected to the keyboard-focusable trigger.">{id=><Button variant="ghost" aria-describedby={id}>Hover or focus for help</Button>}</Tooltip>
+    <div className="kit-skeleton-row"><Skeleton variant="avatar"/><div><Skeleton variant="text"/><Skeleton variant="line"/><Skeleton variant="line"/></div></div>
+    <Skeleton variant="card"/>
    </Panel>
    <Panel>
     <h2>Badges and avatars</h2><Badge tone="success">Imported</Badge><Badge tone="warning">Needs review</Badge><Badge tone="danger">Failed</Badge><Badge tone="info">Processing</Badge><Avatar name="Mona Hassan"/><Avatar name="Ahmed" size="large"/>

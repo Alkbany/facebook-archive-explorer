@@ -80,13 +80,23 @@ Installer signature validation and release uploads were skipped because this was
 - [x] Add server-rendered accessibility/state regression tests for the new primitives.
 - [ ] Integrate each primitive into real screens only when a feature's interaction contract calls for it; this commit does not claim every legacy screen has been migrated to the kit.
 
+### UI kit tooltip and skeleton follow-up — 9 December 2026
+
+- [x] Add a Tooltip render-prop API so the actual focusable trigger receives `aria-describedby`; show its description on hover or keyboard focus.
+- [x] Add decorative Text/Line/Avatar/Card Skeleton variants, hidden from assistive technology.
+- [x] Respect `prefers-reduced-motion` by removing the skeleton shimmer animation.
+- [x] Extend the development-only kit showcase.
+- [x] Add source-contract regression tests for Tooltip trigger relationships, Skeleton variants and reduced-motion behavior.
+- [ ] Complete Windows CI, installer verification and merge.
+- [ ] Continue with menus, modal/dialog, drawer and production-screen integration; those gaps remain open.
+
 ### Aurora follow-up backlog
 
 These are disclosed gaps from the merged UI specification, not completed features. Address them incrementally and keep this list synchronized with the implementation:
 
 1. Split the remaining state/effect ownership in `useArchive.ts` into genuine feature-domain hooks without changing IPC or import behavior.
 2. Continue centralizing all user-facing screen/component strings in `ui/strings.en.ts`. The command-palette action labels, descriptions, groups, feedback and keyboard hints were merged in PR #50; other screens and most shell labels still contain inline copy.
-3. Continue component-kit state coverage. PR #51 merged Select, Switch, Tabs/TabPanel and Toast, with disabled/error states and keyboard/ARIA coverage. Menus, modals, drawers, tooltips, skeletons and screen-by-screen migration remain open.
+3. Continue component-kit state coverage. PR #51 merged Select, Switch, Tabs/TabPanel and Toast. The Tooltip/Skeleton follow-up is tracked above; menus, modals, drawers and screen-by-screen migration remain open.
 4. [x] Extend the command palette to local Exact Search results grouped by Messages, People, Media and Files, matching archive file paths, and supported actions. Arrow Up/Down and Enter select results; search uses the existing local desktop API without changing IPC or the search index. Merged in [PR #49](https://github.com/Alkbany/facebook-archive-explorer/pull/49); hosted Windows CI/installer verification passed. Real-archive acceptance remains open.
 5. Complete keyboard/focus/ARIA behaviors, including roving tab stops, import progress announcements and large-list accessibility semantics.
 6. Keep account rename deferred until an explicit product decision and a supported controller/API operation are designed; do not add UI-only fake behavior.

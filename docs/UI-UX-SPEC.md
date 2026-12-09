@@ -476,6 +476,12 @@ The reusable kit now includes:
 
 The development-only `#/kit` route shows the controls and state variations. Source-contract tests verify ARIA and disabled/error states without importing TSX into the test TypeScript project. This is not a claim that all real screens use these primitives; menus, modals, drawers, tooltips, skeletons and broader screen migration remain to do.
 
+## Tooltip and Skeleton follow-up — 9 December 2026
+
+- Tooltip accepts a render-prop child, allowing the actual focusable trigger to receive `aria-describedby`. Its description element uses `role=tooltip` and is shown on hover and keyboard focus.
+- Skeleton variants include text, line, avatar and card. They are `aria-hidden` decorative placeholders, with shimmer disabled when the operating system requests reduced motion.
+- The development-only kit route shows these components. Menus, modal/dialog, drawers and migration into production screens remain open; CI and installer verification are pending.
+
 ## Controller safety boundary
 
 The redesign does not change parsers, the import pipeline, SQLite schema/migrations, IPC handlers, preload API or local model execution. Original exports remain read-only. Archive-origin URLs remain inert until the user explicitly activates a validated external-link action.

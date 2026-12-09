@@ -348,3 +348,17 @@ html[dir="rtl"] .switch[aria-checked="true"] span { transform:translateX(calc(-1
 .toast-info { border-color:var(--semantic-info-border);background:var(--semantic-info-bg); }
 .toast-warning { border-color:var(--semantic-warning-border);background:var(--semantic-warning-bg); }
 .toast-error { border-color:var(--semantic-danger-border);background:var(--semantic-danger-bg); }
+
+/* Accessible tooltips and reduced-motion loading placeholders */
+.tooltip-root { position:relative;display:inline-flex;max-width:100%;vertical-align:middle; }
+.tooltip-content { position:absolute;z-index:20;inset-block-end:calc(100% + var(--space-2));inset-inline-start:50%;width:max-content;max-width:min(18rem,calc(100vw - 2rem));padding:var(--space-2) var(--space-3);border:var(--dimension-1) solid var(--glass-border);border-radius:var(--radius-2);color:var(--text-1);background:var(--glass-3-fill);font-size:var(--text-caption);line-height:1.5;text-align:start;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-50%); }
+.tooltip-root:hover .tooltip-content,.tooltip-root:focus-within .tooltip-content { opacity:1;visibility:visible; }
+.skeleton { display:block;max-width:100%;background:linear-gradient(90deg,var(--glass-2-fill) 0%,var(--glass-3-fill) 50%,var(--glass-2-fill) 100%);background-size:200% 100%;animation:skeleton-shimmer 1.5s ease-in-out infinite; }
+.skeleton-text { width:min(100%,var(--dimension-190));height:var(--dimension-12);border-radius:var(--radius-pill); }
+.skeleton-line { width:100%;height:var(--dimension-10);border-radius:var(--radius-pill); }
+.skeleton-avatar { width:var(--dimension-40);height:var(--dimension-40);flex:0 0 auto;border-radius:50%; }
+.skeleton-card { width:100%;height:var(--dimension-160);border-radius:var(--radius-3); }
+.kit-skeleton-row { display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--space-3); }
+.kit-skeleton-row>div { display:grid;gap:var(--space-2);min-width:0; }
+@keyframes skeleton-shimmer { from { background-position:100% 0; } to { background-position:-100% 0; } }
+@media (prefers-reduced-motion:reduce) { .skeleton { animation:none;background:var(--glass-2-fill); } }

@@ -101,7 +101,7 @@ describe('Aurora Glass selection and feedback primitives',()=>{
   expect(source).toContain('enabledIndexes[(Math.max(0,position)+direction+enabledIndexes.length)%enabledIndexes.length]');
   expect(source).toContain('closeMenu(true)');
   expect(source).toContain('setOpen(false)');
-  expect(source).toContain('firstEnabled');
+  expect(source).toContain('focusItem(enabledIndexes[0])');
  });
 
  it('styles the menu surface and visible keyboard focus states',()=>{

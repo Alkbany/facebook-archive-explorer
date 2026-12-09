@@ -7,7 +7,7 @@ A local-first **Windows desktop application** for exploring personal Facebook da
 > - [Post-sync Windows installer run 48034002714](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002714) passed type-checking, tests, PowerShell validation, NSIS packaging, package verification and install / launch / uninstall smoke tests.
 > - [36-image screenshot artifact 16156046098](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002845/artifacts/16156046098) contains 16 screens in Night and Day at 1664×967, plus compact Messages and Media at 1024×700 in both themes. Previews use synthetic data only.
 > - The installer remains unsigned because no Authenticode certificate is configured. Real-archive, Arabic RTL, Windows scaling, accessibility and owner-device acceptance remain open; this is not a stable 1.0 release.
-> - The redesign preserves the read-only archive, import pipeline, SQLite, IPC/preload contract and local AI runtime. The shell and screens are under `src/renderer/src/ui/` and `src/renderer/src/screens/`; the central typed archive/controller model remains in `src/renderer/src/state/useArchive.ts`.
+> - The redesign preserves the read-only archive, import pipeline, SQLite, IPC/preload contract and local AI runtime. `Ctrl+K` now searches local indexed records and archive file paths, grouped into Messages, People, Media and Files, and exposes supported quick actions such as choosing a backup, importing, pausing/resuming, comparing and exporting a database recovery copy. The shell and screens are under `src/renderer/src/ui/` and `src/renderer/src/screens/`; the central typed archive/controller model remains in `src/renderer/src/state/useArchive.ts`.
 > - See the [UI/UX specification](docs/UI-UX-SPEC.md), [redesign implementation record](docs/UI-UX-REDESIGN.md), and [roadmap](docs/ROADMAP.md) for remaining follow-up work.
 
 ## What it does
@@ -139,7 +139,7 @@ The installer is currently **unsigned** because no trusted Authenticode certific
 
 ## Current user-experience work
 
-Aurora Glass is now the renderer on `main`: it provides a shared desktop shell and separate feature screens, archive-wide Exact/Fuzzy search, date bounds, opt-in local semantic and visual search, conversation attachment previews, fallback group/Other records, and filtered snapshot comparison. **Ctrl+K** opens the route-navigation command palette. Full record search/actions in the palette, complete controller-hook decomposition, centralized screen copy, exhaustive component states and detailed accessibility behaviors remain follow-up work; see [UI/UX Specification](docs/UI-UX-SPEC.md) and [UI/UX Redesign](docs/UI-UX-REDESIGN.md).
+Aurora Glass is now the renderer on `main`: it provides a shared desktop shell and separate feature screens, archive-wide Exact/Fuzzy search, date bounds, opt-in local semantic and visual search, conversation attachment previews, fallback group/Other records, and filtered snapshot comparison. **Ctrl+K** opens a local command palette with grouped Exact Search results, matching archive file paths and supported quick actions. Full controller-hook decomposition, centralized screen copy, exhaustive component states and detailed accessibility behaviors remain follow-up work; see [UI/UX Specification](docs/UI-UX-SPEC.md) and [UI/UX Redesign](docs/UI-UX-REDESIGN.md).
 
 
 ## Functional UX verification — 7 December 2026

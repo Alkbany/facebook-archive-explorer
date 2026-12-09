@@ -12,6 +12,18 @@
 - [ ] Profile large lists (including 20k-row cases), and validate local AI quality, RAM/VRAM, disk use and latency on the target device.
 - [ ] Complete owner visual acceptance and the separate stable 1.0 release checklist.
 
+### Latest merged command-palette verification — 9 December 2026
+
+**Merged:** PR [#49](https://github.com/Alkbany/facebook-archive-explorer/pull/49), merge commit [`416881a`](https://github.com/Alkbany/facebook-archive-explorer/commit/416881ae4cd6878a139a0e131a3ab1d7853e796d).
+
+- [x] Land grouped local Exact Search results for Messages, People, Media and Files, plus archive file name/path matches and safe quick actions.
+- [x] Verify [Windows CI run 48229640915](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48229640915): design audit, TypeScript, **494 passed / 3 skipped across 79 test files**, Electron production build and 36 synthetic screenshot captures succeeded.
+- [x] Publish [screenshot artifact 16249002269](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48229640915/artifacts/16249002269); preview fixtures use synthetic data only.
+- [x] Verify [Windows installer run 48229640951](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48229640951): type-check, tests, PowerShell release checks, NSIS packaging, packaged-output verification and hosted install/launch/uninstall smoke all succeeded.
+- [ ] Review command-palette results, open-result navigation and action behavior against the owner's real directory and ZIP archives. PR CI does not replace owner-device acceptance.
+
+The installer-signature verification and installer artifact uploads were skipped on this pull-request run; no Authenticode certificate/release publication was configured. The successful installer run verifies packaging and hosted smoke behavior, not that a downloadable signed installer was published.
+
 ### Command palette local search and actions — 9 December 2026
 
 - [x] Replace route-only Ctrl+K results with grouped local archive search across Messages, People, Media and Files.
@@ -32,7 +44,7 @@ These are disclosed gaps from the merged UI specification, not completed feature
 1. Split the remaining state/effect ownership in `useArchive.ts` into genuine feature-domain hooks without changing IPC or import behavior.
 2. Centralize all user-facing screen/component strings in `ui/strings.en.ts`.
 3. Complete the component kit's state coverage for menus/selects, choice controls, tabs, toasts, modals, drawers, tooltips and skeletons.
-4. [x] Extend the command palette to local Exact Search results grouped by Messages, People, Media and Files, matching archive file paths, and supported actions. Arrow Up/Down and Enter select results; search uses the existing local desktop API without changing IPC or the search index.
+4. [x] Extend the command palette to local Exact Search results grouped by Messages, People, Media and Files, matching archive file paths, and supported actions. Arrow Up/Down and Enter select results; search uses the existing local desktop API without changing IPC or the search index. Merged in [PR #49](https://github.com/Alkbany/facebook-archive-explorer/pull/49); hosted Windows CI/installer verification passed. Real-archive acceptance remains open.
 5. Complete keyboard/focus/ARIA behaviors, including roving tab stops, import progress announcements and large-list accessibility semantics.
 6. Keep account rename deferred until an explicit product decision and a supported controller/API operation are designed; do not add UI-only fake behavior.
 

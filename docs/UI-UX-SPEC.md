@@ -1,6 +1,6 @@
 # Aurora Glass — UI/UX Specification
 
-Status: **Aurora Glass Phases 0–8 and PR #48 are merged into `main` (9 December 2026).** This completes the specified renderer-replacement phase sequence, not the stable 1.0 release; partial items and manual acceptance gates remain listed below.
+Status: **Aurora Glass Phases 0–8 (PR #48) and the command-palette follow-up (PR #49) are merged into `main` (9 December 2026).** This completes the specified renderer-replacement phase sequence, not the stable 1.0 release; partial items and manual acceptance gates remain listed below.
 
 ## Latest merged verification
 
@@ -10,6 +10,14 @@ Status: **Aurora Glass Phases 0–8 and PR #48 are merged into `main` (9 Decembe
 - [Windows installer run 48034002714](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002714): NSIS packaging, package verification and install / launch / uninstall smoke tests passed.
 - [Screenshot artifact 16156046098](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002845/artifacts/16156046098): 16 screens in Night and Day at 1664×967 plus Messages and Media at 1024×700 in both themes; synthetic data only.
 - The installer is unsigned because no Authenticode certificate is configured. Real-archive, owner-device and accessibility acceptance remain open.
+
+## Latest command-palette follow-up verification — 9 December 2026
+
+- PR [#49](https://github.com/Alkbany/facebook-archive-explorer/pull/49) merged into `main`; merge commit: `416881ae4cd6878a139a0e131a3ab1d7853e796d`.
+- [Windows CI run 48229640915](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48229640915): Aurora design audit, TypeScript, **494 passed / 3 skipped across 79 files**, Electron build and all 36 synthetic screenshots passed.
+- [Screenshot artifact 16249002269](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48229640915/artifacts/16249002269) holds synthetic Night/Day and compact previews.
+- [Windows installer run 48229640951](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48229640951): PowerShell validation, NSIS packaging, packaged output verification and install/launch/uninstall smoke passed. Signature verification and installer artifact publication were skipped on this PR run.
+- Real-archive search relevance, owner-device, RTL and accessibility acceptance are still open.
 
 ## Phase 0 source inventory
 
@@ -416,7 +424,7 @@ These items are intentionally disclosed rather than represented as complete:
 1. **Controller hook decomposition:** `useArchive.ts` still owns much of the archive state and IPC orchestration. Feature-specific `use*.ts` modules provide typed adapters/projections; all state/effects have not been moved into independent domain hooks.
 2. **Single source for copy:** `ui/strings.en.ts` centralizes navigation/route labels, but many screen and component strings remain inline rather than every user-facing string being centralized.
 3. **Full component-state gallery:** the shared primitive set and `#/kit` route exist, but the kit does not exhaustively demonstrate every requested state for every select/menu, checkbox/radio/switch, tab, toast, modal, drawer, tooltip and skeleton component.
-4. **Command palette scope (completed in the 9 December follow-up):** the palette now returns local Exact Search matches grouped into Messages, People, Media and Files, archive file path/name matches, and supported quick actions. Semantic/Visual search and AI Assistant remain in their dedicated Search workspace rather than being silently invoked by Ctrl+K.
+4. **Command palette scope (completed and merged in PR #49 on 9 December 2026):** the palette returns local Exact Search matches grouped into Messages, People, Media and Files, archive file path/name matches, and supported quick actions. Semantic/Visual search and AI Assistant remain in their dedicated Search workspace rather than being silently invoked by Ctrl+K. CI passed 494 tests with 3 skipped across 79 files; real-archive usability remains an owner acceptance item.
 5. **Account rename:** there is no existing controller capability for account renaming, so the requested account-name editing modal was not invented.
 6. **Fine-grained accessibility behaviors:** the visual/source audits and core ARIA/focus affordances are present, but a complete roving-tab-stop implementation and a manual screen-reader / 200% zoom / forced-colors audit have not been demonstrated for every list, tree, tab and menu.
 7. **Manual visual/performance acceptance:** real archive content, Arabic RTL and mixed-direction review, 100% / 125% / 150% Windows scaling, 20k-row scroll profiling and owner-device visual acceptance remain outstanding. CI previews use synthetic model data and are not real-archive or end-to-end interaction evidence.
@@ -424,7 +432,7 @@ These items are intentionally disclosed rather than represented as complete:
 
 ## Command palette follow-up — 9 December 2026
 
-The palette extends the original Phase 5 route switcher without changing the desktop API contract:
+The palette follow-up is merged into `main` by [PR #49](https://github.com/Alkbany/facebook-archive-explorer/pull/49), merge commit `416881ae4cd6878a139a0e131a3ab1d7853e796d`. It extends the original Phase 5 route switcher without changing the desktop API contract:
 
 - Debounced local Exact Search queries the existing indexed-record API and groups results into Messages, People, Media and Files.
 - A parallel archive-inventory query searches file names and paths. Partial failures preserve results from the successful source.

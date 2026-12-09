@@ -1,6 +1,6 @@
 # UI/UX Redesign — Aurora Glass
 
-Status: **Aurora Glass Phases 0–8 are merged into `main` through PR #48 (9 December 2026).** The redesign milestone is complete as a renderer replacement; the project is not a stable 1.0 release and the follow-up gaps/manual acceptance gates below remain open.
+Status: **Aurora Glass Phases 0–8 and the command-palette follow-up (PR #49) are merged into `main` (9 December 2026).** The redesign milestone is complete as a renderer replacement; the project is not a stable 1.0 release and the follow-up gaps/manual acceptance gates below remain open.
 
 ## Current implementation
 
@@ -50,6 +50,15 @@ This is a UI redesign, not a parser or data-model expansion. A screen preserves 
 - [Post-sync Windows installer run 48034002714](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002714): type-check, tests, PowerShell validation, NSIS packaging, packaged-output verification and hosted install/launch/uninstall smoke tests passed.
 - [Screenshot artifact 16156046098](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002845/artifacts/16156046098): 36 synthetic previews — 16 screens in Night and Day at 1664×967, plus Messages and Media at 1024×700 in both themes.
 - The installer is unsigned because no Authenticode certificate is configured. Synthetic screenshots do not verify real-archive behavior. Real-data, Arabic RTL, display scaling, accessibility and owner-device acceptance remain open.
+
+## Command palette merge and verification — 9 December 2026
+
+- PR [#49 — local search and actions in Ctrl+K](https://github.com/Alkbany/facebook-archive-explorer/pull/49) merged into `main`.
+- Merge commit: [`416881a`](https://github.com/Alkbany/facebook-archive-explorer/commit/416881ae4cd6878a139a0e131a3ab1d7853e796d).
+- [Windows CI run 48229640915](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48229640915) passed the Aurora design audit, TypeScript, **494 tests passed / 3 skipped across 79 files**, Electron build, and all 36 synthetic Night/Day/compact screenshot captures. [Artifact 16249002269](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48229640915/artifacts/16249002269).
+- [Windows installer run 48229640951](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48229640951) passed type-check, unit tests, PowerShell validation, NSIS packaging, packaged-output verification and install/launch/uninstall smoke tests. Signature verification and installer uploads were skipped for this pull-request run; no signing certificate or release publication was configured.
+- The palette performs debounced local Exact Search and file-inventory search, groups results, supports file/message navigation and includes keyboard selection plus the documented safe action set. It does not route Semantic/Visual/Assistant models through Ctrl+K.
+- Real-archive relevance/flow, Arabic RTL and accessibility remain manual acceptance items.
 
 ## Dependencies and licenses
 

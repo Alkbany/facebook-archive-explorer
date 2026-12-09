@@ -480,7 +480,7 @@ The development-only `#/kit` route shows the controls and state variations. Sour
 
 - Tooltip accepts a render-prop child, allowing the actual focusable trigger to receive `aria-describedby`. Its description element uses `role=tooltip` and is shown on hover and keyboard focus.
 - Skeleton variants include text, line, avatar and card. They are `aria-hidden` decorative placeholders, with shimmer disabled when the operating system requests reduced motion.
-- The development-only kit route shows these components. Menus, modal/dialog, drawers and migration into production screens remain open; CI and installer verification are pending.
+- The development-only kit route shows these components. They merged in PR [#52](https://github.com/Alkbany/facebook-archive-explorer/pull/52), merge commit `284639cc45fa2a2746e74bda3437250fdbaafa38`. Windows CI passed the design audit, TypeScript, 504 tests (3 skipped across 80 files), Electron build and screenshot captures; Windows installer validation, NSIS, package verification and install/launch/uninstall smoke passed. Menus, modal/dialog, drawers and migration into production screens remain open.
 
 ## Controller safety boundary
 

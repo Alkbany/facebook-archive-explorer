@@ -4,6 +4,14 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.4
 
+### Aurora UI kit keyboard-accessible Menu — PR #53
+- Add a reusable Menu primitive with trigger/menu/menuitem semantics, generated IDs, disabled and danger item states, and keyboard navigation (Arrow Up/Down, Home/End, Escape with trigger-focus restoration, Tab close, and focus-leave dismissal).
+- Demonstrate menu actions in the development-only `#/kit` route and add regression coverage for keyboard handling, focus restoration, disabled items, and danger state.
+- Merge PR [#53](https://github.com/Alkbany/facebook-archive-explorer/pull/53) into `main` on 9 December 2026 (squash commit [`2048f85`](https://github.com/Alkbany/facebook-archive-explorer/commit/2048f852a0c891f30974e71c5b7c5d74828e1653)).
+- Post-merge Windows CI and installer workflows are running; do not treat this merge as verified until both complete successfully.
+- Modal/dialog, drawer primitives and production-screen integration remain follow-up work.
+
+
 ### Verify local AI models and enforce grounded assistant citations
 - Replace the Qwen2.5-0.5B-Instruct assistant candidate after it repeatedly omitted valid citations in the product-level synthetic SQLite test; use Qwen2.5-1.5B-Instruct Q4 instead.
 - When the generated answer fails citation validation, allow one constrained repair pass using only the original retrieved evidence and valid source IDs. Revalidate the repaired answer; never append or invent source IDs in application code, and withhold an answer if validation still fails.

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Archive,Sparkles } from 'lucide-react';
-import { Button,Badge,Panel,Field,ProgressBar,Avatar,EmptyState,Select,Switch,Tabs,TabPanel,Toast,Tooltip,Skeleton } from '../components/Primitives';
+import { Button,Badge,Panel,Field,ProgressBar,Avatar,EmptyState,Select,Switch,Tabs,TabPanel,Toast,Tooltip,Skeleton,Menu } from '../components/Primitives';
 
 const kitTabs=[{value:'overview',label:'Overview'},{value:'details',label:'Details'},{value:'unavailable',label:'Unavailable',disabled:true}] as const;
 export function UiKit(){
@@ -11,6 +11,7 @@ export function UiKit(){
  const [switchValue,setSwitchValue]=useState(true);
  const [selectValue,setSelectValue]=useState('night');
  const [activeTab,setActiveTab]=useState('overview');
+ const [lastMenuAction,setLastMenuAction]=useState('None');
  document.documentElement.dataset.theme=theme;
  document.documentElement.dataset.glass=glass?'on':'off';
  return <main className="kit-page">
@@ -45,6 +46,16 @@ export function UiKit(){
     <Tooltip content="This description is connected to the keyboard-focusable trigger.">{id=><Button variant="ghost" aria-describedby={id}>Hover or focus for help</Button>}</Tooltip>
     <div className="kit-skeleton-row"><Skeleton variant="avatar"/><div><Skeleton variant="text"/><Skeleton variant="line"/><Skeleton variant="line"/></div></div>
     <Skeleton variant="card"/>
+   </Panel>
+   <Panel>
+    <h2>Menus</h2>
+    <Menu label="File actions" items={[
+     {id:'open',label:'Open archive',onSelect:()=>setLastMenuAction('Open archive')},
+     {id:'rename',label:'Rename backup',onSelect:()=>setLastMenuAction('Rename backup')},
+     {id:'unavailable',label:'Unavailable action',disabled:true,onSelect:()=>setLastMenuAction('Unavailable action')},
+     {id:'remove',label:'Remove local copy',tone:'danger',onSelect:()=>setLastMenuAction('Remove local copy')}
+    ]}/>
+    <p className="control-hint">Last action: {lastMenuAction}</p>
    </Panel>
    <Panel>
     <h2>Badges and avatars</h2><Badge tone="success">Imported</Badge><Badge tone="warning">Needs review</Badge><Badge tone="danger">Failed</Badge><Badge tone="info">Processing</Badge><Avatar name="Mona Hassan"/><Avatar name="Ahmed" size="large"/>

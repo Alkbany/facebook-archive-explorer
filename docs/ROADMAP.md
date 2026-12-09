@@ -37,6 +37,18 @@ The installer-signature verification and installer artifact uploads were skipped
 The query uses Exact Search across eligible indexed records and a separate file-inventory name/path search. It does not invoke Semantic/Visual models from the palette; those remain explicit choices in the Search workspace.
 
 
+### Latest merged copy-centralization verification — 9 December 2026
+
+**Merged:** PR [#50](https://github.com/Alkbany/facebook-archive-explorer/pull/50), merge commit [`b253951`](https://github.com/Alkbany/facebook-archive-explorer/commit/b25395153aadd82084286b214788dc4d0eba564b).
+
+- [x] Centralize command-palette groups, actions, descriptions, search feedback, dialog copy, and keyboard hints in `paletteStrings` within `src/renderer/src/ui/strings.en.ts`.
+- [x] Derive `PaletteGroupName` from the shared dictionary; add tests that protect dictionary usage and avoid hardcoded group labels.
+- [x] Verify [Windows CI run 48230874811](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48230874811): TypeScript and Electron build passed, **495 tests passed / 3 skipped across 79 test files**, and all 36 synthetic screenshot captures completed.
+- [x] Verify [Windows installer run 48230874788](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48230874788): type-check, unit tests, PowerShell validation, NSIS packaging, package verification and install/launch/uninstall smoke passed.
+- [ ] Continue centralizing text in the remaining screens, shared components and shell. PR #50 covers only the command palette; it does not complete application-wide localization.
+
+Signing validation and release artifact uploads were skipped for this pull-request run; no signed or downloadable installer is claimed from this check.
+
 ### Command-palette copy centralization — 9 December 2026
 
 - [x] Move Ctrl+K group names, dialog/input labels, placeholder text, search feedback, footer hints, action labels/descriptions and action keywords into `src/renderer/src/ui/strings.en.ts`.
@@ -49,7 +61,7 @@ The query uses Exact Search across eligible indexed records and a separate file-
 These are disclosed gaps from the merged UI specification, not completed features. Address them incrementally and keep this list synchronized with the implementation:
 
 1. Split the remaining state/effect ownership in `useArchive.ts` into genuine feature-domain hooks without changing IPC or import behavior.
-2. Continue centralizing all user-facing screen/component strings in `ui/strings.en.ts`. The command-palette action labels, descriptions, groups, feedback and keyboard hints are centralized; other screens and most shell labels still contain inline copy.
+2. Continue centralizing all user-facing screen/component strings in `ui/strings.en.ts`. The command-palette action labels, descriptions, groups, feedback and keyboard hints were merged in PR #50; other screens and most shell labels still contain inline copy.
 3. Complete the component kit's state coverage for menus/selects, choice controls, tabs, toasts, modals, drawers, tooltips and skeletons.
 4. [x] Extend the command palette to local Exact Search results grouped by Messages, People, Media and Files, matching archive file paths, and supported actions. Arrow Up/Down and Enter select results; search uses the existing local desktop API without changing IPC or the search index. Merged in [PR #49](https://github.com/Alkbany/facebook-archive-explorer/pull/49); hosted Windows CI/installer verification passed. Real-archive acceptance remains open.
 5. Complete keyboard/focus/ARIA behaviors, including roving tab stops, import progress announcements and large-list accessibility semantics.

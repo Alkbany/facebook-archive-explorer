@@ -15,6 +15,12 @@ A local-first **Windows desktop application** for exploring personal Facebook da
 > - [Windows CI run 48229640915](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48229640915) passed the Aurora design audit, TypeScript, **494 tests across 79 files (3 skipped)**, Electron build and all 36 Night/Day/compact screenshot captures. [Screenshot artifact 16249002269](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48229640915/artifacts/16249002269) contains synthetic previews only.
 > - [Windows installer run 48229640951](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48229640951) passed TypeScript, unit tests, PowerShell validation, NSIS packaging, packaged-output verification and install/launch/uninstall smoke tests. Signing verification and installer artifact publication were skipped for this pull-request run.
 > - Real-archive search relevance, Arabic RTL/mixed-direction content, owner-device interaction and accessibility acceptance remain manual checks.
+> **Command-palette copy centralization — merged into `main` on 9 December 2026 (PR [#50](https://github.com/Alkbany/facebook-archive-explorer/pull/50)).** Group labels, action labels/descriptions/keywords, dialog and input text, result feedback and keyboard hints now come from the shared typed `paletteStrings` dictionary in `src/renderer/src/ui/strings.en.ts`; `ArchiveShell.tsx` derives its group-name type from that dictionary.
+> - Merge commit: [`b253951`](https://github.com/Alkbany/facebook-archive-explorer/commit/b25395153aadd82084286b214788dc4d0eba564b).
+> - [Windows CI run 48230874811](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48230874811) passed TypeScript, **495 tests / 3 skipped across 79 files**, Electron build and 36 synthetic screenshot captures.
+> - [Windows installer run 48230874788](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48230874788) passed TypeScript, tests, PowerShell validation, NSIS packaging, packaged-output verification and install/launch/uninstall smoke tests. Signing validation and release artifact uploads were skipped for this PR run.
+> - This is a bounded palette-copy extraction, not application-wide localization. Other screen/component text remains inline and is still tracked in the roadmap.
+
 
 
 ## What it does
@@ -146,7 +152,7 @@ The installer is currently **unsigned** because no trusted Authenticode certific
 
 ## Current user-experience work
 
-Aurora Glass is now the renderer on `main`: it provides a shared desktop shell and separate feature screens, archive-wide Exact/Fuzzy search, date bounds, opt-in local semantic and visual search, conversation attachment previews, fallback group/Other records, and filtered snapshot comparison. **Ctrl+K** opens a local command palette with grouped Exact Search results, matching archive file paths and supported quick actions. Full controller-hook decomposition, centralized screen copy, exhaustive component states and detailed accessibility behaviors remain follow-up work; see [UI/UX Specification](docs/UI-UX-SPEC.md) and [UI/UX Redesign](docs/UI-UX-REDESIGN.md).
+Aurora Glass is now the renderer on `main`: it provides a shared desktop shell and separate feature screens, archive-wide Exact/Fuzzy search, date bounds, opt-in local semantic and visual search, conversation attachment previews, fallback group/Other records, and filtered snapshot comparison. **Ctrl+K** opens a local command palette with grouped Exact Search results, matching archive file paths and supported quick actions. Full controller-hook decomposition, application-wide copy centralization beyond the command palette, exhaustive component states and detailed accessibility behaviors remain follow-up work; see [UI/UX Specification](docs/UI-UX-SPEC.md) and [UI/UX Redesign](docs/UI-UX-REDESIGN.md).
 
 
 ## Functional UX verification — 7 December 2026

@@ -1,6 +1,6 @@
 # UI/UX Redesign — Aurora Glass
 
-Status: **Aurora Glass Phases 0–8 and the command-palette follow-up (PR #49) are merged into `main` (9 December 2026).** The redesign milestone is complete as a renderer replacement; the project is not a stable 1.0 release and the follow-up gaps/manual acceptance gates below remain open.
+Status: **Aurora Glass Phases 0–8, command palette (PR #49), and palette-copy centralization (PR #50) are merged into `main` (9 December 2026).** The redesign milestone is complete as a renderer replacement; the project is not a stable 1.0 release and the follow-up gaps/manual acceptance gates below remain open.
 
 ## Current implementation
 
@@ -96,7 +96,7 @@ The remaining acceptance gates are intentionally not represented as CI-complete 
 
 ## Post-merge follow-up ownership
 
-The remaining implementation gaps are tracked in [ROADMAP.md](ROADMAP.md) and [UI-UX-SPEC.md](UI-UX-SPEC.md): real domain-hook extraction, complete string centralization, exhaustive UI-kit states, and detailed keyboard/accessibility behaviors. The command-palette follow-up adds grouped local Exact Search, file-path results, safe actions and arrow-key selection. Keep this record and the roadmap in sync with every follow-up implementation commit. Do not mark manual checks as passed until they are performed on the owner's real Windows device and archive.
+The remaining implementation gaps are tracked in [ROADMAP.md](ROADMAP.md) and [UI-UX-SPEC.md](UI-UX-SPEC.md): real domain-hook extraction, application-wide string centralization beyond the command palette, exhaustive UI-kit states, and detailed keyboard/accessibility behaviors. The command-palette follow-up adds grouped local Exact Search, file-path results, safe actions and arrow-key selection. Keep this record and the roadmap in sync with every follow-up implementation commit. Do not mark manual checks as passed until they are performed on the owner's real Windows device and archive.
 
 ## Command palette follow-up — 9 December 2026
 
@@ -104,4 +104,8 @@ The route-only palette has been extended to query the existing local Exact Searc
 
 ## Command-palette copy centralization — 9 December 2026
 
-All command-palette group names, action labels/descriptions/keywords, dialog and input labels, placeholder, search feedback and keyboard-footer hints now come from `src/renderer/src/ui/strings.en.ts`. `ArchiveShell.tsx` consumes the typed string object, and its group-name type is derived from the shared dictionary rather than duplicating display labels. Route IDs, result categories, API calls, and controller behavior are unchanged. This is a bounded extraction only; broader screen and shell copy still needs centralization.
+All command-palette group names, action labels/descriptions/keywords, dialog and input labels, placeholder, search feedback and keyboard-footer hints now come from `src/renderer/src/ui/strings.en.ts`. PR [#50](https://github.com/Alkbany/facebook-archive-explorer/pull/50) merged this bounded change as commit `b25395153aadd82084286b214788dc4d0eba564b`; Windows CI and installer checks passed. `ArchiveShell.tsx` consumes the typed string object, and its group-name type is derived from the shared dictionary rather than duplicating display labels. Route IDs, result categories, API calls, and controller behavior are unchanged. Broader screen and shell copy still needs centralization.
+
+## PR #50 verification record — 9 December 2026
+
+PR [#50](https://github.com/Alkbany/facebook-archive-explorer/pull/50) merged into `main` as `b25395153aadd82084286b214788dc4d0eba564b`. [Windows CI run 48230874811](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48230874811) passed TypeScript, **495 tests / 3 skipped across 79 files**, Electron build and all 36 synthetic screenshot captures. [Windows installer run 48230874788](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48230874788) passed PowerShell validation, NSIS, packaged-output verification and install/launch/uninstall smoke. Signing validation and release artifact upload were skipped on this PR run. This verifies only the bounded palette-copy extraction; other screen copy, real archive review and owner-device acceptance remain open.

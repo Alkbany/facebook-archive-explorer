@@ -445,7 +445,7 @@ Automated source-contract tests cover local API wiring, grouping, actions and ke
 
 ## Command-palette strings follow-up — 9 December 2026
 
-The command palette consumes a shared `paletteStrings` object from `src/renderer/src/ui/strings.en.ts` for group headings, action labels/descriptions/keywords, dialog/input/listbox labels, placeholder text, feedback and keyboard footer hints. This did not change navigation IDs, result categories, desktop API calls, or import/export/controller behavior. Regression coverage verifies both the centralized definitions and the shell's use of them.
+The command palette consumes a shared `paletteStrings` object from `src/renderer/src/ui/strings.en.ts` for group headings, action labels/descriptions/keywords, dialog/input/listbox labels, placeholder text, feedback and keyboard footer hints. This did not change navigation IDs, result categories, desktop API calls, or import/export/controller behavior. Regression coverage verifies both the centralized definitions and the shell's use of them, including the absence of hardcoded command-group display labels; the group-name type is derived from the dictionary.
 
 This is not application-wide localization completion: screen-level copy and remaining shell text still need to move into the shared strings module.
 

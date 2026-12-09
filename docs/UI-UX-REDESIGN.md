@@ -104,4 +104,4 @@ The route-only palette has been extended to query the existing local Exact Searc
 
 ## Command-palette copy centralization — 9 December 2026
 
-All command-palette group names, action labels/descriptions/keywords, dialog and input labels, placeholder, search feedback and keyboard-footer hints now come from `src/renderer/src/ui/strings.en.ts`. `ArchiveShell.tsx` consumes the typed string object. Route IDs, result categories, API calls, and controller behavior are unchanged. This is a bounded extraction only; broader screen and shell copy still needs centralization.
+All command-palette group names, action labels/descriptions/keywords, dialog and input labels, placeholder, search feedback and keyboard-footer hints now come from `src/renderer/src/ui/strings.en.ts`. `ArchiveShell.tsx` consumes the typed string object, and its group-name type is derived from the shared dictionary rather than duplicating display labels. Route IDs, result categories, API calls, and controller behavior are unchanged. This is a bounded extraction only; broader screen and shell copy still needs centralization.

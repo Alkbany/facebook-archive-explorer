@@ -37,6 +37,8 @@ describe('Aurora Glass command palette',()=>{
   expect(shell).toContain('paletteStrings.actions.compare.label');
   expect(shell).toContain('paletteStrings.actions.settings.label');
   expect(shell).toContain('paletteStrings.actions.shortcuts.label');
+  expect(shell).not.toContain("group:'Actions'");
+  expect(shell).not.toContain("group:'Go to'");
   expect(shell).not.toContain('restoreLocalDatabaseBackup()');
   expect(shell).toContain('model.chooseFolder()');
   expect(shell).toContain('model.importAllSupportedData()');

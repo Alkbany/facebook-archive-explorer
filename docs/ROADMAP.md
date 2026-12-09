@@ -40,7 +40,7 @@ The query uses Exact Search across eligible indexed records and a separate file-
 ### Command-palette copy centralization — 9 December 2026
 
 - [x] Move Ctrl+K group names, dialog/input labels, placeholder text, search feedback, footer hints, action labels/descriptions and action keywords into `src/renderer/src/ui/strings.en.ts`.
-- [x] Keep `ArchiveShell.tsx` consuming the shared strings object; leave route IDs, controller behavior and keyboard semantics unchanged.
+- [x] Keep `ArchiveShell.tsx` consuming the shared strings object; derive the group-name union from that object rather than duplicating visible labels, and leave route IDs, controller behavior and keyboard semantics unchanged.
 - [x] Extend command-palette regression tests to verify shared-string usage.
 - [ ] Continue extracting screen-specific copy and remaining shell labels. This is a bounded first slice, not completion of the application-wide localization task.
 

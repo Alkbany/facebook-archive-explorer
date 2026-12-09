@@ -466,7 +466,7 @@ The reusable kit now includes:
 - **Tabs / TabPanel:** associated tablist and panel IDs, one tab stop, selected state, disabled-tab skipping, Arrow Left/Right and Home/End navigation.
 - **Toast:** success/info/warning/error tones with `role=status` and polite live announcements, or `role=alert` and assertive announcements for errors.
 
-The development-only `#/kit` route shows the controls and state variations. Static-render tests verify ARIA and disabled/error states. This is not a claim that all real screens use these primitives; menus, modals, drawers, tooltips, skeletons and broader screen migration remain to do.
+The development-only `#/kit` route shows the controls and state variations. Source-contract tests verify ARIA and disabled/error states without importing TSX into the test TypeScript project. This is not a claim that all real screens use these primitives; menus, modals, drawers, tooltips, skeletons and broader screen migration remain to do.
 
 ## Controller safety boundary
 

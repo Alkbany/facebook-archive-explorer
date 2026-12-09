@@ -73,7 +73,7 @@ All assets are bundled locally; no CDN font, script or icon dependency was intro
 1. Full state/effect extraction into independent domain hooks is incomplete: `useArchive.ts` still holds central archive state and IPC orchestration; feature `use*.ts` modules remain typed adapters.
 2. Not all user-facing screen copy is centralized in `ui/strings.en.ts`; many screen labels and descriptions remain inline.
 3. The UI kit does not yet enumerate every requested state for every Select/menu, checkbox/radio/switch, tabs, tooltip, toast, modal, drawer and skeleton component.
-4. The command palette supports route navigation, but the complete grouped record-search experience across Messages, People, Media and Files and the full Actions group are not implemented.
+4. The command palette's grouped local Exact Search, file-path results, supported quick actions and keyboard navigation are implemented and merged in PR #49. Real-archive search relevance and owner-device acceptance remain open.
 5. Account rename is not represented by an existing controller operation and was not invented.
 6. Roving tab stops and all detailed keyboard/type-ahead behaviors are not proven for every tree/list/menu. Full screen-reader, forced-colors and 200% zoom testing remains outstanding.
 7. Real-archive acceptance, Arabic RTL and mixed-direction content, native Windows 100%/125%/150% scaling, 20k-row scroll profiling and owner-device visual review remain manual work.

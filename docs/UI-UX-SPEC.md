@@ -441,7 +441,7 @@ The palette follow-up is merged into `main` by [PR #49](https://github.com/Alkba
 - Arrow Up/Down move the active result and Enter opens it. The dialog exposes listbox/option semantics and polite search status; the global listener uses `WindowEventMap['keydown']` and the input uses the React event type, and stale query results are cleared immediately.
 - Exact Search uses the existing local search index and respects its inclusion policy. No new IPC, parser, importer, database schema or model behavior was added. Semantic, Visual and Assistant queries remain in their existing Search workspace.
 
-Automated source-contract tests cover local API wiring, grouping, actions and keyboard/accessibility entry points; result-limit assertions match the `recordResult` and `fileResult` values returned by `Promise.allSettled`. Real-archive search relevance and owner-device usability still need manual acceptance.
+Automated source-contract tests cover local API wiring, grouping, actions and keyboard/accessibility entry points; result-limit assertions match the `recordResult` and `fileResult` values returned by `Promise.allSettled`. The feature is merged in PR #49 and passed Windows CI plus installer smoke checks. Real-archive search relevance and owner-device usability still need manual acceptance.
 
 ## Controller safety boundary
 

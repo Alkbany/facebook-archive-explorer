@@ -1,6 +1,6 @@
 ## Aurora Glass renderer replacement — merged 9 December 2026
 
-**Current state:** PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48) was merged into `main`. Merge commit: [`d7b4706`](https://github.com/Alkbany/facebook-archive-explorer/commit/d7b470634b4c50ed010a323208829dabc8333c8f). The earlier renderer replacement/depth-first/functional UX notes below are historical checkpoints and are superseded by this section.
+**Current state:** Aurora Glass PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48) and the command-palette follow-up PR [#49](https://github.com/Alkbany/facebook-archive-explorer/pull/49) are merged into `main`. The renderer milestone and command-palette implementation are complete; real-archive acceptance and the other follow-up gaps remain open. Earlier renderer replacement/depth-first/functional UX notes below are historical checkpoints and are superseded by this section.
 
 - [x] Complete Phases 0–8 of the Aurora Glass prompt: baseline inventory; renderer replacement; tokens/themes; typed archive model; shared components; shell/navigation; feature screens; source/design/test/screenshot verification; and documentation/PR.
 - [x] Synchronize the redesign branch with the latest `main` history without force-pushing, then merge PR #48.

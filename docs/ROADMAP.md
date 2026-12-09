@@ -87,8 +87,19 @@ Installer signature validation and release uploads were skipped because this was
 - [x] Respect `prefers-reduced-motion` by removing the skeleton shimmer animation.
 - [x] Extend the development-only kit showcase.
 - [x] Add source-contract regression tests for Tooltip trigger relationships, Skeleton variants and reduced-motion behavior.
-- [ ] Complete Windows CI, installer verification and merge.
+- [x] Complete Windows CI, installer verification and merge via PR #52.
 - [ ] Continue with menus, modal/dialog, drawer and production-screen integration; those gaps remain open.
+
+### Latest merged Tooltip/Skeleton verification — 9 December 2026
+
+**Merged:** PR [#52](https://github.com/Alkbany/facebook-archive-explorer/pull/52), merge commit [`284639c`](https://github.com/Alkbany/facebook-archive-explorer/commit/284639cc45fa2a2746e74bda3437250fdbaafa38).
+
+- [x] Merge Tooltip and Skeleton primitives into `main`; both are demonstrated in the development-only `#/kit` page.
+- [x] Verify [Windows CI run 48233475211](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48233475211): design audit, TypeScript, **504 passed / 3 skipped across 80 test files**, Electron build and 36 screenshot captures succeeded. [Artifact 16252115467](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48233475211/artifacts/16252115467).
+- [x] Verify [Windows installer run 48233475218](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48233475218): type-check, tests, PowerShell validation, NSIS packaging, package verification and install/launch/uninstall smoke passed.
+- [ ] Add menus, modal/dialog and drawer primitives, then migrate production screens only where their behavior requires them.
+
+Signing verification and release uploads were skipped because this was PR validation, not a signed release workflow.
 
 ### Aurora follow-up backlog
 

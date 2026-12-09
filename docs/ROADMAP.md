@@ -104,9 +104,9 @@ Signing verification and release uploads were skipped because this was PR valida
 ### UI kit Menu follow-up — 9 December 2026
 
 - [x] Add a Menu primitive with trigger/menu/menuitem ARIA semantics, generated IDs and explicit disabled/danger item states.
-- [x] Support Arrow Up/Down, Home/End, Escape-to-close with focus restoration, Tab close and focus-leave dismissal.
+- [x] Support Arrow Up/Down, Home/End, Escape-to-close with focus restoration, Tab close, focus-leave dismissal and outside-pointer dismissal.
 - [x] Demonstrate the menu and action callbacks in the development-only kit page.
-- [x] Add source-contract tests for keyboard behavior, focus management, disabled items and danger states. The first CI run exposed a stale assertion (`firstEnabled`); it now checks the actual `enabledIndexes[0]` implementation.
+- [x] Add source-contract tests for keyboard behavior, focus management, disabled items, danger states and outside-pointer dismissal. The first CI run exposed a stale assertion (`firstEnabled`); it now checks the actual `enabledIndexes[0]` implementation.
 - [ ] Complete Windows CI, installer verification and merge.
 - [ ] Continue with modal/dialog, drawer and production-screen integration.
 

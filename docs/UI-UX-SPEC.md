@@ -488,7 +488,7 @@ The development-only `#/kit` route shows the controls and state variations. Sour
 - Menu surfaces and actions use `role=menu` / `role=menuitem`; disabled items remain disabled and are skipped during arrow-key movement.
 - Arrow Up/Down cycle through enabled items; Home/End focus the first/last enabled item; Escape closes and restores trigger focus; Tab closes as focus leaves the menu.
 - Danger items use semantic danger color/state. The development kit provides an interactive example.
-- Modal/dialog, drawer and production-screen integration remain open; Windows CI and installer verification are pending.
+- Modal/dialog, drawer and production-screen integration remain open. The first Windows CI attempt exposed a test-only stale identifier assertion (`firstEnabled`), now corrected to match `enabledIndexes[0]`; CI and installer verification are being rerun.
 
 ## Controller safety boundary
 

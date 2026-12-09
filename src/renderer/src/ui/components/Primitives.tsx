@@ -108,6 +108,7 @@ export function Menu({label,items,disabled=false,align='end'}:{
  const generatedId=useId();
  const triggerId='menu-trigger-'+generatedId;
  const menuId='menu-'+generatedId;
+ const rootRef=useRef<HTMLDivElement>(null);
  const triggerRef=useRef<HTMLButtonElement>(null);
  const itemRefs=useRef<Array<HTMLButtonElement|null>>([]);
  const [open,setOpen]=useState(false);
@@ -120,6 +121,15 @@ export function Menu({label,items,disabled=false,align='end'}:{
  useEffect(()=>{
   if(open&&enabledIndexes.length)focusItem(enabledIndexes[0]);
  },[open,items.length]);
+ useEffect(()=>{
+  if(!open)return;
+  const handleOutsidePointer=(event:PointerEvent)=>{
+   const target=event.target;
+   if(target instanceof Node&&!rootRef.current?.contains(target))setOpen(false);
+  };
+  document.addEventListener('pointerdown',handleOutsidePointer);
+  return()=>document.removeEventListener('pointerdown',handleOutsidePointer);
+ },[open]);
  const moveFocus=(current:number,direction:-1|1)=>{
   if(!enabledIndexes.length)return;
   const position=enabledIndexes.indexOf(current);
@@ -134,7 +144,7 @@ export function Menu({label,items,disabled=false,align='end'}:{
   else if(event.key==='Escape'){event.preventDefault();closeMenu(true);}
   else if(event.key==='Tab'){setOpen(false);}
  };
- return <div className="menu-root" onBlurCapture={event=>{
+ return <div ref={rootRef} className="menu-root" onBlurCapture={event=>{
   const next=event.relatedTarget;
   if(!(next instanceof Node)||!event.currentTarget.contains(next))setOpen(false);
  }}>
@@ -148,6 +158,7 @@ export function Menu({label,items,disabled=false,align='end'}:{
   </div>}
  </div>;
 }
+
 
 export function Tooltip({content,children,className=''}:{
  content:string;children:(describedById:string)=>ReactNode;className?:string

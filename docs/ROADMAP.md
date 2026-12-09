@@ -37,12 +37,19 @@ The installer-signature verification and installer artifact uploads were skipped
 The query uses Exact Search across eligible indexed records and a separate file-inventory name/path search. It does not invoke Semantic/Visual models from the palette; those remain explicit choices in the Search workspace.
 
 
+### Command-palette copy centralization — 9 December 2026
+
+- [x] Move Ctrl+K group names, dialog/input labels, placeholder text, search feedback, footer hints, action labels/descriptions and action keywords into `src/renderer/src/ui/strings.en.ts`.
+- [x] Keep `ArchiveShell.tsx` consuming the shared strings object; leave route IDs, controller behavior and keyboard semantics unchanged.
+- [x] Extend command-palette regression tests to verify shared-string usage.
+- [ ] Continue extracting screen-specific copy and remaining shell labels. This is a bounded first slice, not completion of the application-wide localization task.
+
 ### Aurora follow-up backlog
 
 These are disclosed gaps from the merged UI specification, not completed features. Address them incrementally and keep this list synchronized with the implementation:
 
 1. Split the remaining state/effect ownership in `useArchive.ts` into genuine feature-domain hooks without changing IPC or import behavior.
-2. Centralize all user-facing screen/component strings in `ui/strings.en.ts`.
+2. Continue centralizing all user-facing screen/component strings in `ui/strings.en.ts`. The command-palette action labels, descriptions, groups, feedback and keyboard hints are centralized; other screens and most shell labels still contain inline copy.
 3. Complete the component kit's state coverage for menus/selects, choice controls, tabs, toasts, modals, drawers, tooltips and skeletons.
 4. [x] Extend the command palette to local Exact Search results grouped by Messages, People, Media and Files, matching archive file paths, and supported actions. Arrow Up/Down and Enter select results; search uses the existing local desktop API without changing IPC or the search index. Merged in [PR #49](https://github.com/Alkbany/facebook-archive-explorer/pull/49); hosted Windows CI/installer verification passed. Real-archive acceptance remains open.
 5. Complete keyboard/focus/ARIA behaviors, including roving tab stops, import progress announcements and large-list accessibility semantics.

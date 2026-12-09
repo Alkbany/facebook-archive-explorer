@@ -71,7 +71,7 @@ All assets are bundled locally; no CDN font, script or icon dependency was intro
 ## Spec items skipped or only partially implemented
 
 1. Full state/effect extraction into independent domain hooks is incomplete: `useArchive.ts` still holds central archive state and IPC orchestration; feature `use*.ts` modules remain typed adapters.
-2. Not all user-facing screen copy is centralized in `ui/strings.en.ts`; many screen labels and descriptions remain inline.
+2. Command-palette groups, action labels/descriptions/keywords, dialog text, search feedback and keyboard hints are centralized in `ui/strings.en.ts`. Other screen labels and most remaining shell text are still inline; application-wide centralization remains incomplete.
 3. The UI kit does not yet enumerate every requested state for every Select/menu, checkbox/radio/switch, tabs, tooltip, toast, modal, drawer and skeleton component.
 4. The command palette's grouped local Exact Search, file-path results, supported quick actions and keyboard navigation are implemented and merged in PR #49. Real-archive search relevance and owner-device acceptance remain open.
 5. Account rename is not represented by an existing controller operation and was not invented.
@@ -101,3 +101,7 @@ The remaining implementation gaps are tracked in [ROADMAP.md](ROADMAP.md) and [U
 ## Command palette follow-up — 9 December 2026
 
 The route-only palette has been extended to query the existing local Exact Search API and archive file inventory after a short debounce. Record results are grouped into Messages, People, Media and Files; file-path matches appear in Files. Message results open the corresponding anchored conversation; other record results open their source file in Files. Supported actions cover backup selection, Import All, pause/resume, database backup export, Compare, Settings and keyboard shortcuts. Arrow Up/Down and Enter are supported, the global keyboard listener uses `WindowEventMap['keydown']` and the input handler uses the React event type, stale results are cleared as each query changes, stale requests are cancelled, and a failure in one search source does not discard the other source's results. This work changes only the renderer and its tests; the IPC/preload contract, SQLite schema, parsers, importers and local models are unchanged. Real-archive relevance and usability review remain open.
+
+## Command-palette copy centralization — 9 December 2026
+
+All command-palette group names, action labels/descriptions/keywords, dialog and input labels, placeholder, search feedback and keyboard-footer hints now come from `src/renderer/src/ui/strings.en.ts`. `ArchiveShell.tsx` consumes the typed string object. Route IDs, result categories, API calls, and controller behavior are unchanged. This is a bounded extraction only; broader screen and shell copy still needs centralization.

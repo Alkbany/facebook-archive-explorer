@@ -1,5 +1,5 @@
-import { useId,useRef,type ButtonHTMLAttributes,type HTMLAttributes,type InputHTMLAttributes,type KeyboardEvent as ReactKeyboardEvent,type ReactNode } from 'react';
-import { ChevronLeft,ChevronRight,CircleAlert,LoaderCircle } from 'lucide-react';
+import { useEffect,useId,useRef,useState,type ButtonHTMLAttributes,type HTMLAttributes,type InputHTMLAttributes,type KeyboardEvent as ReactKeyboardEvent,type ReactNode } from 'react';
+import { ChevronDown,ChevronLeft,ChevronRight,CircleAlert,LoaderCircle } from 'lucide-react';
 
 type Variant='primary'|'glass'|'ghost'|'danger';
 export function Button({variant='glass',size='normal',loading=false,leading,trailing,className='',children,disabled,...props}:ButtonHTMLAttributes<HTMLButtonElement>&{variant?:Variant;size?:'normal'|'small';loading?:boolean;leading?:ReactNode;trailing?:ReactNode}){
@@ -100,6 +100,55 @@ export function Toast({tone='info',title,children,className=''}:{
   <span>{children}</span>
  </div>;
 }
+
+export type MenuItem={id:string;label:string;onSelect:()=>void;disabled?:boolean;tone?:'normal'|'danger'};
+export function Menu({label,items,disabled=false,align='end'}:{
+ label:string;items:readonly MenuItem[];disabled?:boolean;align?:'start'|'end'
+}){
+ const generatedId=useId();
+ const triggerId='menu-trigger-'+generatedId;
+ const menuId='menu-'+generatedId;
+ const triggerRef=useRef<HTMLButtonElement>(null);
+ const itemRefs=useRef<Array<HTMLButtonElement|null>>([]);
+ const [open,setOpen]=useState(false);
+ const enabledIndexes=items.map((item,index)=>item.disabled?-1:index).filter(index=>index>=0);
+ const focusItem=(index:number)=>itemRefs.current[index]?.focus();
+ const closeMenu=(restoreFocus:boolean)=>{
+  setOpen(false);
+  if(restoreFocus)triggerRef.current?.focus();
+ };
+ useEffect(()=>{
+  if(open&&enabledIndexes.length)focusItem(enabledIndexes[0]);
+ },[open,items.length]);
+ const moveFocus=(current:number,direction:-1|1)=>{
+  if(!enabledIndexes.length)return;
+  const position=enabledIndexes.indexOf(current);
+  const next=enabledIndexes[(Math.max(0,position)+direction+enabledIndexes.length)%enabledIndexes.length];
+  focusItem(next);
+ };
+ const handleItemKeyDown=(event:ReactKeyboardEvent<HTMLButtonElement>,index:number)=>{
+  if(event.key==='ArrowDown'){event.preventDefault();moveFocus(index,1);}
+  else if(event.key==='ArrowUp'){event.preventDefault();moveFocus(index,-1);}
+  else if(event.key==='Home'){event.preventDefault();focusItem(enabledIndexes[0]);}
+  else if(event.key==='End'){event.preventDefault();focusItem(enabledIndexes[enabledIndexes.length-1]);}
+  else if(event.key==='Escape'){event.preventDefault();closeMenu(true);}
+  else if(event.key==='Tab'){setOpen(false);}
+ };
+ return <div className="menu-root" onBlurCapture={event=>{
+  const next=event.relatedTarget;
+  if(!(next instanceof Node)||!event.currentTarget.contains(next))setOpen(false);
+ }}>
+  <button ref={triggerRef} id={triggerId} type="button" className="menu-trigger" aria-haspopup="menu" aria-expanded={open} aria-controls={menuId} disabled={disabled} onClick={()=>setOpen(value=>!value)} onKeyDown={event=>{
+   if(event.key==='ArrowDown'){event.preventDefault();setOpen(true);}
+   else if(event.key==='ArrowUp'){event.preventDefault();setOpen(true);requestAnimationFrame(()=>focusItem(enabledIndexes[enabledIndexes.length-1]));}
+   else if(event.key==='Escape'&&open){event.preventDefault();closeMenu(true);}
+  }}>{label}<ChevronDown aria-hidden="true"/></button>
+  {open&&<div id={menuId} className={'menu-surface menu-align-'+align} role="menu" aria-labelledby={triggerId}>
+   {items.map((item,index)=><button key={item.id} ref={element=>{itemRefs.current[index]=element;}} type="button" role="menuitem" className={'menu-item'+(item.tone==='danger'?' menu-item-danger':'')} disabled={item.disabled} tabIndex={-1} onKeyDown={event=>handleItemKeyDown(event,index)} onClick={()=>{setOpen(false);item.onSelect();}}>{item.label}</button>)}
+  </div>}
+ </div>;
+}
+
 export function Tooltip({content,children,className=''}:{
  content:string;children:(describedById:string)=>ReactNode;className?:string
 }){

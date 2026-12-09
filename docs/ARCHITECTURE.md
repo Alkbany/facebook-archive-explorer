@@ -84,15 +84,8 @@ The preload is intentionally emitted as a single CommonJS file at `out/preload/i
 
 ## Renderer presentation boundary
 
-The previous `src/renderer/src/desktop/ArchiveDesktop.tsx` component and
-`src/renderer/src/desktop.css` stylesheet are removed. The renderer entry
-imports only `workspace.css`; `App.tsx` retains application state and
-orchestration and mounts `workspace/ArchiveWorkspace.tsx`.
+The renderer uses the Aurora Glass presentation introduced by PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48). The shared shell, design tokens, reusable primitives and Night/Day themes live under `src/renderer/src/ui/`; typed feature screens live under `src/renderer/src/screens/`. The central archive/controller state remains in `src/renderer/src/state/useArchive.ts`.
 
-The workspace root owns the visual shell and independent screen layouts:
-Overview, three-pane Messages, dark Media Library, file-manager Archive Files,
-People, Activity, Search & AI, and preserved-data screens. The replacement UI
-must not import or wrap the former component, retain its CSS class system, or
-add a compatibility stylesheet over it. UI tests assert that the old renderer
-paths remain absent. The screenshot fixtures use synthetic data only and are
-not evidence of correctness on a real personal archive.
+The renderer consumes the existing typed preload API. It must not gain direct filesystem, database, Node.js, or unrestricted IPC access. Archive discovery, import orchestration, SQLite ownership, media streaming and local-model services remain outside the presentation layer. PRs [#49](https://github.com/Alkbany/facebook-archive-explorer/pull/49)–[#53](https://github.com/Alkbany/facebook-archive-explorer/pull/53) extend the command palette and development-only component kit; they do not change the archive/import/IPC/database boundaries.
+
+The development-only `#/kit` route demonstrates the shared controls and feedback primitives. It is not a claim that every production screen has migrated to every primitive. Modal/dialog and drawer primitives, further feature-hook decomposition, real-archive acceptance and detailed accessibility review remain open. Synthetic screenshot fixtures demonstrate renderer mounting/layout only, not correctness on a real personal archive.

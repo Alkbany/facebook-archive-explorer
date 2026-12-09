@@ -1,3 +1,32 @@
+## Aurora Glass renderer replacement — merged 9 December 2026
+
+**Current state:** PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48) was merged into `main`. Merge commit: [`d7b4706`](https://github.com/Alkbany/facebook-archive-explorer/commit/d7b470634b4c50ed010a323208829dabc8333c8f). The earlier renderer replacement/depth-first/functional UX notes below are historical checkpoints and are superseded by this section.
+
+- [x] Complete Phases 0–8 of the Aurora Glass prompt: baseline inventory; renderer replacement; tokens/themes; typed archive model; shared components; shell/navigation; feature screens; source/design/test/screenshot verification; and documentation/PR.
+- [x] Synchronize the redesign branch with the latest `main` history without force-pushing, then merge PR #48.
+- [x] Verify the merged source head `05e19502f6fbd33bec5f0c3b67ab7688ea33426f` with [Windows CI run 48034002845](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002845): TypeScript, **489 tests passed / 3 skipped across 78 files**, Electron build and 36 synthetic Night/Day/compact screenshot captures passed.
+- [x] Verify Windows packaging on the same source head with [Windows installer run 48034002714](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002714): type-check, tests, PowerShell checks, NSIS packaging, packaged-output verification and install/launch/uninstall smoke tests passed.
+- [x] Publish the latest screenshot set as [artifact 16156046098](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002845/artifacts/16156046098). These previews use synthetic models and do not establish real-archive correctness.
+- [ ] Run the app against the owner's real directory and ZIP archives; verify source files remain unchanged and every core workflow behaves correctly.
+- [ ] Complete Arabic RTL and mixed-direction review, Windows 100%/125%/150% scaling, 200% zoom, keyboard-only, screen-reader and forced-colors review.
+- [ ] Profile large lists (including 20k-row cases), and validate local AI quality, RAM/VRAM, disk use and latency on the target device.
+- [ ] Complete owner visual acceptance and the separate stable 1.0 release checklist.
+
+### Aurora follow-up backlog
+
+These are disclosed gaps from the merged UI specification, not completed features. Address them incrementally and keep this list synchronized with the implementation:
+
+1. Split the remaining state/effect ownership in `useArchive.ts` into genuine feature-domain hooks without changing IPC or import behavior.
+2. Centralize all user-facing screen/component strings in `ui/strings.en.ts`.
+3. Complete the component kit's state coverage for menus/selects, choice controls, tabs, toasts, modals, drawers, tooltips and skeletons.
+4. Extend the command palette from route navigation to grouped record results for Messages, People, Media and Files, plus supported action commands.
+5. Complete keyboard/focus/ARIA behaviors, including roving tab stops, import progress announcements and large-list accessibility semantics.
+6. Keep account rename deferred until an explicit product decision and a supported controller/API operation are designed; do not add UI-only fake behavior.
+
+The original owner-supplied phase prompt remains preserved in [AURORA-GLASS-PROMPT.md](AURORA-GLASS-PROMPT.md). The redesign is a merged UI milestone, not a claim that all manual acceptance gates or the stable 1.0 product are complete.
+
+---
+
 > **Current UI replacement (7 December 2026):** The old `ArchiveDesktop.tsx` component and `desktop.css` stylesheet are deleted. The new `ArchiveWorkspace.tsx` root and sole `workspace.css` stylesheet provide separate Overview, Messages, Media Library, Archive Files, People, Activity, Search & AI, and preserved-data screens. The existing controller, preload API, importers, SQLite, source provenance, media streaming, and local AI remain in place.
 
 > **Latest verified Renderer and Windows test build (7 December 2026):** Code commit [`d84e80d`](https://github.com/Alkbany/facebook-archive-explorer/commit/d84e80d5b73026f5856aab8d42732c4480bc9dee). [CI run 47728061861](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47728061861) passed TypeScript, **489 tests across 78 files (3 skipped)**, Electron build, and five Electron screenshots at 1664×967. [Windows installer run 47728061898](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47728061898) passed TypeScript, unit tests, PowerShell release-script validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests. The personal-use installer is version 0.2.4.0 with SHA-256 `348353641f69d19e84ec6591a80523cee9db5032089c9f7494a9066c498d5902`; [artifact 16020043937](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47728061898/artifacts/16020043937), digest `d741f332804dc7b7ba90e13bf00ba6c6e16300e6a2bb675da70949225e906bf5`. The build is unsigned because no trusted Authenticode certificate is configured. The five screenshot fixtures use synthetic sample data, not a personal archive. Real-archive, Arabic/RTL, scaling, and owner-device acceptance remain release gates.

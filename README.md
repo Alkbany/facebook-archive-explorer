@@ -2,13 +2,13 @@
 
 A local-first **Windows desktop application** for exploring personal Facebook data exports. It reads extracted export folders and ZIP backups in place, imports reviewed data into a local SQLite database, and provides browsing, search, media playback, backup comparison, and optional local AI.
 
-> **Aurora Glass redesign — feature branch `redesign/aurora-glass` (8 December 2026):** the previous presentation has been replaced by the Aurora shell, typed feature screens, Night / Day themes and reusable glass surfaces. This work is on the feature branch and is proposed for review; it has not been merged into `main`.
-> - [Windows CI run 48013681668](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668) passed TypeScript, the Aurora source/design audit, **489 tests across 78 files (3 skipped)**, the Electron build and all 36 screenshot captures.
-> - [Windows installer run 48013681679](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681679) passed NSIS packaging, packaged-output verification and hosted install / launch / uninstall smoke tests.
-> - [36-screen screenshot artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668/artifacts/16145174812): all 16 main screens in Night and Day at 1664×967, plus compact Messages and Media at 1024×700 in both themes. These previews use synthetic data only.
-> - The installer is unsigned because no Authenticode certificate is configured. Real archive, Arabic RTL, Windows scaling and owner-device acceptance remain manual release gates.
-> - The redesign preserves the existing read-only archive, import pipeline, SQLite, IPC/preload contract and local AI runtime. `App.tsx` is the route/preview entry point; the shell and screens are under `src/renderer/src/ui/` and `src/renderer/src/screens/`.
-> - This branch is not a stable 1.0 release. Review the [UI/UX specification](docs/UI-UX-SPEC.md) and [redesign record](docs/UI-UX-REDESIGN.md) for implementation details and skipped items.
+> **Aurora Glass renderer — merged into `main` on 9 December 2026 (PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48)).** The former renderer presentation was replaced by the Aurora shell, typed screen modules, Night / Day themes and reusable glass surfaces. The merge commit is [`d7b4706`](https://github.com/Alkbany/facebook-archive-explorer/commit/d7b470634b4c50ed010a323208829dabc8333c8f).
+> - [Post-sync Windows CI run 48034002845](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002845) passed TypeScript, the unit suite (**489 passed, 3 skipped across 78 files**), Electron build and the complete 36-image screenshot suite.
+> - [Post-sync Windows installer run 48034002714](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002714) passed type-checking, tests, PowerShell validation, NSIS packaging, package verification and install / launch / uninstall smoke tests.
+> - [36-image screenshot artifact 16156046098](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002845/artifacts/16156046098) contains 16 screens in Night and Day at 1664×967, plus compact Messages and Media at 1024×700 in both themes. Previews use synthetic data only.
+> - The installer remains unsigned because no Authenticode certificate is configured. Real-archive, Arabic RTL, Windows scaling, accessibility and owner-device acceptance remain open; this is not a stable 1.0 release.
+> - The redesign preserves the read-only archive, import pipeline, SQLite, IPC/preload contract and local AI runtime. The shell and screens are under `src/renderer/src/ui/` and `src/renderer/src/screens/`; the central typed archive/controller model remains in `src/renderer/src/state/useArchive.ts`.
+> - See the [UI/UX specification](docs/UI-UX-SPEC.md), [redesign implementation record](docs/UI-UX-REDESIGN.md), and [roadmap](docs/ROADMAP.md) for remaining follow-up work.
 
 ## What it does
 
@@ -139,7 +139,7 @@ The installer is currently **unsigned** because no trusted Authenticode certific
 
 ## Current user-experience work
 
-The Aurora branch provides a shared desktop shell and separate feature screens, plus archive-wide Exact/Fuzzy search, date bounds, opt-in local semantic and visual search, conversation attachment previews, fallback group/Other records, and filtered snapshot comparison. **Ctrl+K** opens the command palette. The full original requirements, current implementation boundaries and skipped items are recorded in [UI/UX Specification](docs/UI-UX-SPEC.md) and [UI/UX Redesign](docs/UI-UX-REDESIGN.md).
+Aurora Glass is now the renderer on `main`: it provides a shared desktop shell and separate feature screens, archive-wide Exact/Fuzzy search, date bounds, opt-in local semantic and visual search, conversation attachment previews, fallback group/Other records, and filtered snapshot comparison. **Ctrl+K** opens the route-navigation command palette. Full record search/actions in the palette, complete controller-hook decomposition, centralized screen copy, exhaustive component states and detailed accessibility behaviors remain follow-up work; see [UI/UX Specification](docs/UI-UX-SPEC.md) and [UI/UX Redesign](docs/UI-UX-REDESIGN.md).
 
 
 ## Functional UX verification — 7 December 2026

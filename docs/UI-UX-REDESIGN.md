@@ -1,6 +1,6 @@
 # UI/UX Redesign — Aurora Glass
 
-Status: **Phases 0–7 implemented on `redesign/aurora-glass`; Phase 8 documentation and PR prepared on 8 December 2026.** The feature branch has not been merged into `main`. The project is not a 1.0 release.
+Status: **Aurora Glass Phases 0–8 are merged into `main` through PR #48 (9 December 2026).** The redesign milestone is complete as a renderer replacement; the project is not a stable 1.0 release and the follow-up gaps/manual acceptance gates below remain open.
 
 ## Current implementation
 
@@ -42,13 +42,14 @@ This is a UI redesign, not a parser or data-model expansion. A screen preserves 
 - Made the Messages details pane default to closed at compact widths, avoiding an inspector overlay hiding the conversation thread.
 - Added an Aurora source audit for raw CSS colors/pixels outside token files, physical-direction CSS, too-small font declarations, disallowed blur, renderer HTTP(S) URLs and untyped `any`.
 
-## Verification (8 December 2026)
+## Merge and verification (9 December 2026)
 
-- [Windows CI run 48013681668](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668): type-check passed; Aurora design audit passed; **489 tests passed, 3 skipped, across 78 test files**; Electron production build passed; complete screenshot suite passed.
-- [Windows installer run 48013681679](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681679): type-check, tests, PowerShell release-script validation, NSIS packaging, packaged-output verification and install/launch/uninstall smoke tests passed.
-- [Screenshot artifact 16145174812](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668/artifacts/16145174812): 36 synthetic preview captures — 16 screens in Night and Day at 1664×967, plus Messages and Media in both themes at 1024×700.
-- [Earlier five-screen baseline preview](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988383/artifacts/16037314026) is retained as a pre-Aurora visual comparison artifact. Both artifact sets contain sample data, not the owner's Facebook export.
-- The Windows installer is unsigned because the repository has no configured Authenticode certificate.
+- PR [#48 — Aurora Glass: replace the renderer with phased UI redesign](https://github.com/Alkbany/facebook-archive-explorer/pull/48) is **merged** into `main`.
+- Merge commit: [`d7b4706`](https://github.com/Alkbany/facebook-archive-explorer/commit/d7b470634b4c50ed010a323208829dabc8333c8f). The merged source head was `05e19502f6fbd33bec5f0c3b67ab7688ea33426f`.
+- [Post-sync Windows CI run 48034002845](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002845): TypeScript passed; **489 tests passed, 3 skipped, across 78 files**; Electron production build and all screenshot captures passed.
+- [Post-sync Windows installer run 48034002714](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002714): type-check, tests, PowerShell validation, NSIS packaging, packaged-output verification and hosted install/launch/uninstall smoke tests passed.
+- [Screenshot artifact 16156046098](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002845/artifacts/16156046098): 36 synthetic previews — 16 screens in Night and Day at 1664×967, plus Messages and Media at 1024×700 in both themes.
+- The installer is unsigned because no Authenticode certificate is configured. Synthetic screenshots do not verify real-archive behavior. Real-data, Arabic RTL, display scaling, accessibility and owner-device acceptance remain open.
 
 ## Dependencies and licenses
 
@@ -83,3 +84,7 @@ All assets are bundled locally; no CDN font, script or icon dependency was intro
 - [ ] Profile large lists and confirm scrolling remains responsive; verify the app does not make unrequested network calls or fetch URLs from the archive.
 
 The remaining acceptance gates are intentionally not represented as CI-complete or as a stable release. See [UI-UX-SPEC.md](UI-UX-SPEC.md) for the full owner-supplied A–M design brief and preserved feature map.
+
+## Post-merge follow-up ownership
+
+The remaining implementation gaps are tracked in [ROADMAP.md](ROADMAP.md) and [UI-UX-SPEC.md](UI-UX-SPEC.md): real domain-hook extraction, complete string centralization, exhaustive UI-kit states, full command-palette record/actions search, and keyboard/accessibility behaviors. Keep this record and the roadmap in sync with every follow-up implementation commit. Do not mark manual checks as passed until they are performed on the owner's real Windows device and archive.

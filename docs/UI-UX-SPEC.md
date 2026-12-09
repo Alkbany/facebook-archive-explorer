@@ -1,15 +1,15 @@
 # Aurora Glass — UI/UX Specification
 
-Status: **Phases 0–7 implemented on `redesign/aurora-glass`; Phase 8 documentation and PR #48 are open.** The branch is being synchronized with the latest `main` history without force-pushing. Not merged and not a stable 1.0 release.
+Status: **Aurora Glass Phases 0–8 and PR #48 are merged into `main` (9 December 2026).** This completes the specified renderer-replacement phase sequence, not the stable 1.0 release; partial items and manual acceptance gates remain listed below.
 
-## Latest verification
+## Latest merged verification
 
-- Code commit verified: `be10a2c2965b310ae9710cec1dff5fbbe2d0b202`.
-- Documentation commit verified by [Windows CI run 48014668690](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48014668690).
-- [Windows CI run 48013681668](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668): TypeScript, Aurora design audit, **489 tests passed / 3 skipped across 78 files**, Electron build and 36 screenshots all passed.
-- [Windows installer run 48013681679](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681679): NSIS packaging, package verification, install / launch / uninstall smoke tests passed.
-- [Screenshot artifact 16145174812](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668/artifacts/16145174812): 16 screens in Night and Day at 1664×967 plus Messages and Media at 1024×700 in both themes (36 images total); synthetic data only.
-- Installer is unsigned because no Authenticode certificate is configured. Real-archive and owner-device acceptance remain open.
+- PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48) merged into `main`; merge commit: `d7b470634b4c50ed010a323208829dabc8333c8f`.
+- Merged source head: `05e19502f6fbd33bec5f0c3b67ab7688ea33426f`.
+- [Windows CI run 48034002845](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002845): TypeScript and design/source checks passed; **489 tests passed / 3 skipped across 78 files**; Electron build and 36 screenshot captures passed.
+- [Windows installer run 48034002714](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002714): NSIS packaging, package verification and install / launch / uninstall smoke tests passed.
+- [Screenshot artifact 16156046098](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002845/artifacts/16156046098): 16 screens in Night and Day at 1664×967 plus Messages and Media at 1024×700 in both themes; synthetic data only.
+- The installer is unsigned because no Authenticode certificate is configured. Real-archive, owner-device and accessibility acceptance remain open.
 
 ## Phase 0 source inventory
 
@@ -407,7 +407,7 @@ The line numbers refer to the current Phase 0 `src/renderer/src/App.tsx`. A stat
 - **Phase 5 — Shell:** the Aurora shell, navigation, theme controls, command palette and keyboard entry points are implemented.
 - **Phase 6 — Screens:** the screen set is implemented; Search includes date bounds and local semantic / visual opt-in states, Sections exposes fallback records, Compare exposes type/section/query filters and CSV/JSON export, and Messages renders attachment previews.
 - **Phase 7 — Verification:** design audit, source-contract tests, theme/screen screenshot suite and Windows installer checks passed on the recorded code commit.
-- **Phase 8 — Documentation and PR:** this specification, README and redesign record are updated on the feature branch; the pull request targets `main`.
+- **Phase 8 — Documentation and PR:** this specification, README and redesign record were updated, PR #48 was merged into `main`, and the merged source head passed Windows CI plus installer verification.
 
 ## Spec items skipped or only partially implemented
 

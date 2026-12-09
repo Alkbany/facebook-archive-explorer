@@ -416,11 +416,24 @@ These items are intentionally disclosed rather than represented as complete:
 1. **Controller hook decomposition:** `useArchive.ts` still owns much of the archive state and IPC orchestration. Feature-specific `use*.ts` modules provide typed adapters/projections; all state/effects have not been moved into independent domain hooks.
 2. **Single source for copy:** `ui/strings.en.ts` centralizes navigation/route labels, but many screen and component strings remain inline rather than every user-facing string being centralized.
 3. **Full component-state gallery:** the shared primitive set and `#/kit` route exist, but the kit does not exhaustively demonstrate every requested state for every select/menu, checkbox/radio/switch, tab, toast, modal, drawer, tooltip and skeleton component.
-4. **Command palette scope:** route navigation is implemented; the full grouped cross-domain result set (top Messages, People, Media and Files matches plus all requested action commands) is not complete.
+4. **Command palette scope (completed in the 9 December follow-up):** the palette now returns local Exact Search matches grouped into Messages, People, Media and Files, archive file path/name matches, and supported quick actions. Semantic/Visual search and AI Assistant remain in their dedicated Search workspace rather than being silently invoked by Ctrl+K.
 5. **Account rename:** there is no existing controller capability for account renaming, so the requested account-name editing modal was not invented.
 6. **Fine-grained accessibility behaviors:** the visual/source audits and core ARIA/focus affordances are present, but a complete roving-tab-stop implementation and a manual screen-reader / 200% zoom / forced-colors audit have not been demonstrated for every list, tree, tab and menu.
 7. **Manual visual/performance acceptance:** real archive content, Arabic RTL and mixed-direction review, 100% / 125% / 150% Windows scaling, 20k-row scroll profiling and owner-device visual acceptance remain outstanding. CI previews use synthetic model data and are not real-archive or end-to-end interaction evidence.
 8. **Screen-specific detail fidelity:** the implemented screens preserve the controller's available operations, but not every micro-interaction and visual sub-state in sections I–K has a dedicated implementation or automated assertion.
+
+## Command palette follow-up — 9 December 2026
+
+The palette extends the original Phase 5 route switcher without changing the desktop API contract:
+
+- Debounced local Exact Search queries the existing indexed-record API and groups results into Messages, People, Media and Files.
+- A parallel archive-inventory query searches file names and paths. Partial failures preserve results from the successful source.
+- Message hits open their conversation at the matching message; other record hits navigate to the matching source file in Files.
+- Supported quick actions include Choose backup folder, Import everything, Pause/Resume import, Export local database backup, Compare backups, Open settings and Show keyboard shortcuts. Database restore is not exposed as a quick action.
+- Arrow Up/Down move the active result and Enter opens it. The dialog exposes listbox/option semantics and polite search status; the global listener uses `WindowEventMap['keydown']` and the input uses the React event type, and stale query results are cleared immediately.
+- Exact Search uses the existing local search index and respects its inclusion policy. No new IPC, parser, importer, database schema or model behavior was added. Semantic, Visual and Assistant queries remain in their existing Search workspace.
+
+Automated source-contract tests cover local API wiring, grouping, actions and keyboard/accessibility entry points; result-limit assertions match the `recordResult` and `fileResult` values returned by `Promise.allSettled`. Real-archive search relevance and owner-device usability still need manual acceptance.
 
 ## Controller safety boundary
 

@@ -12,6 +12,19 @@
 - [ ] Profile large lists (including 20k-row cases), and validate local AI quality, RAM/VRAM, disk use and latency on the target device.
 - [ ] Complete owner visual acceptance and the separate stable 1.0 release checklist.
 
+### Command palette local search and actions — 9 December 2026
+
+- [x] Replace route-only Ctrl+K results with grouped local archive search across Messages, People, Media and Files.
+- [x] Search archive file paths/names alongside indexed records; preserve existing result navigation (message anchors or source-file inspection).
+- [x] Add quick actions for backup selection, supported import, pause/resume, database backup export, Compare, Settings and keyboard shortcuts. Destructive restore is intentionally excluded.
+- [x] Add debounced requests, stale-request cancellation, immediate stale-result clearing, partial failure handling, result caps, disabled states, and Arrow Up/Down + Enter keyboard selection with listbox semantics; use `WindowEventMap['keydown']` for the global listener and the React-specific event type for the input handler.
+- [x] Keep searches local through existing desktop API methods; no IPC, database schema, parser, importer or model changes.
+- [x] Add source-contract regression tests and update the design/source documentation in the same change set; align result-limit assertions with the actual `recordResult` / `fileResult` variable names.
+- [ ] Review command-palette usability and search relevance on the owner's real archive after Windows CI and installer validation.
+
+The query uses Exact Search across eligible indexed records and a separate file-inventory name/path search. It does not invoke Semantic/Visual models from the palette; those remain explicit choices in the Search workspace.
+
+
 ### Aurora follow-up backlog
 
 These are disclosed gaps from the merged UI specification, not completed features. Address them incrementally and keep this list synchronized with the implementation:
@@ -19,7 +32,7 @@ These are disclosed gaps from the merged UI specification, not completed feature
 1. Split the remaining state/effect ownership in `useArchive.ts` into genuine feature-domain hooks without changing IPC or import behavior.
 2. Centralize all user-facing screen/component strings in `ui/strings.en.ts`.
 3. Complete the component kit's state coverage for menus/selects, choice controls, tabs, toasts, modals, drawers, tooltips and skeletons.
-4. Extend the command palette from route navigation to grouped record results for Messages, People, Media and Files, plus supported action commands.
+4. [x] Extend the command palette to local Exact Search results grouped by Messages, People, Media and Files, matching archive file paths, and supported actions. Arrow Up/Down and Enter select results; search uses the existing local desktop API without changing IPC or the search index.
 5. Complete keyboard/focus/ARIA behaviors, including roving tab stops, import progress announcements and large-list accessibility semantics.
 6. Keep account rename deferred until an explicit product decision and a supported controller/API operation are designed; do not add UI-only fake behavior.
 

@@ -3,7 +3,7 @@ import { Archive,House,MessagesSquare,Images,Users,Activity,Search,FolderTree,Us
 import type { ArchiveModel } from '../../state/useArchive';
 import type { ArchiveSearchResult } from '../../../../shared/archive/search';
 import type { ArchiveFileRecord } from '../../../../shared/archive/inspection';
-import { navigationGroups,screenTitles,type NavigationKey } from '../strings.en';
+import { navigationGroups,paletteStrings,screenTitles,type NavigationKey } from '../strings.en';
 import { Avatar,IconButton,Panel } from '../components/Primitives';
 import { ScreenRouter } from '../../screens/ScreenRouter';
 import { AuroraBackground } from './AuroraBackground';
@@ -11,7 +11,7 @@ import { AuroraBackground } from './AuroraBackground';
 const icons={overview:House,conversations:MessagesSquare,photos:Images,friends:Users,activity:Activity,search:Search,files:FolderTree,groups:UsersRound,events:CalendarDays,marketplace:Store,'saved-items':Bookmark,other:Layers3,imports:ArrowDownToLine,compare:GitCompareArrows,backups:Archive,settings:Settings2};
 type Theme='system'|'light'|'dark';
 type Direction='auto'|'ltr'|'rtl';
-type PaletteGroupName='Actions'|'Go to'|'Messages'|'People'|'Media'|'Files';
+type PaletteGroupName=(typeof paletteStrings.groups)[keyof typeof paletteStrings.groups];
 type PaletteEntry={id:string;group:PaletteGroupName;label:string;description:string;keywords?:string;icon:ReactNode;disabled?:boolean;run:()=>void};
 function readChoice<T extends string>(key:string,fallback:T,choices:readonly T[]):T{
  try{const v=localStorage.getItem(key) as T|null;return v&&choices.includes(v)?v:fallback;}catch{return fallback;}
@@ -76,7 +76,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
  const normalizedPaletteQuery=paletteQuery.trim().toLocaleLowerCase();
  const matchingRoutes=allRoutes.filter(([key,label])=>label.toLocaleLowerCase().includes(normalizedPaletteQuery)&& (model.inspection||['overview','backups','settings'].includes(key)));
  const filteredRoutes:Array<[NavigationKey,string]>=normalizedPaletteQuery&&model.inspection
-  ?[['search','Search all results'] as [NavigationKey,string],...matchingRoutes.filter(([key])=>key!=='search')]
+  ?[['search',paletteStrings.navigation.searchAllResults] as [NavigationKey,string],...matchingRoutes.filter(([key])=>key!=='search')]
   :matchingRoutes;
  const openRoute=(key:NavigationKey)=>{if(key==='search'&&paletteQuery.trim())model.setSearchQuery(paletteQuery.trim());navigate(key);closePalette();};
  const openSearchRecord=(result:ArchiveSearchResult)=>{
@@ -116,31 +116,31 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
  },[paletteOpen,paletteQuery,model.inspection?.snapshotId]);
  useEffect(()=>{setPaletteActiveIndex(0);},[paletteOpen,paletteQuery]);
  const actionCommands:PaletteEntry[]=[
-  {id:'action-choose-backup',group:'Actions',label:'Choose backup folder',description:'Open a local Facebook export folder',keywords:'open add choose folder backup',icon:<FolderOpen/>,run:()=>{closePalette();navigate('overview',{skipLoad:true});void model.chooseFolder();}},
-  {id:'action-import-all',group:'Actions',label:'Import everything',description:'Import all supported sections into the local library',keywords:'run start import archive',icon:<Download/>,disabled:!model.inspection||model.isAnyImporting,run:()=>{closePalette();navigate('imports');void model.importAllSupportedData();}},
-  {id:'action-import-pause',group:'Actions',label:model.isImportPaused?'Resume import':'Pause import',description:'Pause or resume the current import safely',keywords:'pause resume continue import',icon:<PauseCircle/>,disabled:!model.isAnyImporting,run:()=>{closePalette();navigate('imports',{skipLoad:true});void model.toggleImportPause();}},
-  {id:'action-database-export',group:'Actions',label:'Export local database backup',description:'Save a recovery copy of the local database',keywords:'database backup export save recovery',icon:<Archive/>,disabled:model.isExportingDatabase,run:()=>{closePalette();void model.exportLocalDatabaseBackup();}},
-  {id:'action-compare',group:'Actions',label:'Compare backups',description:'Open the snapshot comparison workspace',keywords:'compare snapshots differences',icon:<GitCompareArrows/>,disabled:!model.inspection,run:()=>{navigate('compare');closePalette();}},
-  {id:'action-settings',group:'Actions',label:'Open settings',description:'Appearance, search, privacy and local database',keywords:'preferences appearance privacy configuration',icon:<Settings2/>,run:()=>{navigate('settings');closePalette();}},
-  {id:'action-shortcuts',group:'Actions',label:'Show keyboard shortcuts',description:'View the available keyboard commands',keywords:'help hotkeys keyboard keys',icon:<Keyboard/>,run:()=>{closePalette();setShortcutsOpen(true);}}
+  {id:'action-choose-backup',group:paletteStrings.groups.actions,label:paletteStrings.actions.chooseBackup.label,description:paletteStrings.actions.chooseBackup.description,keywords:paletteStrings.actions.chooseBackup.keywords,icon:<FolderOpen/>,run:()=>{closePalette();navigate('overview',{skipLoad:true});void model.chooseFolder();}},
+  {id:'action-import-all',group:paletteStrings.groups.actions,label:paletteStrings.actions.importAll.label,description:paletteStrings.actions.importAll.description,keywords:paletteStrings.actions.importAll.keywords,icon:<Download/>,disabled:!model.inspection||model.isAnyImporting,run:()=>{closePalette();navigate('imports');void model.importAllSupportedData();}},
+  {id:'action-import-pause',group:paletteStrings.groups.actions,label:model.isImportPaused?paletteStrings.actions.resumeImport.label:paletteStrings.actions.pauseImport.label,description:paletteStrings.actions.pauseImport.description,keywords:paletteStrings.actions.pauseImport.keywords,icon:<PauseCircle/>,disabled:!model.isAnyImporting,run:()=>{closePalette();navigate('imports',{skipLoad:true});void model.toggleImportPause();}},
+  {id:'action-database-export',group:paletteStrings.groups.actions,label:paletteStrings.actions.exportDatabase.label,description:paletteStrings.actions.exportDatabase.description,keywords:paletteStrings.actions.exportDatabase.keywords,icon:<Archive/>,disabled:model.isExportingDatabase,run:()=>{closePalette();void model.exportLocalDatabaseBackup();}},
+  {id:'action-compare',group:paletteStrings.groups.actions,label:paletteStrings.actions.compare.label,description:paletteStrings.actions.compare.description,keywords:paletteStrings.actions.compare.keywords,icon:<GitCompareArrows/>,disabled:!model.inspection,run:()=>{navigate('compare');closePalette();}},
+  {id:'action-settings',group:paletteStrings.groups.actions,label:paletteStrings.actions.settings.label,description:paletteStrings.actions.settings.description,keywords:paletteStrings.actions.settings.keywords,icon:<Settings2/>,run:()=>{navigate('settings');closePalette();}},
+  {id:'action-shortcuts',group:paletteStrings.groups.actions,label:paletteStrings.actions.shortcuts.label,description:paletteStrings.actions.shortcuts.description,keywords:paletteStrings.actions.shortcuts.keywords,icon:<Keyboard/>,run:()=>{closePalette();setShortcutsOpen(true);}}
  ];
  const filteredActions=actionCommands.filter(entry=>!normalizedPaletteQuery||[entry.label,entry.description,entry.keywords??''].join(' ').toLocaleLowerCase().includes(normalizedPaletteQuery));
- const routeEntries:PaletteEntry[]=filteredRoutes.map(([key,label])=>({id:'route-'+key,group:'Go to',label,description:'Open workspace',keywords:key,icon:(()=>{const Icon=icons[key];return <Icon/>;})(),run:()=>openRoute(key)}));
+ const routeEntries:PaletteEntry[]=filteredRoutes.map(([key,label])=>({id:'route-'+key,group:paletteStrings.groups.goTo,label,description:paletteStrings.navigation.openWorkspace,keywords:key,icon:(()=>{const Icon=icons[key];return <Icon/>;})(),run:()=>openRoute(key)}));
  const recordEntries:PaletteEntry[]=paletteResults.map(result=>{
-  const group:PaletteGroupName=result.sectionKey==='messages'?'Messages':result.sectionKey==='friends'?'People':result.sectionKey==='photos_and_videos'||result.mediaAssetId!==undefined?'Media':'Files';
+  const group:PaletteGroupName=result.sectionKey==='messages'?paletteStrings.groups.messages:result.sectionKey==='friends'?paletteStrings.groups.people:result.sectionKey==='photos_and_videos'||result.mediaAssetId!==undefined?paletteStrings.groups.media:paletteStrings.groups.files;
   const label=result.title?.trim()||result.body?.trim().slice(0,72)||result.recordType;
   const description=[result.sectionKey.replaceAll('_',' '),result.sourcePath].filter(Boolean).join(' · ');
-  const Icon=group==='Messages'?MessagesSquare:group==='People'?Users:group==='Media'?Images:FileText;
+  const Icon=group===paletteStrings.groups.messages?MessagesSquare:group===paletteStrings.groups.people?Users:group===paletteStrings.groups.media?Images:FileText;
   return {id:'record-'+result.sectionKey+'-'+result.id,group,label,description,icon:<Icon/>,run:()=>openSearchRecord(result)};
  });
- const fileEntries:PaletteEntry[]=paletteFiles.map(file=>({id:'file-'+file.id,group:'Files',label:file.fileName,description:file.relativePath+' · '+file.status,icon:<FileText/>,run:()=>openFileRecord(file)}));
+ const fileEntries:PaletteEntry[]=paletteFiles.map(file=>({id:'file-'+file.id,group:paletteStrings.groups.files,label:file.fileName,description:file.relativePath+' · '+file.status,icon:<FileText/>,run:()=>openFileRecord(file)}));
  const paletteGroups:Array<{label:PaletteGroupName;entries:PaletteEntry[]}>= [
-  {label:'Actions',entries:filteredActions},
-  {label:'Go to',entries:routeEntries},
-  {label:'Messages',entries:recordEntries.filter(entry=>entry.group==='Messages')},
-  {label:'People',entries:recordEntries.filter(entry=>entry.group==='People')},
-  {label:'Media',entries:recordEntries.filter(entry=>entry.group==='Media')},
-  {label:'Files',entries:[...recordEntries.filter(entry=>entry.group==='Files'),...fileEntries]}
+  {label:paletteStrings.groups.actions,entries:filteredActions},
+  {label:paletteStrings.groups.goTo,entries:routeEntries},
+  {label:paletteStrings.groups.messages,entries:recordEntries.filter(entry=>entry.group===paletteStrings.groups.messages)},
+  {label:paletteStrings.groups.people,entries:recordEntries.filter(entry=>entry.group===paletteStrings.groups.people)},
+  {label:paletteStrings.groups.media,entries:recordEntries.filter(entry=>entry.group===paletteStrings.groups.media)},
+  {label:paletteStrings.groups.files,entries:[...recordEntries.filter(entry=>entry.group===paletteStrings.groups.files),...fileEntries]}
  ];
  const paletteEntries=paletteGroups.flatMap(group=>group.entries);
  const movePaletteSelection=(direction:-1|1)=>{
@@ -178,18 +178,18 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
     <main id="screen-content" className="screen-content" data-active-screen={screen}><div className="screen-outlet" data-screen={screen}><ScreenRouter model={model} screen={screen} onNavigate={navigate} settings={{theme,setTheme,glass,setGlass,animated,setAnimated,textSize,setTextSize,direction,setDirection,collapsed,setCollapsed}}/></div></main>
    </div>
   </div>
-  {paletteOpen&&<div className="overlay-scrim" onMouseDown={closePalette}><section className="command-palette glass-3" role="dialog" aria-modal="true" aria-label="Command palette" onMouseDown={event=>event.stopPropagation()}>
-   <label className="palette-input"><Search/><input autoFocus value={paletteQuery} onChange={event=>setPaletteQuery(event.currentTarget.value)} onKeyDown={handlePaletteKeyDown} placeholder="Search your archive or run a command…" aria-label="Search your archive or run a command" aria-controls="palette-options" aria-activedescendant={paletteEntries[paletteActiveIndex]?'palette-option-'+paletteActiveIndex:undefined}/><kbd>Esc</kbd></label>
-   <div className="palette-results" id="palette-options" role="listbox" aria-label="Commands and archive results">
+  {paletteOpen&&<div className="overlay-scrim" onMouseDown={closePalette}><section className="command-palette glass-3" role="dialog" aria-modal="true" aria-label={paletteStrings.dialog.label} onMouseDown={event=>event.stopPropagation()}>
+   <label className="palette-input"><Search/><input autoFocus value={paletteQuery} onChange={event=>setPaletteQuery(event.currentTarget.value)} onKeyDown={handlePaletteKeyDown} placeholder={paletteStrings.dialog.placeholder} aria-label={paletteStrings.dialog.inputLabel} aria-controls="palette-options" aria-activedescendant={paletteEntries[paletteActiveIndex]?'palette-option-'+paletteActiveIndex:undefined}/><kbd>Esc</kbd></label>
+   <div className="palette-results" id="palette-options" role="listbox" aria-label={paletteStrings.dialog.resultsLabel}>
     {paletteGroups.map(group=>group.entries.length>0&&<div className="palette-group" key={group.label} role="group" aria-label={group.label}>
      <span className="palette-group-heading">{group.label}</span>
      {group.entries.map(entry=>{const index=paletteEntries.indexOf(entry);return <button type="button" id={'palette-option-'+index} key={entry.id} role="option" aria-selected={index===paletteActiveIndex} disabled={entry.disabled} className={'palette-row'+(index===paletteActiveIndex?' is-active':'')} onMouseEnter={()=>setPaletteActiveIndex(index)} onClick={entry.run}>{entry.icon}<span className="palette-row-copy"><strong dir="auto">{entry.label}</strong><small dir="auto">{entry.description}</small></span><ArrowRight size={16}/></button>;})}
     </div>)}
-    {normalizedPaletteQuery.length>=2&&paletteSearching&&<p className="palette-feedback" role="status">Searching this backup on your device…</p>}
-    {paletteSearchError&&<p className="palette-feedback" role="alert">Archive search failed. Try again.</p>}
-    {!paletteEntries.length&&!paletteSearching&&!paletteSearchError&&<p className="palette-feedback">No matching commands, destinations, or archive records.</p>}
+    {normalizedPaletteQuery.length>=2&&paletteSearching&&<p className="palette-feedback" role="status">{paletteStrings.feedback.searching}</p>}
+    {paletteSearchError&&<p className="palette-feedback" role="alert">{paletteStrings.feedback.error}</p>}
+    {!paletteEntries.length&&!paletteSearching&&!paletteSearchError&&<p className="palette-feedback">{paletteStrings.feedback.empty}</p>}
    </div>
-   <footer className="palette-footer"><span>↑↓ · Select</span><span>Enter · Open</span><span>Esc · Close</span></footer>
+   <footer className="palette-footer"><span>{paletteStrings.footer.select}</span><span>{paletteStrings.footer.open}</span><span>{paletteStrings.footer.close}</span></footer>
   </section></div>}
   {shortcutsOpen&&<div className="overlay-scrim" onMouseDown={()=>setShortcutsOpen(false)}><Panel className="shortcuts-modal"><div className="panel-heading"><h2>Keyboard shortcuts</h2><IconButton label="Close shortcuts" onClick={()=>setShortcutsOpen(false)}><Keyboard/></IconButton></div>{[['Ctrl K','Open command palette'],['Ctrl B','Toggle sidebar'],['Ctrl Shift L','Cycle theme'],['Ctrl 1–5','Open main workspaces'],['Ctrl ,','Open settings'],['?','Show shortcuts'],['Esc','Close overlay']].map(([key,label])=><div className="shortcut-row" key={key}><kbd>{key}</kbd><span>{label}</span></div>)}</Panel></div>}
  </div>;

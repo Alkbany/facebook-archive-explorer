@@ -443,6 +443,12 @@ The palette follow-up is merged into `main` by [PR #49](https://github.com/Alkba
 
 Automated source-contract tests cover local API wiring, grouping, actions and keyboard/accessibility entry points; result-limit assertions match the `recordResult` and `fileResult` values returned by `Promise.allSettled`. The feature is merged in PR #49 and passed Windows CI plus installer smoke checks. Real-archive search relevance and owner-device usability still need manual acceptance.
 
+## Command-palette strings follow-up — 9 December 2026
+
+The command palette consumes a shared `paletteStrings` object from `src/renderer/src/ui/strings.en.ts` for group headings, action labels/descriptions/keywords, dialog/input/listbox labels, placeholder text, feedback and keyboard footer hints. This did not change navigation IDs, result categories, desktop API calls, or import/export/controller behavior. Regression coverage verifies both the centralized definitions and the shell's use of them, including the absence of hardcoded command-group display labels; the group-name type is derived from the dictionary.
+
+This is not application-wide localization completion: screen-level copy and remaining shell text still need to move into the shared strings module.
+
 ## Controller safety boundary
 
 The redesign does not change parsers, the import pipeline, SQLite schema/migrations, IPC handlers, preload API or local model execution. Original exports remain read-only. Archive-origin URLs remain inert until the user explicitly activates a validated external-link action.

@@ -1,6 +1,6 @@
 ## Aurora Glass renderer replacement — merged 9 December 2026
 
-**Current state:** Aurora Glass PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48), command-palette search/actions PR [#49](https://github.com/Alkbany/facebook-archive-explorer/pull/49), palette-copy centralization PR [#50](https://github.com/Alkbany/facebook-archive-explorer/pull/50), and selection/feedback component-kit PR [#51](https://github.com/Alkbany/facebook-archive-explorer/pull/51) are merged into `main`. The renderer replacement, command-palette and its bounded copy extraction, and first selection/feedback primitives are complete. Real-archive acceptance, production-screen migration, remaining UI-kit states and the other follow-up gaps remain open. Earlier renderer replacement/depth-first/functional UX notes below are historical checkpoints and are superseded by this section.
+**Current state:** Aurora Glass PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48), command-palette search/actions PR [#49](https://github.com/Alkbany/facebook-archive-explorer/pull/49), palette-copy centralization PR [#50](https://github.com/Alkbany/facebook-archive-explorer/pull/50), selection/feedback PR [#51](https://github.com/Alkbany/facebook-archive-explorer/pull/51), Tooltip/Skeleton PR [#52](https://github.com/Alkbany/facebook-archive-explorer/pull/52), and keyboard-accessible Menu PR [#53](https://github.com/Alkbany/facebook-archive-explorer/pull/53) are merged into `main`. The renderer replacement, command-palette search/actions, bounded copy extraction, and current component-kit primitives are complete. Real-archive acceptance, production-screen migration, modal/dialog and drawer primitives, and the other follow-up gaps remain open. Earlier renderer replacement/depth-first/functional UX notes below are historical checkpoints and are superseded by this section.
 
 - [x] Complete Phases 0–8 of the Aurora Glass prompt: baseline inventory; renderer replacement; tokens/themes; typed archive model; shared components; shell/navigation; feature screens; source/design/test/screenshot verification; and documentation/PR.
 - [x] Synchronize the redesign branch with the latest `main` history without force-pushing, then merge PR #48.
@@ -107,7 +107,8 @@ Signing verification and release uploads were skipped because this was PR valida
 - [x] Support Arrow Up/Down, Home/End, Escape-to-close with focus restoration, Tab close, focus-leave dismissal and outside-pointer dismissal.
 - [x] Demonstrate the menu and action callbacks in the development-only kit page.
 - [x] Add source-contract tests for keyboard behavior, focus management, disabled items, danger states and outside-pointer dismissal. The first CI run exposed a stale assertion (`firstEnabled`); it now checks the actual `enabledIndexes[0]` implementation.
-- [ ] Complete Windows CI, installer verification and merge.
+- [x] Merge PR [#53](https://github.com/Alkbany/facebook-archive-explorer/pull/53) into `main` as squash commit [`2048f85`](https://github.com/Alkbany/facebook-archive-explorer/commit/2048f852a0c891f30974e71c5b7c5d74828e1653).
+- [ ] Complete post-merge Windows CI and installer verification (both workflows are running).
 - [ ] Continue with modal/dialog, drawer and production-screen integration.
 
 ### Aurora follow-up backlog
@@ -116,7 +117,7 @@ These are disclosed gaps from the merged UI specification, not completed feature
 
 1. Split the remaining state/effect ownership in `useArchive.ts` into genuine feature-domain hooks without changing IPC or import behavior.
 2. Continue centralizing all user-facing screen/component strings in `ui/strings.en.ts`. The command-palette action labels, descriptions, groups, feedback and keyboard hints were merged in PR #50; other screens and most shell labels still contain inline copy.
-3. Continue component-kit state coverage. PR #51 merged Select, Switch, Tabs/TabPanel and Toast; PR #52 added Tooltip and Skeleton. The Menu follow-up is tracked above. Modal/dialog, drawers and screen-by-screen migration remain open.
+3. Continue component-kit state coverage. PR #51 merged Select, Switch, Tabs/TabPanel and Toast; PR #52 added Tooltip and Skeleton; PR #53 added the keyboard-accessible Menu. Modal/dialog, drawers and screen-by-screen migration remain open.
 4. [x] Extend the command palette to local Exact Search results grouped by Messages, People, Media and Files, matching archive file paths, and supported actions. Arrow Up/Down and Enter select results; search uses the existing local desktop API without changing IPC or the search index. Merged in [PR #49](https://github.com/Alkbany/facebook-archive-explorer/pull/49); hosted Windows CI/installer verification passed. Real-archive acceptance remains open.
 5. Complete keyboard/focus/ARIA behaviors, including roving tab stops, import progress announcements and large-list accessibility semantics.
 6. Keep account rename deferred until an explicit product decision and a supported controller/API operation are designed; do not add UI-only fake behavior.

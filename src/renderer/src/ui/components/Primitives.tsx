@@ -100,3 +100,17 @@ export function Toast({tone='info',title,children,className=''}:{
   <span>{children}</span>
  </div>;
 }
+export function Tooltip({content,children,className=''}:{
+ content:string;children:(describedById:string)=>ReactNode;className?:string
+}){
+ const generatedId=useId();
+ const tooltipId='tooltip-'+generatedId;
+ return <span className={['tooltip-root',className].filter(Boolean).join(' ')}>
+  {children(tooltipId)}
+  <span id={tooltipId} role="tooltip" className="tooltip-content">{content}</span>
+ </span>;
+}
+export type SkeletonVariant='text'|'line'|'avatar'|'card';
+export function Skeleton({variant='text',className=''}:{variant?:SkeletonVariant;className?:string}){
+ return <span aria-hidden="true" className={['skeleton','skeleton-'+variant,className].filter(Boolean).join(' ')}/>;
+}

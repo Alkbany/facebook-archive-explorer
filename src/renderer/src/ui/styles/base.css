@@ -362,3 +362,18 @@ html[dir="rtl"] .switch[aria-checked="true"] span { transform:translateX(calc(-1
 .kit-skeleton-row>div { display:grid;gap:var(--space-2);min-width:0; }
 @keyframes skeleton-shimmer { from { background-position:100% 0; } to { background-position:-100% 0; } }
 @media (prefers-reduced-motion:reduce) { .skeleton { animation:none;background:var(--glass-2-fill); } }
+
+/* Keyboard-accessible menu surface */
+.menu-root { position:relative;display:inline-flex;max-width:100%; }
+.menu-trigger { display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--input-height);padding:0 var(--space-4);border:var(--dimension-1) solid var(--pill-border);border-radius:var(--radius-3);color:var(--text-1);background:var(--glass-pill-fill);font:inherit;font-weight:650;cursor:pointer; }
+.menu-trigger:hover:not(:disabled) { background:var(--hover-fill); }
+.menu-trigger:focus-visible,.menu-item:focus-visible { outline:var(--dimension-2) solid var(--text-link);outline-offset:var(--dimension-2); }
+.menu-trigger:disabled { opacity:.45;cursor:not-allowed; }
+.menu-surface { position:absolute;z-index:30;inset-block-start:calc(100% + var(--space-2));display:grid;gap:var(--space-1);min-width:var(--dimension-190);max-width:min(18rem,calc(100vw - 2rem));padding:var(--space-2);border:var(--dimension-1) solid var(--glass-border);border-radius:var(--radius-3);background:var(--glass-3-fill);box-shadow:0 var(--dimension-8) var(--dimension-24) var(--shadow-black-soft); }
+.menu-align-end { inset-inline-end:0; }
+.menu-align-start { inset-inline-start:0; }
+.menu-item { display:flex;align-items:center;width:100%;min-height:var(--dimension-40);padding:var(--space-2) var(--space-3);border:0;border-radius:var(--radius-2);color:var(--text-1);background:transparent;font:inherit;text-align:start;cursor:pointer; }
+.menu-item:hover:not(:disabled),.menu-item:focus-visible:not(:disabled) { background:var(--hover-fill); }
+.menu-item:disabled { opacity:.42;cursor:not-allowed; }
+.menu-item-danger { color:var(--semantic-danger); }
+.menu-item-danger:hover:not(:disabled),.menu-item-danger:focus-visible:not(:disabled) { background:var(--semantic-danger-bg); }

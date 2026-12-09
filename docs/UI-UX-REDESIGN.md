@@ -96,7 +96,7 @@ The remaining acceptance gates are intentionally not represented as CI-complete 
 
 ## Post-merge follow-up ownership
 
-The remaining implementation gaps are tracked in [ROADMAP.md](ROADMAP.md) and [UI-UX-SPEC.md](UI-UX-SPEC.md): real domain-hook extraction, application-wide string centralization beyond the command palette, exhaustive UI-kit states, and detailed keyboard/accessibility behaviors. The command-palette follow-up adds grouped local Exact Search, file-path results, safe actions and arrow-key selection. Keep this record and the roadmap in sync with every follow-up implementation commit. Do not mark manual checks as passed until they are performed on the owner's real Windows device and archive.
+The remaining implementation gaps are tracked in [ROADMAP.md](ROADMAP.md) and [UI-UX-SPEC.md](UI-UX-SPEC.md): real domain-hook extraction, application-wide string centralization beyond the command palette, remaining UI-kit states (the current follow-up adds Select, Switch, Tabs and Toast), and detailed keyboard/accessibility behaviors. The command-palette follow-up adds grouped local Exact Search, file-path results, safe actions and arrow-key selection. Keep this record and the roadmap in sync with every follow-up implementation commit. Do not mark manual checks as passed until they are performed on the owner's real Windows device and archive.
 
 ## Command palette follow-up — 9 December 2026
 
@@ -109,3 +109,7 @@ All command-palette group names, action labels/descriptions/keywords, dialog and
 ## PR #50 verification record — 9 December 2026
 
 PR [#50](https://github.com/Alkbany/facebook-archive-explorer/pull/50) merged into `main` as `b25395153aadd82084286b214788dc4d0eba564b`. [Windows CI run 48230874811](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48230874811) passed TypeScript, **495 tests / 3 skipped across 79 files**, Electron build and all 36 synthetic screenshot captures. [Windows installer run 48230874788](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48230874788) passed PowerShell validation, NSIS, packaged-output verification and install/launch/uninstall smoke. Signing validation and release artifact upload were skipped on this PR run. This verifies only the bounded palette-copy extraction; other screen copy, real archive review and owner-device acceptance remain open.
+
+## UI kit selection and feedback primitives — 9 December 2026
+
+The development-only `#/kit` page now demonstrates a labelled native Select (placeholder, disabled options, hints and validation errors), a controlled accessible Switch, keyboard-operable Tabs/TabPanel with roving tab focus and Home/End/Arrow navigation, plus semantic Toast feedback with polite status and assertive errors. Styles use the existing Aurora tokens. Source-contract tests verify the JSX ARIA/state contracts; the test TypeScript configuration intentionally avoids importing TSX components directly. This is a bounded primitive-kit addition; menu, modal, drawer, tooltip and skeleton states, as well as migration into production screens, remain open.

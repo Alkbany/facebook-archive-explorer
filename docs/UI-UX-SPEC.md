@@ -457,6 +457,17 @@ The command palette consumes a shared `paletteStrings` object from `src/renderer
 
 This is not application-wide localization completion: screen-level copy and remaining shell text still need to move into the shared strings module.
 
+## UI kit selection and feedback controls — 9 December 2026
+
+The reusable kit now includes:
+
+- **Select:** associated visible label, native keyboard selection, optional hint/error, disabled state and disabled options.
+- **Switch:** controlled checked state, accessible label/hint association, disabled state and token-based focus indication.
+- **Tabs / TabPanel:** associated tablist and panel IDs, one tab stop, selected state, disabled-tab skipping, Arrow Left/Right and Home/End navigation.
+- **Toast:** success/info/warning/error tones with `role=status` and polite live announcements, or `role=alert` and assertive announcements for errors.
+
+The development-only `#/kit` route shows the controls and state variations. Source-contract tests verify ARIA and disabled/error states without importing TSX into the test TypeScript project. This is not a claim that all real screens use these primitives; menus, modals, drawers, tooltips, skeletons and broader screen migration remain to do.
+
 ## Controller safety boundary
 
 The redesign does not change parsers, the import pipeline, SQLite schema/migrations, IPC handlers, preload API or local model execution. Original exports remain read-only. Archive-origin URLs remain inert until the user explicitly activates a validated external-link action.

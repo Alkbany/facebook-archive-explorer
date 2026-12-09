@@ -32,7 +32,7 @@ A local-first **Windows desktop application** for exploring personal Facebook da
 > - [Windows installer run 48233475218](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48233475218) passed TypeScript, tests, PowerShell validation, NSIS packaging, packaged-output verification and install/launch/uninstall smoke tests. Signing/release upload steps were skipped for this PR run.
 > - Menus, modal/dialog, drawers and production-screen migration remain open; this is not a claim that the whole component kit or all screens are complete.
 
-> **Keyboard-accessible Menu follow-up — in progress on `followup/ui-kit-menu`.** The new Menu primitive provides menu/menuitem semantics, arrow and Home/End navigation, Escape-to-close with focus restoration, disabled items and danger styling. It is demonstrated in the development-only `#/kit` route; checks and merge are pending.
+> **Keyboard-accessible Menu follow-up — in progress on `followup/ui-kit-menu`.** The new Menu primitive provides menu/menuitem semantics, arrow and Home/End navigation, Escape-to-close with focus restoration, click-outside dismissal, disabled items and danger styling. It is demonstrated in the development-only `#/kit` route; checks and merge are pending.
 
 
 

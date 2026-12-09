@@ -20,6 +20,12 @@ A local-first **Windows desktop application** for exploring personal Facebook da
 > - [Windows CI run 48230874811](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48230874811) passed TypeScript, **495 tests / 3 skipped across 79 files**, Electron build and 36 synthetic screenshot captures.
 > - [Windows installer run 48230874788](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48230874788) passed TypeScript, tests, PowerShell validation, NSIS packaging, packaged-output verification and install/launch/uninstall smoke tests. Signing validation and release artifact uploads were skipped for this PR run.
 > - This is a bounded palette-copy extraction, not application-wide localization. Other screen/component text remains inline and is still tracked in the roadmap.
+> **UI kit controls — merged into `main` on 9 December 2026 (PR [#51](https://github.com/Alkbany/facebook-archive-explorer/pull/51)).** Added accessible Select, Switch, Tabs/TabPanel and Toast primitives, including disabled/error states, keyboard navigation and live-region behavior. The development-only `#/kit` page demonstrates them.
+> - Merge commit: [`fc3993e`](https://github.com/Alkbany/facebook-archive-explorer/commit/fc3993e2b86256ff2475173075b695c4c5f8fe98).
+> - [Windows CI run 48232003972](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003972) passed TypeScript, **502 tests / 3 skipped across 80 files**, Electron build, design audit and 36 screenshot captures. [Screenshot artifact 16250641013](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003972/artifacts/16250641013).
+> - [Windows installer run 48232003933](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003933) passed TypeScript, tests, PowerShell validation, NSIS packaging, output verification and install/launch/uninstall smoke tests. Signing checks and release uploads were skipped for this PR run.
+> - Broader kit states and production-screen migration remain open; this does not mean the entire app now uses the new controls.
+
 
 
 
@@ -152,7 +158,7 @@ The installer is currently **unsigned** because no trusted Authenticode certific
 
 ## Current user-experience work
 
-Aurora Glass is now the renderer on `main`: it provides a shared desktop shell and separate feature screens, archive-wide Exact/Fuzzy search, date bounds, opt-in local semantic and visual search, conversation attachment previews, fallback group/Other records, and filtered snapshot comparison. **Ctrl+K** opens a local command palette with grouped Exact Search results, matching archive file paths and supported quick actions. Full controller-hook decomposition, application-wide copy centralization beyond the command palette, remaining component states and detailed accessibility behaviors remain follow-up work. The development-only component kit now includes Select, Switch, Tabs/TabPanel and Toast; see [UI/UX Specification](docs/UI-UX-SPEC.md) and [UI/UX Redesign](docs/UI-UX-REDESIGN.md).
+Aurora Glass is now the renderer on `main`: it provides a shared desktop shell and separate feature screens, archive-wide Exact/Fuzzy search, date bounds, opt-in local semantic and visual search, conversation attachment previews, fallback group/Other records, and filtered snapshot comparison. **Ctrl+K** opens a local command palette with grouped Exact Search results, matching archive file paths and supported quick actions. Full controller-hook decomposition, application-wide copy centralization beyond the command palette, remaining component states and detailed accessibility behaviors remain follow-up work. Select, Switch, Tabs/TabPanel and Toast are implemented in the development-only component kit; see [UI/UX Specification](docs/UI-UX-SPEC.md) and [UI/UX Redesign](docs/UI-UX-REDESIGN.md).
 
 
 ## Functional UX verification — 7 December 2026

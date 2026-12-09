@@ -56,6 +56,20 @@ Signing validation and release artifact uploads were skipped for this pull-reque
 - [x] Extend command-palette regression tests to verify shared-string usage.
 - [ ] Continue extracting screen-specific copy and remaining shell labels. This is a bounded first slice, not completion of the application-wide localization task.
 
+### Latest merged UI kit controls — 9 December 2026
+
+**Merged:** PR [#51](https://github.com/Alkbany/facebook-archive-explorer/pull/51), merge commit [`fc3993e`](https://github.com/Alkbany/facebook-archive-explorer/commit/fc3993e2b86256ff2475173075b695c4c5f8fe98).
+
+- [x] Add reusable Select, Switch, Tabs/TabPanel and Toast primitives with labelled, disabled, validation and live-announcement states.
+- [x] Add keyboard navigation and roving focus to Tabs (Arrow Left/Right, Home/End, disabled-tab skipping).
+- [x] Demonstrate the controls and states in the development-only `#/kit` page.
+- [x] Add source-contract regression tests for ARIA relationships, keyboard branches, disabled/error states and semantic live regions.
+- [x] Verify [Windows CI run 48232003972](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003972): design audit, TypeScript, **502 tests passed / 3 skipped across 80 files**, Electron build and 36 screenshots succeeded. [Screenshot artifact 16250641013](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003972/artifacts/16250641013).
+- [x] Verify [Windows installer run 48232003933](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003933): PowerShell validation, NSIS, packaged-output verification and install/launch/uninstall smoke passed.
+- [ ] Add the remaining menu/modal/drawer/tooltip/skeleton states, then migrate individual production screens where their interaction contracts need these primitives.
+
+Installer signature validation and release uploads were skipped because this was a pull-request validation, not a signed release workflow.
+
 ### UI kit selection and feedback primitives — 9 December 2026
 
 - [x] Add a labelled native Select with placeholder, disabled options, hint and validation error states.
@@ -72,7 +86,7 @@ These are disclosed gaps from the merged UI specification, not completed feature
 
 1. Split the remaining state/effect ownership in `useArchive.ts` into genuine feature-domain hooks without changing IPC or import behavior.
 2. Continue centralizing all user-facing screen/component strings in `ui/strings.en.ts`. The command-palette action labels, descriptions, groups, feedback and keyboard hints were merged in PR #50; other screens and most shell labels still contain inline copy.
-3. Continue component-kit state coverage. PR #51 adds Select, Switch, Tabs/TabPanel and Toast, with disabled/error states and keyboard/ARIA coverage. Menus, modals, drawers, tooltips, skeletons and screen-by-screen migration remain open.
+3. Continue component-kit state coverage. PR #51 merged Select, Switch, Tabs/TabPanel and Toast, with disabled/error states and keyboard/ARIA coverage. Menus, modals, drawers, tooltips, skeletons and screen-by-screen migration remain open.
 4. [x] Extend the command palette to local Exact Search results grouped by Messages, People, Media and Files, matching archive file paths, and supported actions. Arrow Up/Down and Enter select results; search uses the existing local desktop API without changing IPC or the search index. Merged in [PR #49](https://github.com/Alkbany/facebook-archive-explorer/pull/49); hosted Windows CI/installer verification passed. Real-archive acceptance remains open.
 5. Complete keyboard/focus/ARIA behaviors, including roving tab stops, import progress announcements and large-list accessibility semantics.
 6. Keep account rename deferred until an explicit product decision and a supported controller/API operation are designed; do not add UI-only fake behavior.

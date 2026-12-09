@@ -1,6 +1,6 @@
 # UI/UX Redesign — Aurora Glass
 
-Status: **Aurora Glass Phases 0–8, command palette (PR #49), and palette-copy centralization (PR #50) are merged into `main` (9 December 2026).** The redesign milestone is complete as a renderer replacement; the project is not a stable 1.0 release and the follow-up gaps/manual acceptance gates below remain open.
+Status: **Aurora Glass Phases 0–8, command palette (PR #49), palette-copy centralization (PR #50), and selection/feedback primitives (PR #51) are merged into `main` (9 December 2026).** The redesign milestone is complete as a renderer replacement; the project is not a stable 1.0 release and the follow-up gaps/manual acceptance gates below remain open.
 
 ## Current implementation
 
@@ -96,7 +96,7 @@ The remaining acceptance gates are intentionally not represented as CI-complete 
 
 ## Post-merge follow-up ownership
 
-The remaining implementation gaps are tracked in [ROADMAP.md](ROADMAP.md) and [UI-UX-SPEC.md](UI-UX-SPEC.md): real domain-hook extraction, application-wide string centralization beyond the command palette, remaining UI-kit states (the current follow-up adds Select, Switch, Tabs and Toast), and detailed keyboard/accessibility behaviors. The command-palette follow-up adds grouped local Exact Search, file-path results, safe actions and arrow-key selection. Keep this record and the roadmap in sync with every follow-up implementation commit. Do not mark manual checks as passed until they are performed on the owner's real Windows device and archive.
+The remaining implementation gaps are tracked in [ROADMAP.md](ROADMAP.md) and [UI-UX-SPEC.md](UI-UX-SPEC.md): real domain-hook extraction, application-wide string centralization beyond the command palette, remaining UI-kit states (PR #51 added Select, Switch, Tabs/TabPanel and Toast; menus, modals, drawers, tooltips and skeletons remain open), and detailed keyboard/accessibility behaviors. The command-palette follow-up adds grouped local Exact Search, file-path results, safe actions and arrow-key selection. Keep this record and the roadmap in sync with every follow-up implementation commit. Do not mark manual checks as passed until they are performed on the owner's real Windows device and archive.
 
 ## Command palette follow-up — 9 December 2026
 
@@ -113,3 +113,7 @@ PR [#50](https://github.com/Alkbany/facebook-archive-explorer/pull/50) merged in
 ## UI kit selection and feedback primitives — 9 December 2026
 
 The development-only `#/kit` page now demonstrates a labelled native Select (placeholder, disabled options, hints and validation errors), a controlled accessible Switch, keyboard-operable Tabs/TabPanel with roving tab focus and Home/End/Arrow navigation, plus semantic Toast feedback with polite status and assertive errors. Styles use the existing Aurora tokens. Source-contract tests verify the JSX ARIA/state contracts; the test TypeScript configuration intentionally avoids importing TSX components directly. This is a bounded primitive-kit addition; menu, modal, drawer, tooltip and skeleton states, as well as migration into production screens, remain open.
+
+## UI kit controls merge and verification — 9 December 2026
+
+PR [#51](https://github.com/Alkbany/facebook-archive-explorer/pull/51) merged as `fc3993e2b86256ff2475173075b695c4c5f8fe98`. [Windows CI run 48232003972](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003972) passed the design audit, TypeScript, **502 tests / 3 skipped across 80 files**, Electron build and the 36-screen screenshot suite; [artifact 16250641013](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003972/artifacts/16250641013). [Installer run 48232003933](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003933) passed PowerShell validation, NSIS packaging, package verification and install/launch/uninstall smoke tests. Signing validation and release uploads were skipped for this PR event. The added controls are available and demonstrated on the development-only kit page; production-screen migrations and the remaining menu/modal/drawer/tooltip/skeleton controls are not complete.

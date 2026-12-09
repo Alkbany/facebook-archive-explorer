@@ -1,6 +1,6 @@
 # Aurora Glass — UI/UX Specification
 
-Status: **Aurora Glass Phases 0–8 (PR #48), command palette (PR #49), and palette-copy centralization (PR #50) are merged into `main` (9 December 2026).** This completes the specified renderer-replacement phase sequence, not the stable 1.0 release; partial items and manual acceptance gates remain listed below.
+Status: **Aurora Glass Phases 0–8 (PR #48), command palette (PR #49), palette-copy centralization (PR #50), and UI kit controls (PR #51) are merged into `main` (9 December 2026).** This completes the specified renderer-replacement phase sequence, not the stable 1.0 release; partial items and manual acceptance gates remain listed below.
 
 ## Latest merged verification
 
@@ -10,6 +10,14 @@ Status: **Aurora Glass Phases 0–8 (PR #48), command palette (PR #49), and pale
 - [Windows installer run 48034002714](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002714): NSIS packaging, package verification and install / launch / uninstall smoke tests passed.
 - [Screenshot artifact 16156046098](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48034002845/artifacts/16156046098): 16 screens in Night and Day at 1664×967 plus Messages and Media at 1024×700 in both themes; synthetic data only.
 - The installer is unsigned because no Authenticode certificate is configured. Real-archive, owner-device and accessibility acceptance remain open.
+
+## Latest UI kit controls verification — 9 December 2026
+
+- PR [#51](https://github.com/Alkbany/facebook-archive-explorer/pull/51) merged into `main`; merge commit `fc3993e2b86256ff2475173075b695c4c5f8fe98`.
+- [Windows CI run 48232003972](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003972): design audit, TypeScript, **502 passed / 3 skipped across 80 files**, Electron build and all 36 screenshot captures passed.
+- [Screenshot artifact 16250641013](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003972/artifacts/16250641013) contains synthetic previews.
+- [Windows installer run 48232003933](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003933): PowerShell validation, NSIS packaging, package verification and install/launch/uninstall smoke passed. Signing verification/release uploads were skipped for this PR run.
+- Select, Switch, Tabs/TabPanel and Toast controls are in the development kit; remaining UI-kit states and migration into production screens remain open.
 
 ## Latest command-palette copy centralization verification — 9 December 2026
 

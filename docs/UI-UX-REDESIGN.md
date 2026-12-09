@@ -1,82 +1,85 @@
-# UI/UX Redesign — Owner-led visual acceptance
+# UI/UX Redesign — Aurora Glass
 
-Status: **Depth-first visual pass and first functional UX pass are implemented and technically verified (7 December 2026). Owner visual acceptance remains open.**
+Status: **Phases 0–7 implemented on `redesign/aurora-glass`; Phase 8 documentation and PR prepared on 8 December 2026.** The feature branch has not been merged into `main`. The project is not a 1.0 release.
 
-## What the owner rejected
+## Current implementation
 
-The first renderer replacement separated the screens and preserved the application behavior, but the delivered interface still felt flat and dated. Its shell was too pale, most panels looked like nearly identical white cards, shadows and surface separation were weak, text was frequently too small, and the reference products' visual hierarchy had not been translated into the application.
+The previous renderer presentation was removed and replaced with a shared Aurora shell, separate feature screens, reusable primitives and a four-file style system.
 
-That was a design-quality failure even though TypeScript, tests, builds and screenshot capture passed. Synthetic CI screenshots prove that screens mounted; they do not prove that the interface is good.
+- `src/renderer/src/App.tsx` is the route/preview entry point.
+- `src/renderer/src/ui/shell/ArchiveShell.tsx` provides the workspace shell, navigation, top bar, theme preferences, command palette and overlay entry points.
+- `src/renderer/src/screens/` contains the Home, Messages, Media, People, Activity, Search, Files, Sections, Imports, Compare, Backups and Settings screen families, while legacy section route keys remain navigable.
+- `src/renderer/src/state/useArchive.ts` remains the central typed archive/controller model; `use*.ts` modules expose feature-facing state adapters.
+- `src/renderer/src/ui/components/` contains reusable UI primitives.
+- `src/renderer/src/ui/styles/{tokens.css,themes.css,glass.css,base.css}` defines theme tokens, glass recipes, fallbacks and layout rules.
+- Fonts and icons are bundled with `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/noto-sans-arabic` and `lucide-react`; the runtime does not fetch them from a CDN.
 
-## Revised visual direction and implementation
+The design direction uses the owner-specified Aurora field, violet-to-magenta action gradient, restrained semantic accent colors, floating glass surfaces, strong text hierarchy, Night/Day themes and solid transparency fallbacks. The exact numeric requirements are reproduced in [UI-UX-SPEC.md](UI-UX-SPEC.md).
 
-The 7 December pass replaces the pale styling with a cohesive graphite / deep-navy desktop system:
+## Screen and workflow coverage
 
-- Clear elevation between the navigation shell, working canvas, raised panels and inspector surfaces.
-- Layered surface values, subtle edge lighting, restrained gradients and directional shadows.
-- More readable heading and body text, consistent row heights, and stronger metadata hierarchy.
-- Restrained hover, selection, focus and panel transitions; reduced-motion preferences are respected.
-- Blue for primary actions and selected navigation, with semantic colors reserved for import states and warnings.
-- Distinct page compositions rather than forcing every workspace into the same card grid.
+- **Home:** archive-first entry, recent backup / import overview and navigation into the active archive.
+- **Messages:** conversation list, chronological thread, scoped search/pagination and attachment preview cards. At compact width the details pane starts closed so it does not cover the thread.
+- **Media:** unified media and album browsing surfaces with type filters and contextual viewing.
+- **People / Activity:** relationship directory and posts/comments/reactions/other-activity entry points.
+- **Search:** Exact/Fuzzy search, date bounds, section selection, local semantic and visual-search opt-in/readiness states, and assistant citations.
+- **Files / Sections:** archive file inventory and preserved fallback section records, including Groups and Other records.
+- **Imports:** import actions, progress and review/unsupported information exposed by the existing controller.
+- **Compare:** same-account backup comparison, change-kind/section/query filters and CSV/JSON export.
+- **Backups / Settings:** saved snapshots and existing local database/settings actions.
 
-The resulting five Electron screenshots were captured at 1664×967 and inspected. The Overview has a stronger library/import hierarchy; Messages uses a three-pane inbox/thread/inspector; Media Library is image-forward with type filters and a contextual inspector; Archive Files uses a navigation/tree, file list and inspector; Other Data uses a section navigator and preserved-record cards. The screenshots contain synthetic sample data only. They are not evidence of the owner's actual archive.
+This is a UI redesign, not a parser or data-model expansion. A screen preserves the capabilities already exposed by the controller; it does not fabricate successful imports or infer unsupported Facebook record formats.
 
-## Reference research
+## Issues corrected during implementation
 
-These are design inputs, not templates to copy:
+- Replaced obsolete source-string tests that looked for controller actions in the former monolithic router with checks against the new screen/state modules.
+- Repaired screenshot smoke assertions to check the actual renderer shell and screen outlet rather than selectors from the removed layout.
+- Corrected screenshot dimension parsing and preview routing/remount behavior.
+- Connected Search date bounds and made the selected Exact/Fuzzy/Semantic/Visual mode explicit; semantic and visual searches are gated on their local model becoming ready.
+- Connected the Groups fallback loader and exposed preserved records/details for Other sections.
+- Added Compare section, change-kind and text filters.
+- Rendered message attachment previews from available local preview URLs.
+- Made the Messages details pane default to closed at compact widths, avoiding an inspector overlay hiding the conversation thread.
+- Added an Aurora source audit for raw CSS colors/pixels outside token files, physical-direction CSS, too-small font declarations, disallowed blur, renderer HTTP(S) URLs and untyped `any`.
 
-1. **Messages:** Messenger Desktop's inbox / conversation / details pattern, adapted for a read-only archive and source provenance.
-2. **Media Library:** Photomator's dark, image-forward browsing and contextual-inspector approach, adapted for image, video, audio and sticker assets.
-3. **Archive Files:** OneCommander's navigation, current-folder and details-pane model, adapted for original read-only backup files.
-4. **Overview:** a purpose-built local-library dashboard. The previously cited "Equa" reference was a Dribbble dashboard concept, not a released desktop application; it is only a loose moodboard, not a product-behavior reference.
+## Verification (8 December 2026)
 
-## Renderer architecture
+- [Windows CI run 48013681668](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668): type-check passed; Aurora design audit passed; **489 tests passed, 3 skipped, across 78 test files**; Electron production build passed; complete screenshot suite passed.
+- [Windows installer run 48013681679](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681679): type-check, tests, PowerShell release-script validation, NSIS packaging, packaged-output verification and install/launch/uninstall smoke tests passed.
+- [Screenshot artifact 16145174812](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668/artifacts/16145174812): 36 synthetic preview captures — 16 screens in Night and Day at 1664×967, plus Messages and Media in both themes at 1024×700.
+- [Earlier five-screen baseline preview](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988383/artifacts/16037314026) is retained as a pre-Aurora visual comparison artifact. Both artifact sets contain sample data, not the owner's Facebook export.
+- The Windows installer is unsigned because the repository has no configured Authenticode certificate.
 
-- `src/renderer/src/App.tsx` remains the application controller: React state, IPC calls, imports, archive selection, search, local AI, pagination and media loading.
-- `src/renderer/src/workspace/ArchiveWorkspace.tsx` is the presentation root.
-- `src/renderer/src/workspace.css` is the sole renderer stylesheet.
-- `src/renderer/src/main.tsx` mounts the controller and imports the workspace stylesheet.
-- The former `desktop/ArchiveDesktop.tsx` and `desktop.css` are deleted.
+## Dependencies and licenses
 
-The design pass does not change the preload boundary, read-only archive contract, local-first processing, pagination, source provenance, or local model controls.
+- `lucide-react` — ISC.
+- `@fontsource-variable/plus-jakarta-sans` — SIL Open Font License (OFL).
+- `@fontsource-variable/noto-sans-arabic` — SIL Open Font License (OFL).
 
-## Visual acceptance checklist
+All assets are bundled locally; no CDN font, script or icon dependency was introduced.
 
-- [ ] Review all workspaces at native 100%, 125% and 150% Windows scaling.
-- [ ] Review Arabic RTL and mixed Arabic/English message bodies.
-- [ ] Review with real imported archive content; synthetic samples must be clearly identified and never presented as the owner's data.
-- [ ] Confirm selected navigation, file states, import progress, search modes and disabled states remain visually distinct.
-- [ ] Confirm empty, loading, error and large-library states are usable and polished.
-- [ ] Obtain owner visual acceptance on the target Windows device.
+## Spec items skipped or only partially implemented
 
-## Latest technical verification (7 December 2026)
+1. Full state/effect extraction into independent domain hooks is incomplete: `useArchive.ts` still holds central archive state and IPC orchestration; feature `use*.ts` modules remain typed adapters.
+2. Not all user-facing screen copy is centralized in `ui/strings.en.ts`; many screen labels and descriptions remain inline.
+3. The UI kit does not yet enumerate every requested state for every Select/menu, checkbox/radio/switch, tabs, tooltip, toast, modal, drawer and skeleton component.
+4. The command palette supports route navigation, but the complete grouped record-search experience across Messages, People, Media and Files and the full Actions group are not implemented.
+5. Account rename is not represented by an existing controller operation and was not invented.
+6. Roving tab stops and all detailed keyboard/type-ahead behaviors are not proven for every tree/list/menu. Full screen-reader, forced-colors and 200% zoom testing remains outstanding.
+7. Real-archive acceptance, Arabic RTL and mixed-direction content, native Windows 100%/125%/150% scaling, 20k-row scroll profiling and owner-device visual review remain manual work.
+8. CI screenshots use synthetic preview models; they verify mounting/layout contracts, not live interaction fidelity or the correctness of real archive records.
 
-Code commit [`248f731`](https://github.com/Alkbany/facebook-archive-explorer/commit/248f7310c46817c700a14a650ac28f024e53cc66).
+## Manual Windows acceptance checklist
 
-- [CI run 47755724100](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47755724100) passed TypeScript, **489 tests across 78 files (3 skipped)**, Electron production build, five 1664×967 screenshot captures and screenshot artifact upload (artifact `16032460731`).
-- [Windows installer run 47755724123](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47755724123) passed TypeScript, tests, PowerShell release-script validation, NSIS packaging, packaged-output verification and hosted install / launch / uninstall smoke tests.
-- Personal-use installer artifact `16031029454`, package version 0.2.4.0, SHA-256 `2a3f40e67da190006063514947925b491f4bd0cdd97c4ae405fc4b9c0f0b29d6`. It is unsigned because no Authenticode certificate is configured, and is not a stable release.
-- CI preview fixture data is synthetic. No full real-archive, Arabic/RTL, display-scaling or owner-device visual acceptance is claimed.
+- [ ] Install, upgrade, launch, recover and uninstall on the owner's Windows 10/11 device; note that the installer is unsigned.
+- [ ] Open a complete directory export and a ZIP export; compare inventories and confirm originals remain unchanged.
+- [ ] Exercise each screen with a real archive, including long conversations, media attachments, albums, groups and unsupported fallback files.
+- [ ] Verify Exact/Fuzzy search across eligible records including messages; validate date bounds; opt in to Semantic, Visual and Assistant features and confirm model processing remains local.
+- [ ] Run whole-archive and individual imports; pause/resume and review failed/unsupported files and diagnostics.
+- [ ] Compare two snapshots from the same account; test all filters and CSV/JSON exports.
+- [ ] Exercise local database export and restore/recovery.
+- [ ] Switch System/Light/Dark, glass on/off, text scale and direction; verify Ctrl+K and other shortcuts.
+- [ ] Inspect Arabic RTL and mixed Arabic/English text, 100%/125%/150% Windows scaling, 200% zoom, keyboard-only navigation, screen reader and forced-colors.
+- [ ] Profile large lists and confirm scrolling remains responsive; verify the app does not make unrequested network calls or fetch URLs from the archive.
 
-
-## Functional UX pass — 7 December 2026
-
-This functional pass addresses workflow clarity without introducing another visual theme:
-
-- **Overview:** a three-step path makes inspection, local import and exploration explicit. The import panel reports the archive inventory's processed and waiting files, flags unsupported / failed content, and provides direct next actions after Import All.
-- **Messages:** the inbox action clears the previous thread's local query and content before opening the next one. The conversation timeline adds calendar-day separators and a result/range summary. Pagination now provides first, previous, next and last page controls while preserving the current conversation-local query.
-- **Search scope:** the top-bar field says it searches the entire archive; the thread search says it searches only the open conversation. Ctrl+K focuses the archive-wide field.
-- **State correctness:** stale message rows are cleared when switching threads or submitting / clearing an in-thread search. Import progress is shown only while an import is active; the completed inventory view remains visible afterward.
-
-This pass does not add date-range message retrieval or change the SQLite message query. Date grouping is a visual aid; page navigation remains backed by the existing paginated API. Technical verification and owner-device acceptance are recorded separately below.
-
-
-## Functional UX verification (7 December 2026)
-
-Commit [`414830e`](https://github.com/Alkbany/facebook-archive-explorer/commit/414830e8cd6eeabdd318541e48c4489a1defa6e1).
-
-- [CI run 47769988383](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988383) passed TypeScript, **490 tests across 78 files (3 skipped)**, Electron production build and five 1664×967 captures. Preview artifact: [16037314026](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988383/artifacts/16037314026).
-- [Windows installer run 47769988425](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988425) passed TypeScript, tests, PowerShell validation, NSIS packaging, packaged-output verification and hosted install / launch / uninstall smoke tests. Personal-use test installer artifact: [16036859189](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988425/artifacts/16036859189). It is unsigned and is not a stable release.
-- The Overview preview shows the three-step path and coverage summary. The Messages preview shows day dividers, search scope/result range and first / previous / next / last controls.
-- **Capture limitation:** these five files are synthetic HTML preview fixtures mounted in the Electron shell and styled with current workspace CSS. They are not actual React interaction tests, are not populated from a real archive, and cannot prove dynamic state behavior. The automated suite separately checks implementation contracts and regression conditions.
-- Owner-device review, real-archive testing, Arabic / mixed-direction content, and 100% / 125% / 150% scaling remain open.
+The remaining acceptance gates are intentionally not represented as CI-complete or as a stable release. See [UI-UX-SPEC.md](UI-UX-SPEC.md) for the full owner-supplied A–M design brief and preserved feature map.

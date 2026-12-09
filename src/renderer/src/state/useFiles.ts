@@ -1,0 +1,2 @@
+import type { ArchiveModel } from './useArchive';
+export function useFiles(model:ArchiveModel){return {archiveFileDirectory:model.archiveFileDirectory,selectedArchiveFile:model.selectedArchiveFile,archiveFileStatus:model.archiveFileStatus,archiveFileSection:model.archiveFileSection,archiveFileQuery:model.archiveFileQuery,archiveFilePage:model.archiveFilePage,loadArchiveFiles:model.loadArchiveFiles};}

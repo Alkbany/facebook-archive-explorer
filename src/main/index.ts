@@ -1,4 +1,4 @@
-import { app, BrowserWindow, protocol, session } from 'electron';
+import { app, BrowserWindow, nativeTheme, protocol, session } from 'electron';
 import { join } from 'node:path';
 import { writeFile } from 'node:fs/promises';
 import type { DatabaseSync } from 'node:sqlite';
@@ -19,17 +19,29 @@ let database: DatabaseSync | null = null;
 const smokeTestMode = process.argv.includes('--smoke-test');
 const captureUiArgument = process.argv.find((argument) => argument.startsWith('--capture-ui='));
 const captureUiPath = captureUiArgument?.slice('--capture-ui='.length);
-const rendererCheckMode = smokeTestMode || Boolean(captureUiPath);
+const captureSuiteArgument = process.argv.find((argument) => argument.startsWith('--capture-suite='));
+const captureSuiteDirectory = captureSuiteArgument?.slice('--capture-suite='.length);
+const captureConversationPreview = process.argv.includes('--capture-conversation-preview');
+const captureOtherDataPreview = process.argv.includes('--capture-other-data-preview');
+const captureMediaPreview = process.argv.includes('--capture-media-preview');
+const captureFilesPreview = process.argv.includes('--capture-files-preview');
+const captureScreen = process.argv.find((argument) => argument.startsWith('--capture-screen='))?.split('=')[1];
+const captureTheme = process.argv.find((argument) => argument.startsWith('--capture-theme='))?.split('=')[1] ?? 'dark';
+const captureSize = process.argv.find((argument) => argument.startsWith('--capture-size='))?.split('=')[1] ?? '1664x967';
+const captureDimensions = captureSize.match(/^(\d{3,4})x(\d{3,4})$/);
+const captureWidth = captureDimensions ? Number(captureDimensions[1]) : 1664;
+const captureHeight = captureDimensions ? Number(captureDimensions[2]) : 967;
+const rendererCheckMode = smokeTestMode || Boolean(captureUiPath || captureSuiteDirectory);
 
 function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow({
-    width: captureUiPath ? 1680 : 1440,
-    height: captureUiPath ? 1080 : 920,
-    minWidth: 900,
-    minHeight: 700,
+    width: captureUiPath || captureSuiteDirectory ? captureWidth : 1440,
+    height: captureUiPath || captureSuiteDirectory ? captureHeight : 900,
+    minWidth: 1024,
+    minHeight: 640,
     show: false,
-    backgroundColor: '#eff1f7',
-    title: 'Archive Studio — Facebook Archive Explorer',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0A0620' : '#F4F1FF',
+    title: 'Facebook Archive Explorer',
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
       contextIsolation: true,
@@ -38,32 +50,62 @@ function createMainWindow(): BrowserWindow {
     }
   });
 
+  nativeTheme.on('updated', () => { window.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#0A0620' : '#F4F1FF'); });
+  window.webContents.on('console-message', (_event, level, message, line, sourceId) => {
+    console.error('[renderer console]', { level, message, line, sourceId });
+  });
+  window.webContents.on('preload-error', (_event, preloadPath, error) => {
+    console.error('[preload error]', preloadPath, error);
+  });
+  window.webContents.on('render-process-gone', (_event, details) => {
+    console.error('[renderer process gone]', details.reason, details.exitCode);
+  });
+  window.webContents.on('did-fail-load', (_event, code, description, url) => {
+    console.error('[renderer load failed]', code, description, url);
+  });
+
   window.once('ready-to-show', () => {
     if (!smokeTestMode) window.show();
   });
 
-  // CI and installer smoke tests verify the actual renderer and contextBridge.
-  // Screenshot mode captures the mounted React tree; it never injects HTML fixtures.
+  // CI must verify the actual contextBridge API, not merely that the Electron
+  // process survives startup. The smoke-test flag is used only by the hosted
+  // installer test and never changes normal application behavior.
   window.webContents.once('did-finish-load', () => {
     if (!rendererCheckMode) return;
     void window.webContents.executeJavaScript(
       `(async () => {
         const deadline = Date.now() + 10000;
         while (Date.now() < deadline) {
-          const bridgeReady = Boolean(
-            window.desktopApi &&
-            typeof window.desktopApi.onImportProgress === 'function'
-          );
-          const root = document.querySelector('#root');
-          const transitionScreen = root?.querySelector('[data-renderer-phase="1"]');
-          if (bridgeReady && root?.childElementCount && transitionScreen) {
-            return { ok: true, reason: '' };
+          const bridgeReady = Boolean(window.desktopApi && typeof window.desktopApi.onImportProgress === 'function');
+          const rootReady = Boolean(document.querySelector('#root')?.childElementCount > 0);
+          const stage = document.querySelector('#screen-content');
+          const outlet = stage?.querySelector('.screen-outlet');
+          const shell = document.querySelector('.aurora-app-shell');
+          const home = outlet?.matches('[data-screen="overview"]') ? outlet : outlet?.querySelector('[data-screen="overview"]');
+          if (bridgeReady && rootReady && stage && outlet && shell && home) {
+            const layout = shell?.querySelector('.app-shell-content');
+            const layoutReady = Boolean(layout) && getComputedStyle(layout).display === 'grid'
+              && getComputedStyle(stage).display !== 'none'
+              && stage.getAttribute('data-active-screen') === 'overview';
+            return { ok: layoutReady, reason: layoutReady ? '' : 'The new desktop workspace did not initialize correctly.' };
           }
           await new Promise(resolve => setTimeout(resolve, 100));
         }
+        const root = document.querySelector('#root');
+        const stage = document.querySelector('#screen-content');
+        const outlet = stage?.querySelector('.screen-outlet');
         return {
           ok: false,
-          reason: 'The renderer transition screen or desktopApi preload bridge did not become ready.'
+          reason: JSON.stringify({
+            bridgeReady: Boolean(window.desktopApi && typeof window.desktopApi.onImportProgress === 'function'),
+            rootChildren: root?.childElementCount ?? 0,
+            stageReady: Boolean(stage),
+            outletReady: Boolean(outlet),
+            shellReady: Boolean(document.querySelector('.aurora-app-shell')),
+            homeReady: Boolean(outlet?.matches('[data-screen="overview"]') || outlet?.querySelector('[data-screen="overview"]')),
+            title: document.title
+          })
         };
       })()`
     ).then((result) => {
@@ -72,15 +114,59 @@ function createMainWindow(): BrowserWindow {
         app.exit(1);
         return;
       }
-
-      if (captureUiPath) {
+      if (captureUiPath || captureSuiteDirectory) {
         void (async () => {
           try {
-            await new Promise((resolve) => setTimeout(resolve, 150));
-            const screenshot = await window.webContents.capturePage();
-            if (screenshot.isEmpty()) throw new Error('Electron returned an empty renderer screenshot.');
-            await writeFile(captureUiPath, screenshot.toPNG());
-            console.log('Actual React renderer screenshot saved: ' + captureUiPath);
+            if (captureSuiteDirectory) {
+              const screens = [
+                'overview', 'conversations', 'photos', 'friends', 'activity', 'search',
+                'files', 'groups', 'events', 'marketplace', 'saved-items', 'other',
+                'imports', 'compare', 'backups', 'settings'
+              ] as const;
+              const captureCases = [
+                ...(['dark', 'light'] as const).flatMap((theme) =>
+                  screens.map((screen) => ({ theme, screen, width: 1664, height: 967 }))
+                ),
+                ...(['dark', 'light'] as const).flatMap((theme) =>
+                  (['conversations', 'photos'] as const).map((screen) => ({
+                    theme, screen, width: 1024, height: 700
+                  }))
+                )
+              ];
+
+              for (const item of captureCases) {
+                window.setSize(item.width, item.height);
+                window.center();
+                await window.webContents.executeJavaScript(
+                  `window.location.hash = '#/preview/${item.theme}/${item.screen}'; true;`
+                );
+                await new Promise((resolve) => setTimeout(resolve, 700));
+                const routeReady = await window.webContents.executeJavaScript(
+                  `document.querySelector('#screen-content')?.getAttribute('data-active-screen') === '${item.screen}'`
+                );
+                if (!routeReady) throw new Error('Preview route did not become ready: ' + item.screen);
+                const screenshot = await window.webContents.capturePage();
+                if (screenshot.isEmpty()) throw new Error('Electron returned an empty screenshot: ' + item.screen);
+                const output = join(captureSuiteDirectory, `${item.screen}-${item.theme}-${item.width}x${item.height}.png`);
+                await writeFile(output, screenshot.toPNG());
+                console.log('Synthetic React screenshot saved: ' + output);
+              }
+              console.log('Complete Aurora screenshot suite saved: ' + captureCases.length + ' images.');
+            } else if (captureUiPath) {
+              const previewScreen = captureScreen ?? (captureConversationPreview ? 'conversations'
+                : captureOtherDataPreview ? 'other'
+                : captureMediaPreview ? 'photos'
+                : captureFilesPreview ? 'files'
+                : 'overview');
+              await window.webContents.executeJavaScript(
+                `window.location.hash = '#/preview/${captureTheme}/${previewScreen}'; true;`
+              );
+              await new Promise((resolve) => setTimeout(resolve, 700));
+              const screenshot = await window.webContents.capturePage();
+              if (screenshot.isEmpty()) throw new Error('Electron returned an empty renderer screenshot.');
+              await writeFile(captureUiPath, screenshot.toPNG());
+              console.log('Synthetic React screenshot saved: ' + captureUiPath);
+            }
             app.exit(0);
           } catch (error) {
             console.error('UI screenshot capture failed.', error);
@@ -89,14 +175,12 @@ function createMainWindow(): BrowserWindow {
         })();
         return;
       }
-
-      if (smokeTestMode) app.exit(0);
+      app.exit(0);
     }).catch((error: unknown) => {
       console.error('Renderer smoke test failed.', error);
       app.exit(1);
     });
   });
-
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
   const rendererEntry = resolveRendererEntry(app.isPackaged, process.env.ELECTRON_RENDERER_URL);

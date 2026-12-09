@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, redesign/aurora-glass]
   pull_request:
 
 concurrency:
@@ -42,21 +42,37 @@ jobs:
             throw 'Could not set the Windows runner display resolution to 1920x1080.'
           }
           Start-Sleep -Seconds 2
-      - name: Capture the real React transition screen
+      - name: Capture all 16 screens in Night and Day, plus compact Messages and Media
         shell: pwsh
         run: |
-          $previewDirectory = Join-Path $env:RUNNER_TEMP 'facebook-archive-explorer-phase-1'
+          $previewDirectory = Join-Path $env:RUNNER_TEMP 'facebook-archive-explorer-ui-preview'
           New-Item -ItemType Directory -Path $previewDirectory -Force | Out-Null
 
-          $transitionScreenshot = Join-Path $previewDirectory 'phase-1-transition.png'
-          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-ui=$transitionScreenshot"
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $transitionScreenshot -PathType Leaf)) {
-            throw 'The mounted React transition screen could not be captured.'
+          & .\\node_modules\\.bin\\electron.cmd .\\out\\main\\index.js "--capture-suite=$previewDirectory" --capture-size=1664x967
+          if ($LASTEXITCODE -ne 0) {
+            throw 'The complete Aurora screenshot suite failed.'
+          }
+
+          $expectedCount = 36
+          $screenshots = @(Get-ChildItem -LiteralPath $previewDirectory -Filter '*.png' -File)
+          if ($screenshots.Count -ne $expectedCount) {
+            throw "Expected $expectedCount renderer screenshots, found $($screenshots.Count)."
+          }
+          $expectedCompact = @(
+            'conversations-dark-1024x700.png',
+            'conversations-light-1024x700.png',
+            'photos-dark-1024x700.png',
+            'photos-light-1024x700.png'
+          )
+          foreach ($name in $expectedCompact) {
+            if (-not (Test-Path -LiteralPath (Join-Path $previewDirectory $name) -PathType Leaf)) {
+              throw "Missing compact layout screenshot: $name"
+            }
           }
       - name: Upload current UI screenshots
         uses: actions/upload-artifact@v7
         with:
-          name: facebook-archive-explorer-phase-1
-          path: ${{ runner.temp }}/facebook-archive-explorer-phase-1/*.png
+          name: facebook-archive-explorer-current-ui
+          path: ${{ runner.temp }}/facebook-archive-explorer-ui-preview/*.png
           if-no-files-found: error
           retention-days: 7

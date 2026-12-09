@@ -2,15 +2,13 @@
 
 A local-first **Windows desktop application** for exploring personal Facebook data exports. It reads extracted export folders and ZIP backups in place, imports reviewed data into a local SQLite database, and provides browsing, search, media playback, backup comparison, and optional local AI.
 
-> **Current Renderer replacement — verified hosted build (7 December 2026):** The previous React presentation component and stylesheet have been deleted. The app mounts `src/renderer/src/workspace/ArchiveWorkspace.tsx` with the sole renderer stylesheet `workspace.css`. Overview, three-pane Messages, dark Media Library, and file-manager Archive Files are separate compositions.
-> - Verified code commit: [`d84e80d`](https://github.com/Alkbany/facebook-archive-explorer/commit/d84e80d5b73026f5856aab8d42732c4480bc9dee).
-> - [CI run 47728061861](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47728061861) passed TypeScript, **489 tests across 78 files (3 skipped)**, Electron build, and five full-desktop Electron screenshots (1664×967).
-> - [Windows installer run 47728061898](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47728061898) passed TypeScript, the same unit-test suite, PowerShell validation, NSIS packaging, packaged-output verification, and hosted install/launch/uninstall smoke tests.
-> - Personal-use test installer: `Facebook Archive Explorer Setup 0.2.4.exe`, SHA-256 `348353641f69d19e84ec6591a80523cee9db5032089c9f7494a9066c498d5902`; artifact [16020043937](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47728061898/artifacts/16020043937). It is unsigned because no Authenticode certificate is configured, and it is not a stable 1.0 release.
-> - [Five-screen preview artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47728061861/artifacts/16020965074) uses synthetic sample data only. Real-archive and owner-device acceptance remain open.
-> - `App.tsx` remains the state and IPC controller; original archives remain read-only and local; the UI replacement did not alter importers, SQLite, IPC, or local model execution.
-> - The latest published versioned release remains [v0.1.0-beta.2](https://github.com/Alkbany/facebook-archive-explorer/releases/tag/v0.1.0-beta.2).
-
+> **Aurora Glass redesign — feature branch `redesign/aurora-glass` (8 December 2026):** the previous presentation has been replaced by the Aurora shell, typed feature screens, Night / Day themes and reusable glass surfaces. This work is on the feature branch and is proposed for review; it has not been merged into `main`.
+> - [Windows CI run 48013681668](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668) passed TypeScript, the Aurora source/design audit, **489 tests across 78 files (3 skipped)**, the Electron build and all 36 screenshot captures.
+> - [Windows installer run 48013681679](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681679) passed NSIS packaging, packaged-output verification and hosted install / launch / uninstall smoke tests.
+> - [36-screen screenshot artifact](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668/artifacts/16145174812): all 16 main screens in Night and Day at 1664×967, plus compact Messages and Media at 1024×700 in both themes. These previews use synthetic data only.
+> - The installer is unsigned because no Authenticode certificate is configured. Real archive, Arabic RTL, Windows scaling and owner-device acceptance remain manual release gates.
+> - The redesign preserves the existing read-only archive, import pipeline, SQLite, IPC/preload contract and local AI runtime. `App.tsx` is the route/preview entry point; the shell and screens are under `src/renderer/src/ui/` and `src/renderer/src/screens/`.
+> - This branch is not a stable 1.0 release. Review the [UI/UX specification](docs/UI-UX-SPEC.md) and [redesign record](docs/UI-UX-REDESIGN.md) for implementation details and skipped items.
 
 ## What it does
 
@@ -18,7 +16,7 @@ A local-first **Windows desktop application** for exploring personal Facebook da
 - Reads a selected directory backup or ZIP backup without extracting or modifying the original export.
 - Imports reviewed Friends, Messages, Posts, Comments, Likes & Reactions, Photos & Videos, Groups, Events, Marketplace, Saved Items, and other sampled sections.
 - Preserves unsupported files in a bounded, local fallback browser instead of pretending their contents were fully understood.
-- Provides distinct Overview, Messages, Media Library, People, Activity, Search & AI, Archive Files, and archive-section workspaces. The previous `ArchiveDesktop` presentation and `desktop.css` are deleted; a new `ArchiveWorkspace` React root and `workspace.css` are the only renderer presentation entry. Home, Messages, Media Library and Archive Files use separate reference-led compositions.
+- Provides Aurora Glass workspaces for Home, Messages, Media, People, Activity, Search, Files, Sections, Imports, Compare, Backups and Settings, with backward-compatible route keys for archive sections. Shared shell, screens, reusable components and Night / Day styles live under `src/renderer/src/ui/`, `src/renderer/src/screens/` and `src/renderer/src/ui/styles/`.
 - Messages use a conversation directory, chronological timeline, and participant/media details pane. Unsupported archive entries remain grouped by section with expandable source payloads.
 - Streams local images, audio, and video from directory and ZIP backups; one unified media library includes full-backup assets and message attachments, paginated locally (100 items per page by default).
 - Compares two snapshots belonging to the same account and exports comparison results as CSV or JSON.
@@ -130,7 +128,8 @@ The installer is currently **unsigned** because no trusted Authenticode certific
 - [Project Decisions](docs/PROJECT-DECISIONS.md) — approved scope and product rules
 - [Local AI](docs/LOCAL-AI.md) — Semantic Search, Visual AI Search, AI Assistant, models, and privacy
 - [Privacy and Security](docs/PRIVACY-AND-SECURITY.md) — local data handling and Electron/ZIP security
-- [UI/UX Redesign](docs/UI-UX-REDESIGN.md) — workspace architecture, visual system, and outstanding acceptance gates
+- [UI/UX Specification](docs/UI-UX-SPEC.md) — owner-supplied Aurora Glass requirements, feature map, implementation record and skipped items
+- [UI/UX Redesign](docs/UI-UX-REDESIGN.md) — current shell/screens, verification artifacts, fixes and outstanding acceptance gates
 - [Release Candidate Validation](docs/RELEASE-CANDIDATE-VALIDATION.md) — real-device and real-archive checklist
 - [Windows Code Signing](docs/CODE-SIGNING.md) — unsigned builds, Smart App Control, and certificate setup
 - [Security Policy](SECURITY.md) — reporting security issues
@@ -140,7 +139,7 @@ The installer is currently **unsigned** because no trusted Authenticode certific
 
 ## Current user-experience work
 
-The Overview guides the owner from archive inspection through local import and into archive-wide search. Message browsing separates conversation search from global search, groups the timeline by day, reports matching-message counts, and supports direct first/last-page navigation. The global archive search can be focused with **Ctrl+K**. See [UI/UX redesign](docs/UI-UX-REDESIGN.md) for the current implementation and remaining acceptance checks.
+The Aurora branch provides a shared desktop shell and separate feature screens, plus archive-wide Exact/Fuzzy search, date bounds, opt-in local semantic and visual search, conversation attachment previews, fallback group/Other records, and filtered snapshot comparison. **Ctrl+K** opens the command palette. The full original requirements, current implementation boundaries and skipped items are recorded in [UI/UX Specification](docs/UI-UX-SPEC.md) and [UI/UX Redesign](docs/UI-UX-REDESIGN.md).
 
 
 ## Functional UX verification — 7 December 2026

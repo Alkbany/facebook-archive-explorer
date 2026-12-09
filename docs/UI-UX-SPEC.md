@@ -1,20 +1,17 @@
 # Aurora Glass — UI/UX Specification
 
-> Phase 0 inventory. The original owner prompt is preserved verbatim in [AURORA-GLASS-PROMPT.md](./AURORA-GLASS-PROMPT.md). The design specification below is copied verbatim from that prompt. This document records the current code map and observed gaps before presentation changes begin.
+Status: **Phases 0–7 implemented on `redesign/aurora-glass`; Phase 8 documentation and PR #48 are open.** The branch is being synchronized with the latest `main` history without force-pushing. Not merged and not a stable 1.0 release.
 
-## Phase 0 — baseline and inventory
+## Latest verification
 
-### Baseline verification
+- Code commit verified: `be10a2c2965b310ae9710cec1dff5fbbe2d0b202`.
+- Documentation commit verified by [Windows CI run 48014668690](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48014668690).
+- [Windows CI run 48013681668](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668): TypeScript, Aurora design audit, **489 tests passed / 3 skipped across 78 files**, Electron build and 36 screenshots all passed.
+- [Windows installer run 48013681679](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681679): NSIS packaging, package verification, install / launch / uninstall smoke tests passed.
+- [Screenshot artifact 16145174812](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48013681668/artifacts/16145174812): 16 screens in Night and Day at 1664×967 plus Messages and Media at 1024×700 in both themes (36 images total); synthetic data only.
+- Installer is unsigned because no Authenticode certificate is configured. Real-archive and owner-device acceptance remain open.
 
-- Repository: `Alkbany/facebook-archive-explorer`
-- Working branch for this implementation: `main` (owner's latest instruction overrides the branch instruction in the original prompt).
-- Baseline application: version `0.2.4`; code baseline `414830e8cd6eeabdd318541e48c4489a1defa6e1`, with documentation-only descendant `cfb2ec8958bcf0db475b47dfaf5f9d405143751b`.
-- Current Phase 0 documentation commit: `5416ef6acdf5ff5f3089b2d6de3a5950a9a10bd8`.
-- Windows CI on that commit: [run 47995086276](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47995086276) passed TypeScript, **78 test files, 490 passed and 3 skipped**, Electron build, and five Electron screenshot captures at the existing CI resolution.
-- Windows installer baseline: [run 47769988425](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/47769988425) passed the installer validation and install/launch/uninstall smoke flow for the code baseline. It was unsigned because no Authenticode certificate was configured.
-- The original prompt records 489 passing tests; the current main-branch CI log observed 490 passing tests and 3 skipped. The current CI measurement is authoritative for this baseline.
-- All verification above is against the existing application. It does not establish Aurora Glass completion or owner visual acceptance.
-- Local `npm install`, `npm run typecheck`, `npm test`, and `npm run build` were not executed on a local checkout in this session; the cited GitHub Actions run is the recorded Windows verification.
+## Phase 0 source inventory
 
 ### Source inventory
 
@@ -24,6 +21,10 @@
 - `src/shared/desktop-api.ts`, `src/preload/index.ts`, `src/main/index.ts`, SQLite repositories and import/parser modules are existing functionality boundaries. Phase 1–6 should not change their contracts or behavior.
 - Current route keys observed in the workspace: `overview`, `conversations`, `photos`, `files`, `friends`, `activity`, `search`, `groups`, `other`, `events`, `marketplace`, `saved-items`. Imports, Compare, Backups, and Settings do not currently exist as separate navigation routes.
 - Renderer screenshot tests are source-oriented and the existing CI captures five actual Electron renderer compositions. Phase 7 will replace/update those assertions to test the new route and responsive/theme matrix.
+
+## Phase 0 feature, state and controller inventory
+
+The inventory below is the full Phase 0 map made against the original controller before the presentation replacement. State names and file line numbers are historical references to that baseline; they are retained so no controller capability disappears from the redesign record.
 
 ## Feature map — every existing controller workflow
 
@@ -374,14 +375,60 @@ The line numbers refer to the current Phase 0 `src/renderer/src/App.tsx`. A stat
 
 - `openArchiveMessage` (App.tsx:899) — controller helper used by search-result navigation, not a separate visible action
 
-## Owner-selected values not yet needed
+## Phases 0–8 implementation record
 
-No new visual values have been chosen in Phase 0. The original design values below remain authoritative. Any additional values needed during implementation will be recorded in the phase/commit in which they are introduced.
+## Current renderer architecture
 
----
+- `src/renderer/src/App.tsx` is the route and preview entry point; it is no longer the former large all-in-one presentation component.
+- `src/renderer/src/state/useArchive.ts` remains the central typed archive/controller model and IPC orchestration source.
+- `src/renderer/src/state/use*.ts` contains feature-facing hooks/adapters used by screens.
+- `src/renderer/src/ui/shell/ArchiveShell.tsx` provides the application shell, route navigation, top bar, theme controls, command palette and overlay entry points.
+- Feature screens live under `src/renderer/src/screens/`; shared primitives live under `src/renderer/src/ui/components/`.
+- Theme, glass and presentation styles live under `src/renderer/src/ui/styles/{tokens.css,themes.css,glass.css,base.css}`.
+- The development component route is `#/kit`; synthetic visual previews use `#/preview/{theme}/{screen}`.
+- Renderer source is audited for untyped `any`, raw CSS values outside token files, physical-direction CSS, sub-12px font declarations, unapproved blur and external HTTP(S) URLs.
 
-DESIGN SPEC "AURORA GLASS" (authoritative; implement literally)
-=====================================================================
+## Decisions where the source brief was silent
+
+- First-run theme is `system`, resolved before first paint to Night or Day according to the OS theme. The saved values are `system`, `light`, or `dark` in `localStorage` key `fae.theme`.
+- Glass is enabled by default; text scale starts at 100%; direction starts at Auto; animated background respects reduced-motion preferences.
+- Preview/screenshot data is synthetic and must never be mistaken for an imported personal archive.
+- The `other` route key remains for navigation compatibility while its user-facing label is “Other records”.
+- The account greeting uses a selected account label only when one exists; no personal name or archive content is fabricated in normal mode.
+- Search model files remain opt-in and local; the redesign does not change the importer, database schema, IPC/preload contract or local model runtime.
+
+## Implemented phases
+
+- **Phase 0 — Baseline:** existing product behavior inventoried and feature map recorded.
+- **Phase 1 — Erase:** the previous renderer presentation was removed; the existing archive and IPC behavior was retained.
+- **Phase 2 — Tokens:** Night / Day theme tokens, glass recipes and solid fallbacks, first-paint theme application, minimum Electron window size and the development UI kit are in place.
+- **Phase 3 — Controller:** the renderer uses a typed `ArchiveModel`; typed feature-facing state hooks are present.
+- **Phase 4 — Components:** shared primitives and the UI kit provide the common control and surface vocabulary.
+- **Phase 5 — Shell:** the Aurora shell, navigation, theme controls, command palette and keyboard entry points are implemented.
+- **Phase 6 — Screens:** the screen set is implemented; Search includes date bounds and local semantic / visual opt-in states, Sections exposes fallback records, Compare exposes type/section/query filters and CSV/JSON export, and Messages renders attachment previews.
+- **Phase 7 — Verification:** design audit, source-contract tests, theme/screen screenshot suite and Windows installer checks passed on the recorded code commit.
+- **Phase 8 — Documentation and PR:** this specification, README and redesign record are updated on the feature branch; the pull request targets `main`.
+
+## Spec items skipped or only partially implemented
+
+These items are intentionally disclosed rather than represented as complete:
+
+1. **Controller hook decomposition:** `useArchive.ts` still owns much of the archive state and IPC orchestration. Feature-specific `use*.ts` modules provide typed adapters/projections; all state/effects have not been moved into independent domain hooks.
+2. **Single source for copy:** `ui/strings.en.ts` centralizes navigation/route labels, but many screen and component strings remain inline rather than every user-facing string being centralized.
+3. **Full component-state gallery:** the shared primitive set and `#/kit` route exist, but the kit does not exhaustively demonstrate every requested state for every select/menu, checkbox/radio/switch, tab, toast, modal, drawer, tooltip and skeleton component.
+4. **Command palette scope:** route navigation is implemented; the full grouped cross-domain result set (top Messages, People, Media and Files matches plus all requested action commands) is not complete.
+5. **Account rename:** there is no existing controller capability for account renaming, so the requested account-name editing modal was not invented.
+6. **Fine-grained accessibility behaviors:** the visual/source audits and core ARIA/focus affordances are present, but a complete roving-tab-stop implementation and a manual screen-reader / 200% zoom / forced-colors audit have not been demonstrated for every list, tree, tab and menu.
+7. **Manual visual/performance acceptance:** real archive content, Arabic RTL and mixed-direction review, 100% / 125% / 150% Windows scaling, 20k-row scroll profiling and owner-device visual acceptance remain outstanding. CI previews use synthetic model data and are not real-archive or end-to-end interaction evidence.
+8. **Screen-specific detail fidelity:** the implemented screens preserve the controller's available operations, but not every micro-interaction and visual sub-state in sections I–K has a dedicated implementation or automated assertion.
+
+## Controller safety boundary
+
+The redesign does not change parsers, the import pipeline, SQLite schema/migrations, IPC handlers, preload API or local model execution. Original exports remain read-only. Archive-origin URLs remain inert until the user explicitly activates a validated external-link action.
+
+## Original owner-supplied A–M design specification (verbatim)
+
+The following A–M specification is reproduced from the project brief, including its numeric values and requirements.
 
 A. CONCEPT AND PRINCIPLES
 Frosted-glass panels float over a deep, softly glowing color field. Depth comes from layers: background glow orbs, then glass panels, then brighter inner glass, then glowing accents. Everything is rounded, soft and luminous, but text stays crisp and high-contrast.
@@ -531,4 +578,3 @@ Sentence case; verb-first buttons of 1 to 3 words; no "please", "successfully", 
 
 M. ACCESSIBILITY AND RTL
 Landmarks nav/main/aside, one h1 per screen (the top bar title), skip link, roving tabindex in lists/trees/tabs/menus, aria-live polite announcements of import progress at 10% steps, assertive for errors, aria-rowcount/rowindex on big lists, works at 200% zoom and 125% text size at 1024px without clipping, forced-colors support (borders CanvasText, focus Highlight, solid fallback). Use CSS logical properties only; Direction setting applies dir on <html>; Auto keeps chrome LTR and dir="auto" on every user-content block; mirror chevrons, pane order, progress direction and bubbles; do not mirror media icons, numbers or mono paths (wrap in <bdi dir="ltr">); Intl formatting per active locale.
-

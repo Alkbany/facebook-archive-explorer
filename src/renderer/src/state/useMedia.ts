@@ -1,0 +1,2 @@
+import type { ArchiveModel } from './useArchive';
+export function useMedia(model:ArchiveModel){return {visibleMedia:model.visibleMedia,mediaTotal:model.mediaTotal,mediaPage:model.mediaPage,mediaPageSize:model.mediaPageSize,mediaFilter:model.mediaFilter,mediaQuery:model.mediaQuery,photoAlbums:model.photoAlbums,photoAlbumDetail:model.photoAlbumDetail,activeMedia:model.activeMedia,loadMediaGallery:model.loadMediaGallery,loadPhotoAlbums:model.loadPhotoAlbums,openPhotoAlbum:model.openPhotoAlbum,closePhotoAlbum:model.closePhotoAlbum,openMedia:model.openMedia};}

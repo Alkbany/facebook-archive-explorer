@@ -1,51 +1,81 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync,readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
-describe('Phase 1 renderer erasure and real Electron screenshot capture', () => {
-  const root = process.cwd();
-  const entry = readFileSync(join(root, 'src/renderer/src/main.tsx'), 'utf8');
-  const app = readFileSync(join(root, 'src/renderer/src/App.tsx'), 'utf8');
-  const main = readFileSync(join(root, 'src/main/index.ts'), 'utf8');
-  const html = readFileSync(join(root, 'src/renderer/index.html'), 'utf8');
-  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+describe('Aurora Glass visual system and Electron renderer capture',()=>{
+ const root=process.cwd();
+ const tokens=readFileSync(join(root,'src/renderer/src/ui/styles/tokens.css'),'utf8');
+ const themes=readFileSync(join(root,'src/renderer/src/ui/styles/themes.css'),'utf8');
+ const glass=readFileSync(join(root,'src/renderer/src/ui/styles/glass.css'),'utf8');
+ const css=readFileSync(join(root,'src/renderer/src/ui/styles/base.css'),'utf8');
+ const entry=readFileSync(join(root,'src/renderer/src/main.tsx'),'utf8');
+ const app=readFileSync(join(root,'src/renderer/src/App.tsx'),'utf8');
+ const shell=readFileSync(join(root,'src/renderer/src/ui/shell/ArchiveShell.tsx'),'utf8');
+ const main=readFileSync(join(root,'src/main/index.ts'),'utf8');
+ const html=readFileSync(join(root,'src/renderer/index.html'),'utf8');
+ const workflow=readFileSync(join(root,'.github/workflows/ci.yml'),'utf8');
 
-  it('removes the old renderer presentation root and stylesheet', () => {
-    expect(existsSync(join(root, 'src/renderer/src/workspace/ArchiveWorkspace.tsx'))).toBe(false);
-    expect(existsSync(join(root, 'src/renderer/src/workspace.css'))).toBe(false);
-    expect(app).not.toContain('ArchiveWorkspace');
-    expect(entry).not.toContain('workspace.css');
-    expect(entry).toContain("import App from './App';");
-    expect(entry).toContain('RendererErrorBoundary');
-    expect(app).toContain('data-renderer-phase="1"');
-  });
+ it('loads bundled fonts, replacement CSS and the new shell',()=>{
+  expect(entry).toContain("@fontsource-variable/plus-jakarta-sans");
+  expect(entry).toContain("@fontsource-variable/noto-sans-arabic");
+  expect(entry).toContain("./ui/styles/base.css");
+  expect(app).toContain("import { ArchiveShell } from './ui/shell/ArchiveShell';");
+  expect(app).toContain("key={preview.theme + '-' + preview.screen}");
+  const messages=readFileSync(join(root,'src/renderer/src/screens/Messages/MessagesScreen.tsx'),'utf8');
+  expect(messages).toContain('window.innerWidth>1279');
+  expect(existsSync(join(root,'src/renderer/src/workspace.css'))).toBe(false);
+  expect(existsSync(join(root,'src/renderer/src/workspace/ArchiveWorkspace.tsx'))).toBe(false);
+ });
 
-  it('does not retain static HTML injection or a duplicated screenshot-only layout', () => {
-    expect(main).not.toContain('embeddedHtml');
-    expect(main).not.toContain('fixtureBase64');
-    expect(main).not.toContain('outlet.replaceChildren');
-    expect(main).toContain('window.webContents.capturePage()');
-    expect(main).toContain("root?.querySelector('[data-renderer-phase=\"1\"]')");
-    expect(main).toContain('window.desktopApi.onImportProgress');
-    expect(html).toContain("script-src 'self'");
-    expect(html).not.toContain("script-src 'self' 'unsafe-inline'");
-  });
+ it('defines Night and Day palettes plus the solid transparency fallback',()=>{
+  for(const value of ['#0A0620','#F4F1FF','#7C5CFF','#22D3EE','#FF4D8D','#FFB547','#6D4DFF','#C9248E'])expect(themes).toContain(value);
+  for(const value of ['--glass-2-fill','--glass-1-fill','--glass-3-fill','--solid-panel','--solid-overlay','--semantic-success','--semantic-danger'])expect(themes).toContain(value);
+  expect(tokens).toContain('--sidebar-width: 272px');
+  expect(tokens).toContain('--topbar-height: 68px');
+  expect(tokens).toContain('--window-min-width: 1024px');
+  expect(glass).toContain('blur(28px) saturate(170%)');
+  expect(glass).toContain('blur(40px) saturate(170%)');
+  expect(glass).toContain('[data-glass="off"]');
+  expect(css).toContain('prefers-reduced-motion:reduce');
+  expect(glass).toContain('prefers-reduced-transparency: reduce');
+ });
 
-  it('captures the mounted React transition screen in the Windows CI job', () => {
-    expect(workflow).toContain('--capture-ui=');
-    expect(workflow).toContain('phase-1-transition.png');
-    expect(workflow).toContain('facebook-archive-explorer-phase-1');
-    expect(workflow).not.toContain('--capture-conversation-preview');
-    expect(workflow).not.toContain('--capture-other-data-preview');
-    expect(workflow).not.toContain('--capture-media-preview');
-    expect(workflow).not.toContain('--capture-files-preview');
-  });
+ it('applies the saved theme before first paint without weakening script CSP',()=>{
+  expect(html).toContain("localStorage.getItem('fae.theme')");
+  expect(html).toContain("script-src 'self' 'sha256-");
+  expect(html).not.toContain("script-src 'self' 'unsafe-inline'");
+  expect(html).toContain("localStorage.getItem('fae.glass')");
+ });
 
-  it('uses the normal Electron renderer pipeline with sandbox isolation', () => {
-    expect(main).toContain('contextIsolation: true');
-    expect(main).toContain('nodeIntegration: false');
-    expect(main).toContain('sandbox: true');
-    expect(main).toContain('resolveRendererEntry');
-    expect(main).toContain("window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))");
-  });
+ it('supports theme preferences, glass, shortcuts, command palette and navigation',()=>{
+  for(const route of ['overview','conversations','photos','friends','activity','search','files','groups','events','marketplace','saved-items','other','imports','compare','backups','settings'])expect(shell).toContain(route);
+  expect(shell).toContain("event.key.toLowerCase()==='k'");
+  expect(shell).toContain("event.key.toLowerCase()==='b'");
+  expect(shell).toContain("event.key==='?'");
+  expect(shell).toContain('aria-modal="true"');
+  expect(shell).toContain('fae.theme');
+  expect(shell).toContain('fae.glass');
+ });
+
+ it('captures the live React renderer and contains no injected screenshot fixture markup',()=>{
+  expect(main).toContain('--capture-suite=');
+  expect(main).toContain('const captureCases =');
+  expect(main).toContain("width: 1664, height: 967");
+  expect(main).toContain("width: 1024, height: 700");
+  for(const screen of ['overview','conversations','photos','friends','activity','search','files','groups','events','marketplace','saved-items','other','imports','compare','backups','settings'])expect(main).toContain("'" + screen + "'");
+  expect(workflow).toContain('Expected $expectedCount renderer screenshots');
+  expect(workflow).toContain('conversations-dark-1024x700.png');
+  expect(workflow).toContain('photos-light-1024x700.png');
+  expect(main+workflow).toContain('--capture-ui=');
+  expect(main).toContain("document.querySelector('.aurora-app-shell')");
+  expect(main).toContain("outlet?.matches('[data-screen=\"overview\"]')");
+  expect(main).toContain("shell?.querySelector('.app-shell-content')");
+  expect(main).toContain("window.location.hash = '#/preview/${captureTheme}/${previewScreen}'");
+  expect(main).toContain('window.webContents.capturePage()');
+  expect(main).not.toContain('embeddedHtml');
+  expect(main).not.toContain('outlet.replaceChildren(panel)');
+  expect(main).not.toContain('fixtureBase64');
+  expect(workflow).toContain("$expectedCount = 36");
+  expect(workflow).toContain('name: Capture all 16 screens in Night and Day');
+ });
 });

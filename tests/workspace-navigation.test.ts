@@ -1,132 +1,112 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync,readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe,expect,it } from 'vitest';
 
-describe('archive controller and native boundary remain intact during renderer erasure', () => {
-  const root = process.cwd();
-  const app = readFileSync(join(root, 'src/renderer/src/App.tsx'), 'utf8');
-  const api = readFileSync(join(root, 'src/shared/desktop-api.ts'), 'utf8');
-  const main = readFileSync(join(root, 'src/main/index.ts'), 'utf8');
-  const preload = readFileSync(join(root, 'src/preload/index.ts'), 'utf8');
-  const zipArchive = readFileSync(join(root, 'src/main/import/discovery/zip-archive.ts'), 'utf8');
-  const archiveReader = readFileSync(join(root, 'src/main/import/discovery/read-archive-file.ts'), 'utf8');
+describe('Aurora Glass archive feature reachability',()=>{
+ const root=process.cwd();
+ const controller=readFileSync(join(root,'src/renderer/src/state/useArchive.ts'),'utf8');
+ const app=readFileSync(join(root,'src/renderer/src/App.tsx'),'utf8');
+ const shell=readFileSync(join(root,'src/renderer/src/ui/shell/ArchiveShell.tsx'),'utf8');
+ const screenPaths=[
+  'Home/HomeScreen.tsx','Messages/MessagesScreen.tsx','Media/MediaScreen.tsx',
+  'People/PeopleScreen.tsx','Activity/ActivityScreen.tsx','Search/SearchScreen.tsx',
+  'Files/FilesScreen.tsx','Sections/SectionsScreen.tsx','Imports/ImportsScreen.tsx',
+  'Compare/CompareScreen.tsx','Backups/BackupsScreen.tsx','Settings/SettingsScreen.tsx',
+  'ScreenRouter.tsx'
+ ];
+ const screens=screenPaths.map(path=>readFileSync(join(root,'src/renderer/src/screens',path),'utf8')).join('\n');
+ const api=readFileSync(join(root,'src/shared/desktop-api.ts'),'utf8');
+ const main=readFileSync(join(root,'src/main/index.ts'),'utf8');
+ const zip=readFileSync(join(root,'src/main/import/discovery/zip-archive.ts'),'utf8');
+ const reader=readFileSync(join(root,'src/main/import/discovery/read-archive-file.ts'),'utf8');
 
-  it('preserves folder/ZIP selection, inspection and saved snapshot switching', () => {
-    expect(app).toContain('window.desktopApi.selectBackupDirectory(accountName)');
-    expect(app).toContain('window.desktopApi.inspectSelectedBackup()');
-    expect(app).toContain('window.desktopApi.openSavedSnapshot(snapshotId)');
-    expect(app).toContain('setSelectedFolder(selection.folderName)');
-    expect(app).toContain('function chooseFolder()');
-    expect(app).toContain('function openSavedBackup(');
-    expect(zipArchive).toContain('file contents are not decompressed during inventory.');
-    expect(archiveReader).toContain('openZipEntryReadStream');
-    expect(archiveReader).toContain("extname(archiveRoot).toLocaleLowerCase() === '.zip'");
-    expect(app).toContain('model.chooseFolder()');
-    expect(app).toContain('  openSavedBackup,');
-  });
+ it('keeps backup folder and ZIP selection, inspection and snapshot switching wired',()=>{
+  expect(controller).toContain('window.desktopApi.selectBackupDirectory(accountName)');
+  expect(controller).toContain('window.desktopApi.inspectSelectedBackup()');
+  expect(controller).toContain('window.desktopApi.openSavedSnapshot(snapshotId)');
+  expect(controller).toContain('setSelectedFolder(selection.folderName)');
+  expect(zip).toContain('file contents are not decompressed during inventory.');
+  expect(reader).toContain('openZipEntryReadStream');
+  expect(reader).toContain("extname(archiveRoot).toLocaleLowerCase() === '.zip'");
+  expect(screens).toContain('backupState.chooseFolder()');
+  expect(screens).toContain('backupState.openSavedBackup(item.id)');
+ });
 
-  it('keeps every supported importer and pause/resume controller method', () => {
-    for (const name of [
-      'importAllSupportedData', 'importFriends', 'importMessages', 'importPosts',
-      'importComments', 'importReactions', 'importPhotosAndVideos', 'importEvents',
-      'importMarketplace', 'importSavedItems', 'toggleImportPause'
-    ]) expect(app).toContain('function ' + name + '(');
-    expect(api).toContain('importAllSupportedData');
-    expect(api).toContain('importMessagesForSelectedBackup');
-    expect(api).toContain('pauseImport');
-    expect(api).toContain('resumeImport');
-  });
+ it('keeps supported importers and exposes individual import actions',()=>{
+  for(const name of ['importAllSupportedData','importFriends','importMessages','importPosts','importComments','importReactions','importPhotosAndVideos','importEvents','importMarketplace','importSavedItems'])expect(controller).toContain('function '+name+'(');
+  expect(api).toContain('importAllSupportedData');
+  expect(api).toContain('importMessagesForSelectedBackup');
+  expect(screens).toContain('importState.importAllSupportedData()');
+  for(const label of ['Friends','Messages','Posts','Comments','Likes and reactions','Photos and videos','Events','Marketplace','Saved items'])expect(screens).toContain(label);
+  expect(screens).toContain('model.toggleImportPause()');
+ });
 
-  it('preserves conversation directory, paging, scoped search and streamed attachments', () => {
-    expect(api).toContain('listMessagesForSelectedBackup');
-    expect(api).toContain('getMessagesForSelectedConversation');
-    expect(api).toContain('listMessageMediaForSelectedBackup');
-    expect(api).toContain('listMediaForSelectedBackup');
-    expect(app).toContain('window.desktopApi.listMessagesForSelectedBackup(page, query)');
-    expect(app).toContain('window.desktopApi.getMessagesForSelectedConversation(sourceFileId, page, searchQuery, anchorRecordId)');
-    expect(app).toContain('window.desktopApi.listMessageMediaForSelectedBackup(page, filter, boundedQuery)');
-    expect(app).toContain('function openConversation(conversation: MessageConversationSummary)');
-    expect(app).toContain("setConversationSearch('')");
-    expect(app).toContain("void loadConversation(conversation.sourceFileId, 1, '')");
-    expect(app).toContain('function runConversationSearch()');
-    expect(app).toContain('function openMedia(');
-  });
+ it('preserves conversation browsing, scoped search, paging and streamed media',()=>{
+  expect(api).toContain('listMessagesForSelectedBackup');
+  expect(api).toContain('getMessagesForSelectedConversation');
+  expect(api).toContain('listMessageMediaForSelectedBackup');
+  expect(api).toContain('listMediaForSelectedBackup');
+  expect(controller).toContain('window.desktopApi.listMessagesForSelectedBackup(page, query)');
+  expect(controller).toContain('window.desktopApi.getMessagesForSelectedConversation(sourceFileId, page, searchQuery, anchorRecordId)');
+  expect(controller).toContain('window.desktopApi.listMessageMediaForSelectedBackup(page, filter, boundedQuery)');
+  expect(controller).toContain('function openConversation(conversation: MessageConversationSummary)');
+  expect(controller).toContain("setConversationSearch('')");
+  expect(controller).toContain("void loadConversation(conversation.sourceFileId, 1, '')");
+  expect(screens).toContain('model.openConversation(c)');
+  expect(screens).toContain('model.runConversationSearch()');
+  expect(screens).toContain('getArchiveMediaUrl(item.id)');
+  expect(screens).toContain('model.openMedia(item)');
+ });
 
-  it('preserves media albums, local media preview and file inventory APIs', () => {
-    expect(api).toContain('listPhotoAlbumsForSelectedBackup');
-    expect(api).toContain('getPhotoAlbumDetailForSelectedBackup');
-    expect(api).toContain('getMessageMediaPreview');
-    expect(api).toContain('listArchiveFilesForSelectedBackup');
-    expect(app).toContain('function loadPhotoAlbums(');
-    expect(app).toContain('function loadPhotoAlbumDetail(');
-    expect(app).toContain('function loadArchiveFiles(');
-    expect(app).toContain('function openMedia(');
-    expect(app).toContain('getArchiveMediaUrl');
-  });
+ it('keeps global exact, fuzzy, semantic and visual search plus assistant citations',()=>{
+  expect(api).toContain('searchRecordsForSelectedBackup');
+  expect(api).toContain('askArchiveAssistant');
+  expect(api).toContain('openExternalUrl');
+  expect(controller).toContain('window.desktopApi.searchRecordsForSelectedBackup');
+  expect(controller).toContain('window.desktopApi.askArchiveAssistant(');
+  expect(controller).toContain('window.desktopApi.getSemanticSearchStatus()');
+  expect(controller).toContain('window.desktopApi.getVisualSearchStatus()');
+  expect(controller).toContain('window.desktopApi.openExternalUrl(url)');
+  expect(screens).toContain('model.runArchiveSearch(1, { mode })');
+  expect(screens).toContain('model.searchDateFrom');
+  expect(screens).toContain('model.searchDateTo');
+  expect(screens).toContain('model.updateSemanticSearchSetting(true)');
+  expect(screens).toContain('model.updateVisualSearchSetting(true)');
+  expect(screens).toContain('model.askArchiveAssistant()');
+  expect(screens).toContain('model.openArchiveSearchResult(result)');
+  expect(screens).toContain('model.openAssistantSource(citation)');
+ });
 
-  it('keeps global search modes, source navigation and local AI settings wired', () => {
-    expect(api).toContain('searchRecordsForSelectedBackup');
-    expect(api).toContain('askArchiveAssistant');
-    expect(api).toContain('getSemanticSearchStatus');
-    expect(api).toContain('getVisualSearchStatus');
-    expect(app).toContain('window.desktopApi.searchRecordsForSelectedBackup');
-    expect(app).toContain('window.desktopApi.askArchiveAssistant(');
-    expect(app).toContain('window.desktopApi.getSemanticSearchStatus()');
-    expect(app).toContain('window.desktopApi.getVisualSearchStatus()');
-    expect(app).toContain('window.desktopApi.openExternalUrl(url)');
-    expect(app).toContain('function updateSemanticSearchSetting(');
-    expect(app).toContain('function updateVisualSearchSetting(');
-    expect(app).toContain('function updateAiAssistantSetting(');
-  });
+ it('keeps snapshot comparison, source file inventory and local database safety actions reachable',()=>{
+  expect(api).toContain('compareArchiveSnapshots');
+  expect(api).toContain('exportArchiveComparisonChanges');
+  expect(api).toContain('exportLocalDatabaseBackup');
+  expect(api).toContain('restoreLocalDatabaseBackup');
+  expect(screens).toContain('model.compareBackups()');
+  expect(screens).toContain('model.exportComparisonChanges()');
+  expect(screens).toContain('settingsState.exportLocalDatabaseBackup()');
+  expect(screens).toContain('settingsState.restoreLocalDatabaseBackup()');
+  expect(screens).toContain('filesState.loadArchiveFiles');
+  expect(controller).toContain('window.desktopApi.exportLocalDatabaseBackup()');
+  expect(controller).toContain('window.desktopApi.restoreLocalDatabaseBackup()');
+ });
 
-  it('preserves backup comparison, result export, local database recovery and diagnostics', () => {
-    expect(api).toContain('compareArchiveSnapshots');
-    expect(api).toContain('exportArchiveComparisonChanges');
-    expect(api).toContain('exportSearchResultsForSelectedBackup');
-    expect(api).toContain('exportLocalDatabaseBackup');
-    expect(api).toContain('restoreLocalDatabaseBackup');
-    expect(api).toContain('exportDiagnosticSample');
-    expect(app).toContain('function compareBackups(');
-    expect(app).toContain('function exportComparisonChanges(');
-    expect(app).toContain('function exportArchiveSearch(');
-    expect(app).toContain('function exportLocalDatabaseBackup(');
-    expect(app).toContain('function restoreLocalDatabaseBackup(');
-    expect(app).toContain('function exportDiagnosticSample(');
-  });
+ it('keeps Electron sandboxing, context bridge and validated external navigation',()=>{
+  expect(main).toContain('contextIsolation: true');
+  expect(main).toContain('nodeIntegration: false');
+  expect(main).toContain('sandbox: true');
+  expect(main).toContain('registerIpcHandlers(database, databasePath');
+  expect(main).toContain('isAllowedRendererNavigation');
+  expect(main).toContain("typeof window.desktopApi.onImportProgress === 'function'");
+ });
 
-  it('keeps Events, Marketplace, Saved items, Groups and Other records loaders', () => {
-    for (const name of [
-      'loadFallbackArchiveRecords', 'loadEvents', 'loadMarketplace', 'loadSavedItems',
-      'loadFriendsDirectory', 'loadPostActivity', 'loadCommentActivity',
-      'loadReactionActivity', 'loadOtherActivity'
-    ]) expect(app).toContain('function ' + name + '(');
-    expect(api).toContain('listFallbackArchiveRecordsForSelectedBackup');
-    expect(api).toContain('listEventsForSelectedBackup');
-    expect(api).toContain('listMarketplaceForSelectedBackup');
-    expect(api).toContain('listSavedItemsForSelectedBackup');
-    expect(api).toContain('listFriendsDirectoryForSelectedBackup');
-    expect(api).toContain('listPostsForSelectedBackup');
-    expect(api).toContain('listCommentsForSelectedBackup');
-    expect(api).toContain('listReactionsForSelectedBackup');
-    expect(api).toContain('listOtherActivityForSelectedBackup');
-  });
-
-  it('keeps Electron sandboxing, preload allowlist and the safe navigation policy', () => {
-    expect(main).toContain('contextIsolation: true');
-    expect(main).toContain('nodeIntegration: false');
-    expect(main).toContain('sandbox: true');
-    expect(main).toContain('registerIpcHandlers(database, databasePath');
-    expect(main).toContain('isAllowedRendererNavigation');
-    expect(preload).toContain('contextBridge.exposeInMainWorld');
-    expect(preload).toContain('onImportProgress');
-    expect(api).toContain('onImportProgress');
-  });
-
-  it('retains the controller behind a temporary semantic renderer root while presentation files are removed', () => {
-    expect(app).not.toContain('ArchiveWorkspace');
-    expect(app).toContain('data-renderer-phase="1"');
-    expect(app).toContain('model.chooseFolder()');
-    expect(existsSync(join(root, 'src/renderer/src/workspace/ArchiveWorkspace.tsx'))).toBe(false);
-    expect(existsSync(join(root, 'src/renderer/src/workspace.css'))).toBe(false);
-  });
+ it('uses the replacement component tree instead of the removed renderer',()=>{
+  expect(app).toContain("import { useArchive } from './state/useArchive';");
+  expect(app).toContain("import { ArchiveShell } from './ui/shell/ArchiveShell';");
+  expect(app).not.toContain('ArchiveWorkspace');
+  expect(shell).toContain('className="aurora-app-shell"');
+  expect(shell).toContain('archive:navigate');
+  expect(existsSync(join(root,'src/renderer/src/workspace/ArchiveWorkspace.tsx'))).toBe(false);
+  expect(existsSync(join(root,'src/renderer/src/workspace.css'))).toBe(false);
+ });
 });

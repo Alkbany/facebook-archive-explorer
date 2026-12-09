@@ -1,0 +1,53 @@
+[data-theme="dark"] {
+  color-scheme: dark; --bg-base: #0A0620; --text-1: #F4F1FF; --text-2: rgba(236,232,255,.86);
+  --text-disabled: rgba(236,232,255,.45); --text-link: #C9B8FF; --text-on-action: #FFFFFF;
+  --glass-2-fill: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04)), rgba(20,12,52,.74);
+  --glass-1-fill: rgba(255,255,255,.07);
+  --glass-3-fill: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04)), rgba(20,12,52,.86);
+  --glass-pill-fill: rgba(255,255,255,.10); --glass-border: rgba(255,255,255,.16);
+  --glass-border-inner: rgba(255,255,255,.12); --pill-border: rgba(255,255,255,.20);
+  --glass-highlight: inset 0 1px 0 rgba(255,255,255,.30);
+  --glass-shadow-1: 0 8px 24px rgba(4,2,20,.30); --glass-shadow-2: 0 24px 60px rgba(4,2,20,.50);
+  --glass-shadow-3: 0 32px 80px rgba(4,2,20,.60);
+  --hover-fill: rgba(255,255,255,.08); --selected-fill: rgba(255,255,255,.14); --selected-border: rgba(255,255,255,.26);
+  --divider: rgba(255,255,255,.12); --solid-panel: #1A1340; --solid-raised: #241B52;
+  --solid-overlay: #2E2366; --solid-border: #3A2F78;
+  --semantic-success: #5CF0B5; --semantic-warning: #FFD27A; --semantic-danger: #FF9AA2; --semantic-info: #7DD3FC;
+  --semantic-success-bg: rgba(92,240,181,.14); --semantic-warning-bg: rgba(255,210,122,.14);
+  --semantic-danger-bg: rgba(255,154,162,.14); --semantic-info-bg: rgba(125,211,252,.14);
+  --semantic-success-border: rgba(92,240,181,.34); --semantic-warning-border: rgba(255,210,122,.34);
+  --semantic-danger-border: rgba(255,154,162,.34); --semantic-info-border: rgba(125,211,252,.34);
+  --search-highlight: rgba(255,210,122,.40); --grad-primary: linear-gradient(90deg,#6D4DFF,#C9248E);
+  --grad-nav-active: linear-gradient(90deg,rgba(109,77,255,.8),rgba(201,36,142,.55));
+  --grad-hero-text: linear-gradient(90deg,#FFFFFF,#C9B8FF 45%,#FF9BC4);
+  --progress-track: rgba(255,255,255,.14); --progress-ring-inner: #150E3A;
+  --progress-ring-glow: rgba(255,77,141,.18);
+  --overlay-scrim: rgba(5,3,20,.6); --lightbox-scrim: rgba(5,3,20,.88);
+  --message-received-fill: rgba(255,255,255,.13);
+  --bg-orb-violet: #7C5CFF; --bg-orb-cyan: #22D3EE; --bg-orb-magenta: #FF4D8D; --bg-orb-amber: #FFB547;
+}
+[data-theme="light"] {
+  color-scheme: light; --bg-base: #F4F1FF; --text-1: #1A1240; --text-2: #4A4478;
+  --text-disabled: #9A94BF; --text-link: #4B2FD6; --text-on-action: #FFFFFF;
+  --glass-2-fill: rgba(255,255,255,.62); --glass-1-fill: rgba(255,255,255,.45);
+  --glass-3-fill: rgba(255,255,255,.82); --glass-pill-fill: rgba(255,255,255,.70);
+  --glass-border: rgba(255,255,255,.85); --glass-border-inner: rgba(26,18,64,.10); --pill-border: rgba(26,18,64,.14);
+  --glass-highlight: inset 0 1px 0 #FFFFFF; --glass-shadow-1: 0 6px 20px rgba(74,52,160,.12);
+  --glass-shadow-2: 0 20px 50px rgba(74,52,160,.18); --glass-shadow-3: 0 28px 70px rgba(74,52,160,.24);
+  --hover-fill: rgba(75,47,214,.06); --selected-fill: rgba(109,77,255,.14); --selected-border: rgba(75,47,214,.30);
+  --divider: rgba(26,18,64,.10); --solid-panel: #FFFFFF; --solid-raised: #F8F6FF;
+  --solid-overlay: #FFFFFF; --solid-border: #DAD4F5;
+  --semantic-success: #0B6B4A; --semantic-warning: #8A5A00; --semantic-danger: #B42318; --semantic-info: #1D4ED8;
+  --semantic-success-bg: rgba(11,107,74,.10); --semantic-warning-bg: rgba(138,90,0,.10);
+  --semantic-danger-bg: rgba(180,35,24,.10); --semantic-info-bg: rgba(29,78,216,.10);
+  --semantic-success-border: rgba(11,107,74,.24); --semantic-warning-border: rgba(138,90,0,.24);
+  --semantic-danger-border: rgba(180,35,24,.24); --semantic-info-border: rgba(29,78,216,.24);
+  --search-highlight: rgba(138,90,0,.20); --grad-primary: linear-gradient(90deg,#6D4DFF,#C9248E);
+  --grad-nav-active: linear-gradient(90deg,rgba(109,77,255,.8),rgba(201,36,142,.55));
+  --grad-hero-text: linear-gradient(90deg,#FFFFFF,#C9B8FF 45%,#FF9BC4);
+  --progress-track: rgba(26,18,64,.12); --progress-ring-inner: #FFFFFF;
+  --progress-ring-glow: rgba(109,77,255,.14);
+  --overlay-scrim: rgba(26,18,64,.6); --lightbox-scrim: rgba(26,18,64,.6);
+  --message-received-fill: rgba(255,255,255,.80);
+  --bg-orb-violet: #B9A8FF; --bg-orb-cyan: #8BE9F5; --bg-orb-magenta: #FFB3D1; --bg-orb-amber: #FFD58A;
+}

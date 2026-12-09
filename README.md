@@ -152,7 +152,7 @@ The installer is currently **unsigned** because no trusted Authenticode certific
 
 ## Current user-experience work
 
-Aurora Glass is now the renderer on `main`: it provides a shared desktop shell and separate feature screens, archive-wide Exact/Fuzzy search, date bounds, opt-in local semantic and visual search, conversation attachment previews, fallback group/Other records, and filtered snapshot comparison. **Ctrl+K** opens a local command palette with grouped Exact Search results, matching archive file paths and supported quick actions. Full controller-hook decomposition, application-wide copy centralization beyond the command palette, exhaustive component states and detailed accessibility behaviors remain follow-up work; see [UI/UX Specification](docs/UI-UX-SPEC.md) and [UI/UX Redesign](docs/UI-UX-REDESIGN.md).
+Aurora Glass is now the renderer on `main`: it provides a shared desktop shell and separate feature screens, archive-wide Exact/Fuzzy search, date bounds, opt-in local semantic and visual search, conversation attachment previews, fallback group/Other records, and filtered snapshot comparison. **Ctrl+K** opens a local command palette with grouped Exact Search results, matching archive file paths and supported quick actions. Full controller-hook decomposition, application-wide copy centralization beyond the command palette, remaining component states and detailed accessibility behaviors remain follow-up work. The development-only component kit now includes Select, Switch, Tabs/TabPanel and Toast; see [UI/UX Specification](docs/UI-UX-SPEC.md) and [UI/UX Redesign](docs/UI-UX-REDESIGN.md).
 
 
 ## Functional UX verification — 7 December 2026

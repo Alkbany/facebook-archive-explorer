@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import { useId,useRef,type ButtonHTMLAttributes,type HTMLAttributes,type InputHTMLAttributes,type KeyboardEvent as ReactKeyboardEvent,type ReactNode } from 'react';
 import { ChevronLeft,ChevronRight,CircleAlert,LoaderCircle } from 'lucide-react';
 
 type Variant='primary'|'glass'|'ghost'|'danger';
@@ -32,4 +32,71 @@ export function ProgressBar({value,label}:{value:number;label:string}){
 export function Pagination({page,total,pageSize,onChange}:{page:number;total:number;pageSize:number;onChange:(page:number)=>void}){
  const pages=Math.max(1,Math.ceil(total/Math.max(1,pageSize))),start=total===0?0:(page-1)*pageSize+1,end=Math.min(total,page*pageSize);
  return <div className="pagination" aria-label="Pagination"><IconButton label="Previous page" disabled={page<=1} onClick={()=>onChange(Math.max(1,page-1))}><ChevronLeft/></IconButton><span>{start.toLocaleString()}–{end.toLocaleString()} of {total.toLocaleString()}</span><IconButton label="Next page" disabled={page>=pages} onClick={()=>onChange(Math.min(pages,page+1))}><ChevronRight/></IconButton></div>;
+}
+
+export type SelectOption={value:string;label:string;disabled?:boolean};
+export function Select({label,value,onChange,options,placeholder='Select an option',disabled=false,error,hint,className=''}:{
+ label:string;value:string;onChange:(value:string)=>void;options:readonly SelectOption[];placeholder?:string;disabled?:boolean;error?:string;hint?:string;className?:string
+}){
+ const generatedId=useId();
+ const selectId='select-'+generatedId;
+ const messageId=error?selectId+'-error':hint?selectId+'-hint':undefined;
+ return <div className={['control-field',className].filter(Boolean).join(' ')}>
+  <label className="control-label" htmlFor={selectId}>{label}</label>
+  <select id={selectId} className="control-select" value={value} disabled={disabled} onChange={event=>onChange(event.currentTarget.value)} aria-invalid={error?true:undefined} aria-describedby={messageId}>
+   <option value="" disabled>{placeholder}</option>
+   {options.map(option=><option key={option.value} value={option.value} disabled={option.disabled}>{option.label}</option>)}
+  </select>
+  {error&&<span className="control-error" id={messageId}>{error}</span>}
+  {!error&&hint&&<span className="control-hint" id={messageId}>{hint}</span>}
+ </div>;
+}
+export function Switch({label,checked,onChange,disabled=false,hint,className=''}:{
+ label:string;checked:boolean;onChange:(checked:boolean)=>void;disabled?:boolean;hint?:string;className?:string
+}){
+ const generatedId=useId();
+ const labelId='switch-'+generatedId;
+ const hintId=hint?labelId+'-hint':undefined;
+ return <div className={['switch-field',className].filter(Boolean).join(' ')}>
+  <div className="switch-copy"><span id={labelId}>{label}</span>{hint&&<small id={hintId}>{hint}</small>}</div>
+  <button type="button" role="switch" className="switch" aria-labelledby={labelId} aria-describedby={hintId} aria-checked={checked} disabled={disabled} onClick={()=>onChange(!checked)}><span aria-hidden="true"/></button>
+ </div>;
+}
+export type TabOption={value:string;label:string;disabled?:boolean};
+export function Tabs({id,label,tabs,value,onChange,className=''}:{
+ id:string;label:string;tabs:readonly TabOption[];value:string;onChange:(value:string)=>void;className?:string
+}){
+ const tabRefs=useRef<Array<HTMLButtonElement|null>>([]);
+ const selectedIndex=tabs.findIndex(tab=>tab.value===value&&!tab.disabled);
+ const firstEnabledIndex=tabs.findIndex(tab=>!tab.disabled);
+ const tabStopIndex=selectedIndex>=0?selectedIndex:firstEnabledIndex;
+ const handleKeyDown=(event:ReactKeyboardEvent<HTMLButtonElement>,currentIndex:number)=>{
+  const enabledIndexes=tabs.map((tab,index)=>tab.disabled?-1:index).filter(index=>index>=0);
+  if(!enabledIndexes.length)return;
+  const currentPosition=enabledIndexes.indexOf(currentIndex);
+  let nextIndex:number|undefined;
+  if(event.key==='Home')nextIndex=enabledIndexes[0];
+  else if(event.key==='End')nextIndex=enabledIndexes[enabledIndexes.length-1];
+  else if(event.key==='ArrowRight')nextIndex=enabledIndexes[(Math.max(0,currentPosition)+1)%enabledIndexes.length];
+  else if(event.key==='ArrowLeft')nextIndex=enabledIndexes[(Math.max(0,currentPosition)-1+enabledIndexes.length)%enabledIndexes.length];
+  if(nextIndex!==undefined){event.preventDefault();onChange(tabs[nextIndex].value);tabRefs.current[nextIndex]?.focus();}
+ };
+ return <div className={['segmented-control','kit-tabs',className].filter(Boolean).join(' ')} role="tablist" aria-label={label}>
+  {tabs.map((tab,index)=>{
+   const selected=tab.value===value;
+   return <button key={tab.value} ref={element=>{tabRefs.current[index]=element;}} id={id+'-tab-'+index} type="button" role="tab" aria-selected={selected} aria-controls={id+'-panel'} tabIndex={index===tabStopIndex?0:-1} disabled={tab.disabled} className={selected?'is-active':''} onClick={()=>onChange(tab.value)} onKeyDown={event=>handleKeyDown(event,index)}>{tab.label}</button>;
+  })}
+ </div>;
+}
+export function TabPanel({id,labelledBy,children,className='',...props}:HTMLAttributes<HTMLDivElement>&{labelledBy:string;children:ReactNode}){
+ return <div {...props} id={id} role="tabpanel" aria-labelledby={labelledBy} tabIndex={0} className={['tab-panel',className].filter(Boolean).join(' ')}>{children}</div>;
+}
+export function Toast({tone='info',title,children,className=''}:{
+ tone?:'success'|'info'|'warning'|'error';title?:string;children:ReactNode;className?:string
+}){
+ const isError=tone==='error';
+ return <div className={['toast','toast-'+tone,className].filter(Boolean).join(' ')} role={isError?'alert':'status'} aria-live={isError?'assertive':'polite'} aria-atomic="true">
+  {title&&<strong>{title}</strong>}
+  <span>{children}</span>
+ </div>;
 }

@@ -83,4 +83,42 @@ describe('Aurora Glass selection and feedback primitives',()=>{
   expect(kit).toContain('<Skeleton variant="card"/>');
  });
 
+
+ it('provides a menu with trigger semantics, disabled actions and danger treatment',()=>{
+  const start=primitives.indexOf('export type MenuItem=');
+  const end=primitives.indexOf('export function Tooltip(',start);
+  const source=primitives.slice(start,end);
+  for(const contract of ['aria-haspopup="menu"','aria-expanded={open}','aria-controls={menuId}','role="menu"','aria-labelledby={triggerId}','role="menuitem"','disabled={item.disabled}','item.tone===\'danger\'','onSelect()'])expect(source).toContain(contract);
+  expect(kit).toContain('<Menu label=');
+  expect(kit).toContain("tone:'danger'");
+ });
+
+ it('supports menu arrow, Home/End, Escape and Tab keyboard behavior',()=>{
+  const start=primitives.indexOf('export type MenuItem=');
+  const end=primitives.indexOf('export function Tooltip(',start);
+  const source=primitives.slice(start,end);
+  for(const key of ['ArrowDown','ArrowUp','Home','End','Escape','Tab'])expect(source).toContain("event.key==='"+key+"'");
+  expect(source).toContain('enabledIndexes[(Math.max(0,position)+direction+enabledIndexes.length)%enabledIndexes.length]');
+  expect(source).toContain('closeMenu(true)');
+  expect(source).toContain('setOpen(false)');
+  expect(source).toContain('focusItem(enabledIndexes[0])');
+ });
+
+ it('closes when a pointer interaction happens outside the menu root',()=>{
+  const start=primitives.indexOf('export function Menu(');
+  const end=primitives.indexOf('export function Tooltip(',start);
+  const source=primitives.slice(start,end);
+  expect(source).toContain('const rootRef=useRef<HTMLDivElement>(null)');
+  expect(source).toContain('ref={rootRef}');
+  expect(source).toContain("document.addEventListener('pointerdown',handleOutsidePointer)");
+  expect(source).toContain("document.removeEventListener('pointerdown',handleOutsidePointer)");
+  expect(source).toContain('!rootRef.current?.contains(target)');
+ });
+
+ it('styles the menu surface and visible keyboard focus states',()=>{
+  for(const selector of ['.menu-root','.menu-trigger:focus-visible','.menu-surface','.menu-item:focus-visible','.menu-item:disabled','.menu-item-danger'])expect(css).toContain(selector);
+  expect(css).toContain('var(--text-link)');
+  expect(css).toContain('var(--semantic-danger-bg)');
+ });
+
 });

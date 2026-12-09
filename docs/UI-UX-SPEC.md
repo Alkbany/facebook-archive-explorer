@@ -482,6 +482,14 @@ The development-only `#/kit` route shows the controls and state variations. Sour
 - Skeleton variants include text, line, avatar and card. They are `aria-hidden` decorative placeholders, with shimmer disabled when the operating system requests reduced motion.
 - The development-only kit route shows these components. They merged in PR [#52](https://github.com/Alkbany/facebook-archive-explorer/pull/52), merge commit `284639cc45fa2a2746e74bda3437250fdbaafa38`. Windows CI passed the design audit, TypeScript, 504 tests (3 skipped across 80 files), Electron build and screenshot captures; Windows installer validation, NSIS, package verification and install/launch/uninstall smoke passed. Menus, modal/dialog, drawers and migration into production screens remain open.
 
+## Keyboard-accessible Menu follow-up — 9 December 2026
+
+- Menu trigger exposes `aria-haspopup=menu`, expanded state and a generated controlled-menu ID.
+- Menu surfaces and actions use `role=menu` / `role=menuitem`; disabled items remain disabled and are skipped during arrow-key movement.
+- Arrow Up/Down cycle through enabled items; Home/End focus the first/last enabled item; Escape closes and restores trigger focus; Tab closes as focus leaves the menu, and document-level pointerdown closes the menu when the pointer target is outside its root.
+- Danger items use semantic danger color/state. The development kit provides an interactive example.
+- Modal/dialog, drawer and production-screen integration remain open. The first Windows CI attempt exposed a test-only stale identifier assertion (`firstEnabled`), now corrected to match `enabledIndexes[0]`. Outside-pointer dismissal is also covered by regression tests; CI and installer verification are being rerun.
+
 ## Controller safety boundary
 
 The redesign does not change parsers, the import pipeline, SQLite schema/migrations, IPC handlers, preload API or local model execution. Original exports remain read-only. Archive-origin URLs remain inert until the user explicitly activates a validated external-link action.

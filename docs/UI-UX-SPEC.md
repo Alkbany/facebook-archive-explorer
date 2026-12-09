@@ -430,7 +430,7 @@ The palette extends the original Phase 5 route switcher without changing the des
 - A parallel archive-inventory query searches file names and paths. Partial failures preserve results from the successful source.
 - Message hits open their conversation at the matching message; other record hits navigate to the matching source file in Files.
 - Supported quick actions include Choose backup folder, Import everything, Pause/Resume import, Export local database backup, Compare backups, Open settings and Show keyboard shortcuts. Database restore is not exposed as a quick action.
-- Arrow Up/Down move the active result and Enter opens it. The dialog exposes listbox/option semantics and polite search status; the close callback is initialized before the global keyboard listener.
+- Arrow Up/Down move the active result and Enter opens it. The dialog exposes listbox/option semantics and polite search status; DOM and React keyboard event types are distinct, and stale query results are cleared immediately.
 - Exact Search uses the existing local search index and respects its inclusion policy. No new IPC, parser, importer, database schema or model behavior was added. Semantic, Visual and Assistant queries remain in their existing Search workspace.
 
 Automated source-contract tests cover local API wiring, grouping, actions and keyboard/accessibility entry points. Real-archive search relevance and owner-device usability still need manual acceptance.

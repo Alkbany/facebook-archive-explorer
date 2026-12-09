@@ -1,4 +1,4 @@
-import { useCallback,useEffect,useState,type KeyboardEvent,type ReactNode } from 'react';
+import { useCallback,useEffect,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode } from 'react';
 import { Archive,House,MessagesSquare,Images,Users,Activity,Search,FolderTree,UsersRound,CalendarDays,Store,Bookmark,Layers3,ArrowDownToLine,GitCompareArrows,Settings2,Command,Sun,Moon,Monitor,PanelLeftClose,PanelLeftOpen,PauseCircle,CircleAlert,ArrowRight,Upload,Keyboard,FolderOpen,Download,FileText } from 'lucide-react';
 import type { ArchiveModel } from '../../state/useArchive';
 import type { ArchiveSearchResult } from '../../../../shared/archive/search';
@@ -52,7 +52,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
  },[model]);
  const closePalette=useCallback(()=>{setPaletteOpen(false);setPaletteQuery('');setPaletteActiveIndex(0);},[]);
  useEffect(()=>{
-  const onKey=(event:KeyboardEvent)=>{
+  const onKey=(event:globalThis.KeyboardEvent)=>{
    const target=event.target as HTMLElement|null,typing=Boolean(target&&['INPUT','TEXTAREA','SELECT'].includes(target.tagName));
    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setPaletteQuery('');setPaletteOpen(true);}
    else if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='b'){event.preventDefault();setCollapsed(v=>!v);}
@@ -96,6 +96,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
    return;
   }
   let cancelled=false;
+  setPaletteResults([]);setPaletteFiles([]);
   setPaletteSearching(true);setPaletteSearchError(false);
   const timer=window.setTimeout(()=>{
    Promise.allSettled([
@@ -152,7 +153,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
    return current;
   });
  };
- const handlePaletteKeyDown=(event:KeyboardEvent<HTMLInputElement>)=>{
+ const handlePaletteKeyDown=(event:ReactKeyboardEvent<HTMLInputElement>)=>{
   if(event.key==='ArrowDown'){event.preventDefault();movePaletteSelection(1);}
   else if(event.key==='ArrowUp'){event.preventDefault();movePaletteSelection(-1);}
   else if(event.key==='Enter'){event.preventDefault();const active=paletteEntries[paletteActiveIndex];if(active&&!active.disabled)active.run();}
@@ -182,7 +183,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
    <div className="palette-results" id="palette-options" role="listbox" aria-label="Commands and archive results">
     {paletteGroups.map(group=>group.entries.length>0&&<div className="palette-group" key={group.label} role="group" aria-label={group.label}>
      <span className="palette-group-heading">{group.label}</span>
-     {group.entries.map(entry=>{const index=paletteEntries.indexOf(entry);return <button type="button" id={'palette-option-'+index} key={entry.id} role="option" aria-selected={index===paletteActiveIndex} disabled={entry.disabled} className={'palette-row'+(index===paletteActiveIndex?' is-active':'')} onMouseEnter={()=>setPaletteActiveIndex(index)} onClick={entry.run}>{entry.icon}<span className="palette-row-copy"><strong>{entry.label}</strong><small>{entry.description}</small></span><ArrowRight size={16}/></button>;})}
+     {group.entries.map(entry=>{const index=paletteEntries.indexOf(entry);return <button type="button" id={'palette-option-'+index} key={entry.id} role="option" aria-selected={index===paletteActiveIndex} disabled={entry.disabled} className={'palette-row'+(index===paletteActiveIndex?' is-active':'')} onMouseEnter={()=>setPaletteActiveIndex(index)} onClick={entry.run}>{entry.icon}<span className="palette-row-copy"><strong dir="auto">{entry.label}</strong><small dir="auto">{entry.description}</small></span><ArrowRight size={16}/></button>;})}
     </div>)}
     {normalizedPaletteQuery.length>=2&&paletteSearching&&<p className="palette-feedback" role="status">Searching this backup on your device…</p>}
     {paletteSearchError&&<p className="palette-feedback" role="alert">Archive search failed. Try again.</p>}

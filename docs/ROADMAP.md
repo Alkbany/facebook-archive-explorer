@@ -19,7 +19,7 @@
 - [x] Add quick actions for backup selection, supported import, pause/resume, database backup export, Compare, Settings and keyboard shortcuts. Destructive restore is intentionally excluded.
 - [x] Add debounced requests, stale-request cancellation, immediate stale-result clearing, partial failure handling, result caps, disabled states, and Arrow Up/Down + Enter keyboard selection with listbox semantics; use `WindowEventMap['keydown']` for the global listener and the React-specific event type for the input handler.
 - [x] Keep searches local through existing desktop API methods; no IPC, database schema, parser, importer or model changes.
-- [x] Add source-contract regression tests and update the design/source documentation in the same change set.
+- [x] Add source-contract regression tests and update the design/source documentation in the same change set; align result-limit assertions with the actual `recordResult` / `fileResult` variable names.
 - [ ] Review command-palette usability and search relevance on the owner's real archive after Windows CI and installer validation.
 
 The query uses Exact Search across eligible indexed records and a separate file-inventory name/path search. It does not invoke Semantic/Visual models from the palette; those remain explicit choices in the Search workspace.

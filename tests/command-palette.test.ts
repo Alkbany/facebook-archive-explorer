@@ -13,8 +13,8 @@ describe('Aurora Glass command palette',()=>{
   expect(shell).toContain('query.length<2');
   expect(shell).toContain('Promise.allSettled');
   expect(shell).toContain('cancelled=true');
-  expect(shell).toContain('records.slice(0,24)');
-  expect(shell).toContain('files.records.slice(0,8)');
+  expect(shell).toContain('recordResult.value.slice(0,24)');
+  expect(shell).toContain('fileResult.value.records.slice(0,8)');
  });
 
  it('groups records into Messages, People, Media and Files and navigates to their source',()=>{

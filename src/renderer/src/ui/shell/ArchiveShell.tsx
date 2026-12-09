@@ -52,7 +52,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
  },[model]);
  const closePalette=useCallback(()=>{setPaletteOpen(false);setPaletteQuery('');setPaletteActiveIndex(0);},[]);
  useEffect(()=>{
-  const onKey=(event:globalThis.KeyboardEvent)=>{
+  const onKey=(event:WindowEventMap['keydown'])=>{
    const target=event.target as HTMLElement|null,typing=Boolean(target&&['INPUT','TEXTAREA','SELECT'].includes(target.tagName));
    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setPaletteQuery('');setPaletteOpen(true);}
    else if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='b'){event.preventDefault();setCollapsed(v=>!v);}

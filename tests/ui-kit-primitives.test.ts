@@ -58,4 +58,29 @@ describe('Aurora Glass selection and feedback primitives',()=>{
   expect(css).toContain('var(--semantic-danger-bg)');
   expect(css).toContain('var(--text-2)');
  });
+
+ it('provides a tooltip tied to the real focusable trigger with role=tooltip',()=>{
+  const start=primitives.indexOf('export function Tooltip(');
+  const end=primitives.indexOf('export type SkeletonVariant=',start);
+  const source=primitives.slice(start,end);
+  expect(source).toContain("const tooltipId='tooltip-'+generatedId");
+  expect(source).toContain('{children(tooltipId)}');
+  expect(source).toContain('id={tooltipId}');
+  expect(source).toContain('role="tooltip"');
+  expect(kit).toContain('<Tooltip content=');
+  expect(kit).toContain('aria-describedby={id}');
+ });
+
+ it('provides decorative skeleton variants and respects reduced-motion preferences',()=>{
+  const start=primitives.indexOf('export type SkeletonVariant=');
+  const source=primitives.slice(start);
+  expect(source).toContain("type SkeletonVariant='text'|'line'|'avatar'|'card'");
+  expect(source).toContain('aria-hidden="true"');
+  for(const variant of ['skeleton-text','skeleton-line','skeleton-avatar','skeleton-card'])expect(css).toContain('.'+variant);
+  expect(css).toContain('@media (prefers-reduced-motion:reduce)');
+  expect(css).toContain('.skeleton { animation:none');
+  expect(kit).toContain('<Skeleton variant="avatar"/>');
+  expect(kit).toContain('<Skeleton variant="card"/>');
+ });
+
 });

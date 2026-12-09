@@ -26,7 +26,11 @@ A local-first **Windows desktop application** for exploring personal Facebook da
 > - [Windows installer run 48232003933](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48232003933) passed TypeScript, tests, PowerShell validation, NSIS packaging, output verification and install/launch/uninstall smoke tests. Signing checks and release uploads were skipped for this PR run.
 > - Broader kit states and production-screen migration remain open; this does not mean the entire app now uses the new controls.
 
-> **Tooltip and Skeleton follow-up — in progress on `followup/ui-kit-tooltip-skeleton`.** The new Tooltip links its text to the actual focusable trigger using `aria-describedby`; Skeleton provides text/line/avatar/card placeholders, is hidden from assistive technology, and disables shimmer under reduced-motion preferences. This is still awaiting regression tests, Windows CI, installer checks and merge.
+> **Tooltip and Skeleton controls — merged into `main` on 9 December 2026 (PR [#52](https://github.com/Alkbany/facebook-archive-explorer/pull/52)).** The Tooltip links its description to the actual focusable trigger using `aria-describedby`; Skeleton provides text/line/avatar/card placeholders, is hidden from assistive technology, and disables shimmer under reduced-motion preferences. Both are demonstrated in the development-only `#/kit` route.
+> - Merge commit: [`284639c`](https://github.com/Alkbany/facebook-archive-explorer/commit/284639cc45fa2a2746e74bda3437250fdbaafa38).
+> - [Windows CI run 48233475211](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48233475211) passed the design audit, TypeScript, **504 tests / 3 skipped across 80 files**, Electron build and 36 screenshot captures. [Screenshot artifact 16252115467](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48233475211/artifacts/16252115467).
+> - [Windows installer run 48233475218](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/48233475218) passed TypeScript, tests, PowerShell validation, NSIS packaging, packaged-output verification and install/launch/uninstall smoke tests. Signing/release upload steps were skipped for this PR run.
+> - Menus, modal/dialog, drawers and production-screen migration remain open; this is not a claim that the whole component kit or all screens are complete.
 
 
 

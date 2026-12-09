@@ -17,7 +17,7 @@
 - [x] Replace route-only Ctrl+K results with grouped local archive search across Messages, People, Media and Files.
 - [x] Search archive file paths/names alongside indexed records; preserve existing result navigation (message anchors or source-file inspection).
 - [x] Add quick actions for backup selection, supported import, pause/resume, database backup export, Compare, Settings and keyboard shortcuts. Destructive restore is intentionally excluded.
-- [x] Add debounced requests, stale-request cancellation, partial failure handling, result caps, disabled states, and Arrow Up/Down + Enter keyboard selection with listbox semantics.
+- [x] Add debounced requests, stale-request cancellation, partial failure handling, result caps, disabled states, and Arrow Up/Down + Enter keyboard selection with listbox semantics; initialize the close callback before registering the global keyboard handler.
 - [x] Keep searches local through existing desktop API methods; no IPC, database schema, parser, importer or model changes.
 - [x] Add source-contract regression tests and update the design/source documentation in the same change set.
 - [ ] Review command-palette usability and search relevance on the owner's real archive after Windows CI and installer validation.

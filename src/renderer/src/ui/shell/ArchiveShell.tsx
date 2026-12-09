@@ -50,6 +50,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
   if(next==='saved-items')void model.loadSavedItems();
   if(next==='other')void model.loadFallbackArchiveRecords(model.fallbackSectionKey||model.fallbackSections[0]?.sectionKey||'',1,'');
  },[model]);
+ const closePalette=useCallback(()=>{setPaletteOpen(false);setPaletteQuery('');setPaletteActiveIndex(0);},[]);
  useEffect(()=>{
   const onKey=(event:KeyboardEvent)=>{
    const target=event.target as HTMLElement|null,typing=Boolean(target&&['INPUT','TEXTAREA','SELECT'].includes(target.tagName));
@@ -66,7 +67,6 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
   window.addEventListener('archive:navigate',onNavigate);
   return()=>{window.removeEventListener('keydown',onKey);window.removeEventListener('archive:navigate',onNavigate);};
  },[navigate,closePalette]);
- const closePalette=useCallback(()=>{setPaletteOpen(false);setPaletteQuery('');setPaletteActiveIndex(0);},[]);
  const themeIcon=theme==='system'?<Monitor/>:theme==='light'?<Sun/>:<Moon/>;
  const groups: Array<{label:string;items:Array<[NavigationKey,string]>}> = navigationGroups.map(group=>({
   label:group.label,

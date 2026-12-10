@@ -72,6 +72,7 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(screens).toContain('model.openConversation(c)');
   expect(screens).toContain('model.runConversationSearch()');
   expect(screens).toContain('getArchiveMediaUrl(item.id)');
+  expect(screens).toContain('media.previewUrl||getArchiveMediaUrl(media.id)');
   expect(screens).toContain('model.openMedia(item)');
  });
 

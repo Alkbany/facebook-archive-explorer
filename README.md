@@ -44,8 +44,8 @@ A local-first **Windows desktop application** for exploring personal Facebook da
 - Imports reviewed Friends, Messages, Posts, Comments, Likes & Reactions, Photos & Videos, Groups, Events, Marketplace, Saved Items, and other sampled sections.
 - Preserves unsupported files in a bounded, local fallback browser instead of pretending their contents were fully understood.
 - Provides Aurora Glass workspaces for Home, Messages, Media, People, Activity, Search, Files, Sections, Imports, Compare, Backups and Settings, with backward-compatible route keys for archive sections. Shared shell, screens, reusable components and Night / Day styles live under `src/renderer/src/ui/`, `src/renderer/src/screens/` and `src/renderer/src/ui/styles/`.
-- Messages use a conversation directory, chronological timeline, and participant/media details pane. Unsupported archive entries remain grouped by section with expandable source payloads.
-- Streams local images, audio, and video from directory and ZIP backups; one unified media library includes full-backup assets and message attachments, paginated locally (100 items per page by default).
+- Messages use a conversation directory, chronological timeline, and participant/media details pane. Long group names are shortened in the list while the full participant list remains available in details. Unsupported archive entries remain grouped by section with expandable source payloads.
+- Streams local images, audio, and video from directory and ZIP backups; one unified media library includes full-backup assets and message attachments, paginated locally (100 items per page by default). Path shortcuts cover chat folders, Facebook's photos_and_videos/ export folder, and legacy photos/ and videos/ paths. The separate Albums view lists named Facebook photo albums.
 - Compares two snapshots belonging to the same account and exports comparison results as CSV or JSON.
 - Exports and restores the app's local SQLite database with integrity checks and a recovery copy.
 

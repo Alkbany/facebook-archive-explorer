@@ -67,6 +67,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
   window.addEventListener('archive:navigate',onNavigate);
   return()=>{window.removeEventListener('keydown',onKey);window.removeEventListener('archive:navigate',onNavigate);};
  },[navigate,closePalette]);
+ const issueCount=(model.importIssueReport?.counts.warning??0)+(model.importIssueReport?.counts.error??0);
  const themeIcon=theme==='system'?<Monitor/>:theme==='light'?<Sun/>:<Moon/>;
  const groups: Array<{label:string;items:Array<[NavigationKey,string]>}> = navigationGroups.map(group=>({
   label:group.label,
@@ -171,7 +172,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
     <header className="app-topbar glass-2"><div className="topbar-title"><span className="topbar-context">{model.inspection?model.accountName:'Your private archive'}</span><h1>{screenTitles[screen]}</h1></div><div className="topbar-actions">
       <button className="topbar-search glass-pill" onClick={()=>{setPaletteQuery('');setPaletteOpen(true);}} type="button"><Command size={18}/><span>Search your archive</span><kbd>Ctrl K</kbd></button>
       {(model.isAnyImporting||model.isImportPaused)&&<button type="button" className="import-chip" onClick={()=>navigate('imports')}>{model.isImportPaused?<PauseCircle/>:<Upload/>}<span>{model.isImportPaused?'Paused':'Importing'}</span></button>}
-      {!model.isAnyImporting&&!model.isImportPaused&&Boolean(model.importIssueReport?.total)&&<button type="button" className="import-chip chip-warning" onClick={()=>navigate('imports')}><CircleAlert/><span>{model.importIssueReport?.total} to review</span></button>}
+      {!model.isAnyImporting&&!model.isImportPaused&&issueCount>0&&<button type="button" className="import-chip chip-warning" onClick={()=>navigate('imports')}><CircleAlert/><span>{issueCount.toLocaleString()} need review</span></button>}
       <IconButton label={'Theme: '+theme} onClick={()=>setTheme(v=>v==='system'?'light':v==='light'?'dark':'system')}>{themeIcon}</IconButton><span className="topbar-avatar"><Avatar name={model.accountName||'Archive'}/></span>
     </div></header>
     {model.error&&<div className="app-alert" role="alert">{model.error}<button onClick={()=>model.setError(null)}>Dismiss</button></div>}

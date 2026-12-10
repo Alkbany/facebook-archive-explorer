@@ -2,6 +2,18 @@
 
 Status: **Aurora Glass Phases 0–8 (PR #48), command palette (PR #49), palette-copy centralization (PR #50), and UI kit controls (PR #51) are merged into `main` (9 December 2026).** This completes the specified renderer-replacement phase sequence, not the stable 1.0 release; partial items and manual acceptance gates remain listed below.
 
+## Renderer usability refinements — 10 December 2026
+
+The current review branch adds the following renderer behavior without changing the data or preload contracts:
+
+- Home's import review count is the sum of warning and error diagnostics. Informational diagnostics are not counted as work requiring review.
+- Home's Recent media strip prefers images, videos and audio over stickers when non-sticker media is available; it can still display stickers when they are the only available media.
+- The unified Media Library retains an All sources option and adds path-text shortcuts for messages/, photos_and_videos/, photos/ and videos/. These are path matches, not mutually exclusive source categories: for example, a message attachment stored beneath a photos/ path can appear in both a chat-path and photos-path view. The Albums view remains limited to Facebook's named albums.
+- Conversation list and thread headings show up to three participant names plus a remaining count. The full participant list is available in the Details pane, and the complete list is exposed as a tooltip.
+- Message image attachments use the archive-media stream when no separate preview URL is provided.
+- Renderer assets are emitted as files rather than small data URLs to remain compatible with the local-only font CSP.
+
+The branch includes focused regression coverage. These changes are not considered verified until Windows CI and installer checks complete; real directory/ZIP and Arabic/RTL acceptance remain manual checks.
 ## Latest merged verification
 
 - PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48) merged into `main`; merge commit: `d7b470634b4c50ed010a323208829dabc8333c8f`.

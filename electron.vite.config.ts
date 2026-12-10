@@ -16,6 +16,7 @@ export default defineConfig({
   renderer: {
     root: resolve('src/renderer'),
     plugins: [react()],
+    build: { assetsInlineLimit: 0 },
     resolve: {alias: {'@': resolve('src/renderer/src')}}
   }
 });

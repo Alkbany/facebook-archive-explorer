@@ -1,3 +1,18 @@
+## Renderer workspace usability refinements — 10 December 2026
+
+**Implementation:** branch fix/archive-media-and-workspace-polish; review and Windows validation are pending. This is a renderer-only usability pass; it does not change archive parsing, SQLite schemas, preload/IPC contracts, original-file handling or search-index policy.
+
+- [x] Correct Overview and shell review indicators to count warning and error diagnostics, not unsupported-file totals or informational diagnostics.
+- [x] Prefer non-sticker items in Home's Recent media strip when other media exists.
+- [x] Add path-based media shortcuts for chat, Facebook export media, and legacy photos/videos folders; preserve All sources as the complete result set and retain named Albums as a separate view.
+- [x] Keep group conversation names readable while retaining participant details and a full-name tooltip.
+- [x] Fall back to the local streamed media URL if an image attachment has no precomputed preview.
+- [x] Emit renderer assets as files to remain compatible with the local-only font Content Security Policy.
+- [x] Add regression checks for the changed display behavior and compact conversation-title helper.
+- [ ] Complete Windows TypeScript, unit-test, Electron renderer screenshot and installer checks before merging to main.
+- [ ] Review the new media source filters with real directory and ZIP backups, including legacy path layouts and Arabic/RTL names.
+
+---
 ## Aurora Glass renderer replacement — merged 9 December 2026
 
 **Current state:** Aurora Glass PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48), command-palette search/actions PR [#49](https://github.com/Alkbany/facebook-archive-explorer/pull/49), palette-copy centralization PR [#50](https://github.com/Alkbany/facebook-archive-explorer/pull/50), selection/feedback PR [#51](https://github.com/Alkbany/facebook-archive-explorer/pull/51), Tooltip/Skeleton PR [#52](https://github.com/Alkbany/facebook-archive-explorer/pull/52), and keyboard-accessible Menu PR [#53](https://github.com/Alkbany/facebook-archive-explorer/pull/53) are merged into `main`. The renderer replacement, command-palette search/actions, bounded copy extraction, and current component-kit primitives are complete. Real-archive acceptance, production-screen migration, modal/dialog and drawer primitives, and the other follow-up gaps remain open. Earlier renderer replacement/depth-first/functional UX notes below are historical checkpoints and are superseded by this section.

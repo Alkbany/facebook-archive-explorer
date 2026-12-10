@@ -41,6 +41,23 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(screens).toContain('model.toggleImportPause()');
  });
 
+ it('shows accurate import issue counts and recent media selection on Home',()=>{
+  expect(screens).toContain('counts.warning??0');
+  expect(screens).toContain('counts.error??0');
+  expect(screens).toContain('recentMedia.map(item=>');
+  expect(screens).toContain("item.mediaKind!=='sticker'");
+ });
+
+ it('exposes all-source, chat, Facebook and legacy media path shortcuts',()=>{
+  expect(screens).toContain("['','All sources']");
+  expect(screens).toContain("['messages/','Chats']");
+  expect(screens).toContain("['photos_and_videos/','Albums and posts']");
+  expect(screens).toContain("['photos/','Photos path']");
+  expect(screens).toContain("['videos/','Videos path']");
+  expect(screens).toContain('media-source-filters');
+  expect(screens).toContain('Albums lists only Facebook');
+ });
+
  it('preserves conversation browsing, scoped search, paging and streamed media',()=>{
   expect(api).toContain('listMessagesForSelectedBackup');
   expect(api).toContain('getMessagesForSelectedConversation');

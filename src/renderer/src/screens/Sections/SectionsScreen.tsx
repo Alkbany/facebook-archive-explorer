@@ -144,7 +144,7 @@ export function SectionsScreen({ model, section, onNavigate }: {
           <EmptyState
             title={copy.noRecordsForSection(title)}
             description={copy.noRecordsGenericHint}
-            action={<Button onClick={() => onNavigate('imports')}>Go to imports</Button>}
+            action={<Button onClick={() => onNavigate('imports')}>{copy.goToImports}</Button>}
           />
         )}
       </Panel>

@@ -1,3 +1,27 @@
+## Renderer workspace usability refinements — 10 December 2026
+
+**Implementation:** branch `fix/archive-media-and-workspace-polish`; renderer-only usability pass. It does not change archive parsing, SQLite schemas, preload/IPC contracts, original-file handling or search-index policy. New Windows CI/installer verification is pending for the expanded 76-capture matrix and this follow-up patch.
+
+- [x] Correct Overview and shell review indicators to count warning and error diagnostics, not unsupported-file totals or informational diagnostics.
+- [x] Prefer non-sticker items in Home's Recent media strip when other media exists.
+- [x] Add path-based media shortcuts for chat, Facebook export media, and legacy photos/videos folders; preserve All sources as the complete result set and retain named Albums as a separate view.
+- [x] Keep group conversation names readable while retaining participant details and a full-name tooltip.
+- [x] Fall back to the local streamed media URL if an image attachment has no precomputed preview.
+- [x] Emit renderer assets as files to remain compatible with the local-only font Content Security Policy.
+- [x] Add regression checks for dashboard issue counts, source filters, conversation titles, Home assistant submission and Files status filtering.
+- [x] Fix the stale Home assistant prompt submission and the stale selected-file-status load.
+- [x] Consolidate the first-run backup selector into one button because the native dialog already accepts folders and ZIP files.
+- [x] Make automatic direction follow the system language; increase Arabic/RTL line height for legibility.
+- [x] Restore the Files CSS grid, add missing People/Settings/Compare layout styles, and add accessible selected states to filter groups and labels to settings switches.
+- [x] Expand the Electron preview matrix to 76 captures: 16 screens in Night and Day at 1664×967 and 1024×700, plus six core screens in both themes at 1280×800.
+- [x] Fix the Home hero title's low contrast in the light theme and its isolated suffix wrapping at compact widths; add assertions for the theme token and responsive typography.
+- [x] Fix Settings label/description collisions, add spacing between Compare summary values and labels, correct singular/plural account wording, and keep compact topbar titles to a single line.
+- [x] Prevent the import-review chip from wrapping its count and label at the 1024px compact workspace width.
+- [ ] Complete Windows TypeScript, unit-test, Electron screenshot-matrix and installer checks for the latest branch head.
+- [ ] Inspect screenshot artifacts visually and validate the app against real directory/ZIP backups, including mixed Arabic/English content, RTL and Windows scaling.
+- [ ] Review the new media source filters with real directory and ZIP backups, including legacy path layouts and Arabic/RTL names.
+
+---
 ## Aurora Glass renderer replacement — merged 9 December 2026
 
 **Current state:** Aurora Glass PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48), command-palette search/actions PR [#49](https://github.com/Alkbany/facebook-archive-explorer/pull/49), palette-copy centralization PR [#50](https://github.com/Alkbany/facebook-archive-explorer/pull/50), selection/feedback PR [#51](https://github.com/Alkbany/facebook-archive-explorer/pull/51), Tooltip/Skeleton PR [#52](https://github.com/Alkbany/facebook-archive-explorer/pull/52), and keyboard-accessible Menu PR [#53](https://github.com/Alkbany/facebook-archive-explorer/pull/53) are merged into `main`. The renderer replacement, command-palette search/actions, bounded copy extraction, and current component-kit primitives are complete. Real-archive acceptance, production-screen migration, modal/dialog and drawer primitives, and the other follow-up gaps remain open. Earlier renderer replacement/depth-first/functional UX notes below are historical checkpoints and are superseded by this section.

@@ -2,6 +2,28 @@
 
 Status: **Aurora Glass Phases 0–8 (PR #48), command palette (PR #49), palette-copy centralization (PR #50), and UI kit controls (PR #51) are merged into `main` (9 December 2026).** This completes the specified renderer-replacement phase sequence, not the stable 1.0 release; partial items and manual acceptance gates remain listed below.
 
+## Renderer usability refinements — 10 December 2026
+
+The current review branch adds the following renderer behavior without changing the data or preload contracts:
+
+- Home's import review count is the sum of warning and error diagnostics. Informational diagnostics are not counted as work requiring review.
+- Home's Recent media strip prefers images, videos and audio over stickers when non-sticker media is available; it can still display stickers when they are the only available media.
+- The unified Media Library retains an All sources option and adds path-text shortcuts for messages/, photos_and_videos/, photos/ and videos/. These are path matches, not mutually exclusive source categories: for example, a message attachment stored beneath a photos/ path can appear in both a chat-path and photos-path view. The Albums view remains limited to Facebook's named albums.
+- Conversation list and thread headings show up to three participant names plus a remaining count. The full participant list is available in the Details pane, and the complete list is exposed as a tooltip.
+- Message image attachments use the archive-media stream when no separate preview URL is provided.
+- Renderer assets are emitted as files rather than small data URLs to remain compatible with the local-only font CSP.
+- Home assistant submissions now consume the live controlled prompt, and the Files status control passes the newly chosen status directly into its load request.
+- The initial backup chooser is one button because the native picker already handles both a directory and a ZIP file.
+- Direction `Auto` follows the system language; fixed `LTR`/`RTL` choices remain available. Arabic/RTL line height is increased from the unusually tight 1.1 value.
+- Restore the Files table's grid layout after a later flex selector overrode it. Add the missing People row, Settings navigation and Compare select styling.
+- Add `aria-pressed` to active view/filter groups and accessible labels/disabled states to Settings switches.
+- Fix the Home hero title contrast: the light theme now uses a dark gradient rather than white-on-light text. At widths below the workspace breakpoint the heading uses the H1 scale and full card width, avoiding a detached `'s` line.
+- Setting labels and descriptions are stacked with spacing instead of flowing together as one inline text run. Compare's added/removed/changed totals use separated inline groups, and the backup-account caption uses correct singular/plural grammar.
+- Compact topbar titles use the smaller heading scale and stay on one line so labels such as “Compare backups” do not force an extra line into the fixed-height header.
+- Import-review chips keep both the badge and label on one line at compact widths; the chip does not compress into a two-row warning.
+- The Windows screenshot suite now targets 76 captures: every screen in both themes at 1664×967 and 1024×700, plus Overview, Messages, Media, Files, Compare and Settings at 1280×800.
+
+The latest Windows CI and installer run must pass before this batch is considered verified. Screenshot capture uses synthetic preview models. Visual artifact inspection, real directory/ZIP backup behavior, Arabic/mixed-direction content and owner-device scaling remain manual acceptance checks.
 ## Latest merged verification
 
 - PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48) merged into `main`; merge commit: `d7b470634b4c50ed010a323208829dabc8333c8f`.

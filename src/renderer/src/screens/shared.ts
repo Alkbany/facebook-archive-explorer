@@ -11,3 +11,10 @@ export function dateText(value:string|null|undefined){
  const date=new Date(value);
  return Number.isNaN(date.getTime())?value:new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}).format(date);
 }
+
+export function conversationTitle(participants:string[],fallback:string){
+ const names=participants.map(name=>name.trim()).filter(Boolean);
+ if(!names.length)return fallback;
+ if(names.length<=3)return names.join(', ');
+ return names.slice(0,3).join(', ')+' +'+(names.length-3).toLocaleString()+' more';
+}

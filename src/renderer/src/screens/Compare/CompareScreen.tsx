@@ -50,7 +50,7 @@ export function CompareScreen({ model }: { model: ArchiveModel }) {
             Compare
           </Button>
         </div>
-        <small>{accounts.size} account(s) represented in local backups.</small>
+        <small>{accounts.size} {accounts.size===1?'account':'accounts'} represented in local backups.</small>
       </Panel>
 
       {state.comparisonReport ? (
@@ -68,9 +68,9 @@ export function CompareScreen({ model }: { model: ArchiveModel }) {
             </div>
           </div>
           <div className="compare-filters">
-            <div className="segmented-control">
+            <div className="segmented-control" role="group" aria-label="Change type">
               {(['all', 'added', 'removed', 'changed'] as const).map(value => (
-                <button type="button" key={value} className={model.comparisonChangeFilter === value ? 'is-active' : ''}
+                <button type="button" key={value} aria-pressed={model.comparisonChangeFilter === value} className={model.comparisonChangeFilter === value ? 'is-active' : ''}
                   onClick={() => { model.setComparisonChangeFilter(value); void model.loadComparisonChanges(older, newer, value, model.comparisonChangeSection, model.comparisonChangeQuery, 1); }}>
                   {value[0].toUpperCase() + value.slice(1)}
                 </button>

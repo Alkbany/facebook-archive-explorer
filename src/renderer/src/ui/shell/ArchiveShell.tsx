@@ -30,7 +30,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
  const [paletteSearching,setPaletteSearching]=useState(false),[paletteSearchError,setPaletteSearchError]=useState(false),[paletteActiveIndex,setPaletteActiveIndex]=useState(0);
  useEffect(()=>{
   const root=document.documentElement;
-  const apply=()=>{const dark=theme==='dark'||(theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);root.dataset.theme=dark?'dark':'light';root.dataset.glass=glass?'on':'off';root.dataset.animated=animated?'true':'false';root.dataset.textSize=textSize;root.dir=direction==='rtl'?'rtl':'ltr';};
+  const apply=()=>{const dark=theme==='dark'||(theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);root.dataset.theme=dark?'dark':'light';root.dataset.glass=glass?'on':'off';root.dataset.animated=animated?'true':'false';root.dataset.textSize=textSize;const systemDirection=/^(ar|fa|he|ur)(?:-|$)/i.test(navigator.language)?'rtl':'ltr';root.dir=direction==='auto'?systemDirection:direction;};
   apply();const media=window.matchMedia('(prefers-color-scheme: dark)');media.addEventListener('change',apply);
   try{localStorage.setItem('fae.theme',theme);localStorage.setItem('fae.glass',glass?'on':'off');localStorage.setItem('fae.animated',animated?'on':'off');localStorage.setItem('fae.text-size',textSize);localStorage.setItem('fae.direction',direction);localStorage.setItem('fae.sidebar',collapsed?'collapsed':'expanded');}catch{/* In-memory preferences remain available. */}
   return()=>media.removeEventListener('change',apply);
@@ -67,6 +67,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
   window.addEventListener('archive:navigate',onNavigate);
   return()=>{window.removeEventListener('keydown',onKey);window.removeEventListener('archive:navigate',onNavigate);};
  },[navigate,closePalette]);
+ const issueCount=(model.importIssueReport?.counts.warning??0)+(model.importIssueReport?.counts.error??0);
  const themeIcon=theme==='system'?<Monitor/>:theme==='light'?<Sun/>:<Moon/>;
  const groups: Array<{label:string;items:Array<[NavigationKey,string]>}> = navigationGroups.map(group=>({
   label:group.label,
@@ -171,7 +172,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
     <header className="app-topbar glass-2"><div className="topbar-title"><span className="topbar-context">{model.inspection?model.accountName:'Your private archive'}</span><h1>{screenTitles[screen]}</h1></div><div className="topbar-actions">
       <button className="topbar-search glass-pill" onClick={()=>{setPaletteQuery('');setPaletteOpen(true);}} type="button"><Command size={18}/><span>Search your archive</span><kbd>Ctrl K</kbd></button>
       {(model.isAnyImporting||model.isImportPaused)&&<button type="button" className="import-chip" onClick={()=>navigate('imports')}>{model.isImportPaused?<PauseCircle/>:<Upload/>}<span>{model.isImportPaused?'Paused':'Importing'}</span></button>}
-      {!model.isAnyImporting&&!model.isImportPaused&&Boolean(model.importIssueReport?.total)&&<button type="button" className="import-chip chip-warning" onClick={()=>navigate('imports')}><CircleAlert/><span>{model.importIssueReport?.total} to review</span></button>}
+      {!model.isAnyImporting&&!model.isImportPaused&&issueCount>0&&<button type="button" className="import-chip chip-warning" onClick={()=>navigate('imports')}><CircleAlert/><span>{issueCount.toLocaleString()} need review</span></button>}
       <IconButton label={'Theme: '+theme} onClick={()=>setTheme(v=>v==='system'?'light':v==='light'?'dark':'system')}>{themeIcon}</IconButton><span className="topbar-avatar"><Avatar name={model.accountName||'Archive'}/></span>
     </div></header>
     {model.error&&<div className="app-alert" role="alert">{model.error}<button onClick={()=>model.setError(null)}>Dismiss</button></div>}

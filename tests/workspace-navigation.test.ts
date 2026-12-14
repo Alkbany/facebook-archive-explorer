@@ -41,6 +41,32 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(screens).toContain('model.toggleImportPause()');
  });
 
+ it('uses the live Home assistant prompt and the newly selected file status',()=>{
+  const home=readFileSync(join(root,'src/renderer/src/screens/Home/HomeScreen.tsx'),'utf8');
+  const filesScreen=readFileSync(join(root,'src/renderer/src/screens/Files/FilesScreen.tsx'),'utf8');
+  expect(home).toContain('value={model.assistantQuestion}');
+  expect(home).toContain('onClick={()=>void model.askArchiveAssistant()}');
+  expect(home).not.toContain('model.setAssistantQuestion(ask)');
+  expect(filesScreen).toContain('model.setArchiveFileStatus(status);load(1,status);');
+ });
+
+ it('shows accurate import issue counts and recent media selection on Home',()=>{
+  expect(screens).toContain('counts.warning??0');
+  expect(screens).toContain('counts.error??0');
+  expect(screens).toContain('recentMedia.map(item=>');
+  expect(screens).toContain("item.mediaKind!=='sticker'");
+ });
+
+ it('exposes all-source, chat, Facebook and legacy media path shortcuts',()=>{
+  expect(screens).toContain("['','All sources']");
+  expect(screens).toContain("['messages/','Chats']");
+  expect(screens).toContain("['photos_and_videos/','Albums and posts']");
+  expect(screens).toContain("['photos/','Photos path']");
+  expect(screens).toContain("['videos/','Videos path']");
+  expect(screens).toContain('media-source-filters');
+  expect(screens).toContain('Albums lists only Facebook');
+ });
+
  it('preserves conversation browsing, scoped search, paging and streamed media',()=>{
   expect(api).toContain('listMessagesForSelectedBackup');
   expect(api).toContain('getMessagesForSelectedConversation');
@@ -55,6 +81,7 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(screens).toContain('model.openConversation(c)');
   expect(screens).toContain('model.runConversationSearch()');
   expect(screens).toContain('getArchiveMediaUrl(item.id)');
+  expect(screens).toContain('media.previewUrl||getArchiveMediaUrl(media.id)');
   expect(screens).toContain('model.openMedia(item)');
  });
 

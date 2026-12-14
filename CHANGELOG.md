@@ -4,6 +4,26 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.4
 
+### Overview, media and conversation usability
+- Count only import warnings and errors in the Overview and shell review indicator; informational diagnostics are not presented as items needing review.
+- Prefer non-sticker items in the Home recent-media strip when other media is available, while retaining stickers when they are the only available media.
+- Add path-based shortcuts for chat, Facebook photo/video export, and legacy photos/ and videos/ locations. The all-sources view remains the complete inventory; path shortcuts may overlap when a chat attachment lives under a matching folder name. The Albums view continues to list named Facebook albums only.
+- Keep long group-conversation labels readable by showing up to three participant names and a remaining-participant count; expose the full participant list in the details pane and full names through tooltips.
+- Fall back to the local archive-media stream when a message image attachment has no precomputed preview URL.
+- Emit renderer assets as files instead of small data URLs, keeping bundled font assets compatible with the renderer local-only Content Security Policy.
+- Add regression coverage for dashboard issue counts, media path shortcuts and compact conversation titles. Windows CI and installer verification are required before this change is treated as verified.
+### Workspace interaction and responsive fixes
+- Fix the Home assistant prompt so it submits the current controlled value rather than a stale React state value; support Enter and disable submission while empty or busy.
+- Make the Files status selector load the status just selected instead of the previous render's state value.
+- Consolidate the first-run folder/ZIP chooser into one accurately labelled action matching the native picker.
+- Make the automatic reading direction follow the system locale and improve Arabic/RTL line height.
+- Restore the Files grid column alignment, and add missing styles for People rows, Settings navigation, and Compare selectors.
+- Give active media, activity, people and comparison filters accessible pressed states; label settings switches and disable AI controls while they update.
+- Expand live Electron screenshot capture coverage to all 16 screens in both themes at 1664×967 and 1024×700, plus six representative workspaces at 1280×800. These are synthetic preview captures, not real-archive acceptance.
+- Improve the Home hero's light-theme text contrast and reduce its heading size at compact widths so the account suffix does not wrap onto an isolated line.
+- Stack Settings label/description pairs with a clear gap, separate Compare counts from their labels, pluralize the backup-account count correctly, and keep compact topbar section titles on one line.
+- Keep topbar import-review chips and their label on one line at compact widths instead of wrapping the review count across two rows.
+
 ### Aurora UI kit keyboard-accessible Menu — PR #53
 - Add a reusable Menu primitive with trigger/menu/menuitem semantics, generated IDs, disabled and danger item states, and keyboard navigation (Arrow Up/Down, Home/End, Escape with trigger-focus restoration, Tab close, and focus-leave dismissal).
 - Demonstrate menu actions in the development-only `#/kit` route and add regression coverage for keyboard handling, focus restoration, disabled items, and danger state.

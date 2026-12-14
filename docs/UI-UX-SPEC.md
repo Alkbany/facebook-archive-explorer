@@ -12,8 +12,14 @@ The current review branch adds the following renderer behavior without changing 
 - Conversation list and thread headings show up to three participant names plus a remaining count. The full participant list is available in the Details pane, and the complete list is exposed as a tooltip.
 - Message image attachments use the archive-media stream when no separate preview URL is provided.
 - Renderer assets are emitted as files rather than small data URLs to remain compatible with the local-only font CSP.
+- Home assistant submissions now consume the live controlled prompt, and the Files status control passes the newly chosen status directly into its load request.
+- The initial backup chooser is one button because the native picker already handles both a directory and a ZIP file.
+- Direction `Auto` follows the system language; fixed `LTR`/`RTL` choices remain available. Arabic/RTL line height is increased from the unusually tight 1.1 value.
+- Restore the Files table's grid layout after a later flex selector overrode it. Add the missing People row, Settings navigation and Compare select styling.
+- Add `aria-pressed` to active view/filter groups and accessible labels/disabled states to Settings switches.
+- The Windows screenshot suite now targets 76 captures: every screen in both themes at 1664×967 and 1024×700, plus Overview, Messages, Media, Files, Compare and Settings at 1280×800.
 
-The branch includes focused regression coverage. These changes are not considered verified until Windows CI and installer checks complete; real directory/ZIP and Arabic/RTL acceptance remain manual checks.
+The latest Windows CI and installer run must pass before this batch is considered verified. Screenshot capture uses synthetic preview models. Visual artifact inspection, real directory/ZIP backup behavior, Arabic/mixed-direction content and owner-device scaling remain manual acceptance checks.
 ## Latest merged verification
 
 - PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48) merged into `main`; merge commit: `d7b470634b4c50ed010a323208829dabc8333c8f`.

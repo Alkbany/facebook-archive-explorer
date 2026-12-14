@@ -12,6 +12,15 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 - Fall back to the local archive-media stream when a message image attachment has no precomputed preview URL.
 - Emit renderer assets as files instead of small data URLs, keeping bundled font assets compatible with the renderer local-only Content Security Policy.
 - Add regression coverage for dashboard issue counts, media path shortcuts and compact conversation titles. Windows CI and installer verification are required before this change is treated as verified.
+### Workspace interaction and responsive fixes
+- Fix the Home assistant prompt so it submits the current controlled value rather than a stale React state value; support Enter and disable submission while empty or busy.
+- Make the Files status selector load the status just selected instead of the previous render's state value.
+- Consolidate the first-run folder/ZIP chooser into one accurately labelled action matching the native picker.
+- Make the automatic reading direction follow the system locale and improve Arabic/RTL line height.
+- Restore the Files grid column alignment, and add missing styles for People rows, Settings navigation, and Compare selectors.
+- Give active media, activity, people and comparison filters accessible pressed states; label settings switches and disable AI controls while they update.
+- Expand live Electron screenshot capture coverage to all 16 screens in both themes at 1664×967 and 1024×700, plus six representative workspaces at 1280×800. These are synthetic preview captures, not real-archive acceptance.
+
 ### Aurora UI kit keyboard-accessible Menu — PR #53
 - Add a reusable Menu primitive with trigger/menu/menuitem semantics, generated IDs, disabled and danger item states, and keyboard navigation (Arrow Up/Down, Home/End, Escape with trigger-focus restoration, Tab close, and focus-leave dismissal).
 - Demonstrate menu actions in the development-only `#/kit` route and add regression coverage for keyboard handling, focus restoration, disabled items, and danger state.

@@ -1,6 +1,6 @@
 ## Renderer workspace usability refinements — 10 December 2026
 
-**Implementation:** branch fix/archive-media-and-workspace-polish; review and Windows validation are pending. This is a renderer-only usability pass; it does not change archive parsing, SQLite schemas, preload/IPC contracts, original-file handling or search-index policy.
+**Implementation:** branch `fix/archive-media-and-workspace-polish`; renderer-only usability pass. It does not change archive parsing, SQLite schemas, preload/IPC contracts, original-file handling or search-index policy. New Windows CI/installer verification is pending for the expanded 76-capture matrix and this follow-up patch.
 
 - [x] Correct Overview and shell review indicators to count warning and error diagnostics, not unsupported-file totals or informational diagnostics.
 - [x] Prefer non-sticker items in Home's Recent media strip when other media exists.
@@ -8,8 +8,14 @@
 - [x] Keep group conversation names readable while retaining participant details and a full-name tooltip.
 - [x] Fall back to the local streamed media URL if an image attachment has no precomputed preview.
 - [x] Emit renderer assets as files to remain compatible with the local-only font Content Security Policy.
-- [x] Add regression checks for the changed display behavior and compact conversation-title helper.
-- [ ] Complete Windows TypeScript, unit-test, Electron renderer screenshot and installer checks before merging to main.
+- [x] Add regression checks for dashboard issue counts, source filters, conversation titles, Home assistant submission and Files status filtering.
+- [x] Fix the stale Home assistant prompt submission and the stale selected-file-status load.
+- [x] Consolidate the first-run backup selector into one button because the native dialog already accepts folders and ZIP files.
+- [x] Make automatic direction follow the system language; increase Arabic/RTL line height for legibility.
+- [x] Restore the Files CSS grid, add missing People/Settings/Compare layout styles, and add accessible selected states to filter groups and labels to settings switches.
+- [x] Expand the Electron preview matrix to 76 captures: 16 screens in Night and Day at 1664×967 and 1024×700, plus six core screens in both themes at 1280×800.
+- [ ] Complete Windows TypeScript, unit-test, Electron screenshot-matrix and installer checks for the latest branch head.
+- [ ] Inspect screenshot artifacts visually and validate the app against real directory/ZIP backups, including mixed Arabic/English content, RTL and Windows scaling.
 - [ ] Review the new media source filters with real directory and ZIP backups, including legacy path layouts and Arabic/RTL names.
 
 ---

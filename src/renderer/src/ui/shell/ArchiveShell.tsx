@@ -30,7 +30,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
  const [paletteSearching,setPaletteSearching]=useState(false),[paletteSearchError,setPaletteSearchError]=useState(false),[paletteActiveIndex,setPaletteActiveIndex]=useState(0);
  useEffect(()=>{
   const root=document.documentElement;
-  const apply=()=>{const dark=theme==='dark'||(theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);root.dataset.theme=dark?'dark':'light';root.dataset.glass=glass?'on':'off';root.dataset.animated=animated?'true':'false';root.dataset.textSize=textSize;root.dir=direction==='rtl'?'rtl':'ltr';};
+  const apply=()=>{const dark=theme==='dark'||(theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);root.dataset.theme=dark?'dark':'light';root.dataset.glass=glass?'on':'off';root.dataset.animated=animated?'true':'false';root.dataset.textSize=textSize;const systemDirection=/^(ar|fa|he|ur)(?:-|$)/i.test(navigator.language)?'rtl':'ltr';root.dir=direction==='auto'?systemDirection:direction;};
   apply();const media=window.matchMedia('(prefers-color-scheme: dark)');media.addEventListener('change',apply);
   try{localStorage.setItem('fae.theme',theme);localStorage.setItem('fae.glass',glass?'on':'off');localStorage.setItem('fae.animated',animated?'on':'off');localStorage.setItem('fae.text-size',textSize);localStorage.setItem('fae.direction',direction);localStorage.setItem('fae.sidebar',collapsed?'collapsed':'expanded');}catch{/* In-memory preferences remain available. */}
   return()=>media.removeEventListener('change',apply);

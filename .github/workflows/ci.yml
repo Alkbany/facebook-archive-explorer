@@ -42,7 +42,7 @@ jobs:
             throw 'Could not set the Windows runner display resolution to 1920x1080.'
           }
           Start-Sleep -Seconds 2
-      - name: Capture all 16 screens in Night and Day, plus compact Messages and Media
+      - name: Capture all 16 screens in Night and Day at full and minimum width, plus breakpoint-edge workspaces
         shell: pwsh
         run: |
           $previewDirectory = Join-Path $env:RUNNER_TEMP 'facebook-archive-explorer-ui-preview'
@@ -53,16 +53,22 @@ jobs:
             throw 'The complete Aurora screenshot suite failed.'
           }
 
-          $expectedCount = 36
+          $expectedCount = 76
           $screenshots = @(Get-ChildItem -LiteralPath $previewDirectory -Filter '*.png' -File)
           if ($screenshots.Count -ne $expectedCount) {
             throw "Expected $expectedCount renderer screenshots, found $($screenshots.Count)."
           }
           $expectedCompact = @(
-            'conversations-dark-1024x700.png',
+            'overview-dark-1024x700.png',
             'conversations-light-1024x700.png',
             'photos-dark-1024x700.png',
-            'photos-light-1024x700.png'
+            'files-light-1024x700.png',
+            'people-dark-1024x700.png',
+            'compare-light-1024x700.png',
+            'settings-dark-1024x700.png',
+            'overview-dark-1280x800.png',
+            'files-light-1280x800.png',
+            'settings-dark-1280x800.png'
           )
           foreach ($name in $expectedCompact) {
             if (-not (Test-Path -LiteralPath (Join-Path $previewDirectory $name) -PathType Leaf)) {

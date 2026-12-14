@@ -33,6 +33,12 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
   expect(tokens).toContain('--sidebar-width: 272px');
   expect(tokens).toContain('--topbar-height: 68px');
   expect(tokens).toContain('--window-min-width: 1024px');
+  expect(css).toContain(':lang(ar),[dir="rtl"] { line-height:1.5;letter-spacing:0; }');
+  expect(css).toContain('.file-row { display:grid; }');
+  expect(css).not.toContain('.file-row,.section-record-row { display:flex');
+  expect(css).toContain('.settings-nav a {');
+  expect(css).toContain('.compare-selects select {');
+  expect(css).toContain('.record-table-head,.person-row {');
   expect(glass).toContain('blur(28px) saturate(170%)');
   expect(glass).toContain('blur(40px) saturate(170%)');
   expect(glass).toContain('[data-glass="off"]');
@@ -55,6 +61,10 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
   expect(shell).toContain('aria-modal="true"');
   expect(shell).toContain('fae.theme');
   expect(shell).toContain('fae.glass');
+  expect(shell).toContain('navigator.language');
+  const settings=readFileSync(join(root,'src/renderer/src/screens/Settings/SettingsScreen.tsx'),'utf8');
+  expect(settings).toContain('aria-label={label}');
+  expect(settings).toContain('<Toggle label={label}');
  });
 
  it('captures the live React renderer and contains no injected screenshot fixture markup',()=>{
@@ -62,10 +72,12 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
   expect(main).toContain('const captureCases =');
   expect(main).toContain("width: 1664, height: 967");
   expect(main).toContain("width: 1024, height: 700");
+  expect(main).toContain("width: 1280, height: 800");
   for(const screen of ['overview','conversations','photos','friends','activity','search','files','groups','events','marketplace','saved-items','other','imports','compare','backups','settings'])expect(main).toContain("'" + screen + "'");
   expect(workflow).toContain('Expected $expectedCount renderer screenshots');
-  expect(workflow).toContain('conversations-dark-1024x700.png');
-  expect(workflow).toContain('photos-light-1024x700.png');
+  expect(workflow).toContain('overview-dark-1024x700.png');
+  expect(workflow).toContain('files-light-1024x700.png');
+  expect(workflow).toContain('settings-dark-1280x800.png');
   expect(main+workflow).toContain('--capture-ui=');
   expect(main).toContain("document.querySelector('.aurora-app-shell')");
   expect(main).toContain("outlet?.matches('[data-screen=\"overview\"]')");
@@ -75,7 +87,7 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
   expect(main).not.toContain('embeddedHtml');
   expect(main).not.toContain('outlet.replaceChildren(panel)');
   expect(main).not.toContain('fixtureBase64');
-  expect(workflow).toContain("$expectedCount = 36");
-  expect(workflow).toContain('name: Capture all 16 screens in Night and Day');
+  expect(workflow).toContain("$expectedCount = 76");
+  expect(workflow).toContain('Capture all 16 screens in Night and Day at full and minimum width');
  });
 });

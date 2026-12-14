@@ -128,8 +128,11 @@ function createMainWindow(): BrowserWindow {
                   screens.map((screen) => ({ theme, screen, width: 1664, height: 967 }))
                 ),
                 ...(['dark', 'light'] as const).flatMap((theme) =>
-                  (['conversations', 'photos'] as const).map((screen) => ({
-                    theme, screen, width: 1024, height: 700
+                  screens.map((screen) => ({ theme, screen, width: 1024, height: 700 }))
+                ),
+                ...(['dark', 'light'] as const).flatMap((theme) =>
+                  (['overview', 'conversations', 'photos', 'files', 'compare', 'settings'] as const).map((screen) => ({
+                    theme, screen, width: 1280, height: 800
                   }))
                 )
               ];

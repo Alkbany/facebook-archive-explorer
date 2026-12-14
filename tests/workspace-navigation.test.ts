@@ -41,6 +41,15 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(screens).toContain('model.toggleImportPause()');
  });
 
+ it('uses the live Home assistant prompt and the newly selected file status',()=>{
+  const home=readFileSync(join(root,'src/renderer/src/screens/Home/HomeScreen.tsx'),'utf8');
+  const filesScreen=readFileSync(join(root,'src/renderer/src/screens/Files/FilesScreen.tsx'),'utf8');
+  expect(home).toContain('value={model.assistantQuestion}');
+  expect(home).toContain('onClick={()=>void model.askArchiveAssistant()}');
+  expect(home).not.toContain('model.setAssistantQuestion(ask)');
+  expect(filesScreen).toContain('model.setArchiveFileStatus(status);load(1,status);');
+ });
+
  it('shows accurate import issue counts and recent media selection on Home',()=>{
   expect(screens).toContain('counts.warning??0');
   expect(screens).toContain('counts.error??0');

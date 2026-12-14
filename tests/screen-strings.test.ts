@@ -39,9 +39,9 @@ describe('Centralized renderer screen copy', () => {
   it('keeps archive-provided content in the model rather than the static copy catalog', () => {
     const messages = readFileSync(join(root, 'src/renderer/src/screens/Messages/MessagesScreen.tsx'), 'utf8');
     const activity = readFileSync(join(root, 'src/renderer/src/screens/Activity/ActivityScreen.tsx'), 'utf8');
-    expect(messages).toContain('message.message');
-    expect(activity).toContain('record.activityRaw');
-    expect(catalog).not.toContain('message.message');
-    expect(catalog).not.toContain('record.activityRaw');
+    expect(messages).toContain('message.body');
+    expect(activity).toContain('x.activityRaw');
+    expect(catalog).not.toContain('message.body');
+    expect(catalog).not.toContain('x.activityRaw');
   });
 });

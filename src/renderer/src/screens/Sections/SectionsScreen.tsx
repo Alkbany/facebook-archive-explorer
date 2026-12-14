@@ -73,7 +73,7 @@ export function SectionsScreen({ model, section, onNavigate }: {
             </div>
             {selectedRecord && <Button size="small" variant="ghost" onClick={() => setSelected(null)}>{copy.closeDetails}</Button>}
           </div>
-          <div className="section-record-list">
+          <div className="section-record-list" role="region" aria-label={copy.fallbackResultsLabel} aria-busy={model.isLoadingFallbackRecords}><p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{copy.fallbackResultCount(state.fallbackRecords?.total??fallbackItems.length)}</p>
             {fallbackItems.map((record, index) => (
               <button
                 type="button"
@@ -114,6 +114,7 @@ export function SectionsScreen({ model, section, onNavigate }: {
   }
 
   const records = section === 'events' ? state.eventRecords : section === 'marketplace' ? state.marketplaceListings : state.savedItems;
+  const recordsLoading = section === 'events' ? model.isLoadingEvents : section === 'marketplace' ? model.isLoadingMarketplace : model.isLoadingSavedItems;
   return (
     <div className="sections-layout">
       <Panel>
@@ -121,7 +122,8 @@ export function SectionsScreen({ model, section, onNavigate }: {
         <p className="muted">{copy.importedHint}</p>
         <Badge>{records.length.toLocaleString()} {copy.loaded}</Badge>
       </Panel>
-      <Panel>
+      <Panel role="region" aria-label={copy.resultsLabel(title)} aria-busy={recordsLoading}>
+        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{copy.resultCount(title,records.length)}</p>
         {section === 'events' && state.eventRecords.map(item => (
           <article className="section-record-row" key={item.id}>
             <span><strong>{item.title}</strong><small>{item.description ?? item.locationName ?? item.rsvp}</small></span>

@@ -240,7 +240,7 @@ export const screenStrings = {
   loaded: 'loaded', noRecordsForSection: (title: string) => `No ${title.toLowerCase()} found`,
   noRecordsGenericHint: 'This backup may not include any, or these records have not been imported yet.',
   fallbackResultsLabel: 'Preserved archive records', fallbackResultCount: (count: number) => count.toLocaleString() + ' preserved archive records',
-  resultsLabel: (title: string) => title + ' records', resultCount: (title: string, count: number) => count.toLocaleString() + ' ' + title.toLowerCase() + ' records
+  resultsLabel: (title: string) => title + ' records', resultCount: (title: string, count: number) => count.toLocaleString() + ' ' + title.toLowerCase() + ' records'
  },
  imports: {
   fileProgress: (completed: number, total: number) => `${completed.toLocaleString()} of ${total.toLocaleString()} files`,

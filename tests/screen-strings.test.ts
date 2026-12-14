@@ -32,7 +32,7 @@ describe('Centralized renderer screen copy', () => {
   });
 
   it('keeps repeated count and grammar formatting in the catalog', () => {
-    const formatters = ['conversationCount:', 'messageCount:', 'messageRange:', 'accountCount:', 'albumItems:', 'savedSnapshots:', 'snapshotSummary:', 'fileProgress:', 'noRecordsForSection:'];
+    const formatters = ['conversationCount:', 'messageCount:', 'messageRange:', 'accountCount:', 'albumItems:', 'savedSnapshots:', 'snapshotSummary:', 'fileProgress:', 'noRecordsForSection:', 'progressSectionName:', 'progressStarted:', 'progressMilestone:', 'progressCompleted:', 'integrityCount:', 'resultCount:', 'albumResultCount:', 'photoResultCount:', 'fallbackResultCount:'];
     for (const formatter of formatters) expect(catalog).toContain(formatter);
   });
 

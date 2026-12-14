@@ -106,6 +106,7 @@ export const screenStrings = {
  },
  messages: {
   conversationSummary: (count: number, kind: string) => `${count.toLocaleString()} messages · ${kind}`,
+  conversationListLabel: 'Conversation results',
   openBackup: 'Open a backup to read messages', title: 'Messages',
   conversationCount: (count: number) => `${count.toLocaleString()} conversations`,
   searchConversations: 'Search conversations', findPersonOrGroup: 'Find a person or group',
@@ -155,7 +156,7 @@ export const screenStrings = {
   searchPlaceholder: 'Search paths and names', fileStatus: 'File status', refresh: 'Refresh',
   name: 'Name', format: 'Format', size: 'Size', status: 'Status', records: 'Records',
   details: 'File details', section: 'Section', originalReadOnly: 'Your original file is read-only.',
-  copyPath: 'Copy path', noFilesMatch: 'No source files match',
+  copyPath: 'Copy path', resultsLabel: 'Archive file results', resultCount: (count: number) => count.toLocaleString() + ' archive files', noFilesMatch: 'No source files match',
   changeSearchOrStatus: 'Change the search or status filter.'
  },
  media: {
@@ -169,7 +170,8 @@ export const screenStrings = {
   archiveMediaAlt: 'Archive media', noMedia: 'No media yet',
   importHint: 'Import Photos and videos to see them here.', importPhotosVideos: 'Import photos and videos',
   closeAlbum: 'Close album', mediaPreview: 'Media preview', closePreview: 'Close preview',
-  albumItems: (count: number) => `${count.toLocaleString()} items`
+  resultsLabel: 'Media results', albumsResultsLabel: 'Photo album results', albumPhotosLabel: 'Photos in selected album', resultCount: (count: number) => count.toLocaleString() + ' media items', albumResultCount: (count: number) => count.toLocaleString() + ' photo albums', photoResultCount: (count: number) => count.toLocaleString() + ' photos',
+    albumItems: (count: number) => `${count.toLocaleString()} items`
  },
  activity: {
   openBackup: 'Open a backup to browse activity', typeLabel: 'Activity type',
@@ -177,7 +179,8 @@ export const screenStrings = {
   fallbackPost: 'Post', fallbackComment: 'Comment', fallbackReaction: 'Reaction',
   filterActivity: 'Filter activity', filterPlaceholder: 'Find text in this section',
   applyFilter: 'Apply filter', noActivity: 'No activity found',
-  noActivityHint: 'Import the related section or change the filter.'
+  resultsLabel: (section: string) => section + ' results', resultCount: (count: number) => count.toLocaleString() + ' activity records',
+    noActivityHint: 'Import the related section or change the filter.'
  },
  people: {
   openBackup: 'Open a backup to browse people', statusLabel: 'Friend status',
@@ -185,7 +188,7 @@ export const screenStrings = {
   searchPeople: 'Search people', searchPlaceholder: 'Find a person', search: 'Search',
   person: 'Person', status: 'Status', date: 'Date', source: 'Source',
   noPeople: 'No people found', noPeopleHint: 'Change the filter or import Friends.',
-  goToImports: 'Go to imports'
+  goToImports: 'Go to imports', resultsLabel: 'Friend records', resultCount: (count: number) => count.toLocaleString() + ' friend records'
  },
  compare: {
   kicker: 'SNAPSHOT HISTORY', title: 'See what changed between backups.',
@@ -235,7 +238,9 @@ export const screenStrings = {
   noRecordsHint: 'This backup may not include this section, or its records have not been imported yet.',
   goToImports: 'Go to imports', importedHint: 'Records imported from this archive section appear here.',
   loaded: 'loaded', noRecordsForSection: (title: string) => `No ${title.toLowerCase()} found`,
-  noRecordsGenericHint: 'This backup may not include any, or these records have not been imported yet.'
+  noRecordsGenericHint: 'This backup may not include any, or these records have not been imported yet.',
+  fallbackResultsLabel: 'Preserved archive records', fallbackResultCount: (count: number) => count.toLocaleString() + ' preserved archive records',
+  resultsLabel: (title: string) => title + ' records', resultCount: (title: string, count: number) => count.toLocaleString() + ' ' + title.toLowerCase() + ' records'
  },
  imports: {
   fileProgress: (completed: number, total: number) => `${completed.toLocaleString()} of ${total.toLocaleString()} files`,
@@ -252,6 +257,19 @@ export const screenStrings = {
   usesImporter: 'Uses the existing section importer', needsAttention: 'Needs attention',
   attentionHint: 'Unsupported files, failed imports and integrity diagnostics', refresh: 'Refresh',
   integrityDiagnostics: 'Integrity diagnostics', exportDiagnostic: 'Export diagnostic sample',
+  progressSectionName: (sectionKey: string) => ({
+   friends: 'Friends', messages: 'Messages', posts: 'Posts', comments: 'Comments',
+   likes_and_reactions: 'Likes and reactions', photos_and_videos: 'Photos and videos',
+   groups: 'Groups', events: 'Events', marketplace: 'Marketplace',
+   saved_items_and_collections: 'Saved items and collections', about_you: 'About you',
+   profile_information: 'Profile information', ads: 'Ads', apps_and_websites: 'Apps and websites',
+   search_history: 'Search history', payment_history: 'Payment history',
+   html_fallback: 'Preserved HTML records', text_fallback: 'Preserved text records', json: 'JSON data'
+  } as Record<string,string>)[sectionKey] ?? 'Archive data',
+  progressStarted: (section: string) => 'Started importing ' + section + '.',
+  progressMilestone: (section: string, percent: number, completed: number, total: number, records: number) => section + ' import is ' + percent.toLocaleString() + '% complete: ' + completed.toLocaleString() + ' of ' + total.toLocaleString() + ' files checked and ' + records.toLocaleString() + ' records imported.',
+  progressCompleted: (section: string, records: number, unsupported: number, failed: number) => section + ' import completed: ' + records.toLocaleString() + ' records imported, ' + unsupported.toLocaleString() + ' unsupported files and ' + failed.toLocaleString() + ' failed files.',
+  integrityCount: (count: number) => count.toLocaleString() + ' import diagnostics',
   sections: { friends: 'Friends', messages: 'Messages', posts: 'Posts', comments: 'Comments', reactions: 'Likes and reactions', photos: 'Photos and videos', events: 'Events', marketplace: 'Marketplace', savedItems: 'Saved items' }
  },
  backups: {

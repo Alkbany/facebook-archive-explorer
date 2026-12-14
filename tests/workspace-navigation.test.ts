@@ -6,6 +6,7 @@ describe('Aurora Glass archive feature reachability',()=>{
  const root=process.cwd();
  const controller=readFileSync(join(root,'src/renderer/src/state/useArchive.ts'),'utf8');
  const app=readFileSync(join(root,'src/renderer/src/App.tsx'),'utf8');
+ const primitives=readFileSync(join(root,'src/renderer/src/ui/components/Primitives.tsx'),'utf8');
  const stringCatalog=readFileSync(join(root,'src/renderer/src/ui/strings.en.ts'),'utf8');
  const shell=readFileSync(join(root,'src/renderer/src/ui/shell/ArchiveShell.tsx'),'utf8');
  const screenPaths=[
@@ -152,6 +153,31 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(screens).toContain('filesState.loadArchiveFiles');
   expect(controller).toContain('window.desktopApi.exportLocalDatabaseBackup()');
   expect(controller).toContain('window.desktopApi.restoreLocalDatabaseBackup()');
+ });
+
+ it('announces import progress milestones and labels large result regions while busy',()=>{
+  const imports=readFileSync(join(root,'src/renderer/src/screens/Imports/ImportsScreen.tsx'),'utf8');
+  expect(imports).toContain('role="status" aria-live="polite" aria-atomic="true"');
+  expect(imports).toContain('copy.progressStarted(section)');
+  expect(imports).toContain('copy.progressMilestone(section,milestone');
+  expect(imports).toContain('Math.floor(percent/25)*25');
+  expect(imports).toContain("if(key===lastProgressAnnouncement.current)return;");
+  expect(imports).toContain('lastProgressAnnouncement.current=key;');
+  expect(imports).toContain('copy.progressCompleted(section');
+  expect(imports).toContain('aria-busy={busy}');
+  expect(screens).toContain('aria-busy={model.isLoadingArchiveFiles}');
+  expect(screens).toContain('aria-busy={model.isLoadingMedia}');
+  expect(screens).toContain('aria-busy={model.isLoadingPhotoAlbums}');
+  const mediaHook=readFileSync(join(root,'src/renderer/src/state/useMedia.ts'),'utf8');
+  expect(mediaHook).toContain('photoAlbumTotal:model.photoAlbumTotal');
+  expect(screens).toContain('aria-busy={model.isLoadingConversations}');
+  expect(screens).toContain('aria-busy={model.isLoadingConversation}');
+  expect(screens).toContain('aria-busy={busy}');
+  expect(screens).toContain('aria-busy={model.isLoadingFriends}');
+  expect(screens).toContain('aria-busy={model.isLoadingFallbackRecords}');
+  expect(screens).toContain('aria-busy={recordsLoading}');
+  expect(primitives).toContain('<nav className="pagination" aria-label="Pagination">');
+  expect(primitives).toContain('aria-live="polite" aria-atomic="true">{start.toLocaleString()}');
  });
 
  it('keeps Electron sandboxing, context bridge and validated external navigation',()=>{

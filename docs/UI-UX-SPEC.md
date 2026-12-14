@@ -23,7 +23,7 @@ The current review branch adds the following renderer behavior without changing 
 - Import-review chips keep both the badge and label on one line at compact widths; the chip does not compress into a two-row warning.
 - The Windows screenshot suite now targets 76 captures: every screen in both themes at 1664×967 and 1024×700, plus Overview, Messages, Media, Files, Compare and Settings at 1280×800.
 
-The latest Windows CI and installer run must pass before this batch is considered verified. Screenshot capture uses synthetic preview models. Visual artifact inspection, real directory/ZIP backup behavior, Arabic/mixed-direction content and owner-device scaling remain manual acceptance checks.
+The final UI-fix head was verified by [Windows CI run 49273175430](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/49273175430) and [Windows installer run 49273175432](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/49273175432). TypeScript, unit tests, Electron build, 76 screenshot captures, NSIS packaging, packaged-output verification and install/launch/uninstall smoke tests passed. Screenshot capture uses synthetic preview models; representative compact Home, Settings and Compare captures were visually reviewed in both themes. Real directory/ZIP backup behavior, mixed Arabic/English and RTL content, owner-device scaling and complete media path acceptance remain manual gates.
 ## Latest merged verification
 
 - PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48) merged into `main`; merge commit: `d7b470634b4c50ed010a323208829dabc8333c8f`.

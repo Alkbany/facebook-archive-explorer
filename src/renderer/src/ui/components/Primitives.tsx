@@ -31,7 +31,7 @@ export function ProgressBar({value,label}:{value:number;label:string}){
 }
 export function Pagination({page,total,pageSize,onChange}:{page:number;total:number;pageSize:number;onChange:(page:number)=>void}){
  const pages=Math.max(1,Math.ceil(total/Math.max(1,pageSize))),start=total===0?0:(page-1)*pageSize+1,end=Math.min(total,page*pageSize);
- return <div className="pagination" aria-label="Pagination"><IconButton label="Previous page" disabled={page<=1} onClick={()=>onChange(Math.max(1,page-1))}><ChevronLeft/></IconButton><span>{start.toLocaleString()}–{end.toLocaleString()} of {total.toLocaleString()}</span><IconButton label="Next page" disabled={page>=pages} onClick={()=>onChange(Math.min(pages,page+1))}><ChevronRight/></IconButton></div>;
+ return <nav className="pagination" aria-label="Pagination"><IconButton label="Previous page" disabled={page<=1} onClick={()=>onChange(Math.max(1,page-1))}><ChevronLeft/></IconButton><span aria-live="polite" aria-atomic="true">{start.toLocaleString()}–{end.toLocaleString()} of {total.toLocaleString()}</span><IconButton label="Next page" disabled={page>=pages} onClick={()=>onChange(Math.min(pages,page+1))}><ChevronRight/></IconButton></nav>
 }
 
 export type SelectOption={value:string;label:string;disabled?:boolean};

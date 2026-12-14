@@ -4,7 +4,7 @@ import type { ArchiveModel } from '../../state/useArchive';
 import type { ArchiveSearchResult } from '../../../../shared/archive/search';
 import type { ArchiveFileRecord } from '../../../../shared/archive/inspection';
 import { navigationGroups,paletteStrings,screenTitles,type NavigationKey } from '../strings.en';
-import { Avatar,IconButton,Panel } from '../components/Primitives';
+import { Avatar,Dialog,IconButton } from '../components/Primitives';
 import { ScreenRouter } from '../../screens/ScreenRouter';
 import { AuroraBackground } from './AuroraBackground';
 
@@ -179,7 +179,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
     <main id="screen-content" className="screen-content" data-active-screen={screen}><div className="screen-outlet" data-screen={screen}><ScreenRouter model={model} screen={screen} onNavigate={navigate} settings={{theme,setTheme,glass,setGlass,animated,setAnimated,textSize,setTextSize,direction,setDirection,collapsed,setCollapsed}}/></div></main>
    </div>
   </div>
-  {paletteOpen&&<div className="overlay-scrim" onMouseDown={closePalette}><section className="command-palette glass-3" role="dialog" aria-modal="true" aria-label={paletteStrings.dialog.label} onMouseDown={event=>event.stopPropagation()}>
+  <Dialog open={paletteOpen} onClose={closePalette} label={paletteStrings.dialog.label} className="command-palette glass-3">
    <label className="palette-input"><Search/><input autoFocus value={paletteQuery} onChange={event=>setPaletteQuery(event.currentTarget.value)} onKeyDown={handlePaletteKeyDown} placeholder={paletteStrings.dialog.placeholder} aria-label={paletteStrings.dialog.inputLabel} aria-controls="palette-options" aria-activedescendant={paletteEntries[paletteActiveIndex]?'palette-option-'+paletteActiveIndex:undefined}/><kbd>Esc</kbd></label>
    <div className="palette-results" id="palette-options" role="listbox" aria-label={paletteStrings.dialog.resultsLabel}>
     {paletteGroups.map(group=>group.entries.length>0&&<div className="palette-group" key={group.label} role="group" aria-label={group.label}>
@@ -191,7 +191,7 @@ export function ArchiveShell({model,initialTheme}:{model:ArchiveModel;initialThe
     {!paletteEntries.length&&!paletteSearching&&!paletteSearchError&&<p className="palette-feedback">{paletteStrings.feedback.empty}</p>}
    </div>
    <footer className="palette-footer"><span>{paletteStrings.footer.select}</span><span>{paletteStrings.footer.open}</span><span>{paletteStrings.footer.close}</span></footer>
-  </section></div>}
-  {shortcutsOpen&&<div className="overlay-scrim" onMouseDown={()=>setShortcutsOpen(false)}><Panel className="shortcuts-modal"><div className="panel-heading"><h2>Keyboard shortcuts</h2><IconButton label="Close shortcuts" onClick={()=>setShortcutsOpen(false)}><Keyboard/></IconButton></div>{[['Ctrl K','Open command palette'],['Ctrl B','Toggle sidebar'],['Ctrl Shift L','Cycle theme'],['Ctrl 1–5','Open main workspaces'],['Ctrl ,','Open settings'],['?','Show shortcuts'],['Esc','Close overlay']].map(([key,label])=><div className="shortcut-row" key={key}><kbd>{key}</kbd><span>{label}</span></div>)}</Panel></div>}
+  </Dialog>
+  <Dialog open={shortcutsOpen} onClose={()=>setShortcutsOpen(false)} label="Keyboard shortcuts" className="shortcuts-modal glass-3"><div className="panel-heading"><h2>Keyboard shortcuts</h2><IconButton label="Close shortcuts" onClick={()=>setShortcutsOpen(false)}><Keyboard/></IconButton></div>{[['Ctrl K','Open command palette'],['Ctrl B','Toggle sidebar'],['Ctrl Shift L','Cycle theme'],['Ctrl 1–5','Open main workspaces'],['Ctrl ,','Open settings'],['?','Show shortcuts'],['Esc','Close overlay']].map(([key,label])=><div className="shortcut-row" key={key}><kbd>{key}</kbd><span>{label}</span></div>)}</Dialog>
  </div>;
 }

@@ -170,7 +170,7 @@ export function SearchScreen({ model }: { model: ArchiveModel }) {
               <Badge tone={model.visualSearchStatus.phase === 'error' ? 'danger' : 'info'}>{model.visualSearchStatus.phase}</Badge>
               {model.visualSearchStatus.progressPercent !== null && <ProgressBar value={model.visualSearchStatus.progressPercent ?? 0} label={copy.pictureProgress} />}
               {model.visualSearchStatus.phase === 'error'
-                ? <Button variant="primary" loading={model.isUpdatingVisualSearch} onClick={() => void model.retryVisualSearchIndexing()}>Retry setup</Button>
+                ? <Button variant="primary" loading={model.isUpdatingVisualSearch} onClick={() => void model.retryVisualSearchIndexing()}>{copy.retrySetup}</Button>
                 : <p>{copy.preparingPictureIndex}</p>}
             </>
           ) : (

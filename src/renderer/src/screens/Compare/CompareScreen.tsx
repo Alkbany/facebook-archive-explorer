@@ -39,7 +39,7 @@ export function CompareScreen({ model }: { model: ArchiveModel }) {
           </label>
           <label>{copy.newerBackup}
             <select value={newer} onChange={event => { setNewer(event.currentTarget.value); model.setComparisonTargetId(event.currentTarget.value); }}>
-              <option value="">Choose backup</option>
+              <option value="">{copy.chooseBackup}</option>
               {model.savedBackups.map(item => <option key={item.id} value={item.id}>{item.accountName} · {item.backupName}</option>)}
             </select>
           </label>

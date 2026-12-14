@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Archive,Sparkles } from 'lucide-react';
-import { Button,Badge,Panel,Field,ProgressBar,Avatar,EmptyState,Select,Switch,Tabs,TabPanel,Toast,Tooltip,Skeleton,Menu } from '../components/Primitives';
+import { Archive,Sparkles,X } from 'lucide-react';
+import { Button,Badge,Dialog,Drawer,IconButton,Panel,Field,ProgressBar,Avatar,EmptyState,Select,Switch,Tabs,TabPanel,Toast,Tooltip,Skeleton,Menu } from '../components/Primitives';
 
 const kitTabs=[{value:'overview',label:'Overview'},{value:'details',label:'Details'},{value:'unavailable',label:'Unavailable',disabled:true}] as const;
 export function UiKit(){
@@ -12,6 +12,7 @@ export function UiKit(){
  const [selectValue,setSelectValue]=useState('night');
  const [activeTab,setActiveTab]=useState('overview');
  const [lastMenuAction,setLastMenuAction]=useState('None');
+ const [dialogOpen,setDialogOpen]=useState(false),[drawerOpen,setDrawerOpen]=useState(false);
  document.documentElement.dataset.theme=theme;
  document.documentElement.dataset.glass=glass?'on':'off';
  return <main className="kit-page">
@@ -58,6 +59,11 @@ export function UiKit(){
     <p className="control-hint">Last action: {lastMenuAction}</p>
    </Panel>
    <Panel>
+    <h2>Dialogs and drawers</h2>
+    <Button onClick={()=>setDialogOpen(true)}>Open dialog</Button>
+    <Button variant="ghost" onClick={()=>setDrawerOpen(true)}>Open drawer</Button>
+   </Panel>
+   <Panel>
     <h2>Badges and avatars</h2><Badge tone="success">Imported</Badge><Badge tone="warning">Needs review</Badge><Badge tone="danger">Failed</Badge><Badge tone="info">Processing</Badge><Avatar name="Mona Hassan"/><Avatar name="Ahmed" size="large"/>
    </Panel>
    <Panel>
@@ -65,5 +71,14 @@ export function UiKit(){
    </Panel>
    <Panel><EmptyState title="Empty state" description="Centered, readable content with an optional action."/></Panel>
   </div>
+  <Dialog open={dialogOpen} onClose={()=>setDialogOpen(false)} label="Sample dialog" className="kit-dialog glass-3">
+   <div className="panel-heading"><h2>Sample dialog</h2><IconButton label="Close sample dialog" onClick={()=>setDialogOpen(false)}><X/></IconButton></div>
+   <p>This dialog traps keyboard focus, closes with Escape or the backdrop, and restores focus to the opener.</p>
+   <div className="dialog-actions"><Button variant="ghost" onClick={()=>setDialogOpen(false)}>Cancel</Button><Button variant="primary" onClick={()=>setDialogOpen(false)}>Confirm</Button></div>
+  </Dialog>
+  <Drawer open={drawerOpen} onClose={()=>setDrawerOpen(false)} title="Sample drawer">
+   <p>This drawer uses the same focus and dismissal contract as the dialog.</p>
+   <Badge tone="info">Accessible overlay</Badge>
+  </Drawer>
  </main>;
 }

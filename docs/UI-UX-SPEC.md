@@ -668,3 +668,8 @@ Sentence case; verb-first buttons of 1 to 3 words; no "please", "successfully", 
 
 M. ACCESSIBILITY AND RTL
 Landmarks nav/main/aside, one h1 per screen (the top bar title), skip link, roving tabindex in lists/trees/tabs/menus, aria-live polite announcements of import progress at 10% steps, assertive for errors, aria-rowcount/rowindex on big lists, works at 200% zoom and 125% text size at 1024px without clipping, forced-colors support (borders CanvasText, focus Highlight, solid fallback). Use CSS logical properties only; Direction setting applies dir on <html>; Auto keeps chrome LTR and dir="auto" on every user-content block; mirror chevrons, pane order, progress direction and bubbles; do not mirror media icons, numbers or mono paths (wrap in <bdi dir="ltr">); Intl formatting per active locale.
+
+
+## Renderer copy catalog
+
+The 12 primary archive workspaces consume interface copy from `src/renderer/src/ui/strings.en.ts`, organized by workspace namespace. Shared count and grammar formatters are centralized there as well. This catalog is only for stable application-interface text: message bodies, participant names, imported archive titles/descriptions, source paths and other user-provided archive content remain in their data model fields and must never be copied into static strings.

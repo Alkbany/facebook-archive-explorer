@@ -3,7 +3,7 @@
 - [x] Extract Media gallery, album, cover and preview-overlay state/effects/actions into `useArchiveMedia` while preserving the existing `ArchiveModel` contract and IPC behavior.
 - [x] Extract Posts, Comments, Reactions and Other Activity state/effects/actions into `useArchiveActivity`; invalidate outstanding requests and clear filters when the selected backup changes.
 - [ ] Extract the next feature-domain state/effect owners from `useArchive.ts` without changing import semantics.
-- [ ] Centralize remaining user-facing renderer strings in `ui/strings.en.ts`.
+- [x] Centralize primary workspace copy in `ui/strings.en.ts` across all 12 screens, including repeated count/grammar formatters; retain archive-provided text in the data model and add a catalog-consumption regression suite.
 - [ ] Complete modal/dialog/drawer component primitives and migrate production screens.
 - [ ] Finish keyboard/focus/ARIA review, import progress announcements and large-list accessibility.
 

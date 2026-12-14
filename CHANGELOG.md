@@ -4,6 +4,12 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.4
 
+### Centralized renderer screen copy
+- Add a typed static-copy catalog for all 12 primary workspaces: Home, Messages, Media, People, Activity, Search, Files, Sections, Imports, Compare, Backups and Settings.
+- Move screen labels, descriptions, empty states, status captions, buttons, filter labels and repeated count/grammar formatters into workspace-specific namespaces.
+- Keep archive-provided content (message bodies, participant names, imported titles/descriptions, source paths and personal data) in the archive model; do not add user archive content to the static catalog.
+- Add regression coverage requiring each primary workspace to consume its namespace and verifying archive-provided values remain outside the catalog.
+
 ### Activity state ownership
 - Extract Posts, Comments, Reactions and Other Activity pagination, filters, date ranges, loading flags, request gates and list actions into `useArchiveActivity`.
 - Reset and invalidate all four activity request gates when changing the selected archive, preventing stale activity responses from updating the new backup view. Importer result/status state and import orchestration remain in the central controller.

@@ -20,6 +20,18 @@ describe('Aurora Glass archive feature reachability',()=>{
  const zip=readFileSync(join(root,'src/main/import/discovery/zip-archive.ts'),'utf8');
  const reader=readFileSync(join(root,'src/main/import/discovery/read-archive-file.ts'),'utf8');
 
+ it('keeps media gallery and album state inside its feature-domain hook',()=>{
+  const mediaHook=readFileSync(join(root,'src/renderer/src/state/useArchiveMedia.ts'),'utf8');
+  expect(controller).toContain('useArchiveMedia(setError)');
+  expect(controller).not.toContain('const [mediaGallery, setMediaGallery]');
+  expect(controller).not.toContain('async function loadMediaGallery(');
+  expect(mediaHook).toContain('window.desktopApi.listMediaForSelectedBackup');
+  expect(mediaHook).toContain('window.desktopApi.listPhotoAlbumsForSelectedBackup');
+  expect(mediaHook).toContain('window.desktopApi.getPhotoAlbumDetailForSelectedBackup');
+  expect(mediaHook).toContain('getArchiveMediaUrl(album.coverAssetId as number)');
+  expect(mediaHook).toContain('Preview unavailable. The file type is not supported.');
+ });
+
  it('keeps backup folder and ZIP selection, inspection and snapshot switching wired',()=>{
   expect(controller).toContain('window.desktopApi.selectBackupDirectory(accountName)');
   expect(controller).toContain('window.desktopApi.inspectSelectedBackup()');

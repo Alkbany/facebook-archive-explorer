@@ -1,3 +1,13 @@
+## Renderer feature-domain hook extraction — 14 December 2026
+
+- [x] Extract Media gallery, album, cover and preview-overlay state/effects/actions into `useArchiveMedia` while preserving the existing `ArchiveModel` contract and IPC behavior.
+- [ ] Extract the next feature-domain state/effect owners from `useArchive.ts` without changing import semantics.
+- [ ] Centralize remaining user-facing renderer strings in `ui/strings.en.ts`.
+- [ ] Complete modal/dialog/drawer component primitives and migrate production screens.
+- [ ] Finish keyboard/focus/ARIA review, import progress announcements and large-list accessibility.
+
+---
+
 ## Renderer workspace usability refinements — 10 December 2026
 
 **Implementation:** branch `fix/archive-media-and-workspace-polish`; renderer-only usability pass. It does not change archive parsing, SQLite schemas, preload/IPC contracts, original-file handling or search-index policy. New Windows CI/installer verification is pending for the expanded 76-capture matrix and this follow-up patch.

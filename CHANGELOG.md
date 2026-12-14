@@ -4,6 +4,10 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.4
 
+### Feature-domain state ownership
+- Extract media gallery, album, cover-streaming and preview-overlay state/effects/actions from the central archive controller into `useArchiveMedia`.
+- Keep the `ArchiveModel` surface, local-media streaming URLs, page/filter defaults, 180-character query bound and existing IPC calls unchanged. This is the first focused domain extraction; other controller domains remain queued.
+
 ### Overview, media and conversation usability
 - Count only import warnings and errors in the Overview and shell review indicator; informational diagnostics are not presented as items needing review.
 - Prefer non-sticker items in the Home recent-media strip when other media is available, while retaining stickers when they are the only available media.

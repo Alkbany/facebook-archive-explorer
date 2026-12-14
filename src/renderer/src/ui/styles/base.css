@@ -65,6 +65,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .topbar-search span { flex:1; }
 kbd { padding:var(--space-1) var(--space-2);border:var(--dimension-1) solid var(--glass-border);border-radius:var(--radius-1);color:var(--text-2);font-family:var(--font-mono);font-size:var(--text-caption); }
 .import-chip { display:flex;align-items:center;gap:var(--space-2);min-height:var(--button-small-height);padding:0 var(--space-3);border:var(--dimension-1) solid var(--semantic-info-border);border-radius:var(--radius-pill);color:var(--semantic-info);background:var(--semantic-info-bg); }
+.import-chip,.import-chip span { flex-shrink:0;white-space:nowrap; }
 .chip-warning { color:var(--semantic-warning);border-color:var(--semantic-warning-border);background:var(--semantic-warning-bg); }
 .topbar-avatar { display:grid;place-items:center;width:var(--icon-button-size);height:var(--icon-button-size);border-radius:50%;background:var(--glass-pill-fill); }
 .screen-content { min-width:0;min-height:0;overflow:auto;padding:var(--space-1);scrollbar-width:thin; }

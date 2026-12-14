@@ -16,6 +16,7 @@
 - [x] Expand the Electron preview matrix to 76 captures: 16 screens in Night and Day at 1664×967 and 1024×700, plus six core screens in both themes at 1280×800.
 - [x] Fix the Home hero title's low contrast in the light theme and its isolated suffix wrapping at compact widths; add assertions for the theme token and responsive typography.
 - [x] Fix Settings label/description collisions, add spacing between Compare summary values and labels, correct singular/plural account wording, and keep compact topbar titles to a single line.
+- [x] Prevent the import-review chip from wrapping its count and label at the 1024px compact workspace width.
 - [ ] Complete Windows TypeScript, unit-test, Electron screenshot-matrix and installer checks for the latest branch head.
 - [ ] Inspect screenshot artifacts visually and validate the app against real directory/ZIP backups, including mixed Arabic/English content, RTL and Windows scaling.
 - [ ] Review the new media source filters with real directory and ZIP backups, including legacy path layouts and Arabic/RTL names.

@@ -37,6 +37,7 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
   expect(css).toContain('.setting-row>div:first-child { display:grid;gap:var(--space-1);flex:1;min-width:0; }');
   expect(css).toContain('.compare-stat { display:flex;align-items:baseline;gap:var(--space-2);min-width:0; }');
   expect(css).toContain('.topbar-title h1 { font-size:var(--text-h3);line-height:1.1;white-space:nowrap; }');
+  expect(css).toContain('.import-chip,.import-chip span { flex-shrink:0;white-space:nowrap; }');
   for(const value of ['--glass-2-fill','--glass-1-fill','--glass-3-fill','--solid-panel','--solid-overlay','--semantic-success','--semantic-danger'])expect(themes).toContain(value);
   expect(tokens).toContain('--sidebar-width: 272px');
   expect(tokens).toContain('--topbar-height: 68px');

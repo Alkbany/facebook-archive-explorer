@@ -20,6 +20,7 @@ The current review branch adds the following renderer behavior without changing 
 - Fix the Home hero title contrast: the light theme now uses a dark gradient rather than white-on-light text. At widths below the workspace breakpoint the heading uses the H1 scale and full card width, avoiding a detached `'s` line.
 - Setting labels and descriptions are stacked with spacing instead of flowing together as one inline text run. Compare's added/removed/changed totals use separated inline groups, and the backup-account caption uses correct singular/plural grammar.
 - Compact topbar titles use the smaller heading scale and stay on one line so labels such as “Compare backups” do not force an extra line into the fixed-height header.
+- Import-review chips keep both the badge and label on one line at compact widths; the chip does not compress into a two-row warning.
 - The Windows screenshot suite now targets 76 captures: every screen in both themes at 1664×967 and 1024×700, plus Overview, Messages, Media, Files, Compare and Settings at 1280×800.
 
 The latest Windows CI and installer run must pass before this batch is considered verified. Screenshot capture uses synthetic preview models. Visual artifact inspection, real directory/ZIP backup behavior, Arabic/mixed-direction content and owner-device scaling remain manual acceptance checks.

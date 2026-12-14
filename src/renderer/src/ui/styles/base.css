@@ -419,6 +419,7 @@ html[dir="rtl"] .switch[aria-checked="true"] span { transform:translateX(calc(-1
 .setting-row>.segmented-control { max-width:100%;flex-wrap:wrap; }
 .settings-actions { display:flex;flex-wrap:wrap;gap:var(--space-3); }
 @media (max-width:79.9375rem) {
+ .home-hero h2 { max-width:100%;font-size:var(--text-h1);line-height:1.15;letter-spacing:-.02em; }
  .settings-nav { position:static; }
  .compare-selects { grid-template-columns:repeat(2,minmax(0,1fr)); }
  .compare-selects>.button { grid-column:1/-1;justify-self:start; }

@@ -29,6 +29,8 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
 
  it('defines Night and Day palettes plus the solid transparency fallback',()=>{
   for(const value of ['#0A0620','#F4F1FF','#7C5CFF','#22D3EE','#FF4D8D','#FFB547','#6D4DFF','#C9248E'])expect(themes).toContain(value);
+  expect(themes).toContain('--grad-hero-text: linear-gradient(90deg,#1A1240,#5630A8 48%,#8F245F)');
+  expect(css).toContain('.home-hero h2 { max-width:100%;font-size:var(--text-h1);line-height:1.15;letter-spacing:-.02em; }');
   for(const value of ['--glass-2-fill','--glass-1-fill','--glass-3-fill','--solid-panel','--solid-overlay','--semantic-success','--semantic-danger'])expect(themes).toContain(value);
   expect(tokens).toContain('--sidebar-width: 272px');
   expect(tokens).toContain('--topbar-height: 68px');

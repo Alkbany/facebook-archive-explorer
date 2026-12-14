@@ -19,7 +19,7 @@
   --semantic-danger-border: rgba(255,154,162,.34); --semantic-info-border: rgba(125,211,252,.34);
   --search-highlight: rgba(255,210,122,.40); --grad-primary: linear-gradient(90deg,#6D4DFF,#C9248E);
   --grad-nav-active: linear-gradient(90deg,rgba(109,77,255,.8),rgba(201,36,142,.55));
-  --grad-hero-text: linear-gradient(90deg,#FFFFFF,#C9B8FF 45%,#FF9BC4);
+  --grad-hero-text: linear-gradient(90deg,#1A1240,#5630A8 48%,#8F245F);
   --progress-track: rgba(255,255,255,.14); --progress-ring-inner: #150E3A;
   --progress-ring-glow: rgba(255,77,141,.18);
   --overlay-scrim: rgba(5,3,20,.6); --lightbox-scrim: rgba(5,3,20,.88);

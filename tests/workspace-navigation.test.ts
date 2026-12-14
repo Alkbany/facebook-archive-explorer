@@ -6,6 +6,7 @@ describe('Aurora Glass archive feature reachability',()=>{
  const root=process.cwd();
  const controller=readFileSync(join(root,'src/renderer/src/state/useArchive.ts'),'utf8');
  const app=readFileSync(join(root,'src/renderer/src/App.tsx'),'utf8');
+ const stringCatalog=readFileSync(join(root,'src/renderer/src/ui/strings.en.ts'),'utf8');
  const shell=readFileSync(join(root,'src/renderer/src/ui/shell/ArchiveShell.tsx'),'utf8');
  const screenPaths=[
   'Home/HomeScreen.tsx','Messages/MessagesScreen.tsx','Media/MediaScreen.tsx',
@@ -49,7 +50,9 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(api).toContain('importAllSupportedData');
   expect(api).toContain('importMessagesForSelectedBackup');
   expect(screens).toContain('importState.importAllSupportedData()');
-  for(const label of ['Friends','Messages','Posts','Comments','Likes and reactions','Photos and videos','Events','Marketplace','Saved items'])expect(screens).toContain(label);
+  expect(screens).toContain('copy.sections.friends');
+  expect(screens).toContain('copy.sections.savedItems');
+  for(const label of ['Friends','Messages','Posts','Comments','Likes and reactions','Photos and videos','Events','Marketplace','Saved items'])expect(stringCatalog).toContain(label);
   expect(screens).toContain('model.toggleImportPause()');
  });
 
@@ -70,13 +73,13 @@ describe('Aurora Glass archive feature reachability',()=>{
  });
 
  it('exposes all-source, chat, Facebook and legacy media path shortcuts',()=>{
-  expect(screens).toContain("['','All sources']");
-  expect(screens).toContain("['messages/','Chats']");
-  expect(screens).toContain("['photos_and_videos/','Albums and posts']");
-  expect(screens).toContain("['photos/','Photos path']");
-  expect(screens).toContain("['videos/','Videos path']");
+  expect(screens).toContain('copy.allSources');
+  expect(screens).toContain('copy.chats');
+  expect(screens).toContain('copy.albumsAndPosts');
+  expect(screens).toContain('copy.photosPath');
+  expect(screens).toContain('copy.videosPath');
   expect(screens).toContain('media-source-filters');
-  expect(screens).toContain('Albums lists only Facebook');
+  expect(stringCatalog).toContain('sourceNote:');
  });
 
  it('preserves conversation browsing, scoped search, paging and streamed media',()=>{

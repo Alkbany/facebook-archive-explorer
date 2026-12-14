@@ -20,6 +20,7 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 - Restore the Files grid column alignment, and add missing styles for People rows, Settings navigation, and Compare selectors.
 - Give active media, activity, people and comparison filters accessible pressed states; label settings switches and disable AI controls while they update.
 - Expand live Electron screenshot capture coverage to all 16 screens in both themes at 1664×967 and 1024×700, plus six representative workspaces at 1280×800. These are synthetic preview captures, not real-archive acceptance.
+- Improve the Home hero's light-theme text contrast and reduce its heading size at compact widths so the account suffix does not wrap onto an isolated line.
 
 ### Aurora UI kit keyboard-accessible Menu — PR #53
 - Add a reusable Menu primitive with trigger/menu/menuitem semantics, generated IDs, disabled and danger item states, and keyboard navigation (Arrow Up/Down, Home/End, Escape with trigger-focus restoration, Tab close, and focus-leave dismissal).

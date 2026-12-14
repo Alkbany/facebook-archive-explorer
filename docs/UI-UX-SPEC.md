@@ -17,6 +17,7 @@ The current review branch adds the following renderer behavior without changing 
 - Direction `Auto` follows the system language; fixed `LTR`/`RTL` choices remain available. Arabic/RTL line height is increased from the unusually tight 1.1 value.
 - Restore the Files table's grid layout after a later flex selector overrode it. Add the missing People row, Settings navigation and Compare select styling.
 - Add `aria-pressed` to active view/filter groups and accessible labels/disabled states to Settings switches.
+- Fix the Home hero title contrast: the light theme now uses a dark gradient rather than white-on-light text. At widths below the workspace breakpoint the heading uses the H1 scale and full card width, avoiding a detached `'s` line.
 - The Windows screenshot suite now targets 76 captures: every screen in both themes at 1664×967 and 1024×700, plus Overview, Messages, Media, Files, Compare and Settings at 1280×800.
 
 The latest Windows CI and installer run must pass before this batch is considered verified. Screenshot capture uses synthetic preview models. Visual artifact inspection, real directory/ZIP backup behavior, Arabic/mixed-direction content and owner-device scaling remain manual acceptance checks.

@@ -94,13 +94,11 @@ describe('Aurora Glass archive feature reachability',()=>{
  });
 
  it('exposes all-source, chat, Facebook and legacy media path shortcuts',()=>{
-
-
-
-
-
-
-
+  expect(screens).toContain('copy.allSources');
+  expect(screens).toContain('copy.chats');
+  expect(screens).toContain('copy.albumsAndPosts');
+  expect(screens).toContain('copy.photosPath');
+  expect(screens).toContain('copy.videosPath');
   expect(screens).toContain('media-source-filters');
   expect(stringCatalog).toContain('sourceNote:');
  });

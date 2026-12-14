@@ -4,6 +4,12 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.4
 
+### Accessible dialogs and drawers
+- Add a reusable Dialog primitive with dialog semantics, initial focus, Escape and backdrop dismissal, Tab/Shift+Tab focus containment, background scroll locking and focus restoration to the opener.
+- Add a Drawer primitive on the same behavior contract, with a labelled heading and explicit close action.
+- Migrate the command palette, keyboard-shortcuts overlay and Media lightbox to Dialog; use Drawer for compact-width Messages conversation details while retaining the desktop inspector panel.
+- Add Dialog/Drawer examples to the development UI kit and regression checks for keyboard, focus, scroll lock, migration wiring and responsive overlay styles.
+
 ### Centralized renderer screen copy
 - Add a typed static-copy catalog for all 12 primary workspaces: Home, Messages, Media, People, Activity, Search, Files, Sections, Imports, Compare, Backups and Settings.
 - Move screen labels, descriptions, empty states, status captions, buttons, filter labels and repeated count/grammar formatters into workspace-specific namespaces.

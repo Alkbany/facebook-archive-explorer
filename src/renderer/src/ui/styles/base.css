@@ -134,7 +134,7 @@ kbd { padding:var(--space-1) var(--space-2);border:var(--dimension-1) solid var(
 .dialog-surface.lightbox { max-width:100vw;max-height:100dvh;overflow:hidden; }
 .lightbox-content img,.lightbox-content video { max-width:90%;max-height:90%;object-fit:contain; }
 .lightbox-content audio { width:min(var(--dimension-720),90%);max-width:100%; }
-.kit-dialog { width:min(var(--dimension-480),calc(100vw - var(--space-8)));padding:var(--space-5); }
+.kit-dialog { width:min(var(--dimension-460),calc(100vw - var(--space-8)));padding:var(--space-5); }
 .dialog-actions { display:flex;justify-content:flex-end;flex-wrap:wrap;gap:var(--space-3);padding-block-start:var(--space-4); }
 
 .command-palette { width:min(var(--dimension-640),calc(100vw - var(--space-8)));padding:var(--space-4); }

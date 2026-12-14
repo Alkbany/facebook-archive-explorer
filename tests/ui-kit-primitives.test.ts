@@ -62,6 +62,7 @@ describe('Aurora Glass selection and feedback primitives',()=>{
   expect(css).toContain('border-start-start-radius:var(--dimension-28)');
   expect(css).toContain('.overlay-scrim.drawer-overlay { display:flex;align-items:stretch;justify-content:flex-end;justify-items:initial;padding:0; }');
   expect(css).toContain('width:min(var(--dimension-360),calc(100vw - var(--space-8)))');
+  expect(css).toContain('.kit-dialog { width:min(var(--dimension-460),calc(100vw - var(--space-8)));padding:var(--space-5); }');
  });
 
  it('styles keyboard focus, disabled, validation and semantic feedback using design tokens',()=>{
@@ -134,6 +135,9 @@ describe('Aurora Glass selection and feedback primitives',()=>{
   for(const contract of ['role="dialog"','aria-modal="true"','aria-label={label}','event.key===\'Escape\'','event.key!==\'Tab\'','surface.contains(active)','last.focus()','first.focus()','previousFocus?.isConnected','previousFocus.focus()','event.target===event.currentTarget'])expect(source).toContain(contract);
   expect(source).toContain("document.addEventListener('keydown',handleKeyDown,true)");
   expect(source).toContain("document.removeEventListener('keydown',handleKeyDown,true)");
+  expect(source).toContain("document.body.style.overflow='hidden'");
+  expect(source).toContain('const previousBodyOverflow=document.body.style.overflow');
+  expect(source).toContain('document.body.style.overflow=previousBodyOverflow');
  });
 
  it('provides a labelled drawer with its own close action and shared dialog behavior',()=>{

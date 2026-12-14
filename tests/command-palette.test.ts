@@ -5,6 +5,7 @@ import { describe,expect,it } from 'vitest';
 describe('Aurora Glass command palette',()=>{
  const root=process.cwd();
  const shell=readFileSync(join(root,'src/renderer/src/ui/shell/ArchiveShell.tsx'),'utf8');
+ const primitives=readFileSync(join(root,'src/renderer/src/ui/components/Primitives.tsx'),'utf8');
  const css=readFileSync(join(root,'src/renderer/src/ui/styles/base.css'),'utf8');
  const strings=readFileSync(join(root,'src/renderer/src/ui/strings.en.ts'),'utf8');
 
@@ -64,7 +65,9 @@ describe('Aurora Glass command palette',()=>{
  });
  it('keeps command-palette interface, groups, feedback and footer copy in the shared English strings module',()=>{
   for(const phrase of ['Command palette','Search your archive or run a command','Commands and archive results','Actions','Go to','Messages','People','Media','Files','Searching this backup on your device','Archive search failed','No matching commands','↑↓ · Select','Enter · Open','Esc · Close'])expect(strings).toContain(phrase);
-  expect(shell).toContain('aria-label={paletteStrings.dialog.label}');
+  expect(shell).toContain('<Dialog open={paletteOpen}');
+  expect(primitives).toContain('aria-label={label}');
+  expect(primitives).toContain('aria-modal="true"');
   expect(shell).toContain('placeholder={paletteStrings.dialog.placeholder}');
   expect(shell).toContain('{paletteStrings.feedback.searching}');
   expect(shell).toContain('{paletteStrings.feedback.error}');

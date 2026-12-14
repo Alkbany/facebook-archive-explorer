@@ -50,7 +50,7 @@ export function CompareScreen({ model }: { model: ArchiveModel }) {
             Compare
           </Button>
         </div>
-        <small>{accounts.size} account(s) represented in local backups.</small>
+        <small>{accounts.size} {accounts.size===1?'account':'accounts'} represented in local backups.</small>
       </Panel>
 
       {state.comparisonReport ? (

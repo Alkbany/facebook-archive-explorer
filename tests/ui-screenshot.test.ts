@@ -34,6 +34,9 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
   expect(darkPalette).toContain('--grad-hero-text: linear-gradient(90deg,#FFFFFF,#C9B8FF 45%,#FF9BC4)');
   expect(lightPalette).toContain('--grad-hero-text: linear-gradient(90deg,#1A1240,#5630A8 48%,#8F245F)');
   expect(css).toContain('.home-hero h2 { max-width:100%;font-size:var(--text-h1);line-height:1.15;letter-spacing:-.02em; }');
+  expect(css).toContain('.setting-row>div:first-child { display:grid;gap:var(--space-1);flex:1;min-width:0; }');
+  expect(css).toContain('.compare-stat { display:flex;align-items:baseline;gap:var(--space-2);min-width:0; }');
+  expect(css).toContain('.topbar-title h1 { font-size:var(--text-h3);line-height:1.1;white-space:nowrap; }');
   for(const value of ['--glass-2-fill','--glass-1-fill','--glass-3-fill','--solid-panel','--solid-overlay','--semantic-success','--semantic-danger'])expect(themes).toContain(value);
   expect(tokens).toContain('--sidebar-width: 272px');
   expect(tokens).toContain('--topbar-height: 68px');

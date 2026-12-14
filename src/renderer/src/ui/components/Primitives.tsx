@@ -188,6 +188,8 @@ export function Dialog({open,onClose,label,children,className='',overlayClassNam
  useEffect(()=>{
   if(!open)return;
   const previousFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  const previousBodyOverflow=document.body.style.overflow;
+  document.body.style.overflow='hidden';
   const surface=surfaceRef.current;
   const getFocusable=()=>Array.from(surface?.querySelectorAll<HTMLElement>(dialogFocusableSelector)??[])
    .filter(element=>!element.hasAttribute('hidden')&&element.getAttribute('aria-hidden')!=='true');
@@ -215,6 +217,7 @@ export function Dialog({open,onClose,label,children,className='',overlayClassNam
   document.addEventListener('keydown',handleKeyDown,true);
   return ()=>{
    document.removeEventListener('keydown',handleKeyDown,true);
+   document.body.style.overflow=previousBodyOverflow;
    if(previousFocus?.isConnected)previousFocus.focus();
   };
  },[open]);

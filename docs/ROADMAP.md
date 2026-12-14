@@ -7,7 +7,10 @@
 - [x] Add shared Dialog/Drawer primitives with accessible dialog semantics, Escape/backdrop dismissal, Tab focus containment, opener-focus restoration and background scroll locking.
 - [x] Migrate command palette, keyboard shortcuts and Media lightbox to Dialog; migrate compact-width Messages details to Drawer and add Dialog/Drawer states to `#/kit`.
 - [ ] Review other production workflows for additional dialogs/drawers only where existing behavior requires them; account rename and new destructive flows are not invented.
-- [ ] Finish keyboard/focus/ARIA review, import progress announcements and large-list accessibility.
+- [x] Add polite import progress announcements at start, 25% milestones and completion; keep per-file updates out of the live region.
+- [x] Label large Files, Media, Conversations, Activity, People and preserved-record result regions; expose `aria-busy` during loads and announce result counts.
+- [x] Expose pagination as a navigation landmark and announce the current visible result range.
+- [ ] Complete manual keyboard-only and screen-reader validation (Windows Narrator/NVDA), including long-running imports, page changes, 10k+ result inventories, real directory/ZIP archives, RTL content and Windows display scaling.
 
 ---
 

@@ -4,6 +4,12 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.4
 
+### Import progress and large-result accessibility
+- Announce import starts, 25% progress milestones and completion summaries through a polite live status region; do not announce every individual file update.
+- Mark import progress and integrity refresh regions as busy while work is running.
+- Give Files, Media, Conversations, Activity, People and preserved archive record lists named regions with loading state and result-count announcements.
+- Expose pagination as navigation and announce the current visible range when pages change.
+
 ### Accessible dialogs and drawers
 - Add a reusable Dialog primitive with dialog semantics, initial focus, Escape and backdrop dismissal, Tab/Shift+Tab focus containment, background scroll locking and focus restoration to the opener.
 - Add a Drawer primitive on the same behavior contract, with a labelled heading and explicit close action.

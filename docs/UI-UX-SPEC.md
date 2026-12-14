@@ -680,3 +680,12 @@ The 12 primary archive workspaces consume interface copy from `src/renderer/src/
 The shared `Dialog` primitive renders a labelled `role="dialog"` with `aria-modal="true"`. When opened it moves focus to an explicit autofocus target or the first available control, traps Tab/Shift+Tab within the surface, closes on Escape or backdrop interaction, locks background body scrolling, and restores focus to the opener when closed. The dialog itself receives programmatic focus when no interactive child exists.
 
 `Drawer` composes the same dialog behavior with an inline-end glass surface, a labelled heading and a dedicated close action. Both overlays are viewport-bounded and scroll internally. The command palette, keyboard-shortcuts overlay and Media lightbox now use Dialog; at compact widths the Messages Details pane uses Drawer, while the existing desktop inspector remains in its inline panel position. The development-only `#/kit` route demonstrates both states. These migrations preserve existing route, data, IPC and archive-access behavior.
+
+
+## Import progress and large result sets
+
+Import progress uses one polite, atomic status announcement for each section start, each crossed 25% milestone (25/50/75/100), and the final section summary. It deliberately does not announce every file-level event. The visible progress bar remains labelled; the progress panel and integrity diagnostics region expose `aria-busy` while work is active.
+
+Large Files, Media, Conversations, Activity, People and preserved archive-record collections are exposed as named regions. Their loading state is exposed through `aria-busy`, and an off-screen polite status reports the result count. Pagination is a navigation landmark; its visible range uses a polite live status when the current page changes. Dynamic archive content remains in its existing data fields and is not copied into the screen-copy catalog.
+
+Automated regression assertions verify the announcement contracts and accessible region wiring. Manual keyboard-only and screen-reader testing with real directory/ZIP archives, large result counts, Arabic/RTL content and the target Windows display environment remains an acceptance requirement.

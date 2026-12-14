@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ArchiveInspectionView, ArchiveSnapshotSummary, ArchiveFileDirectoryView, ArchiveFileStatus, FriendsImportSectionResult, PostsImportSectionResult, CommentsImportSectionResult, CommentActivitySummary, EventRecordSummary, MarketplaceListingSummary, SavedItemSummary, PostRecordSummary, MessagesImportSectionResult, ReactionsImportSectionResult, ReactionRecordSummary, OtherActivityRecordSummary, ImportAllSupportedDataResult, ImportIssueReport, ImportCoverageReport, ImportProgressEvent, PhotoAlbumRecordSummary, PhotoAlbumDetailView, PhotoAlbumsImportSectionResult, FriendDirectoryFilter, FriendDirectoryView, FallbackArchiveSectionSummary, FallbackArchiveRecordsPage } from '../../../shared/archive/inspection';
+import type { ArchiveInspectionView, ArchiveSnapshotSummary, ArchiveFileDirectoryView, ArchiveFileStatus, FriendsImportSectionResult, PostsImportSectionResult, CommentsImportSectionResult, CommentActivitySummary, EventRecordSummary, MarketplaceListingSummary, SavedItemSummary, PostRecordSummary, MessagesImportSectionResult, ReactionsImportSectionResult, ReactionRecordSummary, OtherActivityRecordSummary, ImportAllSupportedDataResult, ImportIssueReport, ImportCoverageReport, ImportProgressEvent, PhotoAlbumsImportSectionResult, FriendDirectoryFilter, FriendDirectoryView, FallbackArchiveSectionSummary, FallbackArchiveRecordsPage } from '../../../shared/archive/inspection';
 import { MESSAGE_CONVERSATION_PAGE_SIZE, type MessageConversationSummary, type MessageRecordSummary, type MessageMediaGalleryFilter, type MessageMediaGalleryItem } from '../../../shared/archive/messages';
 import { createRequestGate } from '../../../shared/request-gate';
 import { getArchiveMediaUrl } from '../../../shared/archive/media-url';
-import type { ArchiveMediaGalleryFilter, ArchiveMediaGalleryItem } from '../../../shared/archive/media';
+import { useArchiveMedia } from './useArchiveMedia';
 import { ARCHIVE_SEARCH_PAGE_SIZE, type ArchiveSearchMode, type ArchiveSearchResult, type SemanticSearchStatus } from '../../../shared/archive/search';
 import type { VisualSearchStatus } from '../../../shared/archive/visual-search';
 import type { AiAssistantStatus, ArchiveAssistantAnswer, AiAssistantHistoryMessage } from '../../../shared/archive/assistant';
@@ -150,25 +150,6 @@ export function useArchive() {
   const [messageAttachmentQuery, setMessageAttachmentQuery] = useState('');
   const [isLoadingMessageAttachments, setIsLoadingMessageAttachments] = useState(false);
   const messageAttachmentRequestGate = useRef(createRequestGate());
-  const [mediaGallery, setMediaGallery] = useState<ArchiveMediaGalleryItem[]>([]);
-  const [mediaTotal, setMediaTotal] = useState(0);
-  const [mediaPage, setMediaPage] = useState(1);
-  const [mediaPageSize, setMediaPageSize] = useState(100);
-  const [mediaQuery, setMediaQuery] = useState('');
-  const [mediaQueryInput, setMediaQueryInput] = useState('');
-  const [isLoadingMedia, setIsLoadingMedia] = useState(false);
-  const [photoAlbums, setPhotoAlbums] = useState<PhotoAlbumRecordSummary[]>([]);
-  const [photoAlbumPage, setPhotoAlbumPage] = useState(1);
-  const [photoAlbumTotal, setPhotoAlbumTotal] = useState(0);
-  const [isLoadingPhotoAlbums, setIsLoadingPhotoAlbums] = useState(false);
-  const [albumFilter, setAlbumFilter] = useState('');
-  const [photoAlbumCovers, setPhotoAlbumCovers] = useState<Record<number, string>>({});
-  const [photoAlbumCoverFailures, setPhotoAlbumCoverFailures] = useState<Record<number, boolean>>({});
-  const [selectedPhotoAlbum, setSelectedPhotoAlbum] = useState<PhotoAlbumRecordSummary | null>(null);
-  const [photoAlbumDetail, setPhotoAlbumDetail] = useState<PhotoAlbumDetailView | null>(null);
-  const [isLoadingPhotoAlbum, setIsLoadingPhotoAlbum] = useState(false);
-  const [mediaFilter, setMediaFilter] = useState<ArchiveMediaGalleryFilter>('all');
-  const [mediaViewMode, setMediaViewMode] = useState<'grid' | 'list'>('grid');
   const [selectedConversationId, setSelectedConversationId] = useState<number | null>(null);
   const [selectedConversationSummary, setSelectedConversationSummary] = useState<MessageConversationSummary | null>(null);
   const [conversationsPage, setConversationsPage] = useState(1);
@@ -187,7 +168,6 @@ export function useArchive() {
   const commentsRequestGate = useRef(createRequestGate());
   const reactionsRequestGate = useRef(createRequestGate());
   const otherActivityRequestGate = useRef(createRequestGate());
-  const [activeMedia, setActiveMedia] = useState<{ id: number; mediaKind: string; relativePath: string; dataUrl: string | null; streamUrl: string | null; loading: boolean; error: string | null } | null>(null);
   const [isImportingFriends, setIsImportingFriends] = useState(false);
   const [isImportingAll, setIsImportingAll] = useState(false);
   const [importAllSummary, setImportAllSummary] = useState<ImportAllSupportedDataResult['totals'] | null>(null);
@@ -197,31 +177,62 @@ export function useArchive() {
   const [databaseBackupStatus, setDatabaseBackupStatus] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  const {
+    activeMedia,
+    albumFilter,
+    closePhotoAlbum,
+    isLoadingMedia,
+    isLoadingPhotoAlbum,
+    isLoadingPhotoAlbums,
+    loadMediaGallery,
+    loadPhotoAlbumDetail,
+    loadPhotoAlbums,
+    mediaFilter,
+    mediaGallery,
+    mediaPage,
+    mediaPageSize,
+    mediaQuery,
+    mediaQueryInput,
+    mediaTotal,
+    mediaViewMode,
+    openMedia,
+    openPhotoAlbum,
+    photoAlbumCoverFailures,
+    photoAlbumCovers,
+    photoAlbumDetail,
+    photoAlbumPage,
+    photoAlbumTotal,
+    photoAlbums,
+    refreshMediaGallery,
+    selectedPhotoAlbum,
+    setActiveMedia,
+    setAlbumFilter,
+    setIsLoadingMedia,
+    setIsLoadingPhotoAlbum,
+    setIsLoadingPhotoAlbums,
+    setMediaFilter,
+    setMediaGallery,
+    setMediaPage,
+    setMediaPageSize,
+    setMediaQuery,
+    setMediaQueryInput,
+    setMediaTotal,
+    setMediaViewMode,
+    setPhotoAlbumCoverFailures,
+    setPhotoAlbumCovers,
+    setPhotoAlbumDetail,
+    setPhotoAlbumPage,
+    setPhotoAlbumTotal,
+    setPhotoAlbums,
+    setSelectedPhotoAlbum,
+    visibleMedia
+  } = useArchiveMedia(setError);
+
   const isAnyImporting = isImportingAll || isImportingFriends || isImportingMessages || isImportingPosts || isImportingComments || isImportingReactions || isImportingPhotos || isImportingEvents || isImportingMarketplace || isImportingSavedItems;
 
   useEffect(() => {
     if (!isAnyImporting) setIsImportPaused(false);
   }, [isAnyImporting]);
-
-  useEffect(() => {
-    const visibleAlbums = photoAlbums.slice(0, 8);
-    const pendingAlbums = visibleAlbums.filter((album) =>
-      album.coverAssetId !== null &&
-      !photoAlbumCovers[album.id] &&
-      !photoAlbumCoverFailures[album.id]
-    );
-    if (pendingAlbums.length === 0) return;
-
-    // Album covers use the same local streaming protocol as the media viewer.
-    // This avoids copying large original images into base64 renderer strings.
-    setPhotoAlbumCovers((current) => ({
-      ...current,
-      ...Object.fromEntries(pendingAlbums.map((album) => [
-        album.id,
-        getArchiveMediaUrl(album.coverAssetId as number)
-      ]))
-    }));
-  }, [photoAlbums, photoAlbumCovers, photoAlbumCoverFailures]);
 
   useEffect(() => window.desktopApi.onImportProgress(setImportProgress), []);
 
@@ -594,46 +605,6 @@ export function useArchive() {
     }
   }
 
-  async function loadPhotoAlbums(page: number, query = albumFilter) {
-    setIsLoadingPhotoAlbums(true);
-    try {
-      const result = await window.desktopApi.listPhotoAlbumsForSelectedBackup(page, query.trim().slice(0, 180));
-      setPhotoAlbums(result.items);
-      setPhotoAlbumPage(result.page);
-      setPhotoAlbumTotal(result.total);
-      setPhotoAlbumCovers({});
-      setPhotoAlbumCoverFailures({});
-    } catch {
-      setError('The local photo album index could not be loaded.');
-    } finally {
-      setIsLoadingPhotoAlbums(false);
-    }
-  }
-
-  async function loadPhotoAlbumDetail(album: PhotoAlbumRecordSummary, page: number) {
-    setIsLoadingPhotoAlbum(true);
-    try {
-      const detail = await window.desktopApi.getPhotoAlbumDetailForSelectedBackup(album.id, page);
-      setPhotoAlbumDetail(detail);
-    } catch {
-      setError('This photo album could not be opened from the selected backup.');
-    } finally {
-      setIsLoadingPhotoAlbum(false);
-    }
-  }
-
-  function openPhotoAlbum(album: PhotoAlbumRecordSummary) {
-    setSelectedPhotoAlbum(album);
-    setPhotoAlbumDetail(null);
-    void loadPhotoAlbumDetail(album, 1);
-  }
-
-  function closePhotoAlbum() {
-    setSelectedPhotoAlbum(null);
-    setPhotoAlbumDetail(null);
-    setIsLoadingPhotoAlbum(false);
-  }
-
   async function loadFallbackArchiveRecords(
     sectionKey: string,
     page: number,
@@ -652,34 +623,6 @@ export function useArchive() {
     } finally {
       setIsLoadingFallbackRecords(false);
     }
-  }
-
-  async function loadMediaGallery(
-    filter: ArchiveMediaGalleryFilter = mediaFilter,
-    page: number = mediaPage,
-    query: string = mediaQuery,
-    pageSize: number = mediaPageSize
-  ) {
-    setIsLoadingMedia(true);
-    try {
-      const boundedQuery = query.trim().slice(0, 180);
-      const result = await window.desktopApi.listMediaForSelectedBackup(filter, page, boundedQuery, pageSize);
-      setMediaGallery(result.items);
-      setMediaTotal(result.total);
-      setMediaPage(result.page);
-      setMediaPageSize(result.pageSize);
-      setMediaFilter(filter);
-      setMediaQuery(boundedQuery);
-      setMediaQueryInput(boundedQuery);
-    } catch {
-      setError('The local media index could not be refreshed.');
-    } finally {
-      setIsLoadingMedia(false);
-    }
-  }
-
-  async function refreshMediaGallery() {
-    await loadMediaGallery(mediaFilter, mediaPage, mediaQuery);
   }
 
   async function refreshImportIssues() {
@@ -1534,20 +1477,6 @@ export function useArchive() {
     if (selectedConversationId !== null) void loadConversation(selectedConversationId, 1, '');
   }
 
-  function openMedia(media: { id: number; mediaKind: string; relativePath: string }) {
-    const streamableKinds = new Set(['image', 'sticker', 'video', 'audio']);
-    const streamUrl = streamableKinds.has(media.mediaKind)
-      ? getArchiveMediaUrl(media.id)
-      : null;
-    setActiveMedia({
-      ...media,
-      dataUrl: null,
-      streamUrl,
-      loading: false,
-      error: streamUrl === null ? 'Preview unavailable. The file type is not supported.' : null
-    });
-  }
-
   async function importReactions() {
     setIsImportingReactions(true);
     setError(null);
@@ -1615,7 +1544,6 @@ export function useArchive() {
 
   const selectedConversation = conversations.find((item) => item.sourceFileId === selectedConversationId)
     ?? (selectedConversationSummary?.sourceFileId === selectedConversationId ? selectedConversationSummary : null);
-  const visibleMedia = mediaGallery;
 
   const groupsFallbackSection = fallbackSections.find((section) => section.sectionKey === 'groups') ?? null;
   const nonGroupFallbackSections = fallbackSections.filter((section) => section.sectionKey !== 'groups');

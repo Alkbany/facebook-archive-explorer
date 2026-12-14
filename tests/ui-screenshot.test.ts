@@ -11,6 +11,7 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
  const entry=readFileSync(join(root,'src/renderer/src/main.tsx'),'utf8');
  const app=readFileSync(join(root,'src/renderer/src/App.tsx'),'utf8');
  const shell=readFileSync(join(root,'src/renderer/src/ui/shell/ArchiveShell.tsx'),'utf8');
+ const primitives=readFileSync(join(root,'src/renderer/src/ui/components/Primitives.tsx'),'utf8');
  const main=readFileSync(join(root,'src/main/index.ts'),'utf8');
  const html=readFileSync(join(root,'src/renderer/index.html'),'utf8');
  const workflow=readFileSync(join(root,'.github/workflows/ci.yml'),'utf8');
@@ -67,7 +68,9 @@ describe('Aurora Glass visual system and Electron renderer capture',()=>{
   expect(shell).toContain("event.key.toLowerCase()==='k'");
   expect(shell).toContain("event.key.toLowerCase()==='b'");
   expect(shell).toContain("event.key==='?'");
-  expect(shell).toContain('aria-modal="true"');
+  expect(shell).toContain('<Dialog open={paletteOpen}');
+  expect(primitives).toContain('aria-modal="true"');
+  expect(primitives).toContain('aria-label={label}');
   expect(shell).toContain('fae.theme');
   expect(shell).toContain('fae.glass');
   expect(shell).toContain('navigator.language');

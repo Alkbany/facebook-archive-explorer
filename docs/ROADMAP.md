@@ -4,7 +4,9 @@
 - [x] Extract Posts, Comments, Reactions and Other Activity state/effects/actions into `useArchiveActivity`; invalidate outstanding requests and clear filters when the selected backup changes.
 - [ ] Extract the next feature-domain state/effect owners from `useArchive.ts` without changing import semantics.
 - [x] Centralize primary workspace copy in `ui/strings.en.ts` across all 12 screens, including repeated count/grammar formatters; retain archive-provided text in the data model and add a catalog-consumption regression suite.
-- [ ] Complete modal/dialog/drawer component primitives and migrate production screens.
+- [x] Add shared Dialog/Drawer primitives with accessible dialog semantics, Escape/backdrop dismissal, Tab focus containment, opener-focus restoration and background scroll locking.
+- [x] Migrate command palette, keyboard shortcuts and Media lightbox to Dialog; migrate compact-width Messages details to Drawer and add Dialog/Drawer states to `#/kit`.
+- [ ] Review other production workflows for additional dialogs/drawers only where existing behavior requires them; account rename and new destructive flows are not invented.
 - [ ] Finish keyboard/focus/ARIA review, import progress announcements and large-list accessibility.
 
 ---

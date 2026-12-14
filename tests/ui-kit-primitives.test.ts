@@ -6,6 +6,9 @@ const root=process.cwd();
 const primitives=readFileSync(join(root,'src/renderer/src/ui/components/Primitives.tsx'),'utf8');
 const kit=readFileSync(join(root,'src/renderer/src/ui/shell/UiKit.tsx'),'utf8');
 const css=readFileSync(join(root,'src/renderer/src/ui/styles/base.css'),'utf8');
+const shell=readFileSync(join(root,'src/renderer/src/ui/shell/ArchiveShell.tsx'),'utf8');
+const messages=readFileSync(join(root,'src/renderer/src/screens/Messages/MessagesScreen.tsx'),'utf8');
+const media=readFileSync(join(root,'src/renderer/src/screens/Media/MediaScreen.tsx'),'utf8');
 
 describe('Aurora Glass selection and feedback primitives',()=>{
  it('provides a labelled native select with validation, hint and disabled-option states',()=>{
@@ -51,6 +54,15 @@ describe('Aurora Glass selection and feedback primitives',()=>{
   expect(kit).toContain('disabled={disabled}');
   expect(kit).toContain('tone="error"');
   expect(kit).toContain('disabled:true');
+ });
+
+ it('styles modal surfaces, drawers and the media lightbox with overlay depth and responsive sizing',()=>{
+  for(const selector of ['.dialog-surface {','.drawer-overlay {','.drawer-surface {','.drawer-heading {','.drawer-content {','.lightbox-overlay {','.dialog-surface.lightbox {','.dialog-actions {'])expect(css).toContain(selector);
+  expect(css).toContain('max-height:calc(100dvh - var(--space-8))');
+  expect(css).toContain('border-start-start-radius:var(--dimension-28)');
+  expect(css).toContain('.overlay-scrim.drawer-overlay { display:flex;align-items:stretch;justify-content:flex-end;justify-items:initial;padding:0; }');
+  expect(css).toContain('width:min(var(--dimension-360),calc(100vw - var(--space-8)))');
+  expect(css).toContain('.kit-dialog { width:min(var(--dimension-460),calc(100vw - var(--space-8)));padding:var(--space-5); }');
  });
 
  it('styles keyboard focus, disabled, validation and semantic feedback using design tokens',()=>{
@@ -113,6 +125,38 @@ describe('Aurora Glass selection and feedback primitives',()=>{
   expect(source).toContain("document.addEventListener('pointerdown',handleOutsidePointer)");
   expect(source).toContain("document.removeEventListener('pointerdown',handleOutsidePointer)");
   expect(source).toContain('!rootRef.current?.contains(target)');
+ });
+
+
+ it('provides a modal dialog with accessible semantics, Escape, a Tab focus trap and focus restoration',()=>{
+  const start=primitives.indexOf('export function Dialog(');
+  const end=primitives.indexOf('export function Drawer(',start);
+  const source=primitives.slice(start,end);
+  for(const contract of ['role="dialog"','aria-modal="true"','aria-label={label}','event.key===\'Escape\'','event.key!==\'Tab\'','surface.contains(active)','last.focus()','first.focus()','previousFocus?.isConnected','previousFocus.focus()','event.target===event.currentTarget'])expect(source).toContain(contract);
+  expect(source).toContain("document.addEventListener('keydown',handleKeyDown,true)");
+  expect(source).toContain("document.removeEventListener('keydown',handleKeyDown,true)");
+  expect(source).toContain("document.body.style.overflow='hidden'");
+  expect(source).toContain('const previousBodyOverflow=document.body.style.overflow');
+  expect(source).toContain('document.body.style.overflow=previousBodyOverflow');
+ });
+
+ it('provides a labelled drawer with its own close action and shared dialog behavior',()=>{
+  const start=primitives.indexOf('export function Drawer(');
+  const source=primitives.slice(start);
+  expect(source).toContain('<Dialog open={open}');
+  expect(source).toContain('overlayClassName="drawer-overlay"');
+  expect(source).toContain('className="drawer-heading"');
+  expect(source).toContain("{'Close '+title}");
+  expect(source).toContain('onClick={onClose}');
+ });
+
+ it('migrates command palette, shortcuts, media preview and compact message details to dialog primitives',()=>{
+  expect(shell).toContain('<Dialog open={paletteOpen}');
+  expect(shell).toContain('<Dialog open={shortcutsOpen}');
+  expect(media).toContain('<Dialog open={Boolean(mediaState.activeMedia)}');
+  expect(messages).toContain('<Drawer open={details}');
+  expect(kit).toContain('<Dialog open={dialogOpen}');
+  expect(kit).toContain('<Drawer open={drawerOpen}');
  });
 
  it('styles the menu surface and visible keyboard focus states',()=>{

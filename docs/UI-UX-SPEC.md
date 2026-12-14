@@ -673,3 +673,10 @@ Landmarks nav/main/aside, one h1 per screen (the top bar title), skip link, rovi
 ## Renderer copy catalog
 
 The 12 primary archive workspaces consume interface copy from `src/renderer/src/ui/strings.en.ts`, organized by workspace namespace. Shared count and grammar formatters are centralized there as well. This catalog is only for stable application-interface text: message bodies, participant names, imported archive titles/descriptions, source paths and other user-provided archive content remain in their data model fields and must never be copied into static strings.
+
+
+## Accessible Dialog and Drawer overlays
+
+The shared `Dialog` primitive renders a labelled `role="dialog"` with `aria-modal="true"`. When opened it moves focus to an explicit autofocus target or the first available control, traps Tab/Shift+Tab within the surface, closes on Escape or backdrop interaction, locks background body scrolling, and restores focus to the opener when closed. The dialog itself receives programmatic focus when no interactive child exists.
+
+`Drawer` composes the same dialog behavior with an inline-end glass surface, a labelled heading and a dedicated close action. Both overlays are viewport-bounded and scroll internally. The command palette, keyboard-shortcuts overlay and Media lightbox now use Dialog; at compact widths the Messages Details pane uses Drawer, while the existing desktop inspector remains in its inline panel position. The development-only `#/kit` route demonstrates both states. These migrations preserve existing route, data, IPC and archive-access behavior.

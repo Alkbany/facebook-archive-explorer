@@ -32,6 +32,27 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(mediaHook).toContain('Preview unavailable. The file type is not supported.');
  });
 
+ it('owns Posts, Comments, Reactions and Other Activity state in one feature hook',()=>{
+  const activityHook=readFileSync(join(root,'src/renderer/src/state/useArchiveActivity.ts'),'utf8');
+  expect(controller).toContain('useArchiveActivity(setError)');
+  expect(controller).not.toContain('const [postRecords, setPostRecords]');
+  expect(controller).not.toContain('async function loadPostActivity(');
+  expect(controller).not.toContain('const postsRequestGate');
+  for(const method of ['listPostsForSelectedBackup','listCommentsForSelectedBackup','listReactionsForSelectedBackup','listOtherActivityForSelectedBackup'])expect(activityHook).toContain(method);
+  expect(activityHook).toContain('postsRequestGate.current.invalidate()');
+  expect(activityHook).toContain('otherActivityRequestGate.current.invalidate()');
+  expect(activityHook).toContain('function resetActivity()');
+ });
+
+ it('resets activity request gates, filters and date ranges when switching backups',()=>{
+  const activityHook=readFileSync(join(root,'src/renderer/src/state/useArchiveActivity.ts'),'utf8');
+  expect(activityHook).toContain("setPostDateFrom('')");
+  expect(activityHook).toContain("setCommentDateTo('')");
+  expect(activityHook).toContain("setReactionDateFrom('')");
+  expect(activityHook).toContain("setOtherActivityAppliedFilter('')");
+  expect(controller).toContain('resetActivity();');
+ });
+
  it('keeps backup folder and ZIP selection, inspection and snapshot switching wired',()=>{
   expect(controller).toContain('window.desktopApi.selectBackupDirectory(accountName)');
   expect(controller).toContain('window.desktopApi.inspectSelectedBackup()');

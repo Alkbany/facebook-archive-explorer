@@ -160,6 +160,9 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(imports).toContain('role="status" aria-live="polite" aria-atomic="true"');
   expect(imports).toContain('copy.progressStarted(section)');
   expect(imports).toContain('copy.progressMilestone(section,milestone');
+  expect(imports).toContain('Math.floor(percent/25)*25');
+  expect(imports).toContain("if(key===lastProgressAnnouncement.current)return;");
+  expect(imports).toContain('lastProgressAnnouncement.current=key;');
   expect(imports).toContain('copy.progressCompleted(section');
   expect(imports).toContain('aria-busy={busy}');
   expect(screens).toContain('aria-busy={model.isLoadingArchiveFiles}');

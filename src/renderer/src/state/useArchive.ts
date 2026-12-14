@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ArchiveInspectionView, ArchiveSnapshotSummary, ArchiveFileDirectoryView, ArchiveFileStatus, FriendsImportSectionResult, PostsImportSectionResult, CommentsImportSectionResult, CommentActivitySummary, EventRecordSummary, MarketplaceListingSummary, SavedItemSummary, PostRecordSummary, MessagesImportSectionResult, ReactionsImportSectionResult, ReactionRecordSummary, OtherActivityRecordSummary, ImportAllSupportedDataResult, ImportIssueReport, ImportCoverageReport, ImportProgressEvent, PhotoAlbumsImportSectionResult, FriendDirectoryFilter, FriendDirectoryView, FallbackArchiveSectionSummary, FallbackArchiveRecordsPage } from '../../../shared/archive/inspection';
+import type { ArchiveInspectionView, ArchiveSnapshotSummary, ArchiveFileDirectoryView, ArchiveFileStatus, FriendsImportSectionResult, PostsImportSectionResult, CommentsImportSectionResult, EventRecordSummary, MarketplaceListingSummary, SavedItemSummary, MessagesImportSectionResult, ReactionsImportSectionResult, ImportAllSupportedDataResult, ImportIssueReport, ImportCoverageReport, ImportProgressEvent, PhotoAlbumsImportSectionResult, FriendDirectoryFilter, FriendDirectoryView, FallbackArchiveSectionSummary, FallbackArchiveRecordsPage } from '../../../shared/archive/inspection';
 import { MESSAGE_CONVERSATION_PAGE_SIZE, type MessageConversationSummary, type MessageRecordSummary, type MessageMediaGalleryFilter, type MessageMediaGalleryItem } from '../../../shared/archive/messages';
 import { createRequestGate } from '../../../shared/request-gate';
 import { getArchiveMediaUrl } from '../../../shared/archive/media-url';
 import { useArchiveMedia } from './useArchiveMedia';
+import { useArchiveActivity } from './useArchiveActivity';
 import { ARCHIVE_SEARCH_PAGE_SIZE, type ArchiveSearchMode, type ArchiveSearchResult, type SemanticSearchStatus } from '../../../shared/archive/search';
 import type { VisualSearchStatus } from '../../../shared/archive/visual-search';
 import type { AiAssistantStatus, ArchiveAssistantAnswer, AiAssistantHistoryMessage } from '../../../shared/archive/assistant';
@@ -98,42 +99,12 @@ export function useArchive() {
   const [isImportingSavedItems, setIsImportingSavedItems] = useState(false);
   const [activeNavigation, setActiveNavigation] = useState('overview');
   const [postsImport, setPostsImport] = useState<PostsImportSectionResult | null>(null);
-  const [postRecords, setPostRecords] = useState<PostRecordSummary[]>([]);
-  const [postPage, setPostPage] = useState(1);
-  const [postTotal, setPostTotal] = useState(0);
-  const [postAppliedFilter, setPostAppliedFilter] = useState('');
-  const [isLoadingPosts, setIsLoadingPosts] = useState(false);
-  const [postFilter, setPostFilter] = useState('');
-  const [postDateFrom, setPostDateFrom] = useState('');
-  const [postDateTo, setPostDateTo] = useState('');
   const [commentsImport, setCommentsImport] = useState<CommentsImportSectionResult | null>(null);
-  const [commentRecords, setCommentRecords] = useState<CommentActivitySummary[]>([]);
-  const [commentPage, setCommentPage] = useState(1);
-  const [commentTotal, setCommentTotal] = useState(0);
-  const [commentAppliedFilter, setCommentAppliedFilter] = useState('');
-  const [isLoadingComments, setIsLoadingComments] = useState(false);
-  const [commentFilter, setCommentFilter] = useState('');
-  const [commentDateFrom, setCommentDateFrom] = useState('');
-  const [commentDateTo, setCommentDateTo] = useState('');
   const [isImportingComments, setIsImportingComments] = useState(false);
   const [isImportingPosts, setIsImportingPosts] = useState(false);
   const [messagesImport, setMessagesImport] = useState<MessagesImportSectionResult | null>(null);
   const [reactionsImport, setReactionsImport] = useState<ReactionsImportSectionResult | null>(null);
   const [photosImport, setPhotosImport] = useState<PhotoAlbumsImportSectionResult | null>(null);
-  const [reactionRecords, setReactionRecords] = useState<ReactionRecordSummary[]>([]);
-  const [reactionPage, setReactionPage] = useState(1);
-  const [reactionTotal, setReactionTotal] = useState(0);
-  const [reactionAppliedFilter, setReactionAppliedFilter] = useState('');
-  const [isLoadingReactions, setIsLoadingReactions] = useState(false);
-  const [reactionFilter, setReactionFilter] = useState('');
-  const [reactionDateFrom, setReactionDateFrom] = useState('');
-  const [reactionDateTo, setReactionDateTo] = useState('');
-  const [otherActivityRecords, setOtherActivityRecords] = useState<OtherActivityRecordSummary[]>([]);
-  const [otherActivityPage, setOtherActivityPage] = useState(1);
-  const [otherActivityTotal, setOtherActivityTotal] = useState(0);
-  const [otherActivityAppliedFilter, setOtherActivityAppliedFilter] = useState('');
-  const [otherActivityFilter, setOtherActivityFilter] = useState('');
-  const [isLoadingOtherActivity, setIsLoadingOtherActivity] = useState(false);
   const [isImportingReactions, setIsImportingReactions] = useState(false);
   const [isImportingPhotos, setIsImportingPhotos] = useState(false);
   const [isImportingMessages, setIsImportingMessages] = useState(false);
@@ -164,10 +135,6 @@ export function useArchive() {
   const [pendingMessageAnchorId, setPendingMessageAnchorId] = useState<number | null>(null);
   const [isLoadingConversation, setIsLoadingConversation] = useState(false);
   const conversationRequestGate = useRef(createRequestGate());
-  const postsRequestGate = useRef(createRequestGate());
-  const commentsRequestGate = useRef(createRequestGate());
-  const reactionsRequestGate = useRef(createRequestGate());
-  const otherActivityRequestGate = useRef(createRequestGate());
   const [isImportingFriends, setIsImportingFriends] = useState(false);
   const [isImportingAll, setIsImportingAll] = useState(false);
   const [importAllSummary, setImportAllSummary] = useState<ImportAllSupportedDataResult['totals'] | null>(null);
@@ -176,6 +143,11 @@ export function useArchive() {
   const [isRestoringDatabase, setIsRestoringDatabase] = useState(false);
   const [databaseBackupStatus, setDatabaseBackupStatus] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  const {
+    resetActivity,
+    setReactionTotal
+  } = useArchiveActivity(setError);
 
   const {
     activeMedia,
@@ -309,13 +281,8 @@ export function useArchive() {
 
   async function chooseFolder() {
     conversationRequestGate.current.invalidate();
-    postsRequestGate.current.invalidate();
-    commentsRequestGate.current.invalidate();
-    reactionsRequestGate.current.invalidate();
+    resetActivity();
     setIsLoadingConversation(false);
-    setIsLoadingPosts(false);
-    setIsLoadingComments(false);
-    setIsLoadingReactions(false);
     setIsChoosingFolder(true);
     setActiveNavigation('overview');
     setError(null);
@@ -364,19 +331,8 @@ export function useArchive() {
     setFriendQuery('');
     setFriendPage(1);
     setPostsImport(null);
-    setPostRecords([]);
-    setPostFilter('');
-    setMessagesImport(null);
+    setCommentsImport(null);
     setReactionsImport(null);
-    setReactionRecords([]);
-    setReactionFilter('');
-    otherActivityRequestGate.current.invalidate();
-    setOtherActivityRecords([]);
-    setOtherActivityPage(1);
-    setOtherActivityTotal(0);
-    setOtherActivityAppliedFilter('');
-    setOtherActivityFilter('');
-    setIsLoadingOtherActivity(false);
     conversationListRequestGate.current.invalidate();
     messageAttachmentRequestGate.current.invalidate();
     setIsLoadingConversations(false);
@@ -493,34 +449,10 @@ export function useArchive() {
     setFriendTypeFilter('all');
     setFriendQuery('');
     setFriendPage(1);
-    postsRequestGate.current.invalidate();
-    commentsRequestGate.current.invalidate();
-    reactionsRequestGate.current.invalidate();
+    resetActivity();
     setPostsImport(null);
-    setPostRecords([]);
-    setPostPage(1);
-    setPostTotal(0);
-    setPostFilter('');
-    setPostAppliedFilter('');
-    setPostDateFrom('');
-    setPostDateTo('');
     setCommentsImport(null);
-    setCommentRecords([]);
-    setCommentPage(1);
-    setCommentTotal(0);
-    setCommentFilter('');
-    setCommentAppliedFilter('');
-    setCommentDateFrom('');
-    setCommentDateTo('');
     setMessagesImport(null);
-    setReactionsImport(null);
-    setReactionRecords([]);
-    setReactionPage(1);
-    setReactionTotal(0);
-    setReactionFilter('');
-    setReactionAppliedFilter('');
-    setReactionDateFrom('');
-    setReactionDateTo('');
     setConversations([]);
     setConversationMessages([]);
     setPendingMessageAnchorId(null);
@@ -1280,85 +1212,6 @@ export function useArchive() {
     }
   }
 
-  async function loadPostActivity(page = 1, query = postAppliedFilter, dateFrom = postDateFrom, dateTo = postDateTo) {
-    const requestId = postsRequestGate.current.begin();
-    setIsLoadingPosts(true);
-    try {
-      const result = await window.desktopApi.listPostsForSelectedBackup(page, query, dateFrom || null, dateTo || null);
-      if (!postsRequestGate.current.isCurrent(requestId)) return;
-      setPostRecords(result.items);
-      setPostPage(result.page);
-      setPostTotal(result.total);
-      setPostAppliedFilter(query);
-    } catch {
-      if (postsRequestGate.current.isCurrent(requestId)) setError('Posts could not be loaded from the selected backup.');
-    } finally {
-      if (postsRequestGate.current.isCurrent(requestId)) setIsLoadingPosts(false);
-    }
-  }
-
-  function applyPostFilter() { void loadPostActivity(1, postFilter.trim()); }
-
-  async function loadCommentActivity(page = 1, query = commentAppliedFilter, dateFrom = commentDateFrom, dateTo = commentDateTo) {
-    const requestId = commentsRequestGate.current.begin();
-    setIsLoadingComments(true);
-    try {
-      const result = await window.desktopApi.listCommentsForSelectedBackup(page, query, dateFrom || null, dateTo || null);
-      if (!commentsRequestGate.current.isCurrent(requestId)) return;
-      setCommentRecords(result.items);
-      setCommentPage(result.page);
-      setCommentTotal(result.total);
-      setCommentAppliedFilter(query);
-    } catch {
-      if (commentsRequestGate.current.isCurrent(requestId)) setError('Comments could not be loaded from the selected backup.');
-    } finally {
-      if (commentsRequestGate.current.isCurrent(requestId)) setIsLoadingComments(false);
-    }
-  }
-
-  function applyCommentFilter() { void loadCommentActivity(1, commentFilter.trim()); }
-
-  async function loadReactionActivity(page = 1, query = reactionAppliedFilter, dateFrom = reactionDateFrom, dateTo = reactionDateTo) {
-    const requestId = reactionsRequestGate.current.begin();
-    setIsLoadingReactions(true);
-    try {
-      const result = await window.desktopApi.listReactionsForSelectedBackup(page, query, dateFrom || null, dateTo || null);
-      if (!reactionsRequestGate.current.isCurrent(requestId)) return;
-      setReactionRecords(result.items);
-      setReactionPage(result.page);
-      setReactionTotal(result.total);
-      setReactionAppliedFilter(query);
-    } catch {
-      if (reactionsRequestGate.current.isCurrent(requestId)) setError('Likes & Reactions could not be loaded from the selected backup.');
-    } finally {
-      if (reactionsRequestGate.current.isCurrent(requestId)) setIsLoadingReactions(false);
-    }
-  }
-
-  function applyReactionFilter() { void loadReactionActivity(1, reactionFilter.trim()); }
-
-  async function loadOtherActivity(page = 1, query = otherActivityAppliedFilter) {
-    const requestId = otherActivityRequestGate.current.begin();
-    setIsLoadingOtherActivity(true);
-    try {
-      const result = await window.desktopApi.listOtherActivityForSelectedBackup(page, query);
-      if (!otherActivityRequestGate.current.isCurrent(requestId)) return;
-      setOtherActivityRecords(result.items);
-      setOtherActivityPage(result.page);
-      setOtherActivityTotal(result.total);
-      setOtherActivityAppliedFilter(query);
-    } catch {
-      if (otherActivityRequestGate.current.isCurrent(requestId)) {
-        setError('Other Activity records could not be loaded from the selected backup.');
-      }
-    } finally {
-      if (otherActivityRequestGate.current.isCurrent(requestId)) setIsLoadingOtherActivity(false);
-    }
-  }
-
-  function applyOtherActivityFilter() { void loadOtherActivity(1, otherActivityFilter.trim()); }
-
-
   async function loadMessageAttachments(
     page = 1,
     filter: MessageMediaGalleryFilter = messageAttachmentFilter,
@@ -1952,7 +1805,6 @@ export function useArchive() {
     setReactionAppliedFilter,
     setReactionPage,
     setReactionRecords,
-    setReactionTotal,
     setReactionsImport,
     setSavedBackups,
     setSavedItems,

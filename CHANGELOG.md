@@ -4,6 +4,10 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.4
 
+### Activity state ownership
+- Extract Posts, Comments, Reactions and Other Activity pagination, filters, date ranges, loading flags, request gates and list actions into `useArchiveActivity`.
+- Reset and invalidate all four activity request gates when changing the selected archive, preventing stale activity responses from updating the new backup view. Importer result/status state and import orchestration remain in the central controller.
+
 ### Feature-domain state ownership
 - Extract media gallery, album, cover-streaming and preview-overlay state/effects/actions from the central archive controller into `useArchiveMedia`.
 - Keep the `ArchiveModel` surface, local-media streaming URLs, page/filter defaults, 180-character query bound and existing IPC calls unchanged. This is the first focused domain extraction; other controller domains remain queued.

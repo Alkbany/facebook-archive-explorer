@@ -86,6 +86,8 @@ export const paletteStrings={
 /** Stable renderer interface copy. Archive-provided titles, messages, names and paths must never be added here. */
 export const screenStrings = {
  home: {
+  backupStatus: { completed: 'Completed', imported: 'Imported', queued: 'Queued', failed: 'Failed', partial: 'Partially imported', discovered: 'Discovered' },
+  filesCount: (count: number) => `${count.toLocaleString()} files`,
   privateByDesign: 'Private by design', exploreTitle: 'Explore your Facebook archive',
   firstRunDescription: 'Choose the folder or ZIP file you downloaded from Facebook. Everything stays on this PC, and your original files are never changed.',
   chooseBackup: 'Choose backup folder or ZIP file', archiveReadInPlace: 'Your archive is read in place. Nothing is uploaded.',
@@ -103,6 +105,7 @@ export const screenStrings = {
   yourBackups: 'Your backups', manageBackups: 'Manage backups', open: 'Open'
  },
  messages: {
+  conversationSummary: (count: number, kind: string) => `${count.toLocaleString()} messages · ${kind}`,
   openBackup: 'Open a backup to read messages', title: 'Messages',
   conversationCount: (count: number) => `${count.toLocaleString()} conversations`,
   searchConversations: 'Search conversations', findPersonOrGroup: 'Find a person or group',
@@ -120,6 +123,7 @@ export const screenStrings = {
   messageAttachment: 'Message attachment'
  },
  settings: {
+  transparencyToggle: 'Transparency', animatedToggle: 'Animated background', collapseToggle: 'Always collapse sidebar',
   navLabel: 'Settings', appearance: 'Appearance', searchAndAI: 'Search and AI',
   localDatabase: 'Local database', privacy: 'Privacy', about: 'About',
   adjustExperience: 'Adjust the reading and workspace experience.',
@@ -145,6 +149,8 @@ export const screenStrings = {
   arabicFont: 'Arabic font', arabicFontLicense: 'Noto Sans Arabic · OFL'
  },
  files: {
+  statusOptions: { all: 'All statuses', discovered: 'Discovered', queued: 'Queued', processing: 'Processing', completed: 'Completed', empty: 'Empty', unsupported: 'Unsupported', failed: 'Failed', skipped: 'Skipped' },
+  statusValues: { discovered: 'Discovered', queued: 'Queued', processing: 'Processing', completed: 'Completed', empty: 'Empty', unsupported: 'Unsupported', failed: 'Failed', skipped: 'Skipped' },
   openBackup: 'Open a backup to browse files', searchFiles: 'Search files',
   searchPlaceholder: 'Search paths and names', fileStatus: 'File status', refresh: 'Refresh',
   name: 'Name', format: 'Format', size: 'Size', status: 'Status', records: 'Records',
@@ -232,6 +238,7 @@ export const screenStrings = {
   noRecordsGenericHint: 'This backup may not include any, or these records have not been imported yet.'
  },
  imports: {
+  fileProgress: (completed: number, total: number) => `${completed.toLocaleString()} of ${total.toLocaleString()} files`,
   statusValues: { error: 'Error', warning: 'Warning', info: 'Info' },
   openBackup: 'Open a backup before importing', chooseBackup: 'Choose backup',
   kicker: 'IMPORT MANAGER', title: 'Build your local library',
@@ -248,6 +255,7 @@ export const screenStrings = {
   sections: { friends: 'Friends', messages: 'Messages', posts: 'Posts', comments: 'Comments', reactions: 'Likes and reactions', photos: 'Photos and videos', events: 'Events', marketplace: 'Marketplace', savedItems: 'Saved items' }
  },
  backups: {
+  snapshotSummary: (files: number, records: number) => `${files.toLocaleString()} files · ${records.toLocaleString()} records`,
   kicker: 'LOCAL SNAPSHOTS', title: 'Your backups',
   description: 'Each snapshot stays separate. Importing never silently merges backups.',
   addBackup: 'Add a backup', savedSnapshots: (count: number) => `${count.toLocaleString()} saved snapshots`,

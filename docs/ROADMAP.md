@@ -3,7 +3,7 @@
 - [x] Extract Media gallery, album, cover and preview-overlay state/effects/actions into `useArchiveMedia` while preserving the existing `ArchiveModel` contract and IPC behavior.
 - [x] Extract Posts, Comments, Reactions and Other Activity state/effects/actions into `useArchiveActivity`; invalidate outstanding requests and clear filters when the selected backup changes.
 - [ ] Extract the next feature-domain state/effect owners from `useArchive.ts` without changing import semantics.
-- [ ] Centralize remaining user-facing renderer strings in `ui/strings.en.ts`.
+- [x] Centralize primary workspace copy in `ui/strings.en.ts` across all 12 screens, including repeated count/grammar formatters; retain archive-provided text in the data model and add a catalog-consumption regression suite.
 - [ ] Complete modal/dialog/drawer component primitives and migrate production screens.
 - [ ] Finish keyboard/focus/ARIA review, import progress announcements and large-list accessibility.
 
@@ -11,7 +11,7 @@
 
 ## Renderer workspace usability refinements — 10 December 2026
 
-**Implementation:** branch `fix/archive-media-and-workspace-polish`; renderer-only usability pass. It does not change archive parsing, SQLite schemas, preload/IPC contracts, original-file handling or search-index policy. New Windows CI/installer verification is pending for the expanded 76-capture matrix and this follow-up patch.
+**Implementation:** merged through PR [#54](https://github.com/Alkbany/facebook-archive-explorer/pull/54) into `main` on 14 December 2026; renderer-only usability pass. It does not change archive parsing, SQLite schemas, preload/IPC contracts, original-file handling or search-index policy. The final UI-fix head was validated by [Windows CI run 49273175430](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/49273175430) and [Windows installer run 49273175432](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/49273175432), both successful.
 
 - [x] Correct Overview and shell review indicators to count warning and error diagnostics, not unsupported-file totals or informational diagnostics.
 - [x] Prefer non-sticker items in Home's Recent media strip when other media exists.
@@ -28,9 +28,9 @@
 - [x] Fix the Home hero title's low contrast in the light theme and its isolated suffix wrapping at compact widths; add assertions for the theme token and responsive typography.
 - [x] Fix Settings label/description collisions, add spacing between Compare summary values and labels, correct singular/plural account wording, and keep compact topbar titles to a single line.
 - [x] Prevent the import-review chip from wrapping its count and label at the 1024px compact workspace width.
-- [ ] Complete Windows TypeScript, unit-test, Electron screenshot-matrix and installer checks for the latest branch head.
-- [ ] Inspect screenshot artifacts visually and validate the app against real directory/ZIP backups, including mixed Arabic/English content, RTL and Windows scaling.
-- [ ] Review the new media source filters with real directory and ZIP backups, including legacy path layouts and Arabic/RTL names.
+- [x] Complete Windows TypeScript, unit tests, Electron build, all 76 synthetic screenshot captures and installer packaging checks on the final UI-fix head (CI run 49273175430; installer run 49273175432). The installer was installed, launched and uninstalled successfully.
+- [x] Visually inspect representative compact screenshots from Home, Settings and Compare in both themes; fix hero contrast/wrapping, settings label collisions, comparison spacing and compact topbar badge wrapping.
+- [ ] Validate the app against real directory/ZIP backups, including mixed Arabic/English content, RTL, owner-device Windows scaling and all media source path layouts.
 
 ---
 ## Aurora Glass renderer replacement — merged 9 December 2026

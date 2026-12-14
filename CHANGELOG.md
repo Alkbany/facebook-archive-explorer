@@ -4,6 +4,12 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 
 ## Unreleased — 0.2.4
 
+### Centralized renderer screen copy
+- Add a typed static-copy catalog for all 12 primary workspaces: Home, Messages, Media, People, Activity, Search, Files, Sections, Imports, Compare, Backups and Settings.
+- Move screen labels, descriptions, empty states, status captions, buttons, filter labels and repeated count/grammar formatters into workspace-specific namespaces.
+- Keep archive-provided content (message bodies, participant names, imported titles/descriptions, source paths and personal data) in the archive model; do not add user archive content to the static catalog.
+- Add regression coverage requiring each primary workspace to consume its namespace and verifying archive-provided values remain outside the catalog.
+
 ### Activity state ownership
 - Extract Posts, Comments, Reactions and Other Activity pagination, filters, date ranges, loading flags, request gates and list actions into `useArchiveActivity`.
 - Reset and invalidate all four activity request gates when changing the selected archive, preventing stale activity responses from updating the new backup view. Importer result/status state and import orchestration remain in the central controller.
@@ -19,7 +25,8 @@ Notable user-facing changes for Facebook Archive Explorer. The implementation pl
 - Keep long group-conversation labels readable by showing up to three participant names and a remaining-participant count; expose the full participant list in the details pane and full names through tooltips.
 - Fall back to the local archive-media stream when a message image attachment has no precomputed preview URL.
 - Emit renderer assets as files instead of small data URLs, keeping bundled font assets compatible with the renderer local-only Content Security Policy.
-- Add regression coverage for dashboard issue counts, media path shortcuts and compact conversation titles. Windows CI and installer verification are required before this change is treated as verified.
+- Add regression coverage for dashboard issue counts, media path shortcuts and compact conversation titles.
+- Verified on Windows: [CI run 49273175430](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/49273175430) and [installer run 49273175432](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/49273175432) passed on the final UI-fix head, including TypeScript, unit tests, Electron build, 76 synthetic screenshots, NSIS packaging, package verification and install/launch/uninstall smoke tests.
 ### Workspace interaction and responsive fixes
 - Fix the Home assistant prompt so it submits the current controlled value rather than a stale React state value; support Enter and disable submission while empty or busy.
 - Make the Files status selector load the status just selected instead of the previous render's state value.

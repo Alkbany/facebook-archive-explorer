@@ -23,7 +23,7 @@ The current review branch adds the following renderer behavior without changing 
 - Import-review chips keep both the badge and label on one line at compact widths; the chip does not compress into a two-row warning.
 - The Windows screenshot suite now targets 76 captures: every screen in both themes at 1664×967 and 1024×700, plus Overview, Messages, Media, Files, Compare and Settings at 1280×800.
 
-The latest Windows CI and installer run must pass before this batch is considered verified. Screenshot capture uses synthetic preview models. Visual artifact inspection, real directory/ZIP backup behavior, Arabic/mixed-direction content and owner-device scaling remain manual acceptance checks.
+The final UI-fix head was verified by [Windows CI run 49273175430](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/49273175430) and [Windows installer run 49273175432](https://github.com/Alkbany/facebook-archive-explorer/actions/runs/49273175432). TypeScript, unit tests, Electron build, 76 screenshot captures, NSIS packaging, packaged-output verification and install/launch/uninstall smoke tests passed. Screenshot capture uses synthetic preview models; representative compact Home, Settings and Compare captures were visually reviewed in both themes. Real directory/ZIP backup behavior, mixed Arabic/English and RTL content, owner-device scaling and complete media path acceptance remain manual gates.
 ## Latest merged verification
 
 - PR [#48](https://github.com/Alkbany/facebook-archive-explorer/pull/48) merged into `main`; merge commit: `d7b470634b4c50ed010a323208829dabc8333c8f`.
@@ -668,3 +668,8 @@ Sentence case; verb-first buttons of 1 to 3 words; no "please", "successfully", 
 
 M. ACCESSIBILITY AND RTL
 Landmarks nav/main/aside, one h1 per screen (the top bar title), skip link, roving tabindex in lists/trees/tabs/menus, aria-live polite announcements of import progress at 10% steps, assertive for errors, aria-rowcount/rowindex on big lists, works at 200% zoom and 125% text size at 1024px without clipping, forced-colors support (borders CanvasText, focus Highlight, solid fallback). Use CSS logical properties only; Direction setting applies dir on <html>; Auto keeps chrome LTR and dir="auto" on every user-content block; mirror chevrons, pane order, progress direction and bubbles; do not mirror media icons, numbers or mono paths (wrap in <bdi dir="ltr">); Intl formatting per active locale.
+
+
+## Renderer copy catalog
+
+The 12 primary archive workspaces consume interface copy from `src/renderer/src/ui/strings.en.ts`, organized by workspace namespace. Shared count and grammar formatters are centralized there as well. This catalog is only for stable application-interface text: message bodies, participant names, imported archive titles/descriptions, source paths and other user-provided archive content remain in their data model fields and must never be copied into static strings.

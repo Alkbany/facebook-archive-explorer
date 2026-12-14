@@ -56,6 +56,13 @@ describe('Aurora Glass selection and feedback primitives',()=>{
   expect(kit).toContain('disabled:true');
  });
 
+ it('styles modal surfaces, drawers and the media lightbox with overlay depth and responsive sizing',()=>{
+  for(const selector of ['.dialog-surface {','.drawer-overlay {','.drawer-surface {','.drawer-heading {','.drawer-content {','.lightbox-overlay {','.dialog-surface.lightbox {','.dialog-actions {'])expect(css).toContain(selector);
+  expect(css).toContain('max-height:calc(100dvh - var(--space-8))');
+  expect(css).toContain('border-start-start-radius:var(--dimension-28)');
+  expect(css).toContain('width:min(var(--dimension-360),calc(100vw - var(--space-8)))');
+ });
+
  it('styles keyboard focus, disabled, validation and semantic feedback using design tokens',()=>{
   for(const selector of ['.control-select:focus-visible','.control-select:disabled','.control-select[aria-invalid="true"]','.switch:focus-visible','.switch:disabled','.kit-tabs [role="tab"]:focus-visible','.kit-tabs [role="tab"]:disabled','.tab-panel:focus-visible','.toast-error'])expect(css).toContain(selector);
   expect(css).toContain('var(--semantic-danger-bg)');

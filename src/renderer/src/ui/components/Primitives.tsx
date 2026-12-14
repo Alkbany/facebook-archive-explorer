@@ -178,7 +178,7 @@ export function Skeleton({variant='text',className=''}:{variant?:SkeletonVariant
 
 const dialogFocusableSelector='a[href],button:not(:disabled),input:not(:disabled):not([type="hidden"]),select:not(:disabled),textarea:not(:disabled),video[controls],audio[controls],[tabindex]:not([tabindex="-1"])';
 
-export function Dialog({open,onClose,label,children,className='',overlayClassName='overlay-scrim',closeOnBackdrop=true}:{
+export function Dialog({open,onClose,label,children,className='',overlayClassName='',closeOnBackdrop=true}:{
  open:boolean;onClose:()=>void;label:string;children:ReactNode;className?:string;overlayClassName?:string;closeOnBackdrop?:boolean
 }){
  const surfaceRef=useRef<HTMLElement>(null);

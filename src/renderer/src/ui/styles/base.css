@@ -205,6 +205,8 @@ kbd { padding:var(--space-1) var(--space-2);border:var(--dimension-1) solid var(
 .switch.is-on span { transform:translateX(var(--dimension-18)); }
 html[dir="rtl"] .switch.is-on span { transform:translateX(calc(-1 * var(--dimension-18))); }
 .overlay-scrim { position:fixed;inset:0;z-index:10;display:grid;align-items:start;justify-items:center;padding-top:15vh;background:var(--overlay-scrim); }
+.overlay-scrim.drawer-overlay { display:flex;align-items:stretch;justify-content:flex-end;justify-items:initial;padding:0; }
+
 .command-palette,.shortcuts-modal { width:min(var(--dimension-640),calc(100vw - var(--space-8)));padding:var(--space-5); }
 .lightbox-overlay { position:fixed;inset:0;z-index:30;display:grid;place-items:stretch;padding:0;background:var(--lightbox-scrim); }
 .lightbox { position:relative;inset:auto;z-index:auto;display:grid;grid-template-rows:auto 1fr;min-width:0;min-height:0;width:100%;height:100%;max-width:100vw;max-height:100dvh;padding:var(--space-5);overflow:hidden;background:transparent; }

@@ -60,6 +60,7 @@ describe('Aurora Glass selection and feedback primitives',()=>{
   for(const selector of ['.dialog-surface {','.drawer-overlay {','.drawer-surface {','.drawer-heading {','.drawer-content {','.lightbox-overlay {','.dialog-surface.lightbox {','.dialog-actions {'])expect(css).toContain(selector);
   expect(css).toContain('max-height:calc(100dvh - var(--space-8))');
   expect(css).toContain('border-start-start-radius:var(--dimension-28)');
+  expect(css).toContain('.overlay-scrim.drawer-overlay { display:flex;align-items:stretch;justify-content:flex-end;justify-items:initial;padding:0; }');
   expect(css).toContain('width:min(var(--dimension-360),calc(100vw - var(--space-8)))');
  });
 

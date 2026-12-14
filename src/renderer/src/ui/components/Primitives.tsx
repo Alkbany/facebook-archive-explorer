@@ -1,5 +1,5 @@
 import { useEffect,useId,useRef,useState,type ButtonHTMLAttributes,type HTMLAttributes,type InputHTMLAttributes,type KeyboardEvent as ReactKeyboardEvent,type ReactNode } from 'react';
-import { ChevronDown,ChevronLeft,ChevronRight,CircleAlert,LoaderCircle } from 'lucide-react';
+import { ChevronDown,ChevronLeft,ChevronRight,CircleAlert,LoaderCircle,X } from 'lucide-react';
 
 type Variant='primary'|'glass'|'ghost'|'danger';
 export function Button({variant='glass',size='normal',loading=false,leading,trailing,className='',children,disabled,...props}:ButtonHTMLAttributes<HTMLButtonElement>&{variant?:Variant;size?:'normal'|'small';loading?:boolean;leading?:ReactNode;trailing?:ReactNode}){
@@ -173,4 +173,65 @@ export function Tooltip({content,children,className=''}:{
 export type SkeletonVariant='text'|'line'|'avatar'|'card';
 export function Skeleton({variant='text',className=''}:{variant?:SkeletonVariant;className?:string}){
  return <span aria-hidden="true" className={['skeleton','skeleton-'+variant,className].filter(Boolean).join(' ')}/>;
+}
+
+
+const dialogFocusableSelector='a[href],button:not(:disabled),input:not(:disabled):not([type="hidden"]),select:not(:disabled),textarea:not(:disabled),video[controls],audio[controls],[tabindex]:not([tabindex="-1"])';
+
+export function Dialog({open,onClose,label,children,className='',overlayClassName='overlay-scrim',closeOnBackdrop=true}:{
+ open:boolean;onClose:()=>void;label:string;children:ReactNode;className?:string;overlayClassName?:string;closeOnBackdrop?:boolean
+}){
+ const surfaceRef=useRef<HTMLElement>(null);
+ const onCloseRef=useRef(onClose);
+ onCloseRef.current=onClose;
+
+ useEffect(()=>{
+  if(!open)return;
+  const previousFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  const surface=surfaceRef.current;
+  const getFocusable=()=>Array.from(surface?.querySelectorAll<HTMLElement>(dialogFocusableSelector)??[])
+   .filter(element=>!element.hasAttribute('hidden')&&element.getAttribute('aria-hidden')!=='true');
+  const initialFocus=surface?.querySelector<HTMLElement>('[autofocus]')??getFocusable()[0]??surface;
+  initialFocus?.focus();
+
+  const handleKeyDown=(event:KeyboardEvent)=>{
+   if(event.key==='Escape'){
+    event.preventDefault();
+    onCloseRef.current();
+    return;
+   }
+   if(event.key!=='Tab'||!surface)return;
+   const focusable=getFocusable();
+   if(!focusable.length){event.preventDefault();surface.focus();return;}
+   const first=focusable[0],last=focusable[focusable.length-1],active=document.activeElement;
+   if(event.shiftKey&&(active===first||!surface.contains(active))){
+    event.preventDefault();
+    last.focus();
+   }else if(!event.shiftKey&&(active===last||!surface.contains(active))){
+    event.preventDefault();
+    first.focus();
+   }
+  };
+  document.addEventListener('keydown',handleKeyDown,true);
+  return ()=>{
+   document.removeEventListener('keydown',handleKeyDown,true);
+   if(previousFocus?.isConnected)previousFocus.focus();
+  };
+ },[open]);
+
+ if(!open)return null;
+ return <div className={['overlay-scrim',overlayClassName].filter(Boolean).join(' ')} onMouseDown={event=>{
+  if(closeOnBackdrop&&event.target===event.currentTarget)onCloseRef.current();
+ }}>
+  <section ref={surfaceRef} className={['dialog-surface',className].filter(Boolean).join(' ')} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</section>
+ </div>;
+}
+
+export function Drawer({open,onClose,title,children,className=''}:{
+ open:boolean;onClose:()=>void;title:string;children:ReactNode;className?:string
+}){
+ return <Dialog open={open} onClose={onClose} label={title} overlayClassName="drawer-overlay" className={['drawer-surface','glass-3',className].filter(Boolean).join(' ')}>
+  <header className="drawer-heading"><h2>{title}</h2><IconButton label={'Close '+title} onClick={onClose}><X/></IconButton></header>
+  <div className="drawer-content">{children}</div>
+ </Dialog>;
 }

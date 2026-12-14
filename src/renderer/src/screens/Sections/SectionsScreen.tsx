@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ArchiveModel } from '../../state/useArchive';
 import { useSections } from '../../state/useSections';
 import { dateText } from '../shared';
-import type { NavigationKey } from '../../ui/strings.en';
+import { screenStrings, type NavigationKey } from '../../ui/strings.en';
 import { Badge, Button, EmptyState, Panel } from '../../ui/components/Primitives';
 
 type SectionKey = 'groups' | 'events' | 'marketplace' | 'saved-items' | 'other';
@@ -16,15 +16,16 @@ export function SectionsScreen({ model, section, onNavigate }: {
   section: SectionKey;
   onNavigate: (key: NavigationKey) => void;
 }) {
+  const copy = screenStrings.sections;
   const state = useSections(model);
   const [selected, setSelected] = useState<number | null>(null);
   const [sectionKey, setSectionKey] = useState(model.fallbackSectionKey || 'groups');
 
-  if (!model.inspection) return <EmptyState title="Open a backup to browse archive sections" />;
+  if (!model.inspection) return <EmptyState title={copy.openBackup} />;
 
   const isFallback = section === 'other' || section === 'groups';
   const fallbackItems = state.fallbackRecords?.records ?? [];
-  const title = section === 'saved-items' ? 'Saved items' : section === 'other' ? 'Other records' : readableSection(section);
+  const title = copy.titles[section];
   const selectedRecord = selected === null ? null : fallbackItems[selected];
 
   if (isFallback) {
@@ -34,7 +35,7 @@ export function SectionsScreen({ model, section, onNavigate }: {
           <h2>{title}</h2>
           {section === 'other' ? (
             <>
-              <p className="muted">Browse records preserved from archive sections the app does not fully interpret.</p>
+              <p className="muted">{copy.otherDescription}</p>
               {state.fallbackSections.map(item => (
                 <button
                   type="button"
@@ -55,22 +56,22 @@ export function SectionsScreen({ model, section, onNavigate }: {
             </>
           ) : (
             <>
-              <p className="muted">Groups preserved in this Facebook export.</p>
+              <p className="muted">{copy.groupsDescription}</p>
               <div className="section-count-card">
                 <strong>{(state.groupsFallbackSection?.recordCount ?? fallbackItems.length).toLocaleString()}</strong>
-                <span>group records found</span>
+                <span>{copy.groupRecords}</span>
               </div>
-              <Button size="small" variant="ghost" onClick={() => void model.loadFallbackArchiveRecords('groups', 1, '')}>Refresh groups</Button>
+              <Button size="small" variant="ghost" onClick={() => void model.loadFallbackArchiveRecords('groups', 1, '')}>{copy.refreshGroups}</Button>
             </>
           )}
         </Panel>
         <Panel>
           <div className="panel-heading">
             <div>
-              <h3>{section === 'other' ? readableSection(sectionKey) : 'Groups'}</h3>
+              <h3>{section === 'other' ? readableSection(sectionKey) : copy.groups}</h3>
               <span className="muted">{(state.fallbackRecords?.total ?? fallbackItems.length).toLocaleString()} records</span>
             </div>
-            {selectedRecord && <Button size="small" variant="ghost" onClick={() => setSelected(null)}>Close details</Button>}
+            {selectedRecord && <Button size="small" variant="ghost" onClick={() => setSelected(null)}>{copy.closeDetails}</Button>}
           </div>
           <div className="section-record-list">
             {fallbackItems.map((record, index) => (
@@ -95,16 +96,16 @@ export function SectionsScreen({ model, section, onNavigate }: {
               {selectedRecord.body && <p dir="auto">{selectedRecord.body}</p>}
               <p className="source-path"><bdi dir="ltr">{selectedRecord.sourcePath}</bdi></p>
               <details>
-                <summary>Original data</summary>
+                <summary>{copy.originalData}</summary>
                 <pre>{selectedRecord.payloadPreview}</pre>
               </details>
             </div>
           )}
           {!fallbackItems.length && (
             <EmptyState
-              title={section === 'groups' ? 'No groups found' : 'No other records found'}
-              description="This backup may not include this section, or its records have not been imported yet."
-              action={<Button onClick={() => onNavigate('imports')}>Go to imports</Button>}
+              title={section === 'groups' ? copy.noGroups : copy.noOtherRecords}
+              description={copy.noRecordsHint}
+              action={<Button onClick={() => onNavigate('imports')}>{copy.goToImports}</Button>}
             />
           )}
         </Panel>
@@ -117,8 +118,8 @@ export function SectionsScreen({ model, section, onNavigate }: {
     <div className="sections-layout">
       <Panel>
         <h2>{title}</h2>
-        <p className="muted">Records imported from this archive section appear here.</p>
-        <Badge>{records.length.toLocaleString()} loaded</Badge>
+        <p className="muted">{copy.importedHint}</p>
+        <Badge>{records.length.toLocaleString()} {copy.loaded}</Badge>
       </Panel>
       <Panel>
         {section === 'events' && state.eventRecords.map(item => (
@@ -141,8 +142,8 @@ export function SectionsScreen({ model, section, onNavigate }: {
         ))}
         {records.length === 0 && (
           <EmptyState
-            title={'No ' + title.toLowerCase() + ' found'}
-            description="This backup may not include any, or these records have not been imported yet."
+            title={copy.noRecordsForSection(title)}
+            description={copy.noRecordsGenericHint}
             action={<Button onClick={() => onNavigate('imports')}>Go to imports</Button>}
           />
         )}

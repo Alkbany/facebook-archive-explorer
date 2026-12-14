@@ -168,6 +168,8 @@ describe('Aurora Glass archive feature reachability',()=>{
   expect(screens).toContain('aria-busy={model.isLoadingArchiveFiles}');
   expect(screens).toContain('aria-busy={model.isLoadingMedia}');
   expect(screens).toContain('aria-busy={model.isLoadingPhotoAlbums}');
+  const mediaHook=readFileSync(join(root,'src/renderer/src/state/useMedia.ts'),'utf8');
+  expect(mediaHook).toContain('photoAlbumTotal:model.photoAlbumTotal');
   expect(screens).toContain('aria-busy={model.isLoadingConversations}');
   expect(screens).toContain('aria-busy={model.isLoadingConversation}');
   expect(screens).toContain('aria-busy={busy}');
